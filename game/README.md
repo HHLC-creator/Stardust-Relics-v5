@@ -1,12 +1,12 @@
-# 星屑遗迹 · v5.5.0 开发预览48《星庭初启》
+# 星屑遗迹 · v5.5.1 开发预览49《星声回响》
 
 代码改在 `src/`，音频与贴图放在 `assets/`。在本目录用本机 Python 3.12 运行以下命令。三种导出共用同一份源码。
 
 | 命令 | 输出 | 用途 |
 | --- | --- | --- |
 | `& D:/components/python/py312/python.exe build.py` | `dist/split/index.html` 和旁边的 `assets/` | 用浏览器打开 HTML 日常试玩。复制试玩版时带上整个 `split/`。 |
-| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.5.0_预览48_星庭初启.html` | 发给朋友离线试玩。 |
-| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览48.zip` | 发单个模块或整包代码给 AI。 |
+| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.5.1_预览49_星声回响.html` | 发给朋友离线试玩。 |
+| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览49.zip` | 发单个模块或整包代码给 AI。 |
 | `& D:/components/python/py312/python.exe build.py --mode all` | 上面三种输出 | 一次更新所有产物。 |
 
 AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验证。需要让 AI 通读时可以发 ZIP。要直接读内容或修改少量逻辑，发下面对应的代码文件。
@@ -30,7 +30,7 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 `src/index.html` 中的 `/* @include 路径 */` 决定原有脚本拼接顺序。游戏模块共享原脚本作用域，编辑后通过构建命令拼装，避免改动模块执行顺序。新音频和图片放入 `assets/audio/` 或 `assets/img/`，代码使用相对路径。原有四组 WebP 图集的对应目录用于还原预览 42 的单文件格式。
 
 
-## 2026-12-07 · 预览 48
+## 2026-12-07 · 预览 49
 
 基于预览 47 的源码与资源构建。封面标题组上移并放大，浏览器允许时载入即播放标题曲。需要用户手势时，封面提示轻触或按键，首次有效输入会同时解锁背景音乐与游戏音效。
 
@@ -91,4 +91,4 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 | `src/js/chapter4/` | `town-expansion.js`、`world-and-wind.js` |
 | `src/js/core/` | `attack-input.js`、`dialogue-audio-and-rewards.js`、`music-cues-and-revisits.js`、`world-drawing.js`、`world-entry.js` |
 | `src/js/ui/` | `controls.js`、`dev-tools.js`、`engravings.js`、`forge-panel.js`、`hud-and-wall-rendering.js`、`inventory-legacy.js`、`inventory-star-ring.js`、`mobile-input.js`、`parchment-map.js`、`pause-explore-and-tutorial.js` |
-| `dist/` | `split/index.html`、`星屑遗迹_v5.5.0_预览48_星庭初启.html`、`ai/`、`星屑遗迹_AI协作_预览48.zip` |
+| `dist/` | `split/index.html`、`星屑遗迹_v5.5.1_预览49_星声回响.html`、`ai/`、`星屑遗迹_AI协作_预览49.zip` |

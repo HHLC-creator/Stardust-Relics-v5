@@ -42,7 +42,7 @@ if(level===0){
 }
 const p=player;p.dashCooldown21=Math.max(0,(p.dashCooldown21||0)-dt);p.dashSurge21=Math.max(0,(p.dashSurge21||0)-dt);let dir=Number(input('right'))-Number(input('left'));if(dir)p.face=dir;p.inv=Math.max(0,p.inv-dt);p.attack=Math.max(0,p.attack-dt);p.attackCD=Math.max(0,p.attackCD-dt);attackBufferTime=Math.max(0,attackBufferTime-dt);p.attackWindow=Math.max(0,p.attackWindow-dt);p.hitstop=Math.max(0,p.hitstop-dt);p.shootCD=Math.max(0,p.shootCD-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=Math.max(0,coyote-dt);if(p.on)coyote=.115;if(tap('jump'))jumpBuffer=comboEnabled?.175:.135;p.landPulse=Math.max(0,p.landPulse-dt);p.jumpPulse=Math.max(0,p.jumpPulse-dt);
 if(tap('shoot')){window.starRangedMode=!window.starRangedMode;attackBufferTime=0;touchAttackQueued=false;const b=weaponModeButton;b.classList.toggle('mode-ranged',window.starRangedMode);b.querySelector('.key-label').textContent=window.starRangedMode?'远程':'近战';b.setAttribute('aria-label',window.starRangedMode?'当前远程，点击切换近战':'当前近战，点击切换远程');}
-if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||attackBufferTouch||touch.attack)))&&p.shootCD<=0){p.shootCD=.43;let shotAngle452=input('aimUp')?-Math.PI/2:input('aimDown')?Math.PI/2:(p.face>0?0:Math.PI);if(level===0&&boss?.engaged451&&boss.alive&&p.on&&p.y+p.h<GROUND-70&&!input('aimUp')&&!input('aimDown')&&Math.sign(boss.x-p.x)===p.face&&Math.abs(boss.x-p.x)<900)shotAngle452=Math.atan2(boss.y+45-p.y-18,boss.x-p.x-14);fireOrb459(p,shotAngle452);burst(p.x+14+p.face*25,p.y+18,'#9dfaff',10);tone(750,.12,'sine',.06);if(!keys.attack)attackBufferTime=0;touchAttackQueued=false;}if((tap('attack')||touchAttackQueued||attackBufferTime>0||
+if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||attackBufferTouch||touch.attack)))&&p.shootCD<=0){p.shootCD=.43;let shotAngle452=input('aimUp')?-Math.PI/2:input('aimDown')?Math.PI/2:(p.face>0?0:Math.PI);if(level===0&&boss?.engaged451&&boss.alive&&p.on&&p.y+p.h<GROUND-70&&!input('aimUp')&&!input('aimDown')&&Math.sign(boss.x-p.x)===p.face&&Math.abs(boss.x-p.x)<900)shotAngle452=Math.atan2(boss.y+45-p.y-18,boss.x-p.x-14);fireOrb459(p,shotAngle452);burst(p.x+14+p.face*25,p.y+18,'#9dfaff',10);sfx('ranged');if(!keys.attack)attackBufferTime=0;touchAttackQueued=false;}if((tap('attack')||touchAttackQueued||attackBufferTime>0||
      false)
     &&(!window.starRangedMode||input('attack'))&&p.attackCD<=0&&(!comboEnabled||p.dash<=.075)){
  const queuedTouchAim=touchAttackQueued||attackBufferTouch;
@@ -56,13 +56,14 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  const ax=Math.cos(p.attackAngle),ay=Math.sin(p.attackAngle);rootStrike454(ox,oy,p.attackAngle,reach);
  if(Math.abs(ax)>.38)p.face=ax>0?1:-1;
  burst(ox+ax*reach*.7,oy+ay*reach*.7,'#9ef8ff',10+p.attackIndex*4);srEdge21(p,ox,oy,ax,ay);
- sfx('slash');
+ sfx('slash',{combo:(p.swing30%3)===0});
  for(const e of enemies){
   if(!e.alive||(level===2&&e.arrival12>0))continue;
   if(attackArcHits(ox,oy,p.attackAngle,e.x,e.y+(e.elite10?6:13),e.elite10?29:19,reach)){
    e.hp-=growthDeal30(e.x,e.y-6,e);e.flash=.23;e.vel+=Math.sign(ax||p.face)*105;e.turn=.15;
-   burst(e.x,e.y,'#b9a6ff',18);hitRings.push({x:e.x,y:e.y+13,life:.22,max:.22,r:10,color:'#b8f7ff'});shake=Math.max(shake,4.5);p.hitstop=.05;combatHitstop=Math.max(combatHitstop,.045);sfx('impact');srStep21(p,ay);
-   if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b9a6ff',20)}
+   const armored48=e.type==='knight'||e.type==='charger'||e.type==='turret';
+   burst(e.x,e.y,'#b9a6ff',18);hitRings.push({x:e.x,y:e.y+13,life:.22,max:.22,r:10,color:'#b8f7ff'});shake=Math.max(shake,4.5);p.hitstop=.05;combatHitstop=Math.max(combatHitstop,.045);sfx(armored48?'impact_armor':'impact');srStep21(p,ay);
+   if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b9a6ff',20);sfx('enemy_die')}
   }
  }
  for(const b of enemyShots){
@@ -78,20 +79,20 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  mobs22Melee(ox,oy,p.attackAngle,reach);windMelee24(ox,oy,p.attackAngle,reach);pogoStart24(p);
  if(level===2)forgeWardenMelee17(ox,oy,p.attackAngle,reach);
  if(boss&&boss.alive&&(level!==1||forestBattle)&&attackArcHits(ox,oy,p.attackAngle,boss.x,boss.y+45,37,reach)){
-  if(level===1){forestBossDamage448(growthHit30(),'melee')}else if(level===0){moonBossDamage451(growthHit30(),'melee')}else{  boss.hp-=growthDeal30(boss.x,boss.y+20);boss.flash=.24;shake=Math.max(shake,6.5);burst(boss.x,boss.y+25,'#ffe6af',22);hitRings.push({x:boss.x,y:boss.y+45,life:.28,max:.28,r:18,color:'#ffe6af'});combatTexts.push({x:boss.x,y:boss.y-8,life:.55,text:'✦ -1',strong:true});p.hitstop=.065;combatHitstop=Math.max(combatHitstop,.065);
-  if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffe6af',70)}}
+  if(level===1){forestBossDamage448(growthHit30(),'melee')}else if(level===0){moonBossDamage451(growthHit30(),'melee')}else{  boss.hp-=growthDeal30(boss.x,boss.y+20);boss.flash=.24;shake=Math.max(shake,6.5);burst(boss.x,boss.y+25,'#ffe6af',22);hitRings.push({x:boss.x,y:boss.y+45,life:.28,max:.28,r:18,color:'#ffe6af'});combatTexts.push({x:boss.x,y:boss.y-8,life:.55,text:'✦ -1',strong:true});p.hitstop=.065;combatHitstop=Math.max(combatHitstop,.065);sfx('impact_boss');
+  if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffe6af',70);sfx('boss_roar')}}
 
  }
 }
-const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=quick?.18:.24;p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=first?-610:-565;p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,'#a7efff',7);tone(490,.12,'sine',.035)}}// 平台运动与承载玩家
+const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=quick?.18:.24;p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=first?-610:-565;p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
  for(const b of platforms){if(b.moving){let old=b.x;b.x=b.baseX+Math.sin(time*1.2+b.phase)*b.range;
  if(p.on&&Math.abs(p.y+p.h-b.y)<9&&p.x+p.w>b.x-6&&p.x<b.x+b.w+6)p.x+=b.x-old;}
  if(b.crumble){if(b.timer>0){b.timer-=dt;if(b.timer<=0){b.gone=2.65;b.timer=0;burst(b.x+b.w/2,b.y,'#b8fff9',22)}}else if(b.gone>0)b.gone=Math.max(0,b.gone-dt);}}
- let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}p.x+=p.vx*dt;p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on)p.landPulse=.14;}
+ let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}p.x+=p.vx*dt;p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
  for(const pad of bouncePads){pad.pulse=Math.max(0,pad.pulse-dt);
   if(p.vy>=0&&oldY+p.h<=pad.y+19&&p.y+p.h>=pad.y&&p.x+p.w>pad.x&&p.x<pad.x+pad.w){
    p.y=pad.y-p.h;p.vy=-(pad.power21||805);p.on=false;p.jumps=1;p.dashReady=true;pad.pulse=.34;
-   burst(pad.x+pad.w*.5,pad.y,'#afffe1',17);tone(650,.12,'sine',.055);
+   burst(pad.x+pad.w*.5,pad.y,'#afffe1',17);sfx('bounce');
   }
  }
  if(!dashActive)for(const zone of windZones){
@@ -122,8 +123,8 @@ if(dashTouches && e.dashHit!==p.dashId){
  e.vel+=p.face*170; e.turn=.18;
  burst(e.x,e.y+12,e.hp<=0?'#b9fbff':'#ffe1ad',24);
  combatTexts.push({x:e.x,y:e.y-15,life:.72,text:e.hp<=0?'✦ 星闪击破':'✦ 冲撞命中',strong:e.hp<=0});
- shake=Math.max(shake,4.5);hitRings.push({x:e.x,y:e.y+12,life:.22,max:.22,r:11,color:'#b9fbff'});combatHitstop=Math.max(combatHitstop,.04);sfx('impact');
- if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#aaf5ff',19);continue}
+ shake=Math.max(shake,4.5);hitRings.push({x:e.x,y:e.y+12,life:.22,max:.22,r:11,color:'#b9fbff'});combatHitstop=Math.max(combatHitstop,.04);sfx(armored?'impact_armor':'impact');
+ if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#aaf5ff',19);sfx('enemy_die');continue}
 }
 if(level===2){forgeEnemyStep09(e,p,dt)}else{e.flash=Math.max(0,e.flash-dt);e.turn=Math.max(0,e.turn-dt);if(level===1&&e.type==='bat'){forestBatUpdate448(e,p,dt)}else{let edge=e.v>0?e.r-e.x:e.x-e.l;if(edge<48&&e.turn<=0){e.v*=-1;e.turn=.28}let desired=e.v*(edge<65?.35:1);e.vel+=(desired-e.vel)*Math.min(1,dt*4.5);e.x+=e.vel*dt;e.x=Math.max(e.l,Math.min(e.r,e.x));
 if(e.type==='bat'){
@@ -217,7 +218,7 @@ for(const mark of bossMarks){
  }
 }
 bossMarks=bossMarks.filter(m=>m.life>0);
-if(level===1)forestTick(dt);const pickR21=srPickRadius21(level===1&&forestState.rootLantern454?145:level<2&&supplyState452(journey452())?.tiers>=1?65:35);for(const s of collect){if(!s.got&&Math.hypot(p.x+14-s.x,p.y+20-s.y)<pickR21){s.got=true;score++;rewardTick452();srLampPickup21(s);if(level===0)moonSaveExploration();if(level===1)forestWrite();if(level===3)windWrite23();burst(s.x,s.y,'#ffe9a4',14);stats.textContent=`✦ ${score} / ${total}　·　${levelName[level]}`;tone(740,.24,'sine',.035)}}if(level!==0&&level!==1&&level!==2&&level!==3&&p.x>WORLD*.51&&checkpoint===0){checkpoint=level>=4?Math.round(WORLD*.55):2620;status.textContent='✧ 已点亮星光检查点';burst(p.x+20,GROUND-65,'#9ceaff',20)}if(level!==1&&level!==2&&level!==3&&p.x>WORLD-(level>=4?165:level===3?140:level>=2?100:170)&&!won){if(boss&&boss.alive){status.textContent='击败章节守卫，才能开启终点！';p.x=Math.min(p.x,WORLD-(level>=4?178:level===3?180:level>=2?110:185));p.vx=0}else{won=true;playing=false;stopBgm();menu.classList.remove('hide');if(level===0){moonChapterTag.style.opacity='0';moonJournalButton.classList.add('hide');moonInteract.classList.add('hide');}menu21.result(level===6?'黎明照亮星庭':levelName[level]+' · 完成',`收集星屑 ${score} / ${total} · 斩碎弹幕 ${slashParries} · 用时 ${Math.floor(time)} 秒`,level===6?0:level+1,level===6?'重新开始冒险':'进入下一章');document.querySelector('#returnChapters').classList.add('hide');}}for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);for(const t of combatTexts){t.y-=20*dt;t.life-=dt}combatTexts=combatTexts.filter(t=>t.life>0);shake=Math.max(0,shake-dt*30);{
+if(level===1)forestTick(dt);const pickR21=srPickRadius21(level===1&&forestState.rootLantern454?145:level<2&&supplyState452(journey452())?.tiers>=1?65:35);for(const s of collect){if(!s.got&&Math.hypot(p.x+14-s.x,p.y+20-s.y)<pickR21){s.got=true;score++;rewardTick452();srLampPickup21(s);if(level===0)moonSaveExploration();if(level===1)forestWrite();if(level===3)windWrite23();burst(s.x,s.y,'#ffe9a4',14);stats.textContent=`✦ ${score} / ${total}　·　${levelName[level]}`;sfx('collect')}}if(level!==0&&level!==1&&level!==2&&level!==3&&p.x>WORLD*.51&&checkpoint===0){checkpoint=level>=4?Math.round(WORLD*.55):2620;status.textContent='✧ 已点亮星光检查点';burst(p.x+20,GROUND-65,'#9ceaff',20);sfx('lamp')}if(level!==1&&level!==2&&level!==3&&p.x>WORLD-(level>=4?165:level===3?140:level>=2?100:170)&&!won){if(boss&&boss.alive){status.textContent='击败章节守卫，才能开启终点！';p.x=Math.min(p.x,WORLD-(level>=4?178:level===3?180:level>=2?110:185));p.vx=0}else{won=true;playing=false;stopBgm();menu.classList.remove('hide');if(level===0){moonChapterTag.style.opacity='0';moonJournalButton.classList.add('hide');moonInteract.classList.add('hide');}menu21.result(level===6?'黎明照亮星庭':levelName[level]+' · 完成',`收集星屑 ${score} / ${total} · 斩碎弹幕 ${slashParries} · 用时 ${Math.floor(time)} 秒`,level===6?0:level+1,level===6?'重新开始冒险':'进入下一章');document.querySelector('#returnChapters').classList.add('hide');}}for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);for(const t of combatTexts){t.y-=20*dt;t.life-=dt}combatTexts=combatTexts.filter(t=>t.life>0);shake=Math.max(0,shake-dt*30);{
  if(level===0||level===3)stepShaftView(p,dt);
  else{
   const targetY=level===1?Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.48)):0;

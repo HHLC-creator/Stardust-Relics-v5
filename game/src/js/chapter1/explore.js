@@ -23,11 +23,11 @@ function moonRespawn(keepHp=false){const p=player,from=moonLastSafeX||65;if(boss
 }
 function moonLampActivate(lamp){const relit24=lamp.on;lamp.on=true;lamp.arm24=false;moonLastSafeX=lamp.spawn;checkpoint=lamp.spawn;
  player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();const persisted=moonWrite(lamp.spawn);
- burst(lamp.x,lamp.y-51,'#bdefff',30);moonSay(relit24?(persisted?'✧ 星灯 · 已在这里重新存档 · 恢复生命':'✧ 星灯 · 检查点已更新 · 恢复生命'):(persisted?'✧ 星灯点亮 · 进度已保存 · 恢复生命':'✧ 星灯点亮 · 检查点已激活 · 恢复生命'),3);tone(640,.32,'sine',.065);tone(840,.43,'triangle',.035)}
+ burst(lamp.x,lamp.y-51,'#bdefff',30);moonSay(relit24?(persisted?'✧ 星灯 · 已在这里重新存档 · 恢复生命':'✧ 星灯 · 检查点已更新 · 恢复生命'):(persisted?'✧ 星灯点亮 · 进度已保存 · 恢复生命':'✧ 星灯点亮 · 检查点已激活 · 恢复生命'),3);sfx('lamp')}
 function moonHealCheck(){for(const h of moonHeals){if(h.used)continue;
  if(Math.hypot(player.x+13-h.x,player.y+24-h.y)>=36)continue;
  if(!refillFlask452())continue;
- h.used=true;const key=h.saveKey459||h.x+':'+h.y;moonProgress.nectarPicked453=[...new Set([...(moonProgress.nectarPicked453||[]),key])];moonSaveExploration();burst(h.x,h.y,'#baffdf',20);tone(880,.25,'sine',.06)
+ h.used=true;const key=h.saveKey459||h.x+':'+h.y;moonProgress.nectarPicked453=[...new Set([...(moonProgress.nectarPicked453||[]),key])];moonSaveExploration();burst(h.x,h.y,'#baffdf',20);sfx('collect')
 }}
 function moonInitMap(){WORLD=6200;
  platforms=[{x:-750,y:GROUND,w:750,h:125,moonPrelude:true}];

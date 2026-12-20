@@ -10,7 +10,7 @@ function pogoBounce24(p,x,y){
  shake=Math.max(shake,3.5);if(typeof combatHitstop!=='undefined')combatHitstop=Math.max(combatHitstop,.06);
  POGO24.fx=.22;POGO24.fxX=x;POGO24.fxY=y;burst(x,y,'#e8fffb',14);
  if(typeof hitRings!=='undefined')hitRings.push({x,y,life:.24,max:.24,r:12,color:'#e8fffb'});
- if(typeof sfx==='function')sfx('impact');if(typeof tone==='function')tone(520,.08,'triangle',.05);
+ if(typeof sfx==='function')sfx('pogo');
 }
 function pogoStart24(p){
  if(p.on||Math.sin(p.attackAngle)<.6)return;
@@ -37,7 +37,7 @@ function pogoTick24(dt){
  if(typeof mobOrbs22!=='undefined')for(const o of mobOrbs22){if(o.ref||!inB(o.x,o.y,8))continue;const m=o.owner,a=Math.atan2(m.y-38-o.y,m.x-o.x);o.vx=Math.cos(a)*430;o.vy=Math.sin(a)*430;o.ref=true;o.life=3;pogoBounce24(p,o.x,o.y);return}
  // 普通敌人：后续帧进入判定区也算
  for(const e of enemies){if(!e.alive||POGO24.hit.has(e)||(level===2&&e.arrival12>0))continue;if(!inB(e.x,e.y+13,e.elite10?24:16))continue;
-  POGO24.hit.add(e);e.hp-=growthDeal30(e.x,e.y-6);e.flash=.23;burst(e.x,e.y,'#b9a6ff',18);if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b9a6ff',20)}
+  POGO24.hit.add(e);e.hp-=growthDeal30(e.x,e.y-6);e.flash=.23;burst(e.x,e.y,'#b9a6ff',18);if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b9a6ff',20);if(typeof sfx==='function')sfx('enemy_die')}
   pogoBounce24(p,e.x,e.y);return}
  // 敌方弹幕
  if(typeof enemyShots!=='undefined')for(const s of enemyShots){if(s.life>0&&inB(s.x,s.y,s.r||6)){s.life=0;pogoBounce24(p,s.x,s.y);return}}

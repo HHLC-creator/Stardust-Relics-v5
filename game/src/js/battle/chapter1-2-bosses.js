@@ -17,12 +17,12 @@ function forestBatUpdate448(e,p,dt){
 function forestBossDamage448(amount,kind){
  const b=boss;if(!b?.alive||!forestBattle)return false;
  if(b.state!=='recover'){
-  if(!(b.blockNotice>0)){b.blockNotice=1.8;combatTexts.push({x:b.x,y:b.y-25,life:.8,text:'根甲护体 · 等待核心',strong:false});tone(150,.06,'triangle',.015);}
+  if(!(b.blockNotice>0)){b.blockNotice=1.8;combatTexts.push({x:b.x,y:b.y-25,life:.8,text:'根甲护体 · 等待核心',strong:false});sfx('impact_armor');}
   return false;
  }
  if(b.damageCooldown>0)return false;
  if(kind==='melee')growthBossImpact41();
- b.damageCooldown=.23;combatHitstop=Math.max(combatHitstop,.045);sfx('impact');b.hp=Math.max(0,b.hp-amount);b.flash=.2;
+ b.damageCooldown=.23;combatHitstop=Math.max(combatHitstop,.045);sfx('impact_boss');b.hp=Math.max(0,b.hp-amount);b.flash=.2;
  burst(b.x,b.y+38,'#ffe2a1',14);hitRings.push({x:b.x,y:b.y+38,life:.22,max:.22,r:21,color:'#ffe2a1'});
  combatTexts.push({x:b.x,y:b.y-10,life:.5,text:'核心 −'+amount,strong:true});shake=Math.max(shake,3);tone(440,.09,'triangle',.025);
  if(b.hp<=0){b.alive=false;enemyShots=[];b.followupClock=0;burst(b.x,b.y+38,'#e4ffc4',65);forestToast('根甲散作林光 · 苔光巨灵安息了',5);}
@@ -51,7 +51,7 @@ function forestBossUpdate(dt){
    const moves=b.phase===1?['slam','sweep','spores']:['slam','spores','charge','sweep'];b.move=moves[b.patternIndex++%moves.length];
    b.state='tell';b.firstSlam19=b.phase===1&&b.patternIndex===1&&b.move==='slam';
    b.clock=b.firstSlam19?.96:b.move==='charge'?.75:b.phase===3?.48:.66;
-   if(b.firstSlam19)tone(155,.24,'triangle',.045);
+   if(b.firstSlam19)sfx('boss_roar');
    b.aimX=Math.max(L+80,Math.min(R-80,player.x+14));b.chargeStart=b.x;
    b.gapX=Math.max(L+180,Math.min(R-180,player.x+14));
    forestToast({slam:'重踏蓄力 · 离开红色落点',sweep:b.phase>1?'根潮蓄力 · 准备两次跳跃':'树根蓄力 · 跳过贴地根潮',spores:'孢光将落 · 进入标出的安全空隙',charge:'根臂收紧 · 避开冲锋路径，或冲刺穿过'}[b.move],2);
@@ -69,7 +69,7 @@ function forestBossUpdate(dt){
   }
   if(b.clock<=0)expose();
  }else if(b.state==='recover'&&b.clock<=0){
-  if(b.phase>b.announcedPhase){b.state='roar';b.clock=1.15;b.announcedPhase=b.phase;enemyShots=[];b.followupClock=0;forestToast('林光涌入根甲 · 第'+b.phase+'阶段，留意新的招式',2);tone(110,.32,'triangle',.05);shake=Math.max(shake,3);}
+  if(b.phase>b.announcedPhase){b.state='roar';b.clock=1.15;b.announcedPhase=b.phase;enemyShots=[];b.followupClock=0;forestToast('林光涌入根甲 · 第'+b.phase+'阶段，留意新的招式',2);sfx('boss_roar');shake=Math.max(shake,3);}
   else rest();
  }
 }
@@ -78,7 +78,7 @@ function moonBossDamage451(amount,kind){
  const b=boss;if(!b?.alive||!b.engaged451)return false;
  if(b.state451==='intro')return false;
  if(kind==='ranged')amount*=.6;if(b.state451==='recover'&&kind==='melee')amount*=1.5;
- if(b.damage451>0)return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
+ if(b.damage451>0)return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact_boss');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
  if(b.hp<=0){b.alive=false;enemyShots=[];platforms=platforms.filter(p=>!p.moonArena451);moonSay('月甲散去 · 接住落下的月轮星纹',5);b.engaged451=false}return true;
 }
 function moonBossUpdate451(dt){

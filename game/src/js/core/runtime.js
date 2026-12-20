@@ -88,7 +88,7 @@ for(const type of ['pointerdown','pointerup','keydown','touchstart','touchend','
  addEventListener(type,unlockTitleBgm43,{capture:true,passive:true,signal:titleAudioUnlock43.signal});
 }
 syncTitleBgm43();
-function initAudio(){if(music)return;music=new (window.AudioContext||window.webkitAudioContext)();const master=music.createGain();master.gain.value=.19;master.connect(music.destination);music.master=master;musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240)}function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.018);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
+function initAudio(){if(music)return;music=new (window.AudioContext||window.webkitAudioContext)();const comp=music.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=12;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.12;const master=music.createGain();master.gain.value=.28;master.connect(comp);comp.connect(music.destination);music.master=master;music.comp=comp;musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240)}function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
 // 毛毡般的起音、低音石钟共鸣。每个提示的所有声部都经过同一低通。
 const uiStone43={
  hover:{cutoff:1100,attack:.003,notes:[[246.94,0,.020,.022]]},
@@ -140,19 +140,161 @@ function playUiStone43(cue){
  if(music.state==='running')play();
  else uiAudioResume43?.then(play,()=>{});
 }
-// 独立音效：带噪声的剑刃、击中、冲刺与格挡
-function sfx(kind){if(!music||muted||music.state!=='running')return;
- const now=music.currentTime,ctx=music;let duration=kind==='slash'?.19:kind==='impact'?.15:kind==='dash'?.26:.18;
- let n=Math.floor(ctx.sampleRate*duration),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
- for(let i=0;i<n;i++){let t=i/n,noise=Math.random()*2-1;let envelope=Math.pow(1-t,kind==='slash'?1.8:3);data[i]=(noise*.68+Math.sin(i*(kind==='parry'?.16:.095)+t*24)*.32)*envelope;}
- const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;
- filter.type=kind==='impact'?'lowpass':'bandpass';filter.frequency.setValueAtTime(kind==='impact'?720:kind==='slash'?2600:1900,now);
- filter.Q.value=.75;gain.gain.value=kind==='slash'?.29:kind==='impact'?.32:.22;
- src.connect(filter);filter.connect(gain);gain.connect(ctx.master);src.start(now);
- if(kind==='slash'){tone(720,.075,'triangle',.12);tone(260,.15,'sawtooth',.055)}
- if(kind==='impact'){tone(125,.14,'triangle',.17)}
- if(kind==='parry'){tone(1050,.18,'sine',.16)}
- if(kind==='dash'){tone(300,.21,'triangle',.11)}
+// 分层星屑音效引擎（预览48 首席声音设计重构：防炸麦压限、微随机防疲劳、瞬态分层与受击闪避）
+const sfxState48={white:null,pink:null,last:Object.create(null),collectCombo:0,collectAt:0,duckTimer:0,duckBase:null};
+const sfxCool48={slash:45,impact:40,impact_armor:45,impact_boss:45,pogo:45,parry:45,hurt:140,land:65,jump:55,double_jump:55,collect:38,enemy_die:45,ranged:60};
+const sfxPent48=[0,2,4,7,9,12,14,16];
+function sfxEnsureNoise48(ctx){
+ if(sfxState48.white&&sfxState48.white.sampleRate===ctx.sampleRate)return;
+ const len=Math.floor(ctx.sampleRate*.5);
+ const wb=ctx.createBuffer(1,len,ctx.sampleRate),wd=wb.getChannelData(0);
+ const pb=ctx.createBuffer(1,len,ctx.sampleRate),pd=pb.getChannelData(0);
+ let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+ for(let i=0;i<len;i++){
+  const w=Math.random()*2-1;wd[i]=w;
+  b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.96900*b2+w*.1538520;
+  b3=.86650*b3+w*.3104856;b4=.55000*b4+w*.5329522;b5=-.7616*b5-w*.0168980;
+  pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.14;b6=w*.115926;
+ }
+ sfxState48.white=wb;sfxState48.pink=pb;
+}
+function duckBgm48(factor,ms){
+ const a=typeof musicCurrent451!=='undefined'?musicCurrent451:null;
+ if(!a||a.paused||muted)return;
+ if(sfxState48.duckTimer)clearTimeout(sfxState48.duckTimer);
+ if(sfxState48.duckBase===null)sfxState48.duckBase=a.volume;
+ const base=sfxState48.duckBase;
+ a.volume=Math.max(0,Math.min(1,base*factor));
+ sfxState48.duckTimer=setTimeout(()=>{
+  sfxState48.duckTimer=0;
+  const cur=typeof musicCurrent451!=='undefined'?musicCurrent451:null;
+  if(cur===a&&!muted)a.volume=base;
+  sfxState48.duckBase=null;
+ },ms);
+}
+function sfxNoise48(ctx,now,buf,dur,ftype,f0,f1,q,vol,att=.002,delay=0){
+ const at=now+delay,src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+ src.buffer=buf;flt.type=ftype;flt.Q.value=q;
+ flt.frequency.setValueAtTime(Math.max(40,f0),at);
+ if(f1&&f1!==f0)flt.frequency.exponentialRampToValueAtTime(Math.max(40,f1),at+dur);
+ g.gain.setValueAtTime(.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),at+Math.min(att,dur*.4));
+ g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ src.connect(flt);flt.connect(g);g.connect(ctx.master);
+ src.start(at);src.stop(at+dur+.015);
+}
+function sfxOsc48(ctx,now,type,f0,f1,dur,vol,att=.003,delay=0,lpf=0){
+ const at=now+delay,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type;o.frequency.setValueAtTime(Math.max(25,f0),at);
+ if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(25,f1),at+dur);
+ g.gain.setValueAtTime(.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),at+Math.min(att,dur*.45));
+ g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ o.connect(g);
+ if(lpf>0){
+  const flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=lpf;flt.Q.value=.5;
+  g.connect(flt);flt.connect(ctx.master);
+ }else g.connect(ctx.master);
+ o.start(at);o.stop(at+dur+.015);
+}
+function sfx(kind,opts){
+ if(!music||muted||music.state!=='running')return;
+ const tMs=performance.now(),cool=sfxCool48[kind]||0;
+ if(cool&&(tMs-(sfxState48.last[kind]||-9999))<cool)return;
+ sfxState48.last[kind]=tMs;
+ const ctx=music,now=ctx.currentTime;sfxEnsureNoise48(ctx);
+ const jit=1+(Math.random()*2-1)*(kind==='collect'?.015:.055);
+ const gJit=1+(Math.random()*2-1)*.08;
+ const W=sfxState48.white,P=sfxState48.pink;
+ if(kind==='slash'){
+  const comboBoost=opts?.combo?1.08:1;
+  sfxNoise48(ctx,now,W,.022,'highpass',2600*jit,1800*jit,.6,.22*gJit,.002);
+  sfxNoise48(ctx,now,P,.135,'bandpass',2900*jit*comboBoost,900*jit,1.05,.38*gJit,.003);
+  sfxOsc48(ctx,now,'triangle',620*jit*comboBoost,260*jit,.11,.13*gJit,.003,0,2200);
+  sfxOsc48(ctx,now,'sine',1280*jit*comboBoost,920*jit,.075,.045*gJit,.004,.012,2800);
+ }else if(kind==='impact'||kind==='impact_boss'||kind==='pogo'){
+  const bossHit=kind==='impact_boss';
+  // Layer A: 2ms 尖锐晶体冷钢瞬态（穿透音乐，锁住命中停顿首帧）
+  sfxNoise48(ctx,now,W,.036,'bandpass',3100*jit,1450*jit,1.1,.46*gJit,.0015);
+  sfxOsc48(ctx,now,'triangle',1420*jit,460*jit,.042,.22*gJit,.0015,0,3600);
+  // Layer B: 胸腔实心低频微震
+  sfxOsc48(ctx,now,'sine',(bossHit?96:132)*jit,(bossHit?44:56)*jit,bossHit?.18:.135,(bossHit?.52:.40)*gJit,.002,0,420);
+  sfxOsc48(ctx,now,'triangle',(bossHit?195:245)*jit,(bossHit?90:110)*jit,.09,.15*gJit,.002,0,900);
+  // Layer C: 28ms 轻延迟星屑余韵，在 Hitstop 解冻瞬间荡开
+  sfxOsc48(ctx,now,'sine',(bossHit?440:587.33)*jit,(bossHit?392:523.25)*jit,bossHit?.17:.125,.085*gJit,.006,.026,2200);
+  if(kind==='pogo'){
+   sfxOsc48(ctx,now,'triangle',520*jit,820*jit,.115,.15*gJit,.003,.008,2400);
+   sfxOsc48(ctx,now,'sine',1040*jit,1280*jit,.095,.07*gJit,.005,.02,2800);
+  }
+ }else if(kind==='impact_armor'){
+  sfxNoise48(ctx,now,W,.028,'bandpass',3600*jit,2100*jit,1.5,.36*gJit,.0015);
+  for(const [r,v,d] of [[1,.22,.16],[2.38,.12,.11],[3.7,.06,.075]])sfxOsc48(ctx,now,'sine',590*r*jit,560*r*jit,d,v*gJit,.002,0,3400);
+  sfxOsc48(ctx,now,'triangle',165*jit,115*jit,.065,.12*gJit,.002,0,600);
+ }else if(kind==='parry'){
+  sfxNoise48(ctx,now,W,.026,'highpass',2800*jit,2200*jit,.8,.34*gJit,.001);
+  for(const [r,v,d] of [[1,.24,.26],[2.38,.14,.19],[3.62,.075,.12]])sfxOsc48(ctx,now,'sine',740*r*jit,740*r*jit,d,v*gJit,.0015,0,3800);
+  sfxOsc48(ctx,now,'sine',1480*jit,1480*jit,.22,.07*gJit,.004,.018,3200);
+ }else if(kind==='hurt'){
+  duckBgm48(.42,260);
+  sfxOsc48(ctx,now,'sine',148*jit,48*jit,.21,.50*gJit,.002,0,380);
+  sfxNoise48(ctx,now,P,.14,'bandpass',1350*jit,420*jit,.9,.34*gJit,.002);
+  sfxOsc48(ctx,now,'sawtooth',296*jit,215*jit,.19,.15*gJit,.004,0,1050);
+  sfxOsc48(ctx,now,'triangle',278*jit,196*jit,.21,.14*gJit,.004,.01,1050);
+ }else if(kind==='death'){
+  duckBgm48(.22,820);
+  sfxOsc48(ctx,now,'sine',196,82,.85,.44,.008,0,620);
+  sfxOsc48(ctx,now,'triangle',293.66,146.83,.72,.18,.012,.04,1100);
+  for(const [i,f] of [[0,587.33],[1,440],[2,329.63],[3,220]])sfxOsc48(ctx,now,'sine',f,f*.96,.38,.09,.008,.08+i*.085,1800);
+  sfxNoise48(ctx,now,P,.45,'lowpass',950,240,.6,.18,.015,.03);
+ }else if(kind==='enemy_die'){
+  sfxNoise48(ctx,now,W,.055,'bandpass',2200*jit,900*jit,.9,.24*gJit,.002);
+  sfxOsc48(ctx,now,'sine',180*jit,95*jit,.10,.22*gJit,.002,0,500);
+  for(const [i,f] of [[0,659.25],[1,880],[2,1318.5]])sfxOsc48(ctx,now,'sine',f*jit,f*1.02*jit,.16,.075*gJit,.004,.018+i*.038,2600);
+ }else if(kind==='jump'||kind==='double_jump'){
+  const dbl=kind==='double_jump';
+  sfxOsc48(ctx,now,'sine',(dbl?320:205)*jit,(dbl?680:450)*jit,dbl?.115:.085,(dbl?.17:.15)*gJit,.004,0,1600);
+  sfxNoise48(ctx,now,P,dbl?.085:.06,'bandpass',(dbl?1650:1050)*jit,(dbl?2300:1450)*jit,1.1,(dbl?.14:.11)*gJit,.004);
+  if(dbl)sfxOsc48(ctx,now,'sine',880*jit,1174*jit,.11,.065*gJit,.006,.016,2400);
+ }else if(kind==='land'){
+  const lv=typeof level==='number'?level:0;
+  const f0=lv===1?115:lv===2?195:lv===3?145:160;
+  const nf=lv===1?580:lv===2?1450:lv===3?760:940;
+  sfxOsc48(ctx,now,'sine',f0*jit,52*jit,.065,.20*gJit,.002,0,460);
+  sfxNoise48(ctx,now,P,.055,'bandpass',nf*jit,nf*.55*jit,1.0,.14*gJit,.002);
+  if(lv===2)sfxOsc48(ctx,now,'triangle',740*jit,690*jit,.06,.045*gJit,.002,0,2200);
+ }else if(kind==='dash'){
+  sfxNoise48(ctx,now,W,.025,'highpass',2200*jit,1400*jit,.7,.18*gJit,.002);
+  sfxNoise48(ctx,now,P,.21,'bandpass',2050*jit,460*jit,1.15,.32*gJit,.004);
+  sfxOsc48(ctx,now,'triangle',265*jit,130*jit,.17,.16*gJit,.004,0,1200);
+  sfxOsc48(ctx,now,'sine',784*jit,1046*jit,.12,.045*gJit,.008,.025,2200);
+ }else if(kind==='ranged'){
+  sfxNoise48(ctx,now,W,.035,'bandpass',2400*jit,1200*jit,1.2,.14*gJit,.002);
+  sfxOsc48(ctx,now,'triangle',540*jit,860*jit,.11,.14*gJit,.003,0,2200);
+  sfxOsc48(ctx,now,'sine',1080*jit,1320*jit,.10,.06*gJit,.004,.012,2600);
+ }else if(kind==='bounce'){
+  sfxOsc48(ctx,now,'sine',255*jit,640*jit,.16,.20*gJit,.003,0,1900);
+  sfxOsc48(ctx,now,'triangle',510*jit,960*jit,.13,.09*gJit,.005,.018,2400);
+ }else if(kind==='collect'){
+  if(tMs-sfxState48.collectAt<1250)sfxState48.collectCombo=Math.min(sfxPent48.length-1,sfxState48.collectCombo+1);
+  else sfxState48.collectCombo=0;
+  sfxState48.collectAt=tMs;
+  const base=587.33*Math.pow(2,sfxPent48[sfxState48.collectCombo]/12)*jit;
+  sfxOsc48(ctx,now,'sine',base,base,.18,.15*gJit,.003,0,2800);
+  sfxOsc48(ctx,now,'sine',base*2,base*2,.12,.055*gJit,.003,0,3400);
+  sfxOsc48(ctx,now,'triangle',base*3.01,base*3.01,.065,.022*gJit,.002,0,3800);
+ }else if(kind==='heal'){
+  sfxOsc48(ctx,now,'sine',220,330,.12,.14,.018,0,1100);
+  for(const [i,f] of [[0,440],[1,659.25],[2,880]])sfxOsc48(ctx,now,'sine',f,f,.36,.10,.01,.095+i*.035,2200);
+  sfxNoise48(ctx,now,P,.16,'bandpass',1400,2200,1.2,.08,.02,.08);
+ }else if(kind==='lamp'){
+  sfxOsc48(ctx,now,'sine',130,86,.14,.24,.004,0,500);
+  for(const [i,f] of [[0,293.66],[1,440],[2,587.33],[3,880]])sfxOsc48(ctx,now,'sine',f,f,.48,.11,.01,.035+i*.065,2000);
+ }else if(kind==='boss_roar'){
+  duckBgm48(.55,480);
+  sfxOsc48(ctx,now,'sawtooth',76,58,.52,.22,.03,0,420);
+  sfxOsc48(ctx,now,'triangle',114,96,.48,.18,.035,.02,680);
+  sfxNoise48(ctx,now,P,.46,'lowpass',460,180,.8,.22,.04,0);
+ }
 }
 // 四套原创程序合成背景曲：各章不同调性、旋律、节奏与配器
 const scores=[

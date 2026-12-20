@@ -18,7 +18,7 @@ function useFlask452(){
  const before=g30En;
  s.bottles--;g30EnGain(4);journeySave452();
  if(level===2&&forge460.relics.includes(28))player.inv=Math.max(player.inv,.6);
- burst(player.x+14,player.y+20,'#b2f4fb',20);tone(660,.16,'sine',.025);
+ burst(player.x+14,player.y+20,'#b2f4fb',20);sfx('heal');
  journeyNotice452('✦ 星露瓶 · 星能 +'+(g30En-before));return true;
 }
 function rewardTick452(){
