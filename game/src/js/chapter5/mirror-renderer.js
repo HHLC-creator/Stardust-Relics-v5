@@ -55,7 +55,8 @@ function mirrorWaterY55(){
 function mirrorRegionWeights55(){
  const px=player?player.x+player.w/2:0;
  const py=player?player.y+player.h:420;
- const under=Math.max(0,Math.min(1,(py-520)/180));
+ // 表海与海底按所属海域区分，不再在表海失足坠落时生硬闪现海底画！
+ const under=(M55&&M55.realm==='under')?1:Math.max(0,Math.min(1,(py-620)/240));
  const dome=Math.max(0,Math.min(1,(-120-py)/240));
  const black=Math.max(0,Math.min(1,(px-11350)/900))*(1-under)*(1-dome);
  const dawn=M55?M55.dawnBlend:0;
@@ -654,12 +655,56 @@ function mirrorFront55(view,h){
   g.restore();
  }
 
+ // 诗意潜入/浮出镜海缓冲过场（1.35s 湛蓝水光幕帘 + 纵深上升/下沉流光气泡 + 银镜同心波纹，告别生硬切图！）
  if(M55.diveAnim>0){
-  const k=1-M55.diveAnim,flash=Math.sin(k*Math.PI);
+  const k=1-M55.diveAnim; // 0 -> 1
+  const down=M55.diveDir!=='up';
+  // 钟形平滑包络（前 38% 潜入增浓，中段 38%..62% 温柔水幕遮换，后 38% 逐波散开显露新海域）
+  const curtain=k<.38?(k/.38)**1.2:k>.62?((1-k)/.38)**1.2:1;
   g.save();
-  g.fillStyle=`rgba(195,244,255,${(flash*.72).toFixed(3)})`;g.fillRect(0,0,view,h);
-  g.strokeStyle=`rgba(255,255,255,${(flash*.92).toFixed(3)})`;g.lineWidth=3;
-  for(let r=0;r<3;r++){g.beginPath();g.arc(view/2,h/2,30+(k*view*.85)+r*44,0,Math.PI*2);g.stroke()}
+  // 深海渐变水幕（顶部水光碧青 -> 中段澄蓝 -> 底部深靛）
+  const wg=g.createLinearGradient(0,0,0,h);
+  wg.addColorStop(0,`rgba(128,236,248,${(curtain*.88).toFixed(3)})`);
+  wg.addColorStop(.38,`rgba(30,98,148,${(curtain*.94).toFixed(3)})`);
+  wg.addColorStop(1,`rgba(8,24,56,${(curtain*.96).toFixed(3)})`);
+  g.fillStyle=wg;g.fillRect(0,0,view,h);
+
+  // 竖向穿透水幕的丁达尔水光束
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=curtain*.42;
+  for(let b=0;b<5;b++){
+   const bx=view*(.14+b*.18)+Math.sin(k*5+b)*26;
+   g.drawImage(MC55.godRay,bx-120,-30,240,h+60);
+  }
+  // 纵深流速气泡流（下潜时气泡高速上冲，浮出时气泡轻轻下坠，营造真实垂直穿水体感！）
+  const dirSign=down?-1:1;
+  for(let i=0;i<36;i++){
+   const bx=((i*173.7)%view)+Math.sin(k*9+i)*18;
+   const rawY=(i*61.3+k*h*1.9*dirSign)%h;
+   const by=(rawY+h)%h;
+   const r=2.5+(i%6)*1.8;
+   g.globalAlpha=curtain*(.32+.35*(i%3)/2);
+   g.strokeStyle='rgba(220,252,255,.9)';g.lineWidth=1.4;
+   g.beginPath();g.arc(bx,by,r,0,Math.PI*2);g.stroke();
+   g.fillStyle='rgba(255,255,255,.85)';
+   g.beginPath();g.arc(bx-r*.32,by-r*.32,Math.max(.9,r*.24),0,Math.PI*2);g.fill();
+  }
+  // 破镜银环波纹
+  g.globalAlpha=Math.sin(k*Math.PI)*.78;
+  g.strokeStyle='rgba(235,254,255,.92)';g.lineWidth=2.6;
+  for(let r=0;r<3;r++){
+   const rad=Math.max(6,36+(k*view*.72)+r*52);
+   g.beginPath();g.ellipse(view/2,h*.52,rad,rad*.28,0,0,Math.PI*2);g.stroke();
+  }
+  g.restore();
+
+  // 中段水幕中央轻柔浮现诗意潜镜微标
+  const labelA=Math.max(0,Math.sin(Math.max(0,Math.min(1,(k-.18)/.64))*Math.PI));
+  if(labelA>.02){
+   g.globalAlpha=labelA*.95;g.textAlign='center';
+   g.fillStyle='#eefcff';
+   g.font='500 22px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif';
+   g.fillText(down?'穿 破 镜 面 · 潜 入 银 渊':'乘 潮 上 浮 · 归 回 镜 海',view/2,h*.50);
+  }
   g.restore();
  }
 
@@ -681,11 +726,11 @@ function mirrorFront55(view,h){
   g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.textAlign='center';
   g.fillStyle='#f4fdff';
   g.font='500 26px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif';
-  g.fillText(M55.zoneBanner.name,view/2,126);
+  g.fillText(M55.zoneBanner.name,view/2,158);
   g.fillStyle='#bfe8ff';g.font='12px system-ui';
-  g.fillText(M55.zoneBanner.sub,view/2,148);
+  g.fillText(M55.zoneBanner.sub,view/2,180);
   g.strokeStyle='rgba(210,248,255,.55)';g.lineWidth=1;
-  g.beginPath();g.moveTo(view/2-110,134);g.lineTo(view/2+110,134);g.stroke();
+  g.beginPath();g.moveTo(view/2-110,166);g.lineTo(view/2+110,166);g.stroke();
   g.restore();
  }
 }

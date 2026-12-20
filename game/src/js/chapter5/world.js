@@ -94,7 +94,7 @@ function mirrorZoneAt55(x,y){
 // 唯美底部提示与互动条（复用地平线风格独立轻量元素）
 const mirrorNoticeEl55=(()=>{
  const d=document.createElement('div');d.id='mirrorNotice55';
- d.style.cssText='position:fixed;left:50%;top:88px;transform:translateX(-50%);z-index:26;max-width:min(620px,82vw);padding:9px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(12,24,48,.88),rgba(22,42,68,.84));border:1px solid rgba(196,242,255,.45);box-shadow:0 8px 28px rgba(4,12,28,.45);color:#eefaff;font:500 13px/1.6 system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .28s ease';
+ d.style.cssText='position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:26;max-width:min(620px,82vw);padding:8px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(12,24,48,.88),rgba(22,42,68,.84));border:1px solid rgba(196,242,255,.45);box-shadow:0 8px 28px rgba(4,12,28,.45);color:#eefaff;font:500 13px/1.6 system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .28s ease';
  document.body.appendChild(d);return d;
 })();
 
@@ -205,14 +205,14 @@ function mirrorBuildLayout55(){
  add(4100,-560,340,22,'glass',{specialShortcut08:true});
  // 中央玫瑰圣穹台（星灯 4680 + 中央合束玫瑰水晶 4680,-820 + 心之碎片 m5_2！）
  add(4440,-680,520,30,'glass');
- // 西侧霞金光束平台（含棱镜 1 & 2）
+ // 西侧霞金光束平台（含棱镜 1 & 2，加宽左右安全踏足余量 >= 100px）
  add(2980,-620,340,22,'glass',{specialShortcut08:true});
- add(3440,-760,340,22,'glass',{specialShortcut08:true});
- add(3920,-860,320,22,'glass',{specialShortcut08:true});
- // 东侧月银光束平台（含棱镜 3 & 4 & 5）
+ add(3440,-760,460,22,'glass',{specialShortcut08:true});
+ add(3810,-860,430,22,'glass',{specialShortcut08:true});
+ // 东侧月银光束平台（含棱镜 3 & 4 & 5，加宽左右安全踏足余量 >= 100px）
  add(5100,-560,340,22,'glass',{specialShortcut08:true});
- add(5560,-700,360,22,'glass',{specialShortcut08:true});
- add(6040,-840,380,22,'glass',{specialShortcut08:true});
+ add(5550,-700,480,22,'glass',{specialShortcut08:true});
+ add(5950,-840,470,22,'glass',{specialShortcut08:true});
  // 被光束照亮后绽放的「暗晶花蕾踏板」（高空捷径与宝箱台）
  add(4520,-940,320,18,'glass',{prismBloom55:'rainbow',gone:true,specialShortcut08:true}); // 虹光合束后绽放的穹顶宝台！
  add(6480,-740,340,24,'glass',{specialShortcut08:true});
@@ -293,16 +293,27 @@ const M55_STARS=[
  [12570,220],[13130,170]
 ];
 
+function mirrorCamTargetY55(groundY,h){
+ const shoreTy=MIRROR_Y55-h*.565;
+ const freeTy=groundY-h*.58;
+ const sm=v=>{const c=Math.max(0,Math.min(1,v));return c*c*(3-2*c)};
+ const freeW=Math.max(sm((220-groundY)/260),sm((groundY-470)/160));
+ return Math.max(-1380,Math.min(1040,shoreTy*(1-freeW)+freeTy*freeW));
+}
+
 function mirrorPlace55(x,y){
  if(!player)return;
  player.x=x-player.w/2;
  player.y=y-player.h;
  player.vx=0;player.vy=0;player.on=true;player.jumps=0;player.dashReady=true;player.dash=0;
- if(M55)M55.groundY=y;
+ if(M55){
+  M55.groundY=y;
+  M55.realm=y>550?'under':'surface';
+  M55.safeX=x;M55.safeY=y;
+ }
  const view=W/scale,h=H/scale;
  cam=Math.max(0,Math.min(Math.max(0,WORLD-view),x-view*.46));
- const targetY=(y>=220&&y<=470)?(MIRROR_Y55-h*.565):(y-h*.58);
- camY=Math.max(-1380,Math.min(1060,targetY));
+ camY=mirrorCamTargetY55(y,h);
  camVelocity=0;
 }
 
@@ -364,7 +375,11 @@ function mirrorInit55(){
   dawnBlend:s.cleared?1:0,
   footRippleT:0,
   wasOn:true,
-  groundY:420
+  groundY:420,
+  realm:'surface',
+  safeX:420,
+  safeY:420,
+  diveDir:'down'
  };
 
  platforms=mirrorBuildLayout55();

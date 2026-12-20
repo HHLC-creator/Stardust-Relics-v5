@@ -198,7 +198,10 @@ function mirrorDrawBossBody55(b,isReflection){
  g.save();g.translate(b.x,b.y);
  if(isReflection){g.globalAlpha*=.66;g.globalCompositeOperation='lighter'}
  if(b===M55.boss.clone)g.scale(1,-1);
- if(b.flash>0)g.filter='brightness(1.8)';
+ if(b.flash>0){
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(.75,b.flash*4);
+  g.drawImage(MC55.gold,-72,-72,144,144);g.restore();
+ }
  // 星仪的刻度沿椭圆参数旋转，避免整体随长轴一起平移。
  for(let k=0;k<3;k++){
   g.save();g.rotate(k*Math.PI/3+t*(k===1?-.21:.16));

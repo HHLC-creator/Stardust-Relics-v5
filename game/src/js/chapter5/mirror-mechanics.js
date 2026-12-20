@@ -202,8 +202,8 @@ function mirrorInteract55(){
    mirrorPanel55('mirrorWarp55','✦ '+a.name+' · 星灯传送',[...options,['在此休息',()=>mirrorRest55(a,false)]]);
   }else mirrorRest55(a,false);
  }else if(a.kind==='well'){
-  m.diveAnim=1;m.diveTarget=a;m.diveMidDone=false;m.echo=null;player.inv=Math.max(player.inv,.85);
-  mirrorSpawnRipple55(a.x,a.y,2);sfx('mirror_dive');
+  m.diveAnim=1;m.diveTarget=a;m.diveMidDone=false;m.diveDir=a.dir||'down';m.echo=null;player.inv=Math.max(player.inv,1.4);
+  mirrorSpawnRipple55(a.x,a.y,2.2);sfx('mirror_dive');
  }else{
   if(a.kind==='shard1'){
    g30Gain('m5_1');mirrorSay55('逆流银瀑 · 获得心之碎片');
@@ -240,16 +240,38 @@ function mirrorTick55(dt){
  for(const a of m.bouncePrisms){a.cool=Math.max(0,a.cool-dt);a.glow=Math.max(0,a.glow-dt*2)}
  mirrorParticles55(dt);
  if(m.diveAnim>0){
-  m.diveAnim=Math.max(0,m.diveAnim-dt/.7);
+  // 1.35 秒诗意入水/浮水缓冲过渡：先渐入水幕与上升气泡流，中段在柔和湛蓝水幕后平滑切换海域，再徐徐揭开海底圣殿！
+  m.diveAnim=Math.max(0,m.diveAnim-dt/1.35);
+  p.vx=0;p.vy=0;
   if(!m.diveMidDone&&m.diveAnim<=.500001){
    const a=m.diveTarget;
-   m.diveMidDone=true;mirrorPlace55(a.toX,a.toY);mirrorSpawnRipple55(a.toX,a.toY,2);
+   m.diveMidDone=true;mirrorPlace55(a.toX,a.toY);mirrorSpawnRipple55(a.toX,a.toY,2.2);
   }
   if(!m.diveAnim)m.diveTarget=null;
  }
  const x=p.x+p.w/2,y=p.y+p.h;
- if(p.hp<=0||(!m.boss.engaged&&(p.y>1520||p.y>570&&(p.x<1950||p.x>10300)))){
+ // 自动记录最近安全落脚点（排除金缮易碎台与隐形未显台），失足落水时就近返岸而非打回千里之外！
+ if(p.on&&!m.diveAnim){
+  const safePlat=platforms.find(b=>!b.gone&&!b.kintsugi55&&!b.bossShard55&&x>=b.x+16&&x<=b.x+b.w-16&&Math.abs(y-b.y)<6);
+  if(safePlat){m.safeX=Math.max(safePlat.x+24,Math.min(safePlat.x+safePlat.w-24,x));m.safeY=safePlat.y}
+ }
+ // 表海与海底严格分界：在表海失足落水于 y>545 即刻激起水花并就近返岸（绝不再一头穿模掉进海底背景画里！）
+ const fellSurface=!m.boss.engaged&&m.realm!=='under'&&p.y>545;
+ const fellUnder=!m.boss.engaged&&m.realm==='under'&&p.y>1440;
+ if(p.hp<=0){
   mirrorRespawn55();mirrorTarget55();return;
+ }
+ if(fellSurface||fellUnder){
+  mirrorSpawnRipple55(x,fellSurface?MIRROR_Y55:1380,1.8);sfx('mirror_dive');
+  if(!devTools?.invincible&&p.inv<=0){
+   p.hp--;hpEl.textContent=growthHpText30();sfx('hurt');
+  }
+  if(p.hp<=0){mirrorRespawn55();mirrorTarget55();return}
+  const rx=typeof m.safeX==='number'?m.safeX:(M55_LAMPS.find(l=>l.id===m.s.lamp)||M55_LAMPS[0]).x;
+  const ry=typeof m.safeY==='number'?m.safeY:(M55_LAMPS.find(l=>l.id===m.s.lamp)||M55_LAMPS[0]).y;
+  mirrorPlace55(rx,ry);p.inv=Math.max(p.inv,1.25);mirrorSpawnRipple55(rx,ry,1.3);
+  mirrorSay55('✦ 镜波轻托，回到最近的安全踏石',2.0);
+  mirrorTarget55();return;
  }
  if(!p.on&&p.vy>110&&input('jump')&&p.dash<=0){
   p.vy+=(155-p.vy)*Math.min(1,dt*11);
@@ -277,15 +299,7 @@ function mirrorTick55(dt){
   if(feetY<m.groundY-185)m.groundY=feetY+185;
   else if(feetY>m.groundY+135)m.groundY=feetY-135;
  }
- const shoreTy=MIRROR_Y55-h*.565;
- const freeTy=m.groundY-h*.58;
- // 主海面区域 (220..470) 与高穹/潜镜之间用 smoothstep 连续过渡，数学上 0 阶/1 阶全连续，绝不瞬移！
- const sm=v=>{const c=Math.max(0,Math.min(1,v));return c*c*(3-2*c)};
- const upBlend=sm((220-m.groundY)/260);
- const dnBlend=sm((m.groundY-470)/160);
- const freeW=Math.max(upBlend,dnBlend);
- const rawTy=shoreTy*(1-freeW)+freeTy*freeW;
- const ty=Math.max(-1380,Math.min(1040,rawTy));
+ const ty=mirrorCamTargetY55(m.groundY,h);
  cam+=(Math.max(0,Math.min(Math.max(0,WORLD-view),tx))-cam)*(1-Math.exp(-8*dt));
  const nextCamY=camY+(ty-camY)*(1-Math.exp(-5.2*dt));
  const maxStep=520*dt;
@@ -378,10 +392,14 @@ function mirrorDrawMechanics55(view,h){
    mirrorGem55(bx,160,8,'#fff0b5');
   }
   if(t.active){
+   // 双面镜厅星光倒影分身（无 g.filter，靠极光光环 + 晶蓝叠光呈现清晰唯美的星影质感）
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.52+.18*Math.sin(m.t*4);
+   g.drawImage(MC55.aurora,t.tx-48,t.ty-28,96,96);g.restore();
    g.save();g.translate(20200,0);g.scale(-1,1);
-   g.globalAlpha=.72;g.globalCompositeOperation='lighter';
+   g.globalAlpha=.76;g.globalCompositeOperation='lighter';
    hero28Draw(player);hero28Slash(player);g.restore();
-   g.drawImage(MC55.pearl,t.tx-40,t.ty-18,80,80);
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.45;
+   mirrorOval55(t.tx,t.ty+18,22,30,'#9cf6ff',1.8);g.restore();
   }
  }
  if(m.echo){
