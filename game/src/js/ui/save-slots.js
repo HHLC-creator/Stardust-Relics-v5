@@ -1,6 +1,6 @@
 // Existing chapter code uses the live keys. Only this module moves them between slots.
 const srSaveSlots = (() => {
- const MAX_SLOTS = 4, META = 'sr_slots_meta_v1', INTENT = 'sr_slots_intent_v1';
+ const MAX_SLOTS = 4, META = 'sr_slots_meta_v1', INTENT = document.getElementById('frontEnd').dataset.slotIntent;
  const slotKey = slot => 'sr_slot_data_' + slot + '_v1';
  const progressKeys = new Set([
   'stardust_moon_journey_v43', 'stardust_moon_checkpoint_v42', 'stardust_moon22hint',
@@ -185,6 +185,7 @@ const srSaveSlots = (() => {
   const target = slot === activeSlot ? null : readSnapshot(slot);
   if (!practice && playing && level === 2 && !forgeSave460()) throw Error('第三章存档写入失败，未切换存档位。');
   const current = syncActive();
+  if (slot === activeSlot && intent === undefined) return;
   replaceActive(slot, target || current, {intent});
  }
  function clearSlot(slot, {intent} = {}) {

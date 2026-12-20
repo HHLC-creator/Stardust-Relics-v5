@@ -286,7 +286,8 @@ var devTools=(()=>{
   if(level===0){moonRow22=feet<200?'up':feet>800?'low':'mid';moonOnSlab22=null}
   const center=p.y+p.h/2-H/scale*.5;
   if(level===2)forgeCamera460=free?center:feet-H/scale*.70;
-  camY=free?center:level===0?moonCamTarget22(p):level===1?clamp(center,-3450,rootCameraLimit454()):level===3?windCamTarget23(p):0;
+  if(level===0||level===3)resetShaftView(p,free?center:undefined);
+  else camY=free?center:level===1?clamp(center,-3450,rootCameraLimit454()):0;
  }
  function teleport(target){
   let to=typeof target==='string'?targets().find(p=>p.id===target):target;

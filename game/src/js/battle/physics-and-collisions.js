@@ -218,8 +218,11 @@ for(const mark of bossMarks){
 }
 bossMarks=bossMarks.filter(m=>m.life>0);
 if(level===1)forestTick(dt);const pickR21=srPickRadius21(level===1&&forestState.rootLantern454?145:level<2&&supplyState452(journey452())?.tiers>=1?65:35);for(const s of collect){if(!s.got&&Math.hypot(p.x+14-s.x,p.y+20-s.y)<pickR21){s.got=true;score++;rewardTick452();srLampPickup21(s);if(level===0)moonSaveExploration();if(level===1)forestWrite();if(level===3)windWrite23();burst(s.x,s.y,'#ffe9a4',14);stats.textContent=`✦ ${score} / ${total}　·　${levelName[level]}`;tone(740,.24,'sine',.035)}}if(level!==0&&level!==1&&level!==2&&level!==3&&p.x>WORLD*.51&&checkpoint===0){checkpoint=level>=4?Math.round(WORLD*.55):2620;status.textContent='✧ 已点亮星光检查点';burst(p.x+20,GROUND-65,'#9ceaff',20)}if(level!==1&&level!==2&&level!==3&&p.x>WORLD-(level>=4?165:level===3?140:level>=2?100:170)&&!won){if(boss&&boss.alive){status.textContent='击败章节守卫，才能开启终点！';p.x=Math.min(p.x,WORLD-(level>=4?178:level===3?180:level>=2?110:185));p.vx=0}else{won=true;playing=false;stopBgm();menu.classList.remove('hide');if(level===0){moonChapterTag.style.opacity='0';moonJournalButton.classList.add('hide');moonInteract.classList.add('hide');}menu21.result(level===6?'黎明照亮星庭':levelName[level]+' · 完成',`收集星屑 ${score} / ${total} · 斩碎弹幕 ${slashParries} · 用时 ${Math.floor(time)} 秒`,level===6?0:level+1,level===6?'重新开始冒险':'进入下一章');document.querySelector('#returnChapters').classList.add('hide');}}for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);for(const t of combatTexts){t.y-=20*dt;t.life-=dt}combatTexts=combatTexts.filter(t=>t.life>0);shake=Math.max(0,shake-dt*30);{
- const targetY=level===1?Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.48)):level===0?moonCamTarget22(p):level===3?windCamTarget23(p):0;
- camY+=(targetY-camY)*(1-Math.exp(-5*dt));
+ if(level===0||level===3)stepShaftView(p,dt);
+ else{
+  const targetY=level===1?Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.48)):0;
+  camY+=(targetY-camY)*(1-Math.exp(-5*dt));
+ }
  const visible=W/scale, maxCam=Math.max(0,WORLD-visible);
  // Look ahead using continuous velocity, not the abruptly reversed facing flag.
  const lead=Math.max(-visible*.085,Math.min(visible*.085,p.vx*.18));

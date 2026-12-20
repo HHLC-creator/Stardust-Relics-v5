@@ -1,18 +1,19 @@
-# 星屑遗迹 v5.4.6 开发预览47 · 星屑归源
+# 星屑遗迹 · v5.5.0 开发预览48《星庭初启》
 
 代码改在 `src/`，音频与贴图放在 `assets/`。在本目录用本机 Python 3.12 运行以下命令。三种导出共用同一份源码。
 
 | 命令 | 输出 | 用途 |
 | --- | --- | --- |
 | `& D:/components/python/py312/python.exe build.py` | `dist/split/index.html` 和旁边的 `assets/` | 用浏览器打开 HTML 日常试玩。复制试玩版时带上整个 `split/`。 |
-| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.4.6_预览47_星屑归源.html` | 发给朋友离线试玩。 |
-| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览47.zip` | 发单个模块或整包代码给 AI。 |
+| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.5.0_预览48_星庭初启.html` | 发给朋友离线试玩。 |
+| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览48.zip` | 发单个模块或整包代码给 AI。 |
 | `& D:/components/python/py312/python.exe build.py --mode all` | 上面三种输出 | 一次更新所有产物。 |
 
 AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验证。需要让 AI 通读时可以发 ZIP。要直接读内容或修改少量逻辑，发下面对应的代码文件。
 
 | 要改哪里 | `src/` 中的文件 |
 | --- | --- |
+| 封面布局和启动音乐 | `css/frontend-screens.css`、`js/core/runtime.js` |
 | 星环、物品详情、镶嵌动效及音效 | `js/ui/inventory-star-ring.js`、`css/inventory-star-ring.css` |
 | 行囊装备和键盘分区 | `js/ui/inventory-legacy.js`、`js/ui/inventory-keyboard.js` |
 | 星能、凝息回血、蓄力斩 | `js/battle/star-energy-and-skills.js` |
@@ -29,9 +30,15 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 `src/index.html` 中的 `/* @include 路径 */` 决定原有脚本拼接顺序。游戏模块共享原脚本作用域，编辑后通过构建命令拼装，避免改动模块执行顺序。新音频和图片放入 `assets/audio/` 或 `assets/img/`，代码使用相对路径。原有四组 WebP 图集的对应目录用于还原预览 42 的单文件格式。
 
 
-## 2026-12-07 · 预览47在制记录
+## 2026-12-07 · 预览 48
 
-制作人确定了统一货币、星灯配装、星露瓶以及测试传送和空间修复的范围。Codex 基于预览46完成工程实现，当前产物供协作方继续打磨并验收。
+基于预览 47 的源码与资源构建。封面标题组上移并放大，浏览器允许时载入即播放标题曲。需要用户手势时，封面提示轻触或按键，首次有效输入会同时解锁背景音乐与游戏音效。
+
+64 个 JS 文件通过 `node --check`，三种产物均已构建。无头 Chrome 检查了 1920×1080、844×390 横屏、严格自动播放下的鼠标／键盘／触控解锁、离线单文件，以及允许自动播放时的直接起播。截图在 `codex_ui_check/`。
+
+## 基线工程记录 · 2026-12-07
+
+制作人确定了统一货币、星灯配装、星露瓶以及测试传送和空间修复的范围。Codex 基于预览 46 完成工程实现，当时的产物供协作方继续打磨并验收。
 
 - **✦ 星屑**。每颗首次发现的地图星屑入账 5，地图计数仍按颗数统计。普通敌人掉 1–2，精英、重型与甲壳敌人掉 3–5，首次获得每种章节锻材奖励 25。星针 Ⅱ–Ⅴ 分别花费 120、240、380、540，并要求对应锻材。现有余额和历史累计写入 `stardust_growth30`，旧星灯余额按原价格结算后与旧星铁余额按 1:1 合并。
 - **星灯**。默认 3 格，扩到 4–8 格分别花费 60、110、170、240、320。技能解锁与装备分开，切换配装免费。旧刻印全部保留装备，容量按旧配装需要补足。
@@ -54,7 +61,7 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 
 
 
-## 验证记录
+## 基线验证记录
 
 构建命令 `D:/components/python/py312/python.exe build.py --mode all` 生成分包、离线单文件和 AI 协作包。63 个 JavaScript 文件通过 `node --check`，分包与单文件均在无头 Chrome 中启动，AI ZIP 的 65 项与源码逐字吻合。
 
@@ -71,7 +78,7 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 
 人工手感与美术验收待做。共享编年史、交付指针和结构索引位于本候选目录外，本目录保留在制记录和重新生成的结构索引。
 
-## 改动文件
+## 基线改动文件
 
 | 目录 | 文件 |
 | --- | --- |
@@ -84,4 +91,4 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 | `src/js/chapter4/` | `town-expansion.js`、`world-and-wind.js` |
 | `src/js/core/` | `attack-input.js`、`dialogue-audio-and-rewards.js`、`music-cues-and-revisits.js`、`world-drawing.js`、`world-entry.js` |
 | `src/js/ui/` | `controls.js`、`dev-tools.js`、`engravings.js`、`forge-panel.js`、`hud-and-wall-rendering.js`、`inventory-legacy.js`、`inventory-star-ring.js`、`mobile-input.js`、`parchment-map.js`、`pause-explore-and-tutorial.js` |
-| `dist/` | `split/index.html`、`星屑遗迹_v5.4.6_预览47_星屑归源.html`、`ai/`、`星屑遗迹_AI协作_预览47.zip` |
+| `dist/` | `split/index.html`、`星屑遗迹_v5.5.0_预览48_星庭初启.html`、`ai/`、`星屑遗迹_AI协作_预览48.zip` |

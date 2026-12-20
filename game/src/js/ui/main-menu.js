@@ -17,10 +17,11 @@ const el={art:$('heroArt'),badge:$('heroBadge'),kicker:$('heroKicker'),title:$('
  restart:$('restartChapter'),result:$('menuResult'),resultTitle:$('menuResultTitle'),resultText:$('menuResultText'),toast:$('menuToast'),gate:$('rotateGate'),gateTarget:$('rotateGateTarget'),
  gateMsg:$('rotateGateMsg'),veil:$('launchVeil'),veilText:$('launchVeilText'),coach:$('coach'),dust:$('menuDust'),
  slotPill:$('menuSlotPill'),slotCards:$('slotCards'),slotIoStatus:$('slotIoStatus'),slotBackupBox:$('slotBackupBox'),
- cover:$('menu'),lobby:$('lobby'),archive:$('saveSelectScreen'),mascot:$('mascotWrap')};
+ cover:$('menu'),lobby:$('lobby'),archive:$('saveSelectScreen'),mascot:$('mascotWrap'),
+ farewell:$('farewellScreen'),curtain:$('slotCurtain')};
 const launchChain21=startBtn.onclick;startBtn.onclick=null;
 const portraitMq21=matchMedia('(orientation: portrait)');
-let archiveReturn21='menu',backupSlot21=1;
+let backupSlot21=1,frontBusy21=false,activeSheet21=null,silentFocus21=false;
 let saves21={},resultNext21=null,resultLabel21='',launching21=false,gateIntent21=null,sheetReturn21=null,toastTimer21=0;
 
 function readRecent21(){try{const v=JSON.parse(localStorage.getItem(RECENT21));return v&&typeof v==='object'&&v.at&&typeof v.at==='object'?v:{last:null,at:{}}}catch{return {last:null,at:{}}}}
@@ -82,7 +83,7 @@ function renderSlots21(){
    '</span><span class="sr-lamp">◈ 星灯 '+lampCapacity+' 格</span></span>'+
    '<span class="sr-archive-data"><strong>✦ '+dust+'</strong><span>已点亮 '+lampsTotal+' 盏星灯</span>'+
    '<span>'+(lastPlayedAt?'上次游玩 '+ago21(lastPlayedAt):'旅途中')+'</span></span>';
-  card.innerHTML='<button type="button" class="sr-archive-card" data-slot-play="'+id+'"'+(active?' aria-current="true"':'')+'>'+
+  card.innerHTML='<button type="button" class="sr-archive-card" data-ui-sound="start" data-slot-play="'+id+'"'+(active?' aria-current="true"':'')+'>'+
    '<svg class="sr-archive-art" viewBox="0 0 240 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
    '<rect width="240" height="340" fill="url(#srArchiveStars)"/><use href="#srArchive'+scene+'"/></svg>'+
    '<svg class="sr-archive-frame" viewBox="0 0 240 340" preserveAspectRatio="none" aria-hidden="true"><use href="#srArchiveFrame"/></svg>'+
@@ -90,10 +91,16 @@ function renderSlots21(){
    '<div class="sr-archive-actions">'+
    '<button type="button" data-slot-backup="'+id+'"><svg viewBox="0 0 20 20" aria-hidden="true">'+slotIcons21.backup+'</svg>备份</button>'+
    '<button type="button" data-slot-ask-wipe="'+id+'"'+(empty?' disabled':'')+'><svg viewBox="0 0 20 20" aria-hidden="true">'+slotIcons21.trash+'</svg>清空</button></div>'+
-   '<div class="sr-archive-confirm" hidden><span>确认清空？</span><button type="button" data-slot-wipe="'+id+'">确定</button><button type="button" data-slot-cancel>取消</button></div>';
-  const title=empty?'新游戏':'第'+currentChapter+'章 · '+currentPlace;
+   '<div class="sr-archive-confirm" hidden><span>确认清空？</span><button type="button" data-slot-wipe="'+id+'">确定</button><button type="button" data-slot-cancel data-ui-sound="back">取消</button></div>';
+  const title=empty?'新游戏':CH21[currentChapter-1].name;
   card.querySelector('.sr-archive-foot span').textContent=empty?'':title;
-  card.querySelector('.sr-archive-card').setAttribute('aria-label','档案 '+ROMAN_SLOTS21[id]+'，'+title+(active?'，当前使用':''));
+  const hasPlace=!empty&&currentPlace!==title;
+  card.querySelector('.sr-archive-card').setAttribute('aria-label','档案 '+ROMAN_SLOTS21[id]+'，'+title+(hasPlace?' · '+currentPlace:'')+(active?'，当前使用':''));
+  if(hasPlace){
+   const place=document.createElement('span');
+   place.textContent=currentPlace;
+   card.querySelector('.sr-archive-data strong').after(place);
+  }
   el.slotCards.appendChild(card);
  }
 }
@@ -120,37 +127,102 @@ function select21(ch){selectedLevel=ch;render21()}
 function showToast21(text,tone=''){el.toast.textContent=text;el.toast.dataset.tone=tone;el.toast.classList.add('shown');clearTimeout(toastTimer21);toastTimer21=setTimeout(()=>el.toast.classList.remove('shown'),3600)}
 function clearResult21(){el.result.hidden=true;resultNext21=null;resultLabel21=''}
 
-const screens21=[el.cover,el.lobby,el.archive];
-function showScreen21(id,focus){
- closeSheets21(true);
- menu.dataset.screen=id;
- for(const screen of screens21)screen.hidden=screen.id!==id;
- if(id==='menu'||id==='lobby'){
-  $(id==='menu'?'titleMascot':'lobbyMascot').appendChild(el.mascot);
-  $(id==='menu'?'titleTools':'lobbyTools').appendChild($('menuFsSlot'));
+const screens21=[el.cover,el.lobby,el.archive,el.farewell];
+const afterMotion21=(...nodes)=>Promise.all(nodes.flatMap(node=>node.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
+function focusFront21(element){
+ if(!element?.isConnected)return;
+ silentFocus21=true;
+ try{element.focus({preventScroll:true})}finally{silentFocus21=false}
+}
+function setScreen21(screen,underTransition){
+ menu.dataset.screen=screen.id;
+ for(const page of screens21)page.hidden=page!==screen&&page!==underTransition;
+ if(screen===el.cover||screen===el.lobby){
+  $(screen===el.cover?'titleMascot':'lobbyMascot').appendChild(el.mascot);
+  $(screen===el.cover?'titleTools':'lobbyTools').appendChild($('menuFsSlot'));
   menuDust21.start();
  } else menuDust21.stop();
- if(focus)focus.focus({preventScroll:true});
 }
-function showLobby21(focus=startBtn){
+function prepareLobby21(){
  refresh21();render21();renderActiveSlot21();
- showScreen21('lobby',focus);
 }
-function showArchives21(from){
- archiveReturn21=from==='lobby'?'lobby':'menu';
+function prepareArchives21(){
  renderSlots21();
  el.archive.scrollTop=0;
- showScreen21('saveSelectScreen',el.slotCards.querySelector('[data-active="true"] [data-slot-play]')||$('saveSelectBack'));
+ return el.slotCards.querySelector('[data-active="true"] [data-slot-play]')||$('saveSelectBack');
 }
-function leaveArchives21(){
- if(archiveReturn21==='lobby')showLobby21($('lobbySavesBtn'));
- else showScreen21('menu',$('menuSavesBtn'));
+async function withFrontTransition21(work){
+ if(frontBusy21||launching21)return;
+ frontBusy21=true;menu.inert=true;
+ let focus;
+ try{focus=await work()}
+ finally{frontBusy21=false;menu.inert=false;focusFront21(focus)}
 }
-$('menuStart').onclick=()=>showLobby21();
-$('menuSavesBtn').onclick=()=>showArchives21('menu');
-$('lobbyBack').onclick=()=>showScreen21('menu',$('menuStart'));
-$('lobbySavesBtn').onclick=()=>showArchives21('lobby');
-$('saveSelectBack').onclick=leaveArchives21;
+async function changeScreen21(next){
+ const previous=$(menu.dataset.screen);
+ if(previous===next)return;
+ const coverArchive=previous===el.cover&&next===el.archive||previous===el.archive&&next===el.cover;
+ const out=coverArchive?'is-swapping-out':'is-leaving',enter=coverArchive?'is-swapping-in':'is-entering';
+ setScreen21(next,previous);
+ previous.classList.add(out);
+ next.classList.add(enter);
+ const cards=next===el.archive?[...el.slotCards.children]:[];
+ try{
+  await Promise.all([
+   afterMotion21(next,...cards),
+   afterMotion21(previous).then(()=>{previous.hidden=true})
+  ]);
+ }finally{
+  previous.classList.remove(out);
+  next.classList.remove(enter);
+ }
+}
+function showLobby21(){
+ closeSheets21({sound:false,restore:false});
+ prepareLobby21();setScreen21(el.lobby);focusFront21(startBtn);
+}
+function goToArchives21(){
+ return withFrontTransition21(async()=>{
+  const focus=prepareArchives21();
+  await changeScreen21(el.archive);
+  return focus;
+ });
+}
+function goToCover21(focus){
+ return withFrontTransition21(async()=>{await changeScreen21(el.cover);return focus});
+}
+$('menuStart').onclick=goToArchives21;
+$('lobbyBack').onclick=goToArchives21;
+$('lobbyCover').onclick=()=>goToCover21($('menuStart'));
+$('saveSelectBack').onclick=()=>goToCover21($('menuStart'));
+$('wakeMenu').onclick=()=>goToCover21($('menuExit'));
+
+async function enterSlot21(slot,button){
+ await withFrontTransition21(async()=>{
+  try{
+   if(slot===srSaveSlots.getActiveSlot()){
+    await afterMotion21(button);
+    srSaveSlots.switchSlot(slot);
+    prepareLobby21();
+    await changeScreen21(el.lobby);
+    return startBtn;
+   }
+   el.curtain.hidden=false;
+   el.curtain.classList.add('is-entering');
+   await afterMotion21(el.curtain,button);
+   srSaveSlots.switchSlot(slot,{intent:{action:'lobby'}});
+  }catch(error){
+   if(!el.curtain.hidden){
+    el.curtain.classList.replace('is-entering','is-leaving');
+    await afterMotion21(el.curtain);
+    el.curtain.hidden=true;
+    el.curtain.classList.remove('is-leaving');
+   }
+   showToast21(error.message,'warn');
+   return button;
+  }
+ });
+}
 
 function home21(from,saved){
  clearResult21();if(saved!==null)writeRecent21(from);
@@ -165,7 +237,7 @@ function result21(title,html,next,label){el.resultTitle.textContent=title;el.res
 
 /* ---- 出发 ---- */
 function primary21(){if(menu.dataset.boot!=='ready'||launching21)return;const ch=selectedLevel;go21({chapter:ch,resume:!!saves21[ch]})}
-function go21(intent){closeSheets21(true);if(portraitMq21.matches)openGate21(intent);else launch21(intent)}
+function go21(intent){closeSheets21({sound:false,restore:false});if(portraitMq21.matches)openGate21(intent);else launch21(intent)}
 const wait21=ms=>new Promise(r=>setTimeout(r,ms));
 function artReady21(ch){
  const pool=ch===0?[art_sky,...['m_mid','m_near','f_sky','f_mid','f_near','m_grass','f_grass'].map(k=>SC23[k])]:ch===1?[SR_ART.forest_cave,...['farwall','trunkA','trunkB','trunkC','leaves0','plat_bark','plat_moss','bark_v'].map(k=>SC22[k])]:ch===2?['wall_brick','wall_panel','wall_tile','wall_rock','grate','railing','gear_big','furnace','tank'].map(k=>SC22[k]):ch===3?['w_sky','w_town','w_cliff','w_cloud_far','w_cloud_mid','w_cloud_near'].map(k=>SC23W[k]):[];
@@ -175,13 +247,15 @@ function artReady21(ch){
 }
 async function launch21(intent,opt={}){
  if(launching21)return;launching21=true;
+ const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
   selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;
   clearResult21();
-  if(!opt.direct){
+  if(hasVeil){
    el.veilText.innerHTML='';el.veilText.append(meta.no+' · '+meta.name);const small=document.createElement('small');small.textContent=save?'从「'+save.place+'」继续':'新的旅程';el.veilText.appendChild(small);
-   el.veil.classList.remove('out');el.veil.classList.add('on');await wait21(230);
+   menu.inert=true;
+   el.veil.classList.add('on');await afterMotion21(el.veil);
   }
   // 远景只在图层确实没解码完时等待；否则绘制会跳过它，开局几帧没有背景。
   const art=artReady21(ch);
@@ -189,9 +263,15 @@ async function launch21(intent,opt={}){
   writeRecent21(ch);
   launchChain21.call(startBtn);
   menuDust21.stop();
-  if(!opt.direct){el.veil.classList.add('out');setTimeout(()=>el.veil.classList.remove('on','out'),520)}
   coach21.start();
- }finally{launching21=false}
+ }finally{
+  if(hasVeil){
+   el.veil.classList.add('out');await afterMotion21(el.veil);
+   el.veil.classList.remove('on','out');menu.inert=false;
+   if(!playing)focusFront21(startBtn);
+  }
+  launching21=false;
+ }
 }
 
 /* ---- 竖屏：先说清下一步，横过来后接着走刚才的动作 ---- */
@@ -225,38 +305,93 @@ function confirm21(ch){
  if(ch===1)items.push('第二章的旅途装备随进度一起重来。');
  items.push('其他章节的存档不受影响。');
  $('confirmList').replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
- openSheet21('confirmRestart',el.restart);$('confirmKeep').focus();
+ openSheet21('confirmRestart',el.restart,$('confirmKeep'));
 }
 $('confirmKeep').onclick=()=>go21({chapter:selectedLevel,resume:true});
 $('confirmRestartGo').onclick=()=>go21({chapter:selectedLevel,resume:false});
 $('confirmCancel').onclick=()=>closeSheets21();
 
 /* ---- 次级面板 ---- */
-const sheets21=[...menu.querySelectorAll('.sr-sheet')];
-function openSheet21(id,from){
- closeSheets21(true);
+const uiSounds21={confirm:playUiConfirm,start:playUiStart,back:playUiBack,farewell:playUiFarewell};
+function openSheet21(id,from,focus){
+ if(frontBusy21||launching21)return;
+ if(activeSheet21)closeSheets21({sound:false,restore:false});
  sheetReturn21=from||document.activeElement;
  const sheet=$(id);
  screens21.forEach(screen=>screen.inert=true);
+ activeSheet21=sheet;
+ sheet.classList.remove('is-leaving');
+ sheet.inert=false;
  sheet.hidden=false;
+ sheet.classList.add('is-entering');
  if(id==='sheetControls')guide21();
- sheet.querySelector('[data-close],button')?.focus({preventScroll:true});
+ focusFront21(focus||sheet.querySelector('[data-close]')||sheet.querySelector('button'));
 }
-function closeSheets21(silent){
- const open=sheets21.find(sheet=>!sheet.hidden);
+async function closeSheets21({sound=true,restore=true}={}){
+ const open=activeSheet21;
  if(!open)return;
- open.hidden=true;
- screens21.forEach(screen=>screen.inert=false);
- if(!silent&&sheetReturn21?.isConnected)sheetReturn21.focus({preventScroll:true});
+ if(sound)playUiBack();
+ const returnTo=sheetReturn21;
+ activeSheet21=null;
  sheetReturn21=null;
+ open.inert=true;
+ open.style.setProperty('--sr-sheet-alpha',getComputedStyle(open).opacity);
+ open.style.setProperty('--sr-sheet-card-transform',getComputedStyle(open.firstElementChild).transform);
+ open.classList.remove('is-entering');
+ open.classList.add('is-leaving');
+ await afterMotion21(open);
+ if(activeSheet21===open)return;
+ open.hidden=true;
+ open.classList.remove('is-leaving');
+ if(!activeSheet21){
+  screens21.forEach(screen=>screen.inert=false);
+  if(restore)focusFront21(returnTo);
+ }
 }
+$('exitYes').onclick=()=>withFrontTransition21(async()=>{
+ const message=$('farewellMessage'),fallback=$('farewellFallback');
+ fallback.hidden=true;message.hidden=false;
+ el.farewell.classList.remove('is-closing');
+ setScreen21(el.farewell,el.cover);
+ el.cover.classList.add('is-leaving');
+ el.farewell.classList.add('is-closing');
+ await Promise.all([
+  closeSheets21({sound:false,restore:false}),afterMotion21(message),
+  afterMotion21(el.cover).then(()=>{el.cover.hidden=true;el.cover.classList.remove('is-leaving')})
+ ]);
+ window.close();
+ await new Promise(requestAnimationFrame);
+ if(window.closed)return;
+ message.hidden=true;fallback.hidden=false;
+ return $('wakeMenu');
+});
+function uiButton21(target){return target.closest('button:not(:disabled)')}
+menu.addEventListener('pointerover',e=>{
+ const button=uiButton21(e.target);
+ if(button&&e.pointerType!=='touch'&&!button.contains(e.relatedTarget))playUiHover();
+});
+menu.addEventListener('focusin',e=>{
+ if(!silentFocus21&&uiButton21(e.target)?.matches(':focus-visible'))playUiHover();
+});
+menu.addEventListener('click',e=>{
+ if(menu.inert){e.stopImmediatePropagation();return}
+ const button=uiButton21(e.target);
+ if(!button)return;
+ if(!button.matches('[data-close],#confirmCancel'))uiSounds21[button.dataset.uiSound||'confirm']();
+ button.classList.add('is-pulsed');
+},true);
+function clearUiPulse21(e){
+ if(e.animationName==='srButtonPulse'||e.animationName==='srSlotPulse')e.target.classList.remove('is-pulsed');
+}
+menu.addEventListener('animationend',clearUiPulse21);
+menu.addEventListener('animationcancel',clearUiPulse21);
 menu.addEventListener('click',e=>{
  const t=e.target;
  const opener=t.closest('[data-sheet]');
  if(opener){openSheet21(opener.dataset.sheet,opener);return}
  if(t.closest('[data-close]')||t.classList.contains('sr-sheet')){closeSheets21();return}
  const ch=t.closest('[data-chapter]');
- if(ch){clearResult21();select21(Number(ch.dataset.chapter));closeSheets21(true);startBtn.focus({preventScroll:true});return}
+ if(ch){clearResult21();select21(Number(ch.dataset.chapter));closeSheets21({sound:false,restore:false}).then(()=>focusFront21(startBtn));return}
  const sv=t.closest('[data-save]');if(sv)select21(Number(sv.dataset.save));
 });
 el.slotCards.addEventListener('click',e=>{
@@ -267,15 +402,14 @@ el.slotCards.addEventListener('click',e=>{
  const active=slot===srSaveSlots.getActiveSlot();
  try {
   if(button.hasAttribute('data-slot-play')){
-   if(active)showLobby21();
-   else srSaveSlots.switchSlot(slot,{intent:{action:'lobby'}});
+   enterSlot21(slot,button);
   } else if(button.hasAttribute('data-slot-backup')){
    backupSlot21=slot;
    $('slotBackupTitle').textContent='档案 '+ROMAN_SLOTS21[slot]+' · 备份';
    el.slotBackupBox.value='';el.slotIoStatus.textContent='';
    openSheet21('sheetSlotBackup',button);
   } else if(button.hasAttribute('data-slot-wipe')){
-   srSaveSlots.clearSlot(slot,{intent:{action:'wipe',from:archiveReturn21,wiped:slot}});
+   srSaveSlots.clearSlot(slot,{intent:{action:'wipe',wiped:slot}});
    if(!active){
     renderSlots21();
     el.slotCards.querySelector('[data-slot-play="'+slot+'"]').focus({preventScroll:true});
@@ -303,22 +437,23 @@ $('slotExport').onclick=()=>{
 $('slotImport').onclick=()=>{
  try {
   const active=backupSlot21===srSaveSlots.getActiveSlot();
-  srSaveSlots.importSlot(backupSlot21,el.slotBackupBox.value,{intent:{action:'openSaves',from:archiveReturn21,imported:backupSlot21}});
+  srSaveSlots.importSlot(backupSlot21,el.slotBackupBox.value,{intent:{action:'openSaves',imported:backupSlot21}});
   if(!active){
-   closeSheets21(true);renderSlots21();
-   el.slotCards.querySelector('[data-slot-backup="'+backupSlot21+'"]').focus({preventScroll:true});
+   closeSheets21({sound:false,restore:false}).then(()=>focusFront21(el.slotCards.querySelector('[data-slot-backup="'+backupSlot21+'"]')));
+   renderSlots21();
    showToast21('已导入档案 '+ROMAN_SLOTS21[backupSlot21]);
   }
  } catch(error){el.slotIoStatus.textContent='导入失败：'+error.message;}
 };
 menu.addEventListener('keydown',e=>{
- const open=sheets21.find(sheet=>!sheet.hidden);
+ const open=activeSheet21;
  if(e.key==='Escape'){
   const confirm=e.target.closest('.sr-archive-confirm');
   if(open)closeSheets21();
   else if(confirm)confirm.querySelector('[data-slot-cancel]').click();
-  else if(!el.archive.hidden)leaveArchives21();
+  else if(!el.archive.hidden)$('saveSelectBack').click();
   else if(!el.lobby.hidden)$('lobbyBack').click();
+  else if(!el.farewell.hidden)$('wakeMenu').click();
   else return;
   e.preventDefault();e.stopPropagation();return;
  }
@@ -400,11 +535,12 @@ addEventListener('resize',()=>{if(!menu.classList.contains('hide')&&el.archive.h
 document.addEventListener('visibilitychange',()=>{if(document.hidden)menuDust21.stop();else if(!menu.classList.contains('hide')&&el.archive.hidden)menuDust21.start()});
 function menuArt21(){
  const layers=[['sr-sky',art_sky],['sr-far',art_far],['sr-mid',art_mid],['sr-vines',art_vines]];
- Promise.all(layers.map(([,i])=>i.decode().catch(()=>{}))).then(()=>{for(const [cls,i] of layers)menu.querySelector('.'+cls).style.backgroundImage='url("'+i.src+'")';menu.dataset.art='on'});
+ const art=Promise.all(layers.map(([,i])=>i.decode().catch(()=>{}))).then(()=>{for(const [cls,i] of layers)menu.querySelector('.'+cls).style.backgroundImage='url("'+i.src+'")';menu.dataset.art='on'});
  if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const ls=[['.sr-far',5],['.sr-mid',10],['.sr-vines',18]].map(([s,k])=>[menu.querySelector(s),k]);
   menu.addEventListener('pointermove',e=>{const dx=e.clientX/innerWidth-.5,dy=e.clientY/innerHeight-.5;for(const [n,k] of ls)n.style.transform='translate3d('+(-dx*k)+'px,'+(-dy*k*.4)+'px,0)'});
  }
+ return art;
 }
 
 /* 只读探针：给验收脚本读当前状态，不改任何东西。 */
@@ -416,11 +552,25 @@ menu21={launch:launch21,home:home21,result:result21,render:render21,
    menu.dataset.boot='ready';
    for(const button of el.cover.querySelectorAll('.sr-title-nav button'))button.disabled=false;
    refresh21();selectedLevel=pickDefault21();
-   menuArt21();
+   const art=menuArt21();
    const intent=srSaveSlots.consumeIntent();
-   if(intent?.action==='lobby'){showLobby21();return;}
+   if(intent?.action==='lobby'){
+    withFrontTransition21(async()=>{
+     el.curtain.hidden=false;
+     prepareLobby21();setScreen21(el.lobby);
+     await art;
+     el.curtain.classList.add('is-leaving');
+     await afterMotion21(el.curtain);
+     el.curtain.hidden=true;
+     el.curtain.classList.remove('is-leaving');
+     return startBtn;
+    });
+    delete menu.dataset.arrival;
+    return;
+   }
+   delete menu.dataset.arrival;
    if(intent?.action==='wipe'||intent?.action==='openSaves'){
-    showArchives21(intent.from);
+    const focus=prepareArchives21();setScreen21(el.archive);focusFront21(focus);
     if(intent.wiped)showToast21('已清空档案 '+ROMAN_SLOTS21[intent.wiped]);
     if(intent.imported)showToast21('已导入档案 '+ROMAN_SLOTS21[intent.imported]);
     return;
@@ -430,7 +580,8 @@ menu21={launch:launch21,home:home21,result:result21,render:render21,
     go21({chapter:Math.max(0,Math.min(CH21.length-1,Number(intent.chapter)||0)),resume:!!intent.resume});
     return;
    }
-   showScreen21('menu',matchMedia('(pointer:fine)').matches?$('menuStart'):null);
+   setScreen21(el.cover);
+   if(matchMedia('(pointer:fine)').matches)focusFront21($('menuStart'));
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  }};

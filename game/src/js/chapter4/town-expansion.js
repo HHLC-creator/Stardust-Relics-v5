@@ -131,9 +131,9 @@ let windDoorBusy31=false;
 function windDoorSfx31(open){if(typeof g30Voice!=='function')return;g30Noise(0,.22,.03,open?700:500,.8,'lowpass');g30Voice(open?196:174.6,0,.25,.03,[1,2.3],[1,.3],.004,'triangle');if(open)g30Voice(1318.5,.12,.6,.006,[1],[1])}
 function windEnterRoom31(i,from){if(windDoorBusy31)return;windDoorBusy31=true;windDoorSfx31(true);windFade31.style.opacity='1';
  setTimeout(()=>{const R=WIND_ROOMS31[i],p=player;wind23.inRoom=i;wind23.roomFrom=from;p.x=R.x0+110;p.y=WIND_FY31-p.h;p.vx=0;p.vy=0;p.on=true;
-  cam=Math.max(0,R.x0+500-W/scale/2);camY=windCamTarget23(p);windSay23('🚪 '+R.name,1.8);windFade31.style.opacity='0';setTimeout(()=>windDoorBusy31=false,240)},260)}
+   cam=Math.max(0,R.x0+500-W/scale/2);resetShaftView(p);windSay23('🚪 '+R.name,1.8);windFade31.style.opacity='0';setTimeout(()=>windDoorBusy31=false,240)},260)}
 function windLeaveRoom31(){if(windDoorBusy31)return;windDoorBusy31=true;windDoorSfx31(false);windFade31.style.opacity='1';
- setTimeout(()=>{const p=player,f=wind23.roomFrom;wind23.inRoom=null;p.x=f.x-p.w/2;p.y=f.y-p.h;p.vx=0;p.vy=0;p.on=true;camY=windCamTarget23(p);cam=Math.max(0,Math.min(WORLD-W/scale,p.x-W/scale*.4));
+  setTimeout(()=>{const p=player,f=wind23.roomFrom;wind23.inRoom=null;p.x=f.x-p.w/2;p.y=f.y-p.h;p.vx=0;p.vy=0;p.on=true;resetShaftView(p);cam=Math.max(0,Math.min(WORLD-W/scale,p.x-W/scale*.4));
   windFade31.style.opacity='0';setTimeout(()=>windDoorBusy31=false,240)},260)}
 function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom]:null}
 
@@ -213,7 +213,6 @@ function windZipPos31(t){
  if(level===3&&wind23&&wind23.zip){const Z=wind23.zip,p=player;Z.t+=dt;const u=Math.min(1,(1-Math.cos(Math.min(1,Z.t/Z.dur)*Math.PI))/2);const [x,y]=windZipPos31(u);
   p.x=x-p.w/2;p.y=y+8;p.vx=-300;p.vy=0;p.on=false;p.inv=Math.max(p.inv,.2);
   if(Z.t>=Z.dur){wind23.zip=null;p.x=8930-p.w/2;p.y=200-p.h;p.vx=0;p.on=true;windSay23('到对岸塔站顶上了 · 下去接上牵引索',2.8)}
-  camY=camY+(windCamTarget23(p)-camY)*Math.min(1,dt*4);
  }
  wt(dt);if(level!==3||!wind23)return;
  {const R=windRoomAt31();if(R){const v=W/scale;cam=v>=1080?R.x0+500-v/2:Math.max(R.x0-40,Math.min(R.x0+1040-v,player.x-v*.45))}}

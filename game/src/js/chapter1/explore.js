@@ -17,7 +17,7 @@ function moonRespawn(keepHp=false){const p=player,from=moonLastSafeX||65;if(boss
  const seg=platforms.find(b=>!b.moving&&!b.crumble&&from+14>=b.x&&from+14<=b.x+b.w&&b.y>=GROUND-20);
  p.x=from;p.y=(moonSafeY22(from)!==GROUND?moonSafeY22(from):(seg?seg.y:GROUND))-p.h;p.vx=0;p.vy=0;if(!keepHp)p.hp=growthMaxHp30();p.inv=keepHp?0:1.25;p.on=true;p.jumps=0;p.dashReady=true;
  enemyShots=[];bossMarks=[];resetButtons();
- cam=Math.max(Math.min(0,65-W/scale*.50),Math.min(Math.max(0,WORLD-W/scale),p.x-W/scale*.50));camVelocity=0;camY=Math.max(-720,Math.min(1010,p.y+22-H/scale*.48));if(typeof moonArenaReset22==='function'&&moonArena22.state==='fight')moonArenaReset22();
+ cam=Math.max(Math.min(0,65-W/scale*.50),Math.min(Math.max(0,WORLD-W/scale),p.x-W/scale*.50));camVelocity=0;resetShaftView(p);if(typeof moonArenaReset22==='function'&&moonArena22.state==='fight')moonArenaReset22();
  hpEl.textContent=growthHpText30();if(!keepHp)moonSay('✧ 星光重聚 · 生命已恢复',2.2);
  for(let i=0;i<38;i++)burst(p.x+15,p.y+20,'#bceeff',1);
 }

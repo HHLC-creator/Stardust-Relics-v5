@@ -65,7 +65,8 @@ function moon22Build(resume){
  enemies.push(mob(2950,'archer',2,2900,3020,MOON_UP22-33),mob(2380,'wisp',2,2300,2420,MOON_UP22-250),
   mob(1500,'slime',2,1360,1620,MOON_LOW22-33),mob(2250,'crawler',2,2130,2380,MOON_LOW22-33),mob(3420,'slime',2,3300,3520,MOON_LOW22-33));
  moonPhaseT22=0;moonArena22={state:moonHasSeal22('c')?'done':'idle',wave:0,wait:0};moonStones22=[];moonStoneCD22=0;moonRow22='mid';moonGateOpen22=0;
- if(resume){const sv=moonLoad();if(sv){for(const l of moonLamps)if(l.spawn===sv.x)l.on=true;const y=moonSafeY22(sv.x);if(y!==GROUND){player.x=sv.x;player.y=y-player.h;player.vy=0;camY=Math.max(-720,Math.min(1010,player.y+22-H/scale*.48))}}}
+ if(resume){const sv=moonLoad();if(sv){for(const l of moonLamps)if(l.spawn===sv.x)l.on=true;const y=moonSafeY22(sv.x);if(y!==GROUND){player.x=sv.x;player.y=y-player.h;player.vy=0}}}
+ resetShaftView(player);
 }
 const moonInitMapBase22=moonInitMap;
 moonInitMap=function(){const resume=moonSaveToResume;moonInitMapBase22();moon22Build(resume);};
@@ -83,7 +84,7 @@ function moonTick22(dt){
  if(moonOnSlab22?.ladderTop22)moonHintOnce22('drop','✧ 发光薄板可以从下面跳上来；按住 S 再按 K，就能从薄板上落下去',4.8);
  else if(moonOnSlab22?.slab22)moonHintOnce22('slab','✧ 顶面一排亮点的薄石板，能从下方直接跳上来',3.6);
  // 3) 换层提示
- const row=feet<200?'up':feet>800?'low':'mid';
+ const row=feet<200?'up':lowerView?'low':'mid';
  if(row!==moonRow22){moonRow22=row;if(time>2.5)moonSay(row==='up'?'☾ 月城高廊 · 月光在这里最亮':row==='low'?'☾ 沉月地宫 · 三处薄板梯可以爬回主路':'☾ 旧城主路',2.6)}
  // 4) 月印
  for(const [k,s] of Object.entries(MOON_SEALS22)){
@@ -95,7 +96,7 @@ function moonTick22(dt){
    moonSaveExploration()}
  }
  // 5) 坠石长廊
- if(row==='low'&&!moonHasSeal22('b')&&cx>2960&&cx<4330){moonStoneCD22-=dt;
+ if(feet>800&&!moonHasSeal22('b')&&cx>2960&&cx<4330){moonStoneCD22-=dt;
   if(moonStoneCD22<=0){moonStoneCD22=.42+rand()*.2;const ahead=p.vx>=0?1:-1;const x=Math.max(2980,Math.min(4320,cx+ahead*(40+rand()*300)-60+rand()*120));moonStones22.push({x,y:745,warn:.85,vy:0,hit:false})}}
  for(const s of moonStones22){if(s.warn>0){s.warn-=dt;continue}s.vy+=2600*dt;s.y+=s.vy*dt;
   if(!s.hit&&Math.abs(cx-s.x)<24&&s.y>p.y-10&&s.y-30<feet){s.hit=true;hurt()}
@@ -300,8 +301,11 @@ function moonWorld22(){
   g.restore()}
 }
 
-// 镜头：主路层仍像原来那样把地面放在画面下部（不露出地宫）；上层、地宫才放开上下范围
-function moonCamTarget22(p){const feet=p.y+p.h,t=p.y+22-H/scale*.48;
- if(feet>820)return Math.max(300,Math.min(1010,t));
- if(feet<220)return Math.max(-720,Math.min(0,t));
- return Math.max(-245,Math.min(0,t))}
+// 保留高廊与主路构图，在地宫入口上方提前逐步放开下摇范围。
+function moonCamTarget22(p){
+ const feet=p.y+p.h,t=p.y+22-H/scale*.48;
+ const upperMin=-720+475*shaftEase(150,290,feet);
+ const surface=Math.max(upperMin,Math.min(0,t));
+ const crypt=Math.max(0,Math.min(1010,t));
+ return surface+(crypt-surface)*shaftEase(GROUND,980,feet);
+}

@@ -138,8 +138,16 @@ function forestDrawWorld(){
  g.restore();
 }
 
+function drawShaftShade(view,h,lip,tint){
+ if(undergroundBlend===0)return;
+ const y=lip-camY;
+ const shade=g.createLinearGradient(0,y-60,0,y+330);
+ shade.addColorStop(0,'transparent');shade.addColorStop(1,tint);
+ g.save();g.globalAlpha=shaftEase(0,1,undergroundBlend);
+ g.fillStyle=shade;g.fillRect(0,0,view,h);g.restore();
+}
 function poly(points,fill){g.fillStyle=fill;g.beginPath();g.moveTo(...points[0]);for(let i=1;i<points.length;i++)g.lineTo(...points[i]);g.closePath();g.fill()}function draw(){g.clearRect(0,0,W,H);let k=scale,view=W/k;g.save();g.scale(k,k);const h=H/k;const bgFill24=()=>{const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,['#080e26','#071e25','#1a0d30','#08091e','#061d34','#121a32','#281a35'][level]);bg.addColorStop(.58,['#162746','#10474c','#34234c','#262147','#125a72','#455c80','#a07882'][level]);bg.addColorStop(1,['#23495b','#235d55','#63465e','#37284f','#2d7e88','#779ba8','#d2a08e'][level]);g.fillStyle=bg;g.fillRect(0,0,view,h)};
-if(level===0){lowres24(()=>{bgFill24();moonEnv23(view,h);g.save();g.translate(-cam,-camY);moonBackdrop22(view,h);drawAqueduct18();g.restore()})}else if(level===1){lowres24(()=>{bgFill24();forestDrawEnvironment(view,h);emberSky23(view,h)})}else if(level===3){lowres24(()=>{windEnv23(view,h)},.6)}else{bgFill24();
+if(level===0){lowres24(()=>{bgFill24();moonEnv23(view,h);g.save();g.translate(-cam,-camY);moonBackdrop22(view,h);drawAqueduct18();g.restore();drawShaftShade(view,h,735,'#080f2b66')})}else if(level===1){lowres24(()=>{bgFill24();forestDrawEnvironment(view,h);emberSky23(view,h)})}else if(level===3){lowres24(()=>{windEnv23(view,h)},.6)}else{bgFill24();
 g.save();g.globalAlpha=.14;
 const stride=level===1?190:level===2?240:210;
 const shift=(cam*.065)%stride;
@@ -221,7 +229,7 @@ g.save();g.translate(-cam*.13,0);for(const s of stars){let x=s.x,y=s.y;if(x>cam*
  }
  g.restore();
  } // End classic backgrounds: moonlit ruins render their own parallax layers.
- if(level===1){g.save();g.translate(-cam,-camY);forestDrawArchitecture447();drawForestEntrance18();g.restore()}if(level===3){g.save();g.translate(-cam,-camY);windBackdrop23();g.restore()}
+ if(level===1){g.save();g.translate(-cam,-camY);forestDrawArchitecture447();drawForestEntrance18();g.restore()}if(level===3){g.save();g.translate(-cam,-camY);windBackdrop23();g.restore();if(wind23.inRoom==null)drawShaftShade(view,h,960,'#2a201d70')}
  g.save();g.translate(-cam,-camY);for(const b of platforms){if(b.gone||b.x+b.w<cam-50||b.x>cam+view+50||((level<=1||level===3)&&(b.y+b.h<camY-180||b.y>camY+H/scale+100)))continue;if(level===0){moonDrawStone(b);continue}if(level===1){forestDrawPlatform(b);continue}if(level===3){windDrawPlatform23(b);continue}g.fillStyle=b.moving?'#26405e':b.crumble?'#504467':'#152f40';g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle=b.crumble?'#bd9cd4':'#355b66';g.fillRect(b.x,b.y,b.w,9);g.fillStyle='#8de9d0';g.fillRect(b.x,b.y,b.w,3);for(let i=b.x+15;i<b.x+b.w-10;i+=36){g.fillStyle='#a1ffe933';g.fillRect(i,b.y+13,20,2);g.fillStyle='#071b2b55';g.fillRect(i+8,b.y+22,2,12)}for(let i=b.x+20;i<b.x+b.w-20;i+=75){let y=b.y-4;g.strokeStyle='#5ec6b266';g.lineWidth=2;g.beginPath();g.moveTo(i,y);g.quadraticCurveTo(i-8,y-17,i-14,y-17);g.moveTo(i,y);g.quadraticCurveTo(i+10,y-24,i+18,y-24);g.stroke()}}for(const s of saws){if(s.x<cam-45||s.x>cam+view+45)continue;g.save();g.translate(s.x,s.y);g.rotate(time*4.7);
  g.shadowBlur=15;g.shadowColor='#ffb2e2';g.fillStyle='#d7c1db';
  for(let j=0;j<10;j++){g.rotate(Math.PI/5);poly([[-6,-12],[0,-s.r-9],[6,-12]],'#f1bded');}

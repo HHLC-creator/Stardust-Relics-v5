@@ -85,7 +85,7 @@ function windInit23(){
  const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];
  player.x=save?L.x+20:120;player.y=(save?L.y:610)-player.h;player.vx=0;player.vy=0;player.on=true;
  wind23.safe={x:player.x,y:player.y+player.h};checkpoint=player.x;
- cam=Math.max(0,Math.min(WORLD-W/scale,player.x-W/scale*.4));camY=windCamTarget23(player);
+ cam=Math.max(0,Math.min(WORLD-W/scale,player.x-W/scale*.4));resetShaftView(player);
  windInitFx23();
  if(!windAction23El){windAction23El=document.createElement('button');windAction23El.id='windAction23';windAction23El.type='button';windAction23El.className='hide';document.body.appendChild(windAction23El);windAction23El.onclick=()=>windInteract23()}
  setTimeout(()=>{if(level===3&&playing&&!save)windSay23('第四章 · 风下长街 —— 前面有光',3.4)},900);
@@ -93,10 +93,10 @@ function windInit23(){
 function windCamTarget23(p){
  const feet=p.y+p.h,h=H/scale;
  if(wind23?.ride)return Math.max(-700,Math.min(400,feet-h*.42));
- if(feet>1000)return Math.max(900,Math.min(1250,feet-h*.62));
- let t=feet-h*.72;
- if(wind23?.peek>0)t+=wind23.peek*560;
- return Math.max(-900,Math.min(wind23?.peek>0?700:260,t));
+ const peek=wind23?.peek||0;
+ const street=Math.max(-900,Math.min(peek>0?700:260,feet-h*.72+peek*560));
+ const cavern=Math.max(0,Math.min(1250,feet-h*.62));
+ return street+(cavern-street)*shaftEase(690,1310,feet);
 }
 // ---------- 安全点与云海 ----------
 function windSafeTick23(dt){
@@ -108,7 +108,7 @@ function windSafeTick23(dt){
    const alive=p.hp>1;
    p.inv=0;hurt();
    if(alive){
-    p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;camY=windCamTarget23(p);
+    p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;resetShaftView(p);
     windSay23('云海吞没了脚印 · 回到刚才的落脚处',2.6);
    }else{
     // 守候刻印可能挡下 hurt()，但致命跌落仍须回到檐灯。
@@ -117,7 +117,7 @@ function windSafeTick23(dt){
    }
  }
 }
-function windRespawn23(){const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];const p=player;p.hp=growthMaxHp30();p.x=L.x+20;p.y=L.y-p.h;p.vx=0;p.vy=0;p.inv=1.4;p.on=true;hpEl.textContent=growthHpText30();wind23.safe={x:p.x,y:L.y};camY=windCamTarget23(p);if(wind23.kite)windKiteReset23?.()}
+function windRespawn23(){const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];const p=player;p.hp=growthMaxHp30();p.x=L.x+20;p.y=L.y-p.h;p.vx=0;p.vy=0;p.inv=1.4;p.on=true;hpEl.textContent=growthHpText30();wind23.safe={x:p.x,y:L.y};resetShaftView(p);if(wind23.kite)windKiteReset23?.()}
 function windLampTick23(){
  const p=player,feet=p.y+p.h,cx=p.x+p.w/2;
  for(const L of WIND_LAMPS23){if(Math.abs(cx-L.x)<34&&Math.abs(feet-L.y)<50&&p.on){
@@ -137,13 +137,16 @@ function wStrip23(key,ratioX,baseY,ratioY,alpha=1,drift=0){
 }
 function windEnv23(view,h){
  // 晴空：往上看时补更深的天蓝
- if(camY<-10){const top=g.createLinearGradient(0,0,0,h);top.addColorStop(0,camY<-200?'#1f6fd0':'#2f86de');top.addColorStop(1,'#a8dcf6');g.fillStyle=top;g.fillRect(0,0,view,h)}
+ const highSky=shaftEase(10,240,-camY);
+ const top=g.createLinearGradient(0,0,0,h);
+ top.addColorStop(0,`rgb(${47-16*highSky},${134-23*highSky},${222-14*highSky})`);
+ top.addColorStop(1,'#a8dcf6');g.fillStyle=top;g.fillRect(0,0,view,h);
  wStrip23('w_sky',.02,-20,.06);
  wStrip23('w_town',.1,330,.14,1);
  wStrip23('w_cloud_far',.06,500,.16,.95,time*4);
  // 远处的砂岩台地（被云海托着；下缘融入柔雾，避免街台下方露出一长条被拉糊的草地）
  const seaTop=650-camY;
- if(seaTop>0){g.save();g.beginPath();g.rect(0,0,view,Math.min(h,seaTop+70));g.clip();wStrip23('w_cliff',.24,360,.3,.92);g.restore()}
+ if(seaTop+70>0){g.save();g.beginPath();g.rect(0,0,view,Math.min(h,seaTop+70));g.clip();wStrip23('w_cliff',.24,360,.3,.92);g.restore()}
  if(seaTop<h){const haze=g.createLinearGradient(0,Math.max(0,seaTop-30),0,Math.max(seaTop+90,h));haze.addColorStop(0,'rgba(220,236,248,0)');haze.addColorStop(.32,'rgba(226,239,250,.85)');haze.addColorStop(1,'#e6f1fa');g.fillStyle=haze;g.fillRect(0,Math.max(0,seaTop-30),view,h-Math.max(0,seaTop-30))}
  wStrip23('w_cloud_mid',.36,640,.46,1,time*8);
  // 天上的风筝（远处的孩子在放）
@@ -636,7 +639,7 @@ function windTick23(dt){
  if(windFlag23('window'))windStairs23();
  if(typeof windKiteTick23==='function')windKiteTick23(dt);
  // 换区提示
- const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':feet>1000?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'背风街':x<3700?'旧邮亭':x<7000?(feet<420?'屋脊 · 断索道':'背风街 · 风帆街'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
+ const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'背风街':x<3700?'旧邮亭':x<7000?(feet<420?'屋脊 · 断索道':'背风街 · 风帆街'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
  if(row!==wind23.row){const first=!wind23.row;wind23.row=row;if(!first)windSay23('☁ '+row,2.2)}
  if(moonDeathCheck23())return;
  windUi23();
@@ -660,7 +663,16 @@ function windWorld23(){
 function windFront23(view,h){
  if(level!==3||!wind23)return;
  // 云海：固定在街面下方的世界高度上
- {const im=SC23W.w_cloud_near;if(im&&im.naturalWidth){const R_=SC23W_R.w_cloud_near,step=im.naturalWidth/R_,hU=im.naturalHeight/R_,y=820-camY,off=((cam+time*10)%step+step)%step;if(y<h&&camY<700){g.save();g.globalAlpha=.96;for(let x=-off;x<view;x+=step)g.drawImage(im,x,y,step,hU);if(y+hU<h){g.fillStyle='#e8f2fb';g.fillRect(0,y+hU-1,view,h-y-hU+1)}g.restore()}}}
+ const cloudAlpha=.96*(1-shaftEase(0,1,undergroundBlend));
+ const cloud=SC23W.w_cloud_near,cloudY=820-camY;
+ if(cloud.naturalWidth&&cloudY<h&&cloudAlpha>0){
+  const ratio=SC23W_R.w_cloud_near,step=cloud.naturalWidth/ratio,cloudH=cloud.naturalHeight/ratio;
+  const off=((cam+time*10)%step+step)%step;
+  g.save();g.globalAlpha=cloudAlpha;
+  for(let x=-off;x<view;x+=step)g.drawImage(cloud,x,cloudY,step,cloudH);
+  if(cloudY+cloudH<h){g.fillStyle='#e8f2fb';g.fillRect(0,cloudY+cloudH-1,view,h-cloudY-cloudH+1)}
+  g.restore();
+ }
  // 起风时整屏一层细白流线
  if(wind23.inRoom!=null||wind23.ride||wind23.zip)return;
  const s=Math.min(1,Math.abs(wind23.frontWind)/340);
