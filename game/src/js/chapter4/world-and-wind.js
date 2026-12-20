@@ -56,12 +56,21 @@ function windFresh23(){return {v:1,lamp:'l0',flags:{},stars:[],stamp:Date.now()}
 function windLoad23(){try{const v=JSON.parse(localStorage.getItem(WIND_SAVE23));if(!v||v.v!==1||!WIND_LAMPS23.some(l=>l.id===v.lamp))return null;v.flags=v.flags&&typeof v.flags==='object'?v.flags:{};v.stars=Array.isArray(v.stars)?v.stars.filter(s=>typeof s==='string'):[];return v}catch{return null}}
 function windWrite23(){if(!wind23)return false;try{wind23.s.stars=collect.filter(c=>c.got).map(c=>c.key);wind23.s.stamp=Date.now();localStorage.setItem(WIND_SAVE23,JSON.stringify(wind23.s));return true}catch{return false}}
 function windFlag23(k){return !!wind23?.s.flags[k]}
-function windSet23(k,v=true){if(!wind23)return;wind23.s.flags[k]=v;windWrite23()}
-function windSay23(t,d=3.2){if(typeof srToast21==='function')srToast21(t,d*1000)}
+ function windSaveWarning23(text){
+  wind23.saveWarningUntil=performance.now()+4200;
+  srToast21(text,4200);
+ }
+ function windSet23(k,v=true){
+  if(!wind23)return;
+  wind23.s.flags[k]=v;
+  if(windWrite23()===false&&performance.now()>=wind23.saveWarningUntil)windSaveWarning23('存档写入失败，这次进度未能保存');
+ }
+ function windSay23(t,d=3.2){if(typeof srToast21==='function'&&!(performance.now()<wind23?.saveWarningUntil))srToast21(t,d*1000)}
 function windInit23(){
  WORLD=9600;boss=null;saws=[];lasers=[];meteorites=[];bouncePads=[];windZones=[];spikes=[];bossMarks=[];enemyShots=[];
  const save=windResume23?windLoad23():null;windResume23=false;
- wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},frontWind:0,frontOffset:0,notice:'',hintT:0,swallows:[],dust:[],kite:null};
+  wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},frontWind:0,frontOffset:0,notice:'',hintT:0,swallows:[],dust:[],kite:null,
+   saveWarningUntil:0,npcL:save?.flags.ride?3300:1690,npcFace:1,npcBasket:0};
  platforms=windLayout23();
  if(windFlag23('window')){platforms=platforms.filter(b=>!b.hatch23)}
  if(windFlag23('grille'))platforms=platforms.filter(b=>!b.grille23);
@@ -95,8 +104,17 @@ function windSafeTick23(dt){
  if(p.on){const b=platforms.find(b=>!b.gone&&!b.lift23&&b.kind!=='cabin'&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x+8&&p.x<b.x+b.w-8);if(b&&b.w>=100)wind23.safe={x:Math.max(b.x+20,Math.min(b.x+b.w-40,p.x)),y:b.y}}
  const inBelly=p.x>1840&&p.x<3820&&p.y>700;
  if(p.y>1900||(!inBelly&&p.y>950)){
-  const s=wind23.safe;windSay23('云海吞没了脚印 · 回到刚才的落脚处',2.6);
-  p.inv=0;const alive=p.hp>1;hurt();if(alive||level===3){p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;camY=windCamTarget23(p)}
+   const s=wind23.safe,fallY=p.y;
+   const alive=p.hp>1;
+   p.inv=0;hurt();
+   if(alive){
+    p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;camY=windCamTarget23(p);
+    windSay23('云海吞没了脚印 · 回到刚才的落脚处',2.6);
+   }else{
+    // 守候刻印可能挡下 hurt()，但致命跌落仍须回到檐灯。
+    if(p.y===fallY)windRespawn23();
+    windSay23('跌入云海 · 星光将你带回檐灯',2.6);
+   }
  }
 }
 function windRespawn23(){const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];const p=player;p.hp=growthMaxHp30();p.x=L.x+20;p.y=L.y-p.h;p.vx=0;p.vy=0;p.inv=1.4;p.on=true;hpEl.textContent=growthHpText30();wind23.safe={x:p.x,y:L.y};camY=windCamTarget23(p);if(wind23.kite)windKiteReset23?.()}
@@ -104,7 +122,12 @@ function windLampTick23(){
  const p=player,feet=p.y+p.h,cx=p.x+p.w/2;
  for(const L of WIND_LAMPS23){if(Math.abs(cx-L.x)<34&&Math.abs(feet-L.y)<50&&p.on){
   if(wind23.s.lamp!==L.id||!L.on){const first=!L.on;L.on=true;wind23.s.lamp=L.id;wind23.s.flags['lamp_'+L.id]=1;p.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
-   windWrite23();if(first){windSay23('檐灯亮了 · '+L.name+' · 进度已保存',2.8);burst(L.x,L.y-70,'#ffe2a8',24);tone(660,.25,'sine',.04)}}}}
+    const persisted=windWrite23();
+    if(persisted===false)windSaveWarning23(first?'檐灯亮了 · '+L.name+' · 存档写入失败，这次进度没能保存':'存档写入失败，本次进度未能保存');
+    else if(persisted===true&&first)windSay23('檐灯亮了 · '+L.name+' · 进度已保存',2.8);
+    if(first){burst(L.x,L.y-70,'#ffe2a8',24);tone(660,.25,'sine',.04)}
+   }
+  }}
 }
 // ---------- 背景 ----------
 function wStrip23(key,ratioX,baseY,ratioY,alpha=1,drift=0){
@@ -118,8 +141,10 @@ function windEnv23(view,h){
  wStrip23('w_sky',.02,-20,.06);
  wStrip23('w_town',.1,330,.14,1);
  wStrip23('w_cloud_far',.06,500,.16,.95,time*4);
- // 远处的砂岩台地（绿顶），被云海托着
- wStrip23('w_cliff',.24,360,.3,.92);
+ // 远处的砂岩台地（被云海托着；下缘融入柔雾，避免街台下方露出一长条被拉糊的草地）
+ const seaTop=650-camY;
+ if(seaTop>0){g.save();g.beginPath();g.rect(0,0,view,Math.min(h,seaTop+70));g.clip();wStrip23('w_cliff',.24,360,.3,.92);g.restore()}
+ if(seaTop<h){const haze=g.createLinearGradient(0,Math.max(0,seaTop-30),0,Math.max(seaTop+90,h));haze.addColorStop(0,'rgba(220,236,248,0)');haze.addColorStop(.32,'rgba(226,239,250,.85)');haze.addColorStop(1,'#e6f1fa');g.fillStyle=haze;g.fillRect(0,Math.max(0,seaTop-30),view,h-Math.max(0,seaTop-30))}
  wStrip23('w_cloud_mid',.36,640,.46,1,time*8);
  // 天上的风筝（远处的孩子在放）
  for(let i=0;i<3;i++){const kx=((i*820+200-cam*.12+time*6)%(view+400)+view+400)%(view+400)-200,ky=150+i*60-camY*.12+Math.sin(time*.9+i)*14;
@@ -130,16 +155,20 @@ function windEnv23(view,h){
 function wVisible(x0,x1,y0,y1){const v=W/scale,h=H/scale;return x1>cam-60&&x0<cam+v+60&&y1>camY-60&&y0<camY+h+60}
 function windBackdrop23(){
  if(!wind23)return;
- // 隧道：从三章熔城的断轨走出来——暗岩、余烬灯、铁轨；洞口外是天光
- if(wVisible(-50,900,-900,800)){
-  g.save();g.beginPath();g.moveTo(-60,-1200);g.lineTo(560,-1200);g.lineTo(560,180);g.quadraticCurveTo(600,300,540,610);g.lineTo(-60,610);g.closePath();windTexturePath39('t_rock',-60,-1200,660,1810);
+ // 隧道：从三章熔城的断轨走出来——暗岩、余烬灯、铁轨；洞口石壁向外衔接到长街，消除漏白三角
+ if(wVisible(-50,960,-900,800)){
+  g.save();g.beginPath();g.moveTo(-60,-1200);g.lineTo(590,-1200);g.lineTo(590,180);g.quadraticCurveTo(612,340,582,612);g.lineTo(-60,612);g.closePath();
+  windTexturePath39('t_rock',-60,-1200,680,1812);
   g.fillStyle='rgba(20,12,16,.55)';g.fill();
+  g.strokeStyle='#2b1d1a';g.lineWidth=10;g.beginPath();g.moveTo(578,180);g.quadraticCurveTo(600,340,572,610);g.stroke();
   // 洞内深处
-  const cave=g.createLinearGradient(0,0,560,0);cave.addColorStop(0,'#120a0c');cave.addColorStop(.7,'#2a1a1a');cave.addColorStop(1,'rgba(60,40,40,0)');g.fillStyle=cave;g.fillRect(-60,330,600,280);
+  const cave=g.createLinearGradient(0,0,580,0);cave.addColorStop(0,'#120a0c');cave.addColorStop(.68,'#2a1a1a');cave.addColorStop(1,'rgba(60,40,40,0)');g.fillStyle=cave;g.fillRect(-60,330,635,282);
   // 余烬灯
   for(const x of [80,250,420]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.15*Math.sin(time*3+x);g.drawImage(sc22GlowEmber,x-60,380,120,120);g.restore();g.fillStyle='#3a2a22';g.fillRect(x-3,400,6,40);g.fillStyle='#ffb070';g.fillRect(x-5,392,10,10)}
-  // 洞口透进来的天光
-  g.save();g.globalCompositeOperation='lighter';const sh=g.createLinearGradient(560,0,300,0);sh.addColorStop(0,'rgba(255,230,190,.35)');sh.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sh;g.beginPath();g.moveTo(560,330);g.lineTo(560,610);g.lineTo(240,610);g.lineTo(360,330);g.closePath();g.fill();g.restore();
+  // 洞口透进来的天光（限缩在洞壁内缘，不刺出洞外留白边）
+  g.save();g.globalCompositeOperation='lighter';const sh=g.createLinearGradient(562,0,280,0);sh.addColorStop(0,'rgba(255,230,190,.32)');sh.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sh;g.beginPath();g.moveTo(558,334);g.lineTo(568,610);g.lineTo(250,610);g.lineTo(368,334);g.closePath();g.fill();g.restore();
+  // 岩路衔接背风街砖台的挡石柱
+  g.fillStyle='#6c5848';g.fillRect(888,596,22,158);g.fillStyle='#efe1c6';g.fillRect(885,592,28,7);
   // 铁轨（三章的断轨延伸出来）
   g.strokeStyle='#5a4a44';g.lineWidth=3;g.beginPath();g.moveTo(0,604);g.lineTo(640,604);g.stroke();
   g.fillStyle='#3a2c26';for(let x=10;x<640;x+=34)g.fillRect(x,604,18,5);
@@ -180,8 +209,9 @@ function windHouse23(hh){
   // 窗：暖光窗格
   const n=Math.max(1,Math.floor(w/110));for(let i=0;i<n;i++){const wx=x+30+i*(w-60)/Math.max(1,n-0)+(n===1?(w-60)/2-30:0),wy=eave+40;
    g.fillStyle='#7a4a2a';g.fillRect(wx-3,wy-3,50,42);g.fillStyle='#8fd0f0';g.fillRect(wx,wy,44,36);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(wx+3,wy+3,8,14);g.fillStyle='#7a4a2a';g.fillRect(wx-5,wy+36,54,6);for(let f=0;f<5;f++){g.fillStyle=['#ff6b8a','#ffd34d','#ffffff','#ff8f5a','#c58aff'][(f+wx)%5];g.beginPath();g.arc(wx+3+f*10,wy+33,4,0,7);g.fill()}g.fillStyle='#5fae5a';g.fillRect(wx-3,wy+34,50,3);g.strokeStyle='#5a3a26';g.lineWidth=2;g.beginPath();g.moveTo(wx+22,wy);g.lineTo(wx+22,wy+36);g.moveTo(wx,wy+18);g.lineTo(wx+44,wy+18);g.stroke()}
-  // 门
-  if(!hh.kiosk){g.fillStyle='#5a3a28';g.fillRect(x+w/2-22,base-110,44,110);g.fillStyle='#e8c080';g.fillRect(x+w/2+12,base-58,4,6)}
+  // 门：带木门框、石门槛与门板线脚，不再是平涂棕块
+  if(!hh.kiosk){const dx=x+w/2-22;g.fillStyle='#3e271a';g.fillRect(dx-4,base-114,52,114);g.fillStyle='#623e28';g.fillRect(dx,base-110,44,110);
+   g.fillStyle='#754d34';g.fillRect(dx+5,base-103,34,36);g.fillRect(dx+5,base-60,34,48);g.fillStyle='#d9cbb2';g.fillRect(dx-7,base-6,58,6);g.fillStyle='#e8c080';g.fillRect(dx+33,base-56,4,6)}
  }
  // 屋顶：飞檐 + 筒瓦；屋脊就是可以站的地方
  g.beginPath();g.moveTo(x-26,eave);g.quadraticCurveTo(x-10,eave-6,x+8,top+6);g.lineTo(x+w-8,top+6);g.quadraticCurveTo(x+w+10,eave-6,x+w+26,eave);g.closePath();windTexturePath39(hh.s%2?'t_tile2':'t_tile',x-26,top+6,w+52,eave-top-6);
@@ -238,16 +268,27 @@ function windCable23(){
 }
 function windBelly23(){
  g.save();
- windTexture39('t_rock',1840,1100,1980,700);g.fillStyle='rgba(40,24,18,.4)';g.fillRect(1840,1100,1980,700);
- // 崖腹人家：凿在岩里的门窗
- for(const [x,lit] of [[2050,1],[2650,0],[3450,windFlag23('window')?2:0]]){g.fillStyle='#2a2028';g.fillRect(x-60,1480,120,170);windTexture39('t_wood',x-60,1470,120,14);
+ windTexture39('t_rock',1840,1100,1980,700);
+ // 深岩暗角与竖向石柱阴影，打散贴图拼缝
+ const caveShade=g.createLinearGradient(0,1100,0,1660);caveShade.addColorStop(0,'rgba(14,8,10,.62)');caveShade.addColorStop(.5,'rgba(36,22,18,.35)');caveShade.addColorStop(1,'rgba(24,14,12,.52)');
+ g.fillStyle=caveShade;g.fillRect(1840,1100,1980,700);
+ for(const px of [2350,2900,3450]){const col=g.createLinearGradient(px-55,0,px+55,0);col.addColorStop(0,'rgba(16,10,12,0)');col.addColorStop(.5,'rgba(16,10,12,.34)');col.addColorStop(1,'rgba(16,10,12,0)');g.fillStyle=col;g.fillRect(px-55,1120,110,530)}
+ // 崖腹人家：凿在岩壁里的拱门石屋（带门框、石檐与门前微光）
+ for(const [x,lit] of [[2050,1],[2650,0],[3450,windFlag23('window')?2:0]]){
+  g.fillStyle='#3d2d25';g.fillRect(x-64,1476,128,174);g.fillStyle='#241a1d';g.fillRect(x-56,1484,112,166);
+  windTexture39('t_wood',x-68,1468,136,12);g.fillStyle='#b8946e';g.fillRect(x-68,1468,136,2);
   if(x===3450){ // 关着的窗 / 打开后一直亮着
-   const open=windFlag23('window');g.fillStyle=open?'#ffd99a':'#4a3a30';g.fillRect(x-30,1510,60,46);
-   if(open){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.7;g.drawImage(sc22GlowGold,x-90,1440,180,180);g.restore()}else{g.strokeStyle='#2a1c14';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x-30,1514+k*9);g.lineTo(x+30,1514+k*9);g.stroke()}}
-  }else{g.fillStyle=lit?'#ffcf8a':'#3a3036';g.fillRect(x-24,1520,48,36)}
-  g.fillStyle='#4a3428';g.fillRect(x-20,1580,40,70)}
- // 旧索道机房：大轮
- g.strokeStyle='#5a4a40';g.lineWidth=6;g.beginPath();g.arc(2900,1300,90,0,7);g.stroke();for(let k=0;k<6;k++){const a=k*Math.PI/3+time*.1;g.beginPath();g.moveTo(2900,1300);g.lineTo(2900+Math.cos(a)*90,1300+Math.sin(a)*90);g.stroke()}
+   const open=windFlag23('window');g.fillStyle='#5c402c';g.fillRect(x-34,1506,68,54);g.fillStyle=open?'#ffd99a':'#3b2e26';g.fillRect(x-30,1510,60,46);
+   if(open){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.72;g.drawImage(sc22GlowGold,x-90,1440,180,180);g.restore()}else{g.strokeStyle='#231710';g.lineWidth=2.5;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x-30,1514+k*9);g.lineTo(x+30,1514+k*9);g.stroke()}}
+  }else{g.fillStyle='#563d2d';g.fillRect(x-28,1516,56,44);g.fillStyle=lit?'#ffcf8a':'#362c32';g.fillRect(x-24,1520,48,36);if(lit){g.strokeStyle='#6d4d38';g.lineWidth=2;g.strokeRect(x-24,1520,48,36);g.beginPath();g.moveTo(x,1520);g.lineTo(x,1556);g.stroke()}}
+  g.fillStyle='#5c3f2e';g.fillRect(x-23,1577,46,73);g.fillStyle='#462f22';g.fillRect(x-19,1581,38,69);g.fillStyle='#9e8268';g.fillRect(x-28,1645,56,5);
+ }
+ // 旧索道机房：双环铁木绞轮与斜支架
+ g.strokeStyle='#44362e';g.lineWidth=8;g.beginPath();g.moveTo(2830,1650);g.lineTo(2900,1300);g.lineTo(2970,1650);g.stroke();
+ g.strokeStyle='#635144';g.lineWidth=7;g.beginPath();g.arc(2900,1300,90,0,7);g.stroke();
+ g.strokeStyle='#4a3b32';g.lineWidth=3;g.beginPath();g.arc(2900,1300,72,0,7);g.stroke();
+ for(let k=0;k<8;k++){const a=k*Math.PI/4+time*.1;g.beginPath();g.moveTo(2900,1300);g.lineTo(2900+Math.cos(a)*88,1300+Math.sin(a)*88);g.stroke()}
+ g.fillStyle='#3b2f28';g.beginPath();g.arc(2900,1300,16,0,7);g.fill();g.fillStyle='#c49b56';g.beginPath();g.arc(2900,1300,6,0,7);g.fill();
  g.restore();
 }
 // ---------- 平台 ----------
@@ -282,7 +323,7 @@ function windDrawPlatform23(b){
  }else if(b.kind==='hatch'){
   windTexture39('t_wood',x,y,w,12);g.strokeStyle='#2a1c14';g.lineWidth=2;g.strokeRect(x+2,y+2,w-4,8);
  }else if(b.kind==='lift'){
-  windTexture39('t_wood',x,y,w,14);g.strokeStyle='#4a3a30';g.lineWidth=2;g.beginPath();g.moveTo(x+10,y);g.lineTo(x+10,y-2000);g.moveTo(x+w-10,y);g.lineTo(x+w-10,y-2000);g.stroke();
+  windTexture39('t_wood',x,y,w,14);g.strokeStyle='rgba(74,58,48,.42)';g.lineWidth=1.5;g.beginPath();g.moveTo(x+10,y);g.lineTo(x+10,y-1400);g.moveTo(x+w-10,y);g.lineTo(x+w-10,y-1400);g.stroke();
   g.globalCompositeOperation='lighter';for(let k=x+10;k<x+w-6;k+=20){g.globalAlpha=.5;g.drawImage(sc22GlowGold,k-8,y-10,16,16)}
  }
  g.restore();
@@ -396,23 +437,20 @@ function windLiftTick23(dt){
 }
 // ---------- 居民 ----------
 function windNpcs23(){
- const after=windFlag23('ride');
- const lw=after?{x:3300,y:150}:{x:windStrength23(WIND_FIELDS23[1])>0||windWarn23(WIND_FIELDS23[1])>0?1790:1690,y:610};
- wind23.npcL=wind23.npcL??lw.x;wind23.npcL+=(lw.x-wind23.npcL)*.08;
- return {laundry:{x:wind23.npcL,y:lw.y,name:'收衣服的人'},post:{x:2985,y:610,name:'邮差'}};
+  return {laundry:{x:wind23.npcL,y:windFlag23('ride')?150:610,face:wind23.npcFace,name:'收衣服的人'},post:{x:2985,y:610,face:1,name:'邮差'}};
 }
 function windNpcDraw23(n,kind){
  if(!wVisible(n.x-40,n.x+40,n.y-90,n.y+5))return;
- const bob=Math.sin(time*2+n.x)*1.5,x=n.x,y=n.y;g.save();
+  const bob=Math.sin(time*2.2)*1.5,x=n.x,y=n.y;g.save();
  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y,18,4,0,0,7);g.fill();
  if(kind==='laundry'){
-  const gust=windStrength23(WIND_FIELDS23[1])>0;
+   const basketX=x+8-20*wind23.npcBasket;
   g.fillStyle='#8a4a3a';g.beginPath();g.moveTo(x-14,y);g.lineTo(x-11,y-34+bob);g.lineTo(x+11,y-34+bob);g.lineTo(x+14,y);g.closePath();g.fill();
   g.fillStyle='#e9e0cc';g.fillRect(x-10,y-30+bob,20,22);
   g.fillStyle='#f6e6d6';g.beginPath();g.arc(x,y-44+bob,11,0,7);g.fill();g.fillStyle='#2a2028';g.beginPath();g.arc(x,y-48+bob,11,Math.PI,0);g.fill();g.beginPath();g.arc(x+8,y-54+bob,5,0,7);g.fill();
   g.fillStyle='#2a2028';g.fillRect(x-4,y-45+bob,2,2);g.fillRect(x+3,y-45+bob,2,2);
   // 篮子 + 衣物：起风时抱紧
-  g.fillStyle='#b08a5a';g.fillRect(x+(gust?-12:8),y-26+bob,18,12);g.fillStyle='#f2d27a';g.fillRect(x+(gust?-10:10),y-30+bob,14,5);
+   g.fillStyle='#b08a5a';g.fillRect(basketX,y-26+bob,18,12);g.fillStyle='#f2d27a';g.fillRect(basketX+2,y-30+bob,14,5);
  }else{
   g.fillStyle='#3e6a5a';g.beginPath();g.moveTo(x-13,y);g.lineTo(x-11,y-34+bob);g.lineTo(x+11,y-34+bob);g.lineTo(x+13,y);g.closePath();g.fill();
   g.fillStyle='#f6e6d6';g.beginPath();g.arc(x,y-44+bob,11,0,7);g.fill();
@@ -420,7 +458,10 @@ function windNpcDraw23(n,kind){
   g.fillStyle='#2a2028';g.fillRect(x+2,y-45+bob,2,2);g.fillRect(x+7,y-45+bob,2,2);
   g.fillStyle='#8a5a3a';g.fillRect(x-16,y-30+bob,12,16);g.strokeStyle='#5a3a26';g.lineWidth=2;g.beginPath();g.moveTo(x-10,y-30+bob);g.lineTo(x+8,y-34+bob);g.stroke();
  }
- g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='rgba(255,248,235,.9)';g.fillText(n.name,x,y-66+bob);
+ g.font='bold 11px system-ui';g.textAlign='center';
+ const tw=g.measureText(n.name).width+12;
+ g.fillStyle='rgba(16,24,38,.66)';g.beginPath();g.roundRect?g.roundRect(x-tw/2,y-77+bob,tw,16,7):g.rect(x-tw/2,y-77+bob,tw,16);g.fill();
+ g.fillStyle='rgba(255,248,235,.96)';g.fillText(n.name,x,y-65+bob);
  g.restore();
 }
 // ---------- 互动 ----------
@@ -509,8 +550,17 @@ function windTick23(dt){
  wind23.t+=dt;
  for(const k in WIND_SAILS23){const tgt=windFlag23(k)?1:0;wind23.sails[k]=(wind23.sails[k]??tgt)+(tgt-(wind23.sails[k]??tgt))*Math.min(1,dt*2.5)}
  windForces23(dt);windLiftTick23(dt);windRopeTick23(dt);windGrilleTick23();windPeekTick23(dt);windFxTick23(dt);
+  const gust=windStrength23(WIND_FIELDS23[1])>0;
+  const after=windFlag23('ride');
+  if(after){wind23.npcL=3300;wind23.npcFace=1}
+  else{
+   const target=gust||windWarn23(WIND_FIELDS23[1])>0?1790:1690;
+   const dx=target-wind23.npcL;
+   if(dx!==0){wind23.npcFace=Math.sign(dx);wind23.npcL+=wind23.npcFace*Math.min(Math.abs(dx),65*dt)}
+  }
+  wind23.npcBasket+=(Number(gust&&!after)-wind23.npcBasket)*(1-Math.exp(-8*dt));
  windSafeTick23(dt);windLampTick23();
- if(windFlag23('ride'))windTowerStairs23();
+  if(after)windTowerStairs23();
  if(windFlag23('window'))windStairs23();
  if(typeof windKiteTick23==='function')windKiteTick23(dt);
  // 换区提示

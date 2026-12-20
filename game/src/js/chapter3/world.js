@@ -85,7 +85,12 @@ const forgeNear460=(x,y,r=80)=>Math.abs(player.x+14-x)<r&&Math.abs(player.y+play
 const FORGE_LAMP_DX22={1:1150,2:1550,9:760,10:900,14:900,15:740,16:760,19:720,21:900,22:200,24:900,26:900,28:1260,30:900,31:900};
 const forgePoint460=(id,dx=180)=>({x:forgeRooms460[id].x+(dx===180&&FORGE_LAMP_DX22[id]!=null?FORGE_LAMP_DX22[id]:id===4&&dx===180?1520:dx),y:forgeRooms460[id].f});
 function forgeInteract460(){if(level!==2||!playing||tutorialOpen455||window.stardustSettingsPaused||portraitPaused||!forgeTarget460)return;const t=forgeTarget460;
- if(t.kind==='lamp'){forge460.checkpoint=t.id;if(!forge460.lamps.includes(t.id))forge460.lamps.push(t.id);player.hp=growthMaxHp30();if(forge460.relics.includes(9))supplyState452(forge460).bottles=Math.max(1,supplyState452(forge460).bottles);hpEl.textContent=growthHpText30();forgeSay460(forgeRooms460[t.id].name+' · 星灯已保存，生命恢复');}
+ if(t.kind==='lamp'){
+  forge460.checkpoint=t.id;if(!forge460.lamps.includes(t.id))forge460.lamps.push(t.id);
+  player.hp=growthMaxHp30();if(forge460.relics.includes(9))supplyState452(forge460).bottles=Math.max(1,supplyState452(forge460).bottles);hpEl.textContent=growthHpText30();
+  if(forgeSave460())forgeSay460(forgeRooms460[t.id].name+' · 星灯已保存，生命恢复');
+  forgeUi460();return;
+ }
  if(t.kind==='archive'){forge460.archive=true;forgeSync460();forgeSay460('地热井西门锁扣已解除 · 可直接往返星核观测室');}
  if(t.kind==='trial'){forgeStartTrial460();}
  if(t.kind==='keeper'){forgeSay460(!forge460.power?'守炉人 · 阿岑：沿亮铜管向东，上层接传动，下层开冷却阀。两路都能绕回中央炉厅。':'阿岑：城市终于有了心跳。中转站的车能送你回亮过的灯，东端还有守卫没停下来。',9);}

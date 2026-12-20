@@ -161,15 +161,19 @@ function moonEnv22(view,h){
 }
 function moonBackdrop22(view,h){
  const x0=cam-60,x1=cam+view+60,yTop=camY-40,yBot=camY+h+40;
- // 上层高廊下面的拱桥墩：让高廊「立」在地面上，不悬空
+ // 上层高廊下面的月石轻柱：细柱加石砖节纹、月光亮边、藤蔓与渐隐融合，避免黑柱横切月亮与视野
  if(yTop<GROUND){g.save();
   for(const [a,b] of [[560,900],[1900,2420],[2560,4520]]){for(let x=a+40;x<b;x+=300){if(x<x0-80||x>x1+80)continue;
-   const gr=g.createLinearGradient(x-26,0,x+26,0);gr.addColorStop(0,'#0c1a36');gr.addColorStop(.5,'#1b2f55');gr.addColorStop(1,'#0a1530');
-   g.fillStyle=gr;g.fillRect(x-24,MOON_UP22+40,48,GROUND-MOON_UP22-40);
-   g.fillStyle='#22406a';g.fillRect(x-30,MOON_UP22+40,60,10);g.fillRect(x-30,GROUND-14,60,14);}
-   g.strokeStyle='#18305a';g.lineWidth=14;for(let x=a+40;x+300<b;x+=300){if(x>x1||x+300<x0)continue;g.beginPath();g.arc(x+150,MOON_UP22+190,150,Math.PI,0);g.stroke()}}
-  // 月相回廊的断拱：两头剩下残桩
-  g.fillStyle='#16294c';for(const x of [900,1880]){g.beginPath();g.moveTo(x-20,MOON_UP22+44);g.lineTo(x+20,MOON_UP22+44);g.lineTo(x+(x<1000?-4:4),MOON_UP22+170);g.closePath();g.fill()}
+   const colH=GROUND-MOON_UP22-40;
+   const gr=g.createLinearGradient(x-15,0,x+15,0);gr.addColorStop(0,'rgba(17,34,64,.55)');gr.addColorStop(.42,'rgba(44,76,120,.64)');gr.addColorStop(.82,'rgba(26,48,84,.58)');gr.addColorStop(1,'rgba(12,24,48,.52)');
+   g.fillStyle=gr;g.fillRect(x-13,MOON_UP22+40,26,colH);
+   g.fillStyle='rgba(155,232,255,.22)';g.fillRect(x-13,MOON_UP22+40,2,colH);
+   g.fillStyle='rgba(130,175,220,.14)';for(let yy=MOON_UP22+86;yy<GROUND-24;yy+=54)g.fillRect(x-13,yy,26,1.5);
+   g.strokeStyle='rgba(58,136,134,.42)';g.lineWidth=1.5;g.beginPath();g.moveTo(x+7,MOON_UP22+95);g.quadraticCurveTo(x+14,MOON_UP22+175,x+6,GROUND-46);g.stroke();
+   g.fillStyle='rgba(46,84,132,.72)';g.fillRect(x-19,MOON_UP22+40,38,9);g.fillRect(x-20,GROUND-12,40,12);}
+   g.strokeStyle='rgba(36,68,116,.58)';g.lineWidth=10;for(let x=a+40;x+300<b;x+=300){if(x>x1||x+300<x0)continue;g.beginPath();g.arc(x+150,MOON_UP22+190,150,Math.PI,0);g.stroke()}}
+  // 月相回廊的断拱：两头剩下风化残桩
+  g.fillStyle='rgba(32,58,100,.68)';for(const x of [900,1880]){g.beginPath();g.moveTo(x-16,MOON_UP22+44);g.lineTo(x+16,MOON_UP22+44);g.lineTo(x+(x<1000?-3:3),MOON_UP22+160);g.closePath();g.fill()}
   g.restore()}
  // 地宫
  if(yBot>735){g.save();

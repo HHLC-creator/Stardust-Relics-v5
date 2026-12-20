@@ -217,9 +217,10 @@ function srPause21(open){
  if(open&&!srCanPause21())return;
  srPaused21=open;pause21.hidden=!open;keys={};just={};srToastEl21.classList.remove('on');
  if(!open)return;
- const t=srGuideTarget21();
- document.getElementById('pauseWhere21').textContent=levelName[level]||'';
- document.getElementById('pauseGoal21').textContent=t?'下一步 · '+t.text:'';
+  const trial=level>=4,t=srGuideTarget21();
+  document.getElementById('pauseWhere21').textContent=levelName[level]||'';
+  document.getElementById('pauseGoal21').textContent=[t?'下一步 · '+t.text:'',trial?'试玩关卡不存档，返回后本次进度不会保留':''].filter(Boolean).join('。');
+  pause21.querySelector('[data-pause21="exit"] span').textContent=trial?'返回章节':'保存并返回章节';
  document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>可用于刻印 <b>'+srBalance21()+'</b></span><span>生命 <b>'+player.hp+' / 3</b></span>';
  pause21.querySelector('[data-pause21="map"]').hidden=level>2;
  pause21.querySelector('[data-pause21="fullscreen"] span').textContent=document.fullscreenElement?'退出全屏':'全屏';

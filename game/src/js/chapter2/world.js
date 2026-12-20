@@ -382,7 +382,7 @@ function forestInteract(){
   const first=t.gate.activate&&!forestState[t.gate.activate];if(first){forestState[t.gate.activate]=true;changed=true}
   if(first&&t.gate.unlockOnly)forestToast('回环已开启 · 继续主线，或再次互动返回枢纽',4);
   else{forestPlace({x:t.gate.to[0],y:t.gate.to[1]});forestToast('已抵达：'+t.gate.name,3.5)}
- }else if(t.kind==='leaf-reward'){if(!forestState.leafRelic451){forestState.leafRelic451=true;changed=true;forestToast('发现晨叶徽记 · 亮叶藤攀爬速度提升 20%，回声已写入手记',5)}else{forestPlace({x:500,y:-650});forestToast('回到萤火隐庭',3)}}else if(t.kind==='lamp'){forestState.checkpoint=t.point.id;if(t.point.id==='heart')forestState.heartLit=true;if(t.point.id==='court')forestState.courtLit=true;heal();changed=true;forestToast('星灯已点亮 · 生命恢复，旅程已记录')}
+ }else if(t.kind==='leaf-reward'){if(!forestState.leafRelic451){forestState.leafRelic451=true;changed=true;forestToast('发现晨叶徽记 · 亮叶藤攀爬速度提升 20%，回声已写入手记',5)}else{forestPlace({x:500,y:-650});forestToast('回到萤火隐庭',3)}}else if(t.kind==='lamp'){forestState.checkpoint=t.point.id;if(t.point.id==='heart')forestState.heartLit=true;if(t.point.id==='court')forestState.courtLit=true;heal();changed=true}
  else if(t.kind==='sigil'){forestState.sigil=true;heal();changed=true;forestToast('根印醒来 · 从右侧跳下回到枢纽，再沿东侧树干上行',5)}
  else if(t.kind==='seed'){const first=!forestState.seed;forestState.seed=true;if(forestState.heartLit&&!forestState.leafTrail451){forestState.leafTrail451=true;forestSecretSync451();forestToast('叶钟共鸣 · 左侧晨叶藤海已开放',5)}else forestToast(forestState.leafTrail451?'藤海已开放 · 从左侧亮叶藤进入':first?'获得幽蓝林种 · 点亮心室星灯后，回来敲响叶钟':'叶钟尚未苏醒 · 先点亮心室星灯',5);heal();changed=true}
  else if(t.kind==='fragment'){forestState.fragment=true;heal();changed=true;forestToast('获得月纹残片 · 倒悬古树记住了你的来访；往下落就是树干中庭',5)}
@@ -390,7 +390,11 @@ function forestInteract(){
  else if(t.kind==='bell'){if(!forestState.windLift){forestToast('先打开古树内部的引流轮');return}forestState.crownBell=true;heal();changed=true;forestToast('林光钟响起 · 继续向右上，前往风枝守望',5)}
  else if(t.kind==='echo'){if(enemies.some(e=>e.trial==='bough'&&e.alive)){forestToast('先清除风枝平台上的两名守卫，再激活回声石');return}if(!forestState.crownBell){forestToast('回声石尚未共鸣 · 先敲响树冠林光钟');return}forestState.echo=true;heal();changed=true;forestToast('回声接通了庭院封印 · 继续向右上，门前有最后一盏星灯',5)}
  else if(t.kind==='exit'){if(!forestState.cleared){forestToast('守卫仍在守望森林');return}emberStart23();return}
- if(changed){forestApplySeal();if(!forestWrite())forestToast('本次探索已生效，但浏览器未能保存；请勿关闭页面',5)}
+ if(changed){
+  forestApplySeal();
+  if(!forestWrite())forestToast('本次探索已生效，但浏览器未能保存；请勿关闭页面',5);
+  else if(t.kind==='lamp')forestToast('星灯已点亮 · 生命恢复，旅程已记录');
+ }
  forestGuideUpdate447();
 }
 forestAction.onclick=forestInteract;

@@ -190,9 +190,16 @@ const PERF24_GPU=perf24Gpu();
 try{if(localStorage.getItem('stardust_perf24')===null&&PERF24_GPU.soft)perf24.tier=2}catch(e){}
 function perf24Panel(html){let el=document.getElementById('perf24Panel');if(!el){el=document.createElement('div');el.id='perf24Panel';el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;max-width:min(560px,92vw);background:#0d1f2bf2;color:#e6f6ff;border:1px solid #9ceaff88;border-radius:14px;padding:16px 18px;font:13px/1.7 system-ui;box-shadow:0 8px 30px #0008';document.body.appendChild(el)}
  el.innerHTML=html+'<div style="text-align:right;margin-top:10px"><button type="button" style="font:inherit;padding:5px 14px;border-radius:9px;border:1px solid #9ceaff88;background:#173b53;color:#e6fbff" onclick="this.closest(\'#perf24Panel\').remove()">关闭</button></div>';return el}
-function perf24GpuTip(){const G=PERF24_GPU;
- if(G.soft)return '<b style="color:#ffb08a">浏览器正在用软件（CPU）画画面</b>，没有用显卡。请在 Edge 设置 → 系统和性能 → 打开「在可用时使用图形加速」，然后重启浏览器。';
- if(G.igpu)return '<b style="color:#ffd58a">浏览器用的是核显</b>，没用独立显卡。Windows 设置 → 系统 → 屏幕 → 显示卡（图形）→ 把 Microsoft Edge 设为「高性能」，然后重启浏览器。';
+ function perf24Browser(ua){
+  if(/\bEdg(?:A|iOS)?\//.test(ua))return {name:'Microsoft Edge',saving:'关闭 Microsoft Edge 的「效率模式」'};
+  if(/\b(?:Chrome|CriOS)\//.test(ua)&&!/\b(?:Edge|OPR|OPiOS|Opera)\//.test(ua))return {name:'Google Chrome',saving:'关闭 Google Chrome 的「节能模式」'};
+  if(/\b(?:Firefox|FxiOS)\//.test(ua))return {name:'Firefox',saving:'检查 Firefox 或系统是否启用了省电模式'};
+  return {name:'当前浏览器',saving:'检查当前浏览器或系统是否启用了省电模式'};
+ }
+ const PERF24_BROWSER=perf24Browser(navigator.userAgent);
+ function perf24GpuTip(){const G=PERF24_GPU,B=PERF24_BROWSER.name;
+  if(G.soft)return '<b style="color:#ffb08a">浏览器正在用软件（CPU）画画面</b>，没有用显卡。请在 '+B+' 的设置里打开图形加速（若有此选项），然后重启浏览器。';
+  if(G.igpu)return '<b style="color:#ffd58a">浏览器用的是核显</b>，没用独立显卡。Windows 设置 → 系统 → 屏幕 → 显示卡（图形）→ 把 '+B+' 设为「高性能」，然后重启浏览器。';
  return '浏览器用的是独立显卡。'}
 // 自检：在当前章节里依次测 4 种情况各 2 秒，看卡在哪一步。结果截图发给开发者即可。
 async function perf24SelfTest(){
@@ -211,7 +218,7 @@ async function perf24SelfTest(){
  const hz=rows[0].m?0:0;
  perf24Panel('<b>性能自检结果</b>（截图发给开发者）<br>章节：第'+(level+1)+'章　画布：'+c.width+'×'+c.height+'　屏幕缩放：'+(devicePixelRatio||1)+'<br>显卡：'+PERF24_GPU.name+'<br>'+perf24GpuTip()+
   '<table style="width:100%;margin-top:8px;border-collapse:collapse">'+rows.map(([l,m])=>'<tr><td style="padding:2px 6px">'+l+'</td><td style="padding:2px 6px;text-align:right">'+m.fps.toFixed(0)+' 帧</td><td style="padding:2px 6px;text-align:right;color:#9fc3d6">脚本 '+m.js.toFixed(1)+' ms</td></tr>').join('')+'</table>'+
-  '<div style="color:#9fc3d6;margin-top:6px">笔记本请插上电源，并关闭 Edge 的「效率模式」再测。</div>');
+   '<div style="color:#9fc3d6;margin-top:6px">笔记本请插上电源，并'+PERF24_BROWSER.saving+'后再测。</div>');
 }
 function perf24TestButton(){const bar=document.getElementById('gameSettingsBar');if(!bar||document.getElementById('perf24Test'))return;const b=document.createElement('button');b.id='perf24Test';b.type='button';b.textContent='⏱ 性能自检';
  b.onclick=()=>{window.stardustCloseOptions448?.();setTimeout(perf24SelfTest,400)};bar.appendChild(b)}

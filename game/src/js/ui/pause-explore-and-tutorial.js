@@ -6,7 +6,7 @@
 function returnToChapters(){
   if(!playing)return;
   const from=level;
-  const saved=from===2?forgeSave460():from===1?forestWrite():from===0?'auto':null;
+  const saved=from===3?(windWrite23()?'auto':false):from===2?forgeSave460():from===1?forestWrite():from===0?'auto':null;
   playing=false;won=false;portraitPaused=false;
   window.stardustCloseOptions448?.();mobile05CloseMore();
   if(moonJournalOpen)moonSetJournal(false);
