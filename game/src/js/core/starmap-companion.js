@@ -50,10 +50,10 @@ function star37Draw(){
  if(S.sayT>0&&S.say){g.save();g.globalAlpha=Math.min(1,S.sayT*2)*Math.min(1,(2.6-S.sayT+.3)*3);g.font='500 12px "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';g.textAlign='center';
   g.lineWidth=3;g.strokeStyle='rgba(20,14,8,.65)';g.strokeText(S.say,x,y-30);g.fillStyle='#f6ead0';g.fillText(S.say,x,y-30);g.restore()}
 }
-{const old=hero28Draw;hero28Draw=function(p){old(p);if(p!==player||!playing)return;try{const dt=STAR37.t<0?0:Math.max(0,Math.min(.05,time-STAR37.t));STAR37.t=time;star37Update(p,dt);star37Draw()}catch(e){}}}
-{const old=hudArea37;hudArea37=function(name,sub){old(name,sub);if(playing&&player&&name&&sub!==undefined&&STAR37.init)star37Sketch()}}
-// 地图上：小纸灯待在罗盘旁边
-{const old=m37Pins;m37Pins=function(q,ch,sx,sy){old(q,ch,sx,sy);if(ch!==level||!player)return;const X=sx(m37X(ch,player.x+player.w/2))-16,Y=sy(m37Y(ch,player.y+player.h/2))-16+Math.sin(performance.now()/400)*2;
+{const old=hero28Draw;hero28Draw=function(p){old(p);const pet=window.selectedPet52||'paper';if(p!==player||!playing||(pet!=='paper'&&pet!=='both')){STAR37.init=false;STAR37.sayT=0;return}try{const dt=STAR37.t<0?0:Math.max(0,Math.min(.05,time-STAR37.t));STAR37.t=time;star37Update(p,dt);star37Draw()}catch(e){}}}
+{const old=hudArea37;hudArea37=function(name,sub){old(name,sub);const pet=window.selectedPet52||'paper';if(playing&&player&&name&&sub!==undefined&&STAR37.init&&(pet==='paper'||pet==='both'))star37Sketch()}}
+// 地图上：小纸灯待在罗盘旁边（仅启用纸灯随行时显示）
+{const old=m37Pins;m37Pins=function(q,ch,sx,sy){old(q,ch,sx,sy);const pet=window.selectedPet52||'paper';if(ch!==level||!player||(pet!=='paper'&&pet!=='both'))return;const X=sx(m37X(ch,player.x+player.w/2))-16,Y=sy(m37Y(ch,player.y+player.h/2))-16+Math.sin(performance.now()/400)*2;
  q.save();q.fillStyle='#efe3c4';q.strokeStyle='#7a5a32';q.lineWidth=1;q.beginPath();q.ellipse(X,Y,5,5.8,0,0,7);q.fill();q.stroke();q.fillStyle='rgba(240,150,80,.9)';q.beginPath();q.arc(X,Y+1.5,1.8,0,7);q.fill();
  q.fillStyle='#e8dab6';for(const s of [-1,1]){q.beginPath();q.moveTo(X+s*4,Y-1);q.lineTo(X+s*10,Y-5);q.lineTo(X+s*8,Y+1);q.closePath();q.fill();q.stroke()}q.restore()}}
 {const old=srSessionReset21;srSessionReset21=function(){old.apply(this,arguments);STAR37.init=false;STAR37.sketch=0;STAR37.sayT=0;STAR37.lastSay=-99}}

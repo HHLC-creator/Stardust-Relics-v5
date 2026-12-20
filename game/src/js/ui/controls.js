@@ -144,9 +144,11 @@ function renderPadPreset(){controlsEl.classList.remove('pad-extra','pad-compact'
 }
 padSizeBtn.addEventListener('click',()=>{padPresetIndex=(padPresetIndex+1)%padPresets.length;renderPadPreset()});
 renderPadPreset();
-// Main-menu costume choices, safe fallback if browser storage is disabled.
+// Main-menu costume & companion choices, safe fallback if browser storage is disabled.
 const avatarButtons=[...document.querySelectorAll('[data-avatar]')];
+const petButtons=[...document.querySelectorAll('[data-pet]')];
 const avatarNote=document.querySelector('#avatarNote');
+const petNote=document.querySelector('#petNote');
 const mascotLine=document.querySelector('#mascotLine');
 const mascotHello=document.querySelector('#mascotHello');
 const greetings=[
@@ -157,22 +159,44 @@ const greetings=[
  '今天的星屑也在等你收集呢，路上要小心呀～ 🥰'
 ];
 let greetingIndex=0;
-try{const stored=localStorage.getItem('stardust_avatar_v421');if(stored==='snow'||stored==='classic'||stored==='jian')selectedAvatar=stored}catch(e){}
+let petManual52=false;
+window.selectedPet52='paper';
+try{
+ const stored=localStorage.getItem('stardust_avatar_v421');
+ if(stored==='snow'||stored==='classic'||stored==='jian'||stored==='xiaog')selectedAvatar=stored;
+ const storedPet=localStorage.getItem('stardust_pet_v52');
+ if(storedPet==='paper'||storedPet==='cat'||storedPet==='both'||storedPet==='none'){window.selectedPet52=storedPet;petManual52=true}
+ else window.selectedPet52=selectedAvatar==='xiaog'?'cat':'paper';
+}catch(e){window.selectedPet52=selectedAvatar==='xiaog'?'cat':'paper'}
+function syncPet52(){
+ const cur=window.selectedPet52||'paper';
+ petButtons.forEach(b=>{let active=b.dataset.pet===cur;b.classList.toggle('chosen',active);b.setAttribute('aria-pressed',String(active))});
+ if(petNote)petNote.textContent=cur==='cat'?'当前随行：小星猫团子（治愈眯眯眼伴随前行）':cur==='paper'?'当前随行：星笺纸灯（进新区域会帮你描图）':cur==='both'?'当前随行：星笺纸灯 + 小星猫双伙伴同行':'当前随行：独自前行（画面更清净）';
+}
+function choosePet52(which,manual=true){
+ if(which!=='paper'&&which!=='cat'&&which!=='both'&&which!=='none')return;
+ window.selectedPet52=which;
+ if(manual){petManual52=true;try{localStorage.setItem('stardust_pet_v52',which)}catch(e){}}
+ syncPet52();
+}
 function syncAvatar(){
  avatarButtons.forEach(b=>{let active=b.dataset.avatar===selectedAvatar;b.classList.toggle('chosen',active);b.setAttribute('aria-pressed',String(active))});
- avatarNote.textContent=selectedAvatar==='jian'?'已选择「星笺」。背着地图的小制图师，只是外观更换，攻击、跳跃和碰撞判定不变。':selectedAvatar==='snow'?'已选择「汐雪」。只是外观更换，攻击、跳跃和碰撞判定不变。':'已选择「经典小白」。熟悉的角色和手感完整保留。';
- document.getElementById('avatarQuick').textContent=selectedAvatar==='jian'?'星笺':selectedAvatar==='snow'?'汐雪':'经典小白';
+ avatarNote.textContent=selectedAvatar==='xiaog'?'已选择「小G」。银紫双马尾、猫耳猫尾与蓝金异色瞳；只是外观更换，攻击、跳跃和碰撞判定不变。':selectedAvatar==='jian'?'已选择「星笺」。背着地图的小制图师，只是外观更换，攻击、跳跃和碰撞判定不变。':selectedAvatar==='snow'?'已选择「汐雪」。只是外观更换，攻击、跳跃和碰撞判定不变。':'已选择「经典小白」。熟悉的角色和手感完整保留。';
+ document.getElementById('avatarQuick').textContent=selectedAvatar==='xiaog'?'小G':selectedAvatar==='jian'?'星笺':selectedAvatar==='snow'?'汐雪':'经典小白';
 }
 function chooseAvatar(which){
- if(which!=='classic'&&which!=='snow'&&which!=='jian')return;
+ if(which!=='classic'&&which!=='snow'&&which!=='jian'&&which!=='xiaog')return;
  selectedAvatar=which;
  try{localStorage.setItem('stardust_avatar_v421',which)}catch(e){}
+ if(!petManual52)choosePet52(which==='xiaog'?'cat':'paper',false);
  syncAvatar();
- mascotLine.textContent=which==='jian'?'星笺来啦！她会把我们走过的路都画进地图里～':which==='snow'?'嘿嘿，我也能陪你一起冒险啦！不过原来的小白也要好好珍惜哦～':'经典小白继续出发！小雪就在开始页面给你加油呀～';
+ mascotLine.textContent=which==='xiaog'?'呀，是小G来啦！猫尾巴都在跟着月光节拍晃呢，下面还能自由挑选随行伙伴哦～ ✦':which==='jian'?'星笺来啦！她会把我们走过的路都画进地图里～':which==='snow'?'嘿嘿，我也能陪你一起冒险啦！不过原来的小白也要好好珍惜哦～':'经典小白继续出发！小雪就在开始页面给你加油呀～';
 }
 avatarButtons.forEach(b=>b.addEventListener('click',()=>chooseAvatar(b.dataset.avatar)));
+petButtons.forEach(b=>b.addEventListener('click',()=>choosePet52(b.dataset.pet,true)));
 mascotHello.addEventListener('click',()=>{greetingIndex=(greetingIndex+1)%greetings.length;mascotLine.textContent=greetings[greetingIndex]});
 syncAvatar();
+syncPet52();
 const chapterBtns=[...document.querySelectorAll('[data-chapter]')];
 const startBtn=document.querySelector('#start');
 const backBtn=document.getElementById('returnChapters');

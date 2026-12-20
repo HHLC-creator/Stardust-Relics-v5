@@ -58,6 +58,7 @@ function hero28Ghost(x,y,face,alpha,col){
  g.beginPath();g.moveTo(-8,-23);g.quadraticCurveTo(-24,-14,-22,-4);g.lineTo(-6,-8);g.closePath();g.fill();
  g.fillRect(-6,-8,4,8);g.fillRect(2,-8,4,8);
  if(typeof selectedAvatar!=='undefined'&&selectedAvatar==='snow'){g.beginPath();g.ellipse(-16,-36,5,10,.5,0,7);g.fill()}
+ if(typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog'){g.beginPath();g.moveTo(-7,-45);g.lineTo(-10,-53);g.lineTo(-2,-48);g.moveTo(5,-45);g.lineTo(10,-53);g.lineTo(11,-44);g.closePath();g.fill();g.beginPath();g.ellipse(-15,-34,4.5,9,.35,0,7);g.fill()}
  g.restore();
 }
 function hero28Leg(hx,hy,fx,fy,front,pal){
@@ -82,7 +83,7 @@ function hero28Draw(p){
  // 冲刺：速度线 + 残影
  if(p.dash>0){g.save();g.strokeStyle=star?'#ffd9a8':'#dffaff';g.lineCap='round';
   for(let i=0;i<4;i++){const yy=fy-10-i*9,len=40+((i*37+Math.floor(time*30))%3)*14,x0=cx-face*(18+i*5);g.globalAlpha=.55-i*.08;g.lineWidth=2.2-i*.3;g.beginPath();g.moveTo(x0,yy);g.lineTo(x0-face*len,yy);g.stroke()}g.restore()}
- for(const a of H.after)hero28Ghost(a.x,a.y,a.face,(a.life/a.max)*.22,star?'#ffb873':'#8fe6ff');
+ for(const a of H.after)hero28Ghost(a.x,a.y,a.face,(a.life/a.max)*.22,star?'#ffb873':(typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog'?'#c9a8ff':'#8fe6ff'));
  // 第一章：夜色里的柔光
  if(level===0){const gl=g.createRadialGradient(cx,fy-28,4,cx,fy-28,46);gl.addColorStop(0,'#a9f2ff33');gl.addColorStop(1,'#a9f2ff00');g.fillStyle=gl;g.fillRect(cx-46,fy-74,92,92)}
  const blinkInv=p.inv>0&&Math.floor(time*14)%2===1;
@@ -92,17 +93,18 @@ function hero28Draw(p){
  const lean=po.lean,sx=po.sx,sy=po.sy,by=po.breathe;
  const toW=(lx,ly)=>{const X=lx*sx,Y=ly*sy,c=Math.cos(lean),s=Math.sin(lean);return [cx+face*(X*c-Y*s),fy+(X*s+Y*c)]};
  // —— 披风、围巾（世界坐标模拟）
- const snow=typeof selectedAvatar!=='undefined'&&selectedAvatar==='snow';const jian=typeof selectedAvatar!=='undefined'&&selectedAvatar==='jian';
+ const snow=typeof selectedAvatar!=='undefined'&&selectedAvatar==='snow';const jian=typeof selectedAvatar!=='undefined'&&selectedAvatar==='jian';const xiaog=typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog';
  if(!H.cape){H.cape=hero28Chain(5,5.4);H.scarf=hero28Chain(6,4.2);H.tail=hero28Chain(6,4.4)}
  let wind=-p.vx*7-face*170;if(level===3&&typeof windLocalX23==='function')wind+=(windLocalX23(cx,fy-30)-60)*5;
  if(p.dash>0)wind-=face*900;
  const grav=po.glide?120:po.on?900:p.vy<0?1300:500;
  const [ca,cb]=toW(-5,-24+by),[sa,sb]=toW(-3,-24.5+by);
- const [ta,tb]=toW(-12,-41+by);
- if(dt>0){hero28ChainStep(H.cape,ca,cb,dt,wind,grav);hero28ChainStep(H.scarf,sa,sb,dt,wind*1.25,grav*.55);hero28ChainStep(H.tail,ta,tb,dt,wind*.8,grav*1.1)}
+ const [ta,tb]=xiaog?toW(-8,-11+by*.5):toW(-12,-41+by);
+ if(dt>0){hero28ChainStep(H.cape,ca,cb,dt,wind,grav);hero28ChainStep(H.scarf,sa,sb,dt,wind*1.25,grav*.55);hero28ChainStep(H.tail,ta,tb,dt,wind*(xiaog?.95:.8),grav*(xiaog?.42:1.1))}
  const L=pt=>[(pt.x-cx)*face,pt.y-fy];
  g.scale(face,1);
- if(jian)hero28JianBack(H,L,toW,by);
+ if(xiaog)hero28XiaogBack(H,L,toW,by);
+ else if(jian)hero28JianBack(H,L,toW,by);
  else if(!snow){
   // 披风：沿摆动链条展开，外侧宽、内侧窄
   const C=H.cape.pts.map(L),n=C.length,outer=[],inner=[];
@@ -117,7 +119,9 @@ function hero28Draw(p){
  else hero28SnowBack(H,L,toW,by);
  g.rotate(lean);g.scale(sx,sy);
  if(H.flashT>0){g.filter='brightness(2.2)'}
- if(jian){
+ if(xiaog){
+  hero28Xiaog(p,po,H,by);
+ }else if(jian){
   hero28Jian(p,po,H,by);
  }else if(snow){
   hero28Snow(p,po,H,by);
@@ -152,7 +156,7 @@ function hero28Draw(p){
  g.filter='none';
  g.restore();
  // 围巾（画在头前、身体之上，飘带向后）
- if(!snow&&!jian){
+ if(!snow&&!jian&&!xiaog){
   const S=H.scarf.pts;g.save();g.strokeStyle=accent;g.lineCap='round';g.lineJoin='round';
   g.lineWidth=3.6;g.beginPath();g.moveTo(S[0].x,S[0].y);for(let i=1;i<S.length;i++)g.lineTo(S[i].x,S[i].y);g.stroke();
   g.strokeStyle='#ffffff99';g.lineWidth=1.1;g.beginPath();g.moveTo(S[0].x,S[0].y-1);for(let i=1;i<S.length-1;i++)g.lineTo(S[i].x,S[i].y-1);g.stroke();
@@ -161,7 +165,8 @@ function hero28Draw(p){
   g.restore();
   // 前臂 + 星针
   hero28FrontArm(p,po,toW);
- }else hero28FrontArm(p,po,toW,'#e9effd','#ffe4de');
+ }else if(xiaog)hero28FrontArm(p,po,toW,'#f4f0ff','#ffe6e0');
+ else hero28FrontArm(p,po,toW,'#e9effd','#ffe4de');
 }
 function hero28Feet(p,po,H){
  const ph=H.phase;let f1x,f1y,f2x,f2y;
@@ -192,17 +197,17 @@ function hero28FrontArm(p,po,toW,sleeve,hand){
   const [x,y]=po.glide?toW(7,-31):po.climb?toW(6,-31+Math.sin(time*9)*3):p.dash>0?toW(-6,-15):toW(5+armPh*5,-14+Math.abs(armPh)*1.5+po.breathe);ex=x;ey=y;
  }
  g.save();hero28Arm(shx,shy,ex,ey,true,sleeve,hand);
- if(blade!==null){const star=hero28Tint(),c=Math.cos(blade),s=Math.sin(blade);
-  g.lineCap='round';g.strokeStyle=star?'#ffcf8f88':'#9ef3ff88';g.lineWidth=5;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+c*24,ey+s*24);g.stroke();
+ if(blade!==null){const star=hero28Tint(),xg=!star&&typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog',c=Math.cos(blade),s=Math.sin(blade);
+  g.lineCap='round';g.strokeStyle=star?'#ffcf8f88':xg?'#d1b3ff99':'#9ef3ff88';g.lineWidth=5;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+c*24,ey+s*24);g.stroke();
   g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.moveTo(ex-c*3,ey-s*3);g.lineTo(ex+c*24,ey+s*24);g.stroke();
   if(!po.atk&&C30.full){
    g.save();g.translate(ex+c*24,ey+s*24);g.rotate(time*2);
    const r=5+2*Math.sin(time*12);
-   g.shadowColor='#fff0bc';g.shadowBlur=9;g.fillStyle='#fffbe3';g.beginPath();
+   g.shadowColor=xg?'#e2b8ff':'#fff0bc';g.shadowBlur=9;g.fillStyle=xg?'#f8edff':'#fffbe3';g.beginPath();
    for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?1.6:r;g.lineTo(Math.cos(a)*d,Math.sin(a)*d)}
    g.closePath();g.fill();g.restore();
   }
-  g.fillStyle=star?'#ffc98a':'#9ceaff';g.beginPath();g.arc(ex-c*3,ey-s*3,2.2,0,7);g.fill()}
+  g.fillStyle=star?'#ffc98a':xg?'#c7a6ff':'#9ceaff';g.beginPath();g.arc(ex-c*3,ey-s*3,2.2,0,7);g.fill()}
  g.restore();
 }
 // 三段连斩：月牙刀光（所有章节一致；范围与真实判定 65 / 77 / 89 对齐）
@@ -211,7 +216,7 @@ function hero28Slash(p){
  const ch=!!p.charged30,a=ch?2:0,dur=.26,prog=Math.max(0,Math.min(1,1-p.attack/dur));
  const ang=Number.isFinite(p.attackAngle)?p.attackAngle:(p.face>0?0:Math.PI);
  const R=ch?98:69,span=ch?2.3:1.75,rev=!ch&&(p.swing30|0)%2===1,sw=Math.min(1,prog/(ch?.34:.42)),e=1-Math.pow(1-sw,3);
- const star=hero28Tint(),cols=star?['#ffd9a8','#ffc08a','#fff0c8']:['#bafaff','#c9bfff','#fff0d0'];
+ const star=hero28Tint(),xg=!star&&typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog',cols=star?['#ffd9a8','#ffc08a','#fff0c8']:xg?['#b6d8ff','#d6b3ff','#ffe8be']:['#bafaff','#c9bfff','#fff0d0'];
  const fade=prog<.42?1:Math.max(0,1-(prog-.42)/.58);
  const flip=Math.cos(ang)>=0?1:-1;
  g.save();g.translate(p.x+14,p.y+19);g.rotate(ang);if(flip<0)g.scale(1,-1);if(rev)g.scale(1,-1);
@@ -350,4 +355,186 @@ function hero28Jian(p,po,H,by){
  g.save();g.translate(9,-46+hy);g.rotate(Math.sin(time*2)*.08);g.fillStyle='#f3e9cf';g.strokeStyle='#8a6a40';g.lineWidth=.7;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?1.6:3.8;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
  g.fillStyle='rgba(240,150,80,.9)';g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
 }
+
+// ================= 预览52：小G（初代小G 的专属角色）=================
+// 融合双图灵感：萌系银紫星夜双马尾 + 俏皮猫耳猫尾 + 黑色蝴蝶结四芒星发卡 + 蓝金异色瞳 + 奶白星紫大袖卫衣短裙；
+// 选中小G 时，身后还飘着一只贴着粉蓝四芒星的白胖猫小团子伴随前行（纯外观彩蛋，不触碰任何物理/碰撞/操作判定）。
+function hero28XiaogBack(H,L,toW,by){
+ // 1. 星空毛茸茸小猫尾（从腰后自然翘起随风摆动）
+ const T=H.tail.pts.map(L),n=T.length,A=[],B=[];
+ for(let i=0;i<n;i++){const P=T[Math.max(0,i-1)],Q=T[Math.min(n-1,i+1)];let dx=Q[0]-P[0],dy=Q[1]-P[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  const k=i/(n-1),w=2.1+Math.sin(k*Math.PI)*1.5+k*.6;A.push([T[i][0]-dy*w,T[i][1]+dx*w]);B.push([T[i][0]+dy*w,T[i][1]-dx*w])}
+ const tg=g.createLinearGradient(T[0][0],T[0][1],T[n-1][0],T[n-1][1]);
+ tg.addColorStop(0,'#69539d');tg.addColorStop(.62,'#9c86d4');tg.addColorStop(1,'#f1ecff');
+ g.fillStyle=tg;g.strokeStyle='#4d3b7a';g.lineWidth=.8;g.beginPath();g.moveTo(A[0][0],A[0][1]);
+ for(let i=1;i<n;i++)g.lineTo(A[i][0],A[i][1]);
+ g.quadraticCurveTo(T[n-1][0]+(T[n-1][0]-T[n-2][0])*.9,T[n-1][1]+(T[n-1][1]-T[n-2][1])*.9,B[n-1][0],B[n-1][1]);
+ for(let i=n-2;i>=0;i--)g.lineTo(B[i][0],B[i][1]);g.closePath();g.fill();g.stroke();
+ // 尾根星紫小蝴蝶结
+ g.save();g.translate(T[0][0],T[0][1]);g.fillStyle='#c49eff';g.strokeStyle='#5a448a';g.lineWidth=.65;
+ g.beginPath();g.moveTo(0,0);g.lineTo(-4,-2.5);g.lineTo(-4,2.5);g.closePath();g.moveTo(0,0);g.lineTo(3.5,-2.2);g.lineTo(3.5,2.2);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffe8a8';g.beginPath();g.arc(0,0,1.1,0,7);g.fill();g.restore();
+ // 2. 星夜紫渐变双层小披风
+ const C=H.cape.pts.map(L),m=C.length,O=[],I=[];
+ for(let i=0;i<m;i++){const P=C[Math.max(0,i-1)],Q=C[Math.min(m-1,i+1)];let dx=Q[0]-P[0],dy=Q[1]-P[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;let nx=-dy,ny=dx;if(nx>0){nx=-nx;ny=-ny}
+  const k=i/(m-1);O.push([C[i][0]+nx*(3+k*6.8),C[i][1]+ny*(3+k*6.8)]);I.push([C[i][0]-nx*(2+k*2.2),C[i][1]-ny*(2+k*2.2)])}
+ const sh=L({x:toW(5,-23+by)[0],y:toW(5,-23+by)[1]});
+ g.fillStyle='#534085';g.beginPath();g.moveTo(sh[0],sh[1]);for(const q of O)g.lineTo(q[0],q[1]);for(let i=m-1;i>=0;i--)g.lineTo(I[i][0],I[i][1]);g.closePath();g.fill();
+ g.fillStyle='#7f68ba';g.beginPath();g.moveTo(sh[0],sh[1]);for(let i=0;i<m;i++)g.lineTo((O[i][0]*2+C[i][0])/3,(O[i][1]*2+C[i][1])/3);for(let i=m-1;i>=0;i--)g.lineTo(I[i][0],I[i][1]);g.closePath();g.fill();
+ g.strokeStyle='rgba(240,215,154,.72)';g.lineWidth=.9;g.beginPath();g.moveTo(O[m-1][0],O[m-1][1]);g.lineTo(I[m-1][0],I[m-1][1]);g.stroke();
+ // 披风上的细碎星点
+ g.fillStyle='#fff6d6';g.globalAlpha*=.8;g.beginPath();g.arc(C[Math.min(2,m-1)][0]-2,C[Math.min(2,m-1)][1]+1,.9,0,7);g.arc(C[m-1][0]-1,C[m-1][1]-2,.75,0,7);g.fill();g.globalAlpha/=.8;
+}
+function hero28Xiaog(p,po,H,by){
+ const [f1x,f1y,f2x,f2y]=hero28Feet(p,po,H),pal=['#f6f2ff','#dad1f5','#4c3a78'],hipY=-9+by*.3;
+ hero28Leg(-2.5,hipY,f1x,f1y,false,pal);
+ const armPh=po.on&&po.runK>.05?Math.sin(H.phase+Math.PI)*po.runK:0;
+ if(!po.atk)hero28Arm(-5,-20+by,po.glide?-7:-6-armPh*5,po.glide?-31:po.climb?-30:-13+Math.abs(armPh)*1.5,false,'#e9e2fb','#ffe6e0');
+ hero28Leg(2.5,hipY,f2x,f2y,true,pal);
+ // 宽松奶白星紫大袖卫衣 + 星夜百褶裙边
+ const hem=Math.sin(time*7)*.8*(po.on?po.runK:1)+(po.on?0:p.vy<0?1.5:-1.5);
+ g.fillStyle='#4f3e7d';g.beginPath();g.moveTo(-10.5,-10+hem*.3);g.lineTo(11.5,-10+hem*.3);g.lineTo(12.6,-5.2+hem*.5);g.quadraticCurveTo(1,-2+hem,-11.4,-5.2+hem*.5);g.closePath();g.fill();
+ g.strokeStyle='#ecd497';g.lineWidth=.8;g.beginPath();g.moveTo(-11,-5.5+hem*.5);g.quadraticCurveTo(1,-2.6+hem,12.2,-5.5+hem*.5);g.stroke();
+ g.fillStyle='#f8f6ff';g.beginPath();g.moveTo(-10,-24+by);g.quadraticCurveTo(0,-28+by,10,-24+by);g.lineTo(11.8,-8.5+hem*.4);g.quadraticCurveTo(1,-5.5+hem*.8,-11,-8.5+hem*.4);g.closePath();g.fill();
+ g.strokeStyle='#9d86d6';g.lineWidth=1.05;g.stroke();
+ // 领口星紫饰带 + 胸口双子四芒星徽（蓝粉呼吸光）
+ g.fillStyle='#5f4a96';g.fillRect(-8,-22.5+by*.9,16,2.2);
+ const tw=.75+.25*Math.sin(time*3.2);
+ g.save();g.translate(1.5,-15.5+by*.7);
+ g.fillStyle='rgba(125,196,255,'+tw+')';g.beginPath();g.moveTo(0,-4.2);g.lineTo(1.2,-1.1);g.lineTo(0,4.2);g.lineTo(-4.2,0);g.lineTo(-1.2,-1.1);g.closePath();g.fill();
+ g.fillStyle='rgba(232,156,255,'+tw+')';g.beginPath();g.moveTo(0,-4.2);g.lineTo(1.2,-1.1);g.lineTo(4.2,0);g.lineTo(1.2,1.1);g.lineTo(0,4.2);g.closePath();g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.arc(0,0,.95,0,7);g.fill();g.restore();
+ // 头部：后发双马尾 → 猫耳 → 脸 → 银紫刘海 → 蝴蝶结与四芒星发卡
+ const hy=by,sway=Math.sin(time*5.2)*(po.on?1.1+po.runK*1.2:1.6);
+ // 左侧后摆双马尾（银紫渐变 + 霞粉梢）
+ const hairG=g.createLinearGradient(-15,-42+hy,-13,-16+hy);
+ hairG.addColorStop(0,'#d7cdf7');hairG.addColorStop(.68,'#b5a3ea');hairG.addColorStop(1,'#f1c4eb');
+ g.fillStyle=hairG;g.strokeStyle='#8874bf';g.lineWidth=.8;
+ g.beginPath();g.moveTo(-11,-41+hy);g.quadraticCurveTo(-19,-32+hy,-16-sway,-17+hy);g.quadraticCurveTo(-11,-19+hy,-9,-27+hy);g.quadraticCurveTo(-8,-35+hy,-11,-41+hy);g.closePath();g.fill();g.stroke();
+ // 右侧小马尾露出一缕
+ g.beginPath();g.moveTo(11,-39+hy);g.quadraticCurveTo(17,-31+hy,14+sway*.6,-21+hy);g.quadraticCurveTo(10.5,-23+hy,10,-32+hy);g.closePath();g.fill();g.stroke();
+ // 圆润后发底
+ g.fillStyle='#c9bef0';g.beginPath();g.ellipse(0,-35+hy,12.5,13.8,0,0,7);g.fill();
+ // 俏皮猫耳（随动作微微弹动）
+ const earW=Math.sin(time*3.4)*.45+(po.on?0:-.6);
+ for(const [ex,ey,dir] of [[-7.5,-46+hy,-1],[7.5,-46+hy,1]]){
+  g.fillStyle='#7d68b8';g.strokeStyle='#534085';g.lineWidth=.85;
+  g.beginPath();g.moveTo(ex-dir*3.6,ey+2.2);g.lineTo(ex+dir*(3.2+earW*.4),ey-7.4+earW);g.lineTo(ex+dir*4.2,ey+2.8);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#f8c6db';g.beginPath();g.moveTo(ex-dir*1.4,ey+1.2);g.lineTo(ex+dir*(2.1+earW*.3),ey-4.5+earW);g.lineTo(ex+dir*2.4,ey+1.5);g.closePath();g.fill();
+ }
+ // 脸庞
+ g.fillStyle='#ffe6e0';g.beginPath();g.ellipse(1,-32+hy,10,10.5,0,0,7);g.fill();
+ // 蓬松银紫刘海
+ g.fillStyle='#ece8ff';g.beginPath();g.moveTo(-12,-39+hy);g.quadraticCurveTo(-10,-51.5+hy,0,-50.5+hy);g.quadraticCurveTo(12,-51.5+hy,13.8,-38+hy);g.lineTo(9.5,-35+hy);g.lineTo(6.2,-41+hy);g.lineTo(1.5,-35.2+hy);g.lineTo(-3.5,-42.5+hy);g.lineTo(-8.5,-36+hy);g.closePath();g.fill();
+ g.strokeStyle='#a897d9';g.lineWidth=.8;g.stroke();
+ // 呆毛
+ g.strokeStyle='#ece8ff';g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(1,-50.5+hy);g.quadraticCurveTo(4+Math.sin(time*4.2)*1.3,-56.5+hy,7.5,-53.5+hy);g.stroke();
+ // 侧发（发梢带淡粉霞）
+ g.fillStyle='#e5dfff';g.beginPath();g.moveTo(-9,-40+hy);g.lineTo(-11.5,-24.5+hy+Math.sin(time*5)*.5);g.lineTo(-7,-27.5+hy);g.lineTo(-6,-36+hy);g.closePath();g.fill();
+ g.fillStyle='#f3c8eb';g.beginPath();g.moveTo(-11.5,-24.5+hy);g.lineTo(-9,-25.5+hy);g.lineTo(-10,-28.5+hy);g.closePath();g.fill();
+ g.fillStyle='#e5dfff';g.beginPath();g.moveTo(11.8,-38+hy);g.lineTo(13.2,-27+hy);g.lineTo(9.8,-29+hy);g.closePath();g.fill();
+ // 标志性蓝金异色瞳（左星海蓝、右琥珀星金）
+ const ey=-32+hy;
+ if(H.hurtT>0){
+  g.lineWidth=1.3;g.lineCap='round';
+  g.strokeStyle='#3f7ee0';g.beginPath();g.moveTo(-5,ey-2);g.lineTo(-2,ey);g.lineTo(-5,ey+2);g.stroke();
+  g.strokeStyle='#d49226';g.beginPath();g.moveTo(8,ey-2);g.lineTo(5,ey);g.lineTo(8,ey+2);g.stroke();
+ }else if(H.blink>0){
+  g.lineWidth=1.2;
+  g.strokeStyle='#4d5d99';g.beginPath();g.moveTo(-5,ey);g.quadraticCurveTo(-3,ey+1.3,-1,ey);g.moveTo(4,ey);g.quadraticCurveTo(6,ey+1.3,8,ey);g.stroke();
+ }else{
+  // 左眼：星海蓝
+  g.fillStyle='#4285f4';g.beginPath();g.ellipse(-3,ey,1.95,2.75,0,0,7);g.fill();
+  g.fillStyle='#224a96';g.beginPath();g.ellipse(-3,ey+.8,1.2,1.5,0,0,7);g.fill();
+  // 右眼：琥珀星金
+  g.fillStyle='#e8a838';g.beginPath();g.ellipse(6,ey,2.1,2.75,0,0,7);g.fill();
+  g.fillStyle='#9b6114';g.beginPath();g.ellipse(6,ey+.8,1.3,1.5,0,0,7);g.fill();
+  // 高光
+  g.fillStyle='#ffffff';g.fillRect(-3.7,ey-2,1.2,1.4);g.fillRect(5.4,ey-2,1.2,1.4);g.fillRect(-2.3,ey+1.1,.65,.65);g.fillRect(6.8,ey+1.1,.65,.65);
+ }
+ // 微笑与腮红
+ g.strokeStyle='#c08497';g.lineWidth=.85;g.beginPath();
+ if(po.atk||H.hurtT>0){g.moveTo(1,ey+5);g.lineTo(3.2,ey+5)}else g.arc(2,ey+3.9,1.25,0,Math.PI);g.stroke();
+ g.fillStyle='#ffb8c8';g.globalAlpha*=.62;g.beginPath();g.ellipse(-8,ey+4,2.5,1.1,0,0,7);g.ellipse(10,ey+4,2.5,1.1,0,0,7);g.fill();g.globalAlpha/=.62;
+ // 左侧黑丝带大蝴蝶结（中间点缀暖金小 G 星点）
+ g.save();g.translate(-11.5,-42+hy);g.rotate(-.25);
+ g.fillStyle='#252236';g.strokeStyle='#4e486e';g.lineWidth=.7;
+ g.beginPath();g.moveTo(0,0);g.lineTo(-5.2,-3.2);g.lineTo(-4.4,2.6);g.closePath();g.moveTo(0,0);g.lineTo(4.2,-2.8);g.lineTo(3.6,2.4);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffd875';g.beginPath();g.arc(0,0,1.25,0,7);g.fill();g.restore();
+ // 右刘海粉蓝四芒星发卡（带呼吸星芒）
+ g.save();g.translate(8.2,-44.2+hy);g.rotate(Math.sin(time*2.3)*.08);
+ g.fillStyle='#7ac4ff';g.beginPath();g.moveTo(0,-3.8);g.lineTo(1.1,-1);g.lineTo(0,3.8);g.lineTo(-3.8,0);g.lineTo(-1.1,-1);g.closePath();g.fill();
+ g.fillStyle='#f09eff';g.beginPath();g.moveTo(0,-3.8);g.lineTo(1.1,-1);g.lineTo(3.8,0);g.lineTo(1.1,1);g.lineTo(0,3.8);g.closePath();g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.arc(0,0,.9,0,7);g.fill();g.restore();
+}
+
+// ===== 预览52：小G 专属悬浮小星猫团子（仅选中「小G」时伴随）=====
+const XIAOG_CAT52={x:0,y:0,vx:0,vy:0,init:false,t:-1,say:'',sayT:0,idle:0,lastSay:-99,blink:0};
+const XIAOG_CAT52_LINES=[
+ '今天的月光也很温柔呢 ✦',
+ '累了就歇会儿，我陪你吹吹风～',
+ '这段曲子，听起来心情真好♪',
+ '前面亮晶晶的，去看看吧！',
+ '别怕，摔下去我也在身后呢。',
+ '星屑收集得怎么样啦？'
+];
+function xiaogCat52Update(p,dt){
+ const C=XIAOG_CAT52,face=p.face||1;
+ // 与星笺纸灯(-face*34, -30)错开高度与水平位置，避免重叠
+ const tx=p.x+p.w/2-face*24,ty=p.y-50+Math.sin(time*2.8)*4.2;
+ if(!C.init||Math.hypot(tx-C.x,ty-C.y)>900){C.x=tx;C.y=ty;C.vx=C.vy=0;C.init=true}
+ C.vx+=((tx-C.x)*13-C.vx*5.2)*dt;C.vy+=((ty-C.y)*13-C.vy*5.2)*dt;
+ C.x+=C.vx*dt;C.y+=C.vy*dt;
+ if(C.sayT>0)C.sayT-=dt;
+ const still=Math.abs(p.vx||0)<8&&p.on;C.idle=still?C.idle+dt:0;
+ const starTalking=typeof STAR37!=='undefined'&&STAR37.sayT>0;
+ if(C.idle>8.5&&time-C.lastSay>36&&!starTalking){
+  C.idle=0;C.say=XIAOG_CAT52_LINES[Math.floor(Math.random()*XIAOG_CAT52_LINES.length)];
+  C.sayT=2.8;C.lastSay=time;
+ }
+ C.blink-=dt;if(C.blink<-2.8-Math.random()*2.5)C.blink=.14;
+}
+function xiaogCat52Draw(p){
+ const C=XIAOG_CAT52;if(!C.init)return;
+ const x=C.x,y=C.y,excited=p.dash>0||p.vy<-240;
+ g.save();g.translate(x,y);
+ // 柔光晕
+ const gl=g.createRadialGradient(0,0,2,0,0,18);gl.addColorStop(0,'rgba(216,184,255,.32)');gl.addColorStop(1,'rgba(216,184,255,0)');
+ g.fillStyle=gl;g.beginPath();g.arc(0,0,18,0,7);g.fill();
+ // 小圆耳朵
+ for(const s of [-1,1]){
+  g.fillStyle='#fffbff';g.strokeStyle='#a897cf';g.lineWidth=.95;
+  g.beginPath();g.moveTo(s*2.5,-6.5);g.lineTo(s*7.8,-11.8);g.lineTo(s*8.2,-4.5);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#f8c8dc';g.beginPath();g.moveTo(s*4.2,-6.8);g.lineTo(s*6.8,-9.8);g.lineTo(s*7,-5.5);g.closePath();g.fill();
+ }
+ // 胖猫白团子身
+ g.fillStyle='#fffbff';g.strokeStyle='#a897cf';g.lineWidth=1.05;
+ g.beginPath();g.ellipse(0,0,9.5,7.8,0,0,7);g.fill();g.stroke();
+ // 脸：平时治愈 - w -，跳跃/冲刺时开心圆豆眼
+ g.strokeStyle='#4a3d6b';g.fillStyle='#4a3d6b';g.lineWidth=1;g.lineCap='round';
+ if(excited&&C.blink<=0){
+  g.beginPath();g.arc(-3.2,-1.6,1.15,0,7);g.arc(3.2,-1.6,1.15,0,7);g.fill();
+ }else{
+  g.beginPath();g.moveTo(-4.8,-1.5);g.lineTo(-1.8,-1.5);g.moveTo(1.8,-1.5);g.lineTo(4.8,-1.5);g.stroke();
+ }
+ // 小猫嘴 w + 腮红
+ g.beginPath();g.moveTo(-1.8,.2);g.quadraticCurveTo(-.9,1.4,0,.4);g.quadraticCurveTo(.9,1.4,1.8,.2);g.stroke();
+ g.fillStyle='rgba(255,176,204,.6)';g.beginPath();g.ellipse(-5.6,.4,1.5,.8,0,0,7);g.ellipse(5.6,.4,1.5,.8,0,0,7);g.fill();
+ // 肚皮粉蓝四芒星
+ g.save();g.translate(0,4.2);
+ g.fillStyle='#7ac4ff';g.beginPath();g.moveTo(0,-2.6);g.lineTo(.8,-.7);g.lineTo(0,2.6);g.lineTo(-2.6,0);g.lineTo(-.8,-.7);g.closePath();g.fill();
+ g.fillStyle='#ee9eff';g.beginPath();g.moveTo(0,-2.6);g.lineTo(.8,-.7);g.lineTo(2.6,0);g.lineTo(.8,.7);g.lineTo(0,2.6);g.closePath();g.fill();
+ g.restore();
+ g.restore();
+ // 暖心小字（无框、不与星笺撞台词）
+ if(C.sayT>0&&C.say){
+  g.save();g.globalAlpha=Math.min(1,C.sayT*2)*Math.min(1,(2.8-C.sayT+.3)*3);
+  g.font='500 12px "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';g.textAlign='center';
+  g.lineWidth=3;g.strokeStyle='rgba(26,18,42,.7)';g.strokeText(C.say,x,y-18);
+  g.fillStyle='#f3e8ff';g.fillText(C.say,x,y-18);g.restore();
+ }
+}
+{const old=hero28Draw;hero28Draw=function(p){old(p);const pet=window.selectedPet52||(typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog'?'cat':'paper');if(p!==player||!playing||(pet!=='cat'&&pet!=='both')){XIAOG_CAT52.init=false;XIAOG_CAT52.sayT=0;return}try{const dt=XIAOG_CAT52.t<0?0:Math.max(0,Math.min(.05,time-XIAOG_CAT52.t));XIAOG_CAT52.t=time;xiaogCat52Update(p,dt);xiaogCat52Draw(p)}catch(e){}}}
+if(typeof srSessionReset21==='function'){const old=srSessionReset21;srSessionReset21=function(){old.apply(this,arguments);XIAOG_CAT52.init=false;XIAOG_CAT52.sayT=0;XIAOG_CAT52.lastSay=-99}}
+
 
