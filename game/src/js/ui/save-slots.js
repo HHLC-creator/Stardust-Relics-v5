@@ -5,7 +5,7 @@ const srSaveSlots = (() => {
  const progressKeys = new Set([
   'stardust_moon_journey_v43', 'stardust_moon_checkpoint_v42', 'stardust_moon22hint',
   'stardust_forest_journey_v44', 'stardust_forest_backup', 'stardust_twig22',
-  'stardust_factory_layout04', 'stardust_mobs22', 'stardust_wind_v470',
+  'stardust_factory_layout04', 'stardust_mobs22', 'stardust_wind_v470', 'stardust_mirror_v55',
   'stardust_growth30', 'stardust_lamp21', 'stardust_orb_migration4510', 'stardust_journey_bag4511',
   'stardust_revisit33', 'stardust_explored455', 'stardust_menu_recent', 'stardust_dev_unlocks46'
  ]);
@@ -105,34 +105,38 @@ const srSaveSlots = (() => {
   const forest = at('stardust_forest_journey_v44');
   const forge = at('stardust_factory_layout04');
   const wind = at('stardust_wind_v470');
+  const mirror = at('stardust_mirror_v55');
   const windLamp = WIND_LAMPS23.find(lamp => lamp.id === wind?.lamp);
+  const mirrorLamp = typeof M55_LAMPS !== 'undefined' ? M55_LAMPS.find(lamp => lamp.id === mirror?.lamp) : null;
   const hasMoon = (moon?.version === 42 || moon?.version === 43) && MOON_SAFE_X22.includes(moon.x);
   const hasForest = forest?.version === FOREST_SAVE_VERSION && isObject(forest.progress);
   const hasForge = forge?.region === 'factory04' && forge.schema === 4;
   const hasWind = wind?.v === 1 && !!windLamp;
-  const furthestChapter = hasWind ? 4 : hasForge ? 3 : hasForest ? 2 : hasMoon ? 1 : 0;
+  const hasMirror = mirror?.v === 55 && !!mirrorLamp;
+  const furthestChapter = hasMirror ? 5 : hasWind ? 4 : hasForge ? 3 : hasForest ? 2 : hasMoon ? 1 : 0;
   const forestCp = forestCheckpoints.find(cp => cp.id === forest?.progress?.checkpoint);
   const forgeCp = forgeLampIds460.includes(forge?.checkpoint) ? forge.checkpoint : 0;
   const moonPlace = hasMoon && (MOON_LAMPS22.find(lamp => lamp.spawn === moon.x)?.name ||
    ({65: '月之门扉', 1730: '断桥之庭', 3510: '坠星石阶', 4665: '月轮之门'})[moon.x]);
   const recent = at('stardust_menu_recent');
   const last = Number.isInteger(recent?.last) ? recent.last + 1 : 0;
-  const hasChapter = [false, hasMoon, hasForest, hasForge, hasWind];
+  const hasChapter = [false, hasMoon, hasForest, hasForge, hasWind, hasMirror];
   // The most recent visit also covers trials without a resumable checkpoint.
   const currentChapter = last >= 1 && last <= levelName.length ? last : furthestChapter || 1;
-  const places = ['', moonPlace, FOREST_CP_NAMES[forestCp?.id || 'entry'], forgeRooms460[forgeCp]?.name, windLamp?.name];
+  const places = ['', moonPlace, FOREST_CP_NAMES[forestCp?.id || 'entry'], forgeRooms460[forgeCp]?.name, windLamp?.name, mirrorLamp?.name];
   const currentPlace = (hasChapter[currentChapter] && places[currentChapter]) || levelName[currentChapter - 1].split('：')[1];
   const lampCapacity = Number.isInteger(g?.lamp?.capacity) ? Math.max(3, Math.min(SR_MAX_CAPACITY21, g.lamp.capacity)) : 3;
   const shards = Array.isArray(g?.shards) ? g.shards.filter(id => typeof id === 'string').length : 0;
-  const cores = Array.isArray(g?.cores) ? g.cores.filter(id => id >= 0 && id < 4).length : 0;
+  const cores = Array.isArray(g?.cores) ? g.cores.filter(id => id >= 0 && id < 5).length : 0;
   const lampsTotal = (hasMoon ? MOON_SAFE_X22.filter(x => x !== 65 && x <= moon.x).length : 0) +
    (hasForest ? forestCheckpoints.filter(cp => cp.id === (forestCp?.id || 'entry') ||
     (Array.isArray(forest.progress.visited) && forest.progress.visited.includes(cp.id))).length : 0) +
    (hasForge ? forgeLampIds460.filter(id => id === 0 || (Array.isArray(forge.lamps) && forge.lamps.includes(id))).length : 0) +
-   (hasWind ? WIND_LAMPS23.filter(lamp => lamp === windLamp || wind.flags?.['lamp_' + lamp.id]).length : 0);
-  const stamps = [updatedAt, moon?.stamp, forest?.stamp, forge?.stamp, wind?.stamp]
+   (hasWind ? WIND_LAMPS23.filter(lamp => lamp === windLamp || wind.flags?.['lamp_' + lamp.id]).length : 0) +
+   (hasMirror && Array.isArray(mirror.lamps) ? mirror.lamps.length : 0);
+  const stamps = [updatedAt, moon?.stamp, forest?.stamp, forge?.stamp, wind?.stamp, mirror?.stamp]
    .concat(Object.values(recent?.at || {}));
-  const lastPlayedAt = [recent?.at?.[currentChapter - 1], [null, moon, forest, forge, wind][currentChapter]?.stamp, updatedAt].find(isStamp);
+  const lastPlayedAt = [recent?.at?.[currentChapter - 1], [null, moon, forest, forge, wind, mirror][currentChapter]?.stamp, updatedAt].find(isStamp);
   return {
    slot, active: slot === activeSlot, empty: !Object.keys(data).length,
    updatedAt: stamps.reduce((latest, stamp) => isStamp(stamp) && stamp > latest ? stamp : latest, null),

@@ -5,7 +5,7 @@ const CH21=[
  {no:'第二章',name:'幽蓝深林',line:'穿过树根与树干，唤醒水脉，敲响林光钟。'},
  {no:'第三章',name:'烬星熔城',line:'机庭苏醒：点亮炉城星灯，接通水闸与货运轨道。内容仍在施工。',tag:'预览',tone:'preview'},
  {no:'第四章',name:'风下长街',line:'走出山腹，第一次看见天光。读风、借风，修好通往对岸的索道。',tag:'新章',tone:'preview'},
- {no:'第五章',name:'镜海回廊',line:'早期试玩关卡，终点守着「潮汐观测者」。不记录进度。',tag:'试玩',tone:'trial'},
+ {no:'第五章',name:'镜海回廊',line:'乘风落入天空之镜。识倒影真路、潜入水下倒悬深殿、挥剑转棱镜，迎战「潮汐观测者」。',tag:'新章',tone:'preview'},
  {no:'第六章',name:'霜星穹顶',line:'早期试玩关卡，终点守着「霜晶守门人」。不记录进度。',tag:'试玩',tone:'trial'},
  {no:'第七章',name:'黎明天阶',line:'早期试玩关卡，终点守着「破晓司辰」。不记录进度。',tag:'试玩',tone:'trial'}
 ];
@@ -39,6 +39,7 @@ function readSaves21(){
  if(forge)out[2]={place:forgeRooms460[forge.checkpoint]?.name||'灰烬城门',stars:forge.stars.length,lamps:forge.lamps.length,stamp:recent.at[2]||null};
  const wind=windLoad23();
  if(wind)out[3]={place:(WIND_LAMPS23.find(l=>l.id===wind.lamp)||WIND_LAMPS23[0]).name,stars:wind.stars.length,stamp:Number(wind.stamp)||recent.at[3]||null};
+ if(typeof mirrorLoad55==='function'){const mr=mirrorLoad55();if(mr)out[4]={place:(M55_LAMPS.find(l=>l.id===mr.lamp)||M55_LAMPS[0]).name,stars:mr.stars.length,lamps:mr.lamps.length,stamp:recent.at[4]||null}}
  return out;
 }
 function saveSentence21(ch,s){
@@ -240,7 +241,7 @@ function primary21(){if(menu.dataset.boot!=='ready'||launching21)return;const ch
 function go21(intent){closeSheets21({sound:false,restore:false});if(portraitMq21.matches)openGate21(intent);else launch21(intent)}
 const wait21=ms=>new Promise(r=>setTimeout(r,ms));
 function artReady21(ch){
- const pool=ch===0?[art_sky,...['m_mid','m_near','f_sky','f_mid','f_near','m_grass','f_grass'].map(k=>SC23[k])]:ch===1?[SR_ART.forest_cave,...['farwall','trunkA','trunkB','trunkC','leaves0','plat_bark','plat_moss','bark_v'].map(k=>SC22[k])]:ch===2?['wall_brick','wall_panel','wall_tile','wall_rock','grate','railing','gear_big','furnace','tank'].map(k=>SC22[k]):ch===3?['w_sky','w_town','w_cliff','w_cloud_far','w_cloud_mid','w_cloud_near'].map(k=>SC23W[k]):[];
+ const pool=ch===0?[art_sky,...['m_mid','m_near','f_sky','f_mid','f_near','m_grass','f_grass'].map(k=>SC23[k])]:ch===1?[SR_ART.forest_cave,...['farwall','trunkA','trunkB','trunkC','leaves0','plat_bark','plat_moss','bark_v'].map(k=>SC22[k])]:ch===2?['wall_brick','wall_panel','wall_tile','wall_rock','grate','railing','gear_big','furnace','tank'].map(k=>SC22[k]):ch===3?['w_sky','w_town','w_cliff','w_cloud_far','w_cloud_mid','w_cloud_near'].map(k=>SC23W[k]):ch===4&&typeof CH5_ART!=='undefined'?Object.values(CH5_ART):[];
  const imgs=pool.filter(i=>i&&!(i.complete&&i.naturalWidth));
  if(!imgs.length)return null;
  return Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),wait21(4000)]);
@@ -250,7 +251,7 @@ async function launch21(intent,opt={}){
  const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
-  selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;
+  selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;if(typeof mirrorResume55!=='undefined')mirrorResume55=ch===4&&intent.resume;
   clearResult21();
   if(hasVeil){
    el.veilText.innerHTML='';el.veilText.append(meta.no+' · '+meta.name);const small=document.createElement('small');small.textContent=save?'从「'+save.place+'」继续':'新的旅程';el.veilText.appendChild(small);
@@ -259,7 +260,7 @@ async function launch21(intent,opt={}){
   }
   // 远景只在图层确实没解码完时等待；否则绘制会跳过它，开局几帧没有背景。
   const art=artReady21(ch);
-  if(art){el.veilText.querySelector('small')?.replaceChildren(['正在展开月影遗迹的远景画面…','正在展开幽蓝深林的远景画面…','正在点亮烬星熔城的厂房…','正在吹开风下长街的云…'][ch]||'正在准备画面…');await art}
+  if(art){el.veilText.querySelector('small')?.replaceChildren(['正在展开月影遗迹的远景画面…','正在展开幽蓝深林的远景画面…','正在点亮烬星熔城的厂房…','正在吹开风下长街的云…','正在铺开镜海回廊的天空之镜…'][ch]||'正在准备画面…');await art}
   writeRecent21(ch);
   launchChain21.call(startBtn);
   menuDust21.stop();

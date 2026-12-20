@@ -277,14 +277,36 @@ var devTools=(()=>{
     roomPoint('wind-belly','崖腹 · 旧索道人家',belly),roomPoint('wind-bridge','云海断桥',head),
     ...Object.entries(WIND_STATION24).map(([id,p])=>at('wind-station-'+id,id==='town'?'镇口索道站':'对岸索道站',p)),
     at('wind-brake','观风台 · 大风车', {x:WIND_MILL31.x,y:WIND_MILL31.base}),
+    point('wind-to-mirror','观风台尽头 · 驭风入镜（接第五章）',19020,220),
     point('wind-zip','观风台 · 回程滑索',windZipPos31(0)[0],WIND_MILL31.base,()=>{wind23.s.flags.mill=true}),
     ...WIND_HOUSES23.filter(h=>h.room!=null).map(h=>({...at('wind-house'+h.room,WIND_ROOMS31[h.room].name,windDoorOf31(h)),interior:h.room}))]
   ];
  }
 
+ function mirrorTargets(){
+  const prep=()=>{if(M55&&typeof mirrorBossReset55==='function')mirrorBossReset55()};
+  return [
+   M55_LAMPS.map(l=>point('m5-lamp-'+l.id,'星灯 · '+l.name,l.x,l.y,prep)),
+   [point('boss','观潮镜台 · 潮汐观测者',14280,420,()=>{
+     if(!M55)return;M55.s.cleared=false;mirrorBossInit55();M55.dawnBlend=0;
+   })],
+   [
+    point('m5-reflect','浅滩初镜 · 水中藏真阶梯',1230,420,prep),
+    point('m5-wellA','潮汐拱廊 · 月井镜池 A',3640,420,prep),
+    point('m5-obelisk','潜镜深殿 · 倒影镇海碑',5550,1180,prep),
+    point('m5-shard1','潜镜深殿 · 逆流银瀑心之碎片',2260,940,prep),
+    point('m5-echo','逆流月渊 · 镜影圣坛（领悟镜影步）',9080,1140,prep),
+    point('m5-dome','琉璃钟顶 · 棱镜折光圣穹',3920,-860,prep),
+    point('m5-sky','玫瑰花窗天桥 · 旋镜滑翔高廊',7020,-640,prep),
+    point('m5-twin','双面镜厅 · 通天晶镜',9580,265,prep),
+    point('m5-causeway','黑镜长堤 · 极夜极光',12350,420,prep)
+   ]
+  ];
+ }
+
  function targets(){
   if(!active())return [];
-  const byGroup=level<4?[moonTargets,forestTargets,forgeTargets,windTargets][level]():[
+  const byGroup=level<4?[moonTargets,forestTargets,forgeTargets,windTargets][level]():level===4&&typeof M55_LAMPS!=='undefined'?mirrorTargets():[
    [point('entry','起点',65,GROUND),point('checkpoint','星光检查点',[3240,2930,3830][level-4],GROUND)],
    [point('boss',['潮汐观测者','霜晶守门人','破晓司辰'][level-4],(boss.baseX??boss.x)-140,GROUND,()=>{
     Object.assign(boss,{x:boss.baseX??boss.x,y:GROUND-95,alive:true,hp:boss.maxHp,phase:1,flash:0,patternIndex:0,windup:0,cool:1.5,strike:0,dashHit:null});
@@ -303,6 +325,7 @@ var devTools=(()=>{
   const center=p.y+p.h/2-H/scale*.5;
   if(level===2)forgeCamera460=free?center:feet-H/scale*.70;
   if(level===0||level===3)resetShaftView(p,free?center:undefined);
+  else if(level===4)camY=clamp(center,-1380,1040);
   else camY=free?center:level===1?clamp(center,-3450,rootCameraLimit454()):0;
  }
  function teleport(target){

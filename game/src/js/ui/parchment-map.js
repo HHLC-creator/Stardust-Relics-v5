@@ -697,7 +697,8 @@ const M37_REG={
  1:{ox:0,oy:0,s:.55,no:'第二章',name:'幽蓝深林'},
  0:{ox:-260,oy:3300,s:.55,no:'第一章',name:'月影遗迹'},
  2:{ox:5000,oy:3050,s:.38,no:'第三章',name:'烬星熔城'},
- 3:{ox:4700,oy:900,s:.3,no:'第四章',name:'风下长街'}
+ 3:{ox:4700,oy:900,s:.3,no:'第四章',name:'风下长街'},
+ 4:{ox:10800,oy:950,s:.30,no:'第五章',name:'镜海回廊'}
 };
 for(const k in M37_REG){const R=M37_REG[k],G=MAP37_GEO[k];if(!G)continue;const [x0,y0,x1,y1]=G.bounds;R.bx0=x0;R.by0=y0;R.bx1=x1;R.by1=y1;
  R.mx0=R.ox;R.my0=R.oy;R.mx1=R.ox+(x1-x0)*R.s;R.my1=R.oy+(y1-y0)*R.s;
@@ -705,10 +706,10 @@ for(const k in M37_REG){const R=M37_REG[k],G=MAP37_GEO[k];if(!G)continue;const [
 const m37X=(ch,x)=>{const R=M37_REG[ch];return R.ox+(x-R.bx0)*R.s},m37Y=(ch,y)=>{const R=M37_REG[ch];return R.oy+(y-R.by0)*R.s};
 function m37Area(ch,x,y){const gr=MAP37_GEO[ch].grid,i=Math.floor(x/gr.S)-gr.gx0,j=Math.floor(y/gr.S)-gr.gy0;if(i<0||j<0||i>=gr.gw||j>=gr.gh)return '';return gr.names[gr.arr[j*gr.gw+i]]||''}
 // 章与章之间的小路（世界单位坐标：起点章、起点、终点章、终点）
-const M37_LINKS=[[0,[7300,610],1,[65,610]],[1,[6400,-2720],2,[40,610]],[2,[14300,-160],3,[60,610]]];
+const M37_LINKS=[[0,[7300,610],1,[65,610]],[1,[6400,-2720],2,[40,610]],[2,[14300,-160],3,[60,610]],[3,[19060,220],4,[420,420]]];
 
 /* ---------------- 探索记录 ---------------- */
-const M37V={0:new Set(),1:new Set(),2:new Set(),3:new Set()};let m37Dirty=false,m37SaveT=0;
+const M37V={0:new Set(),1:new Set(),2:new Set(),3:new Set(),4:new Set()};let m37Dirty=false,m37SaveT=0;
 try{const raw=JSON.parse(localStorage.getItem('stardust_map37')||'{}');for(const k in M37V)if(typeof raw[k]==='string'&&raw[k])for(const c of raw[k].split(';'))M37V[k].add(c)}catch(e){}
 function m37Save(){
  if(!m37Dirty)return true;
@@ -731,11 +732,12 @@ function m37Seed(ch){
   if(ch===2)for(const id of forgeSeen460){const q=forgeRooms460[id];m37MarkRect(2,q.x,q.f-FH460,q.x+FW460,q.f)}
   if(ch===0){let far=0;for(const l of moonLamps)if(l.on)far=Math.max(far,l.x);if(far)m37MarkRect(0,0,0,far+400,620)}
   if(ch===3){let far=0;for(const l of WIND_LAMPS23)if(l.on)far=Math.max(far,l.x);if(far)m37MarkRect(3,0,-100,far+400,700)}
+  if(ch===4&&typeof M55!=='undefined'&&M55){for(const id of M55.s.lamps||[]){const l=M55_LAMPS.find(a=>a.id===id);if(l)m37Mark(4,l.x,l.y,900,520)}}
  }catch(e){}
 }
 let m37MarkT=0,m37SeededFor=-1;
 {const t=srTick21;srTick21=function(dt){t(dt);try{
- if(level>3||!player)return;
+ if(level>4||!player)return;
  if(m37SeededFor!==level){m37SeededFor=level;m37Seed(level)}
  m37MarkT+=dt;if(m37MarkT>.25){m37MarkT=0;m37Mark(level,player.x+player.w/2,player.y+player.h/2)}
  m37SaveT+=dt;if(m37SaveT>8){m37SaveT=0;m37Save()}
@@ -840,7 +842,7 @@ function m37Draw(){
  // ---- 迷雾遮罩 + 墨层 ----
  const f=m37Fog.getContext('2d'),ink=m37Ink.getContext('2d');
  f.setTransform(d,0,0,d,0,0);f.clearRect(0,0,W,H);ink.setTransform(d,0,0,d,0,0);ink.clearRect(0,0,W,H);
- for(const ch of [0,1,2,3]){const R=M37_REG[ch],G=MAP37_GEO[ch];if(!G)continue;
+ for(const ch of [0,1,2,3,4]){const R=M37_REG[ch],G=MAP37_GEO[ch];if(!G)continue;
   const X0=sx(R.mx0),Y0=sy(R.my0),X1=sx(R.mx1),Y1=sy(R.my1);if(X1<-50||X0>W+50||Y1<-50||Y0>H+50)continue;
   const k=R.s*z,r=M37C*1.3*k,wx=x=>sx(m37X(ch,x)),wy=y=>sy(m37Y(ch,y));
   for(const c of M37V[ch]){const ci=c.indexOf(','),i=+c.slice(0,ci),j=+c.slice(ci+1),px=wx((i+.5)*M37C),py=wy((j+.5)*M37C);if(px<-r||px>W+r||py<-r||py>H+r)continue;f.drawImage(m37Blob,px-r,py-r,2*r,2*r)}
@@ -852,9 +854,9 @@ function m37Draw(){
  q.drawImage(m37Ink,0,0,W,H);
  // ---- 章与章之间的小路、章名 ----
  if(M37.world)m37Links(q,sx,sy);
- for(const ch of [0,1,2,3])m37RegionTitle(q,ch,sx,sy);
+ for(const ch of [0,1,2,3,4])m37RegionTitle(q,ch,sx,sy);
  // ---- 地名、图钉、玩家 ----
- for(const ch of [0,1,2,3])m37Pins(q,ch,sx,sy);
+ for(const ch of [0,1,2,3,4])m37Pins(q,ch,sx,sy);
  m37Compass(q,S);
  q.restore();
  q.drawImage(m37Edge,0,0,W,H);
@@ -923,6 +925,14 @@ function m37Decor(q,ch,wx,wy,k){
  if(ch===0){ // 月影遗迹：地面下的拱券剪影
   for(let x=200;x<7200;x+=520){const X=wx(x),Y=wy(610),w=300*k,h=150*k;if(X>m37W+20||X+w<-20)continue;q.strokeStyle='rgba(70,52,30,.3)';q.lineWidth=1;q.beginPath();q.moveTo(X,Y+h*1.6);q.lineTo(X,Y+h*.6);q.arc(X+w/2,Y+h*.6,w/2,Math.PI,0);q.lineTo(X+w,Y+h*1.6);q.stroke()}
  }
+ if(ch===4){ // 镜海回廊：手绘墨青水天线与沉水拱廊细纹
+  const hy=wy(420),x0=wx(0),x1=wx(16200);
+  q.save();q.strokeStyle='rgba(44,104,132,.48)';q.lineWidth=1.4;q.setLineDash([7,4]);
+  q.beginPath();q.moveTo(x0,hy);q.lineTo(x1,hy);q.stroke();q.setLineDash([]);
+  q.strokeStyle='rgba(58,92,118,.28)';q.lineWidth=1;
+  for(let x=400;x<15800;x+=920){const X=wx(x),w=190*k,h=110*k;if(X>m37W+20||X+w<-20)continue;q.beginPath();q.moveTo(X,hy);q.lineTo(X,hy-h*.6);q.arc(X+w/2,hy-h*.6,w/2,Math.PI,0);q.lineTo(X+w,hy);q.stroke()}
+  q.restore();
+ }
 }
 function m37Canopy(q,x,y,r){if(r<3)return;q.save();q.fillStyle='rgba(80,110,60,.16)';q.strokeStyle='rgba(60,80,40,.5)';q.lineWidth=1;q.beginPath();
  for(let i=0;i<9;i++){const a=i/9*Math.PI*2,cx=x+Math.cos(a)*r*.62,cy=y+Math.sin(a)*r*.38;q.moveTo(cx+r*.36,cy);q.arc(cx,cy,r*.36,0,7)}q.fill();q.stroke();q.restore()}
@@ -969,6 +979,7 @@ function m37LampLit(ch,l){try{
  if(ch===1)return forestState.checkpoint===l[3]||(Array.isArray(forestState.visited)&&forestState.visited.includes(l[3]))?true:null;
  if(ch===2)return forge460.lamps.includes(l[3]);
  if(ch===3){const w=WIND_LAMPS23.find(w=>w.id===l[3]);return w?!!w.on:null}
+ if(ch===4&&typeof M55!=='undefined'&&M55)return M55.s.lamps.includes(l[3]);
 }catch(e){}return null}
 function m37Lamp(q,x,y,lit,s=1){q.save();q.translate(x,y);q.scale(s,s);
  if(lit){const gr=q.createRadialGradient(0,-4,0,0,-4,14);gr.addColorStop(0,'rgba(240,190,80,.6)');gr.addColorStop(1,'rgba(240,190,80,0)');q.fillStyle=gr;q.fillRect(-14,-18,28,28)}

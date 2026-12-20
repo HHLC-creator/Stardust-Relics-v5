@@ -8,7 +8,7 @@
 var G30_KEY='stardust_growth30';
 var G30=(function(){const d={v:2,shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
-  if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<4);
+  if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<5);
   d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
  return d})();
 function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e){}}
@@ -31,9 +31,10 @@ const CORES30=[
  {name:'月银',from:'第一章守卫 · 月痕守望者',color:'#d7e8ff'},
  {name:'林心木',from:'第二章守卫 · 深林之主',color:'#cfe9a8'},
  {name:'烬钢',from:'第三章守卫 · 守炉人',color:'#ffc48a'},
- {name:'风铃铜',from:'第四章守卫 · 负铃风鸢',color:'#ffe2a0'}
+ {name:'风铃铜',from:'第四章守卫 · 负铃风鸢',color:'#ffe2a0'},
+ {name:'镜海月珀',from:'第五章守卫 · 潮汐观测者',color:'#aef4ff'}
 ];
-const CH30=['月影遗迹','幽蓝深林','烬星熔城','风下长街'];
+const CH30=['月影遗迹','幽蓝深林','烬星熔城','风下长街','镜海回廊'];
 // 心之碎片：每章 3 枚。pick = 场景里的实物；cond = 完成某件事；stars = 本章星屑拾取到 3/4
 const SHARDS30=[
  {id:'m1',ch:0,kind:'pick',x:5050,y:1305,hint:'地下水道走到最东头'},
@@ -47,7 +48,10 @@ const SHARDS30=[
  {id:'g3',ch:2,kind:'stars',hint:'拾取本章 3/4 的星屑'},
  {id:'w1',ch:3,kind:'pick',x:8990,y:160,hint:'镇尾最高的那片屋顶'},
  {id:'w2',ch:3,kind:'cond',hint:'跑完追风邮路',test:()=>typeof windFlag23==='function'&&windFlag23('feather')},
- {id:'w3',ch:3,kind:'cond',hint:'守住纸鸢之巷',test:()=>typeof windFlag23==='function'&&windFlag23('arena')}
+ {id:'w3',ch:3,kind:'cond',hint:'守住纸鸢之巷',test:()=>typeof windFlag23==='function'&&windFlag23('arena')},
+ {id:'m5_1',ch:4,kind:'cond',hint:'潜镜深殿西翼 · 逆流银瀑后的秘坛',test:()=>typeof mirrorFlag55==='function'&&mirrorFlag55('shard1')},
+ {id:'m5_2',ch:4,kind:'cond',hint:'琉璃钟顶 · 挥剑旋转棱镜合束金银虹光',test:()=>typeof mirrorFlag55==='function'&&mirrorFlag55('rainbowSolved')},
+ {id:'m5_3',ch:4,kind:'stars',hint:'拾取第五章 3/4 的星屑'}
 ];
 const g30Has=id=>G30.shards.includes(id);
 

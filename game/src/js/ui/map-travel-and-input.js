@@ -5,7 +5,7 @@ function m37Chrome(){
  cart.querySelector('small').textContent=M37.world?'星屑遗迹':R.no;
  cart.querySelector('h2').textContent=M37.world?'全 图':R.name.split('').join(' ');
  let pct='';if(!M37.world){const G=MAP37_GEO[ch],tot=G.labels.length,seen=m37AreasVisited(ch).size;pct='已绘 '+Math.min(seen,tot)+' / '+tot+' 处'}
- else{const n=[0,1,2,3].filter(c=>M37V[c].size).length;pct='已踏足 '+n+' / 4 地'}
+ else{const n=[0,1,2,3,4].filter(c=>M37V[c]?.size).length;pct='已踏足 '+n+' / 5 地'}
  cart.querySelector('p').textContent=pct;
  const touch=document.body.classList.contains('mobile-ui05')||document.body.classList.contains('touch37');
  m37.querySelector('.m37-keys').innerHTML=T?(touch?'点星门选择 · 再点一次出发':'<kbd>A</kbd><kbd>D</kbd> 选择 · <kbd>J</kbd> 出发 · <kbd>Esc</kbd> 留下'):touch?'拖动查看 · 双指缩放':
@@ -25,7 +25,7 @@ function m37Sfx(kind){try{
  else if(kind==='go'){[523.3,784,1046.5,1568].forEach((f,i)=>g30Voice(f,i*.07,1.4,.016,[1,2,3],[1,.25,.08],.02));g30Noise(0,.9,.01,5200,.6,'highpass')}
 }catch(e){}}
 function map37Open(opts={}){
- if(M37.open||!playing||level>3||!player||portraitPaused||window.stardustSettingsPaused)return false;
+ if(M37.open||!playing||level>4||!player||portraitPaused||window.stardustSettingsPaused)return false;
  if(typeof bagOpen459!=='undefined'&&bagOpen459)return false;
  m37Resize();M37.open=true;M37.going=false;M37.openedAt=performance.now();M37.keys.clear();
  tutorialOpen455=true;try{resetButtons()}catch(e){}keys={};just={};
@@ -122,7 +122,7 @@ addEventListener('keydown',e=>{
  if(stardustCapture)return;
  if(!M37.open){
   if(M37.going){if(!e.repeat&&!['F5','F11','F12'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}return}
-  if((e.code==='KeyM'||e.code==='Tab')&&!e.repeat&&playing&&level<=3&&!tutorialOpen455&&!srPaused21&&!(typeof bagOpen459!=='undefined'&&bagOpen459)&&!window.stardustSettingsPaused&&!portraitPaused&&!e.target.closest?.('input,textarea,select')){
+  if((e.code==='KeyM'||e.code==='Tab')&&!e.repeat&&playing&&level<=4&&!tutorialOpen455&&!srPaused21&&!(typeof bagOpen459!=='undefined'&&bagOpen459)&&!window.stardustSettingsPaused&&!portraitPaused&&!e.target.closest?.('input,textarea,select')){
    if(performance.now()-M37.openedAt<250)return;
    if(map37Open()){e.preventDefault();e.stopImmediatePropagation()}}
   return}
@@ -140,7 +140,7 @@ addEventListener('keydown',e=>{
  if(c==='KeyC'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome();return}
  if(c==='KeyN'&&!e.repeat){m37Journal();return}
  if(M37.world&&['KeyJ','KeyK','Enter','Space'].includes(c)){const r=M37.hoverRegion>=0?M37.hoverRegion:m37RegionAt(M37.cx,M37.cy);if(r>=0){M37.ch=r;m37SetWorld(false)}return}
- if(M37.world&&['KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ','KeyE'].includes(c)&&!e.repeat){const order=[0,1,3,2];let i=order.indexOf(M37.hoverRegion);i=(i+(['KeyA','ArrowLeft','KeyQ'].includes(c)?-1:1)+4)%4;M37.hoverRegion=order[i];const R=M37_REG[order[i]];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;m37Sfx('tick');return}
+ if(M37.world&&['KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ','KeyE'].includes(c)&&!e.repeat){const order=[0,1,3,4,2];let i=order.indexOf(M37.hoverRegion);i=(i+(['KeyA','ArrowLeft','KeyQ'].includes(c)?-1:1)+order.length)%order.length;M37.hoverRegion=order[i];const R=M37_REG[order[i]];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;m37Sfx('tick');return}
  M37.keys.add(c);
 },true);
 addEventListener('keyup',e=>{M37.keys.delete(e.code)},true);
@@ -174,7 +174,7 @@ addEventListener('resize',()=>{if(!m37.hidden){m37Resize();m37Clamp()}});
 // 暂停菜单的「地图」：第四章也能打开
 {const o=srPause21;srPause21=function(open){o(open);if(open)pause21.querySelector('[data-pause21="map"]').hidden=false}}
 {const o=srPauseAct21;srPauseAct21=function(act){if(act==='map'){srPause21(false);setTimeout(()=>map37Open(),30);return}o(act)}}
-{const b=document.getElementById('mobileMap05');if(b)b.addEventListener('click',e=>{if(level===3){e.stopImmediatePropagation();map37Open()}},true)}
+{const b=document.getElementById('mobileMap05');if(b)b.addEventListener('click',e=>{if(level===3||level===4){e.stopImmediatePropagation();map37Open()}},true)}
 
 {const st=document.createElement('style');st.id='map37css';st.textContent=`
 #map37{position:fixed;inset:0;z-index:88;--m37a:0;background:rgba(4,12,16,calc(var(--m37a)*.42));-webkit-backdrop-filter:blur(calc(var(--m37a)*3px)) saturate(.85);backdrop-filter:blur(calc(var(--m37a)*3px)) saturate(.85);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#3a2a1a;touch-action:none;user-select:none}

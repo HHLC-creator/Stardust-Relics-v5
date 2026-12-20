@@ -1,7 +1,7 @@
 
 // v4.3.6: suppress native text-selection gestures during gameplay only.
-document.addEventListener('selectstart',e=>{if(!document.getElementById('frontEnd').classList.contains('hide'))return;if(!e.target.closest('input,textarea'))e.preventDefault()});
-document.addEventListener('contextmenu',e=>{if(document.getElementById('frontEnd').classList.contains('hide')&&!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!document.getElementById('frontEnd').classList.contains('hide'))return;if(!e.target?.closest?.('input,textarea'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(document.getElementById('frontEnd').classList.contains('hide')&&!e.target?.closest?.('input,textarea'))e.preventDefault()});
 // All layout edits are drafts until Save. Position fractions adapt to viewport size.
 function stardustInitTouch(){
  const root=document.getElementById('controls'),menu=document.getElementById('frontEnd');

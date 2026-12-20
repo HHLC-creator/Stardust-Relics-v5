@@ -155,7 +155,7 @@ function perf24SetTier(t){t=Math.max(0,Math.min(PERF24_TIERS.length-1,t|0));if(t
 function perf24Frame(now){
  requestAnimationFrame(perf24Frame);
  const dt=now-(perf24.lastT||now);perf24.lastT=now;
- const active=typeof playing!=='undefined'&&playing&&level<=3&&!document.hidden&&!window.stardustSettingsPaused;
+ const active=typeof playing!=='undefined'&&playing&&level<=4&&!document.hidden&&!window.stardustSettingsPaused;
  if(level!==perf24.lastLevel){perf24.lastLevel=level;perf24.win.length=0;perf24.winT=0;perf24.slowWins=0;perf24.since=now;resize()}
  if(active)perf24MaybeTip();
  if(!active||!perf24.auto){perf24.win.length=0;perf24.winT=0;perf24.since=now;return}
@@ -168,7 +168,7 @@ requestAnimationFrame(perf24Frame);
 // 分辨率：前三章按当前画质档限制像素比；图像缩放改用双线性（中/高质量缩放在显卡上额外做多级采样）
 {const perf24ResizeBefore=resize;
  resize=function(){perf24ResizeBefore();
-  if(level<=3&&!mobile05IsPhone()){const cap=PERF24_TIERS[perf24.tier].dpr,cur=c.width/Math.max(1,W);
+  if(level<=4&&!mobile05IsPhone()){const cap=PERF24_TIERS[perf24.tier].dpr,cur=c.width/Math.max(1,W);
    if(cur>cap+.01){c.width=Math.round(W*cap);c.height=Math.round(H*cap);g.setTransform(cap,0,0,cap,0,0)}
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low'}
  }}
