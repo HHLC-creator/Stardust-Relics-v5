@@ -264,19 +264,32 @@ function mirrorTick55(dt){
  mirrorTickEnemies55(dt);mirrorBossTick55(dt);
  if(p.hp<=0){mirrorRespawn55();return}
  mirrorTarget55();
- // 窄屏只在安全边距内锁定中央，保留左右闪避空间；主海面层锁定稳态地平线（普通跳跃绝不带飞背景与星星！）
+ // 窄屏只在安全边距内锁定中央；全海拔采用「落脚锚点 + 垂直死区 + 平滑过渡 + 限速跟随」镜头，
+ // 彻底根治上层/中层/主海面跳跃时的镜头瞬移与上下乱抖！
  const cx=p.x+p.w/2,feetY=p.y+p.h,lock=Math.max(cx-view*.32,Math.min(cx+view*.32,14920));
  const tx=m.boss.engaged?lock-view*.5:cx-view*.46;
- let rawTy;
- if(feetY>=80&&feetY<=495){
-  // 主镜海地平线稳态锁定：玩家在表海奔跑、跳跃、二段跳时地平线纹丝不动，视野丝滑沉静！
-  rawTy=MIRROR_Y55-h*.565;
+ if(typeof m.groundY!=='number')m.groundY=feetY;
+ if(p.on){
+  // 踏稳台面时柔和收敛锚点到当前落脚高度（消除切台瞬跳）
+  m.groundY+=(feetY-m.groundY)*(1-Math.exp(-7.5*dt));
  }else{
-  rawTy=p.y+p.h/2-h*.55;
+  // 空中跳跃死区：向上跳 185px / 向下落 135px 内镜头纹丝不动；只有真正大幅爬升或下坠才平滑跟随边缘
+  if(feetY<m.groundY-185)m.groundY=feetY+185;
+  else if(feetY>m.groundY+135)m.groundY=feetY-135;
  }
+ const shoreTy=MIRROR_Y55-h*.565;
+ const freeTy=m.groundY-h*.58;
+ // 主海面区域 (220..470) 与高穹/潜镜之间用 smoothstep 连续过渡，数学上 0 阶/1 阶全连续，绝不瞬移！
+ const sm=v=>{const c=Math.max(0,Math.min(1,v));return c*c*(3-2*c)};
+ const upBlend=sm((220-m.groundY)/260);
+ const dnBlend=sm((m.groundY-470)/160);
+ const freeW=Math.max(upBlend,dnBlend);
+ const rawTy=shoreTy*(1-freeW)+freeTy*freeW;
  const ty=Math.max(-1380,Math.min(1040,rawTy));
  cam+=(Math.max(0,Math.min(Math.max(0,WORLD-view),tx))-cam)*(1-Math.exp(-8*dt));
- camY+=(ty-camY)*(1-Math.exp(-6.5*dt));
+ const nextCamY=camY+(ty-camY)*(1-Math.exp(-5.2*dt));
+ const maxStep=520*dt;
+ camY+=Math.max(-maxStep,Math.min(maxStep,nextCamY-camY));
 }
 function mirrorLineDist55(l,x,y){
  const dx=l.x2-l.x,dy=l.y2-l.y;
@@ -366,9 +379,9 @@ function mirrorDrawMechanics55(view,h){
   }
   if(t.active){
    g.save();g.translate(20200,0);g.scale(-1,1);
-   g.globalAlpha=.69;g.filter='brightness(1.5) sepia(1) hue-rotate(135deg)';g.globalCompositeOperation='lighter';
+   g.globalAlpha=.72;g.globalCompositeOperation='lighter';
    hero28Draw(player);hero28Slash(player);g.restore();
-   g.drawImage(MC55.pearl,t.tx-38,t.ty-16,76,76);
+   g.drawImage(MC55.pearl,t.tx-40,t.ty-18,80,80);
   }
  }
  if(m.echo){

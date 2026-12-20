@@ -298,9 +298,11 @@ function mirrorPlace55(x,y){
  player.x=x-player.w/2;
  player.y=y-player.h;
  player.vx=0;player.vy=0;player.on=true;player.jumps=0;player.dashReady=true;player.dash=0;
+ if(M55)M55.groundY=y;
  const view=W/scale,h=H/scale;
  cam=Math.max(0,Math.min(Math.max(0,WORLD-view),x-view*.46));
- camY=Math.max(-1380,Math.min(1060,y-h*.60));
+ const targetY=(y>=220&&y<=470)?(MIRROR_Y55-h*.565):(y-h*.58);
+ camY=Math.max(-1380,Math.min(1060,targetY));
  camVelocity=0;
 }
 
@@ -361,7 +363,8 @@ function mirrorInit55(){
   boss:null,
   dawnBlend:s.cleared?1:0,
   footRippleT:0,
-  wasOn:true
+  wasOn:true,
+  groundY:420
  };
 
  platforms=mirrorBuildLayout55();

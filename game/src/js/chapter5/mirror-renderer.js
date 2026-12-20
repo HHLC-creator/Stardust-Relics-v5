@@ -1,13 +1,14 @@
-// ================= v5.7.0 预览55 · 第五章《镜海回廊》手绘贴图 × 实时天空之镜倒影渲染引擎 =================
-// 采用真实手绘 WebP 远景、满月、汉白玉雕花拱门与彩绘玫瑰花窗贴图 + 单次 GPU drawImage 批绘，兼顾唯美画质与丝滑 60fps！
+// ================= v5.7.1 预览56 · 第五章《镜渊澄澈》手绘贴图 × 实时天空之镜倒影渲染引擎 =================
+// 采用 5 张真实手绘 WebP（天空之镜全景、镜底沉水海渊、水彩满月、汉白玉雕花拱门、彩绘玫瑰花窗）+ 单次 GPU drawImage 批绘，兼顾唯美画质与丝滑 60fps！
 
 const CH5_ART=(()=>{
  const load=p=>{const im=new Image();im.decoding='async';im.src=p;return im};
  return {
-  sky: load('assets/img/ch5/sky.webp'),
-  moon:load('assets/img/ch5/moon.webp'),
-  arch:load('assets/img/ch5/arch.webp'),
-  rose:load('assets/img/ch5/rose.webp')
+  sky:  load('assets/img/ch5/sky.webp'),
+  under:load('assets/img/ch5/underwater.webp'),
+  moon: load('assets/img/ch5/moon.webp'),
+  arch: load('assets/img/ch5/arch.webp'),
+  rose: load('assets/img/ch5/rose.webp')
  };
 })();
 const ch5Ok=k=>!!(CH5_ART[k]&&CH5_ART[k].complete&&CH5_ART[k].naturalWidth>0);
@@ -114,10 +115,39 @@ function mirrorEnv55(view,h){
   }
   g.restore();
  }else{
-  // 潜镜深殿（里世界）深海蓝银天幕
+  // 潜镜深殿（里世界）深海蓝银底色兜底
   const sky=g.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'#173252');sky.addColorStop(.18,'#0a1a34');sky.addColorStop(.6,'#061124');sky.addColorStop(1,'#030814');
+  sky.addColorStop(0,'#1c5878');sky.addColorStop(.35,'#0f2d52');sky.addColorStop(1,'#07142b');
   g.fillStyle=sky;g.fillRect(0,0,view,h);
+ }
+
+ // A2. 手绘沉水圣殿海渊远景（underwater.webp，无缝偶次镜像平铺 + 丝滑潜入淡入，告别单调深蓝底！）
+ if(under>.04&&ch5Ok('under')){
+  const uimg=CH5_ART.under;
+  const uH=Math.max(h*1.08,740);
+  const uW=uH*(uimg.naturalWidth/uimg.naturalHeight);
+  const uTop=Math.max(-(uH-h),Math.min(0,-(camY-620)*.05));
+  const uScroll=((cam*.07)%(uW*2)+uW*2)%(uW*2);
+  g.save();
+  g.globalAlpha=Math.min(1,under*1.12);
+  const uStart=-uScroll-uW;
+  for(let i=0;i<4;i++){
+   const x=uStart+i*uW;
+   if(x>view+20||x+uW<-20)continue;
+   if(i%2===1){
+    g.save();g.translate(x+uW,uTop);g.scale(-1,1);
+    g.drawImage(uimg,0,0,uW,uH);g.restore();
+   }else{
+    g.drawImage(uimg,x,uTop,uW,uH);
+   }
+  }
+  // 极轻的深海压暗幕，确保前景平台、星屑、角色与怪物对比度清晰锐利
+  const veil=g.createLinearGradient(0,0,0,h);
+  veil.addColorStop(0,'rgba(8,28,52,.14)');
+  veil.addColorStop(.55,'rgba(7,20,44,.22)');
+  veil.addColorStop(1,'rgba(5,12,30,.32)');
+  g.fillStyle=veil;g.fillRect(0,0,view,h);
+  g.restore();
  }
 
  // B. 轻盈闪烁星尘（极轻 0.08x 垂直视差，跳跃绝不跟着乱蹦！）
@@ -175,29 +205,20 @@ function mirrorEnv55(view,h){
   g.restore();
  }
 
- // E. 潜镜深殿（里世界）：头顶波动的液态银海天花板 + 倒悬远景石柱
- if(under>.15){
-  g.save();g.globalAlpha=under;
-  const ceilY=Math.max(26,Math.min(156,640-camY));
-  const cg=g.createLinearGradient(0,0,0,ceilY+46);
-  cg.addColorStop(0,'rgba(195,244,255,.52)');cg.addColorStop(.5,'rgba(116,204,232,.24)');cg.addColorStop(1,'rgba(10,24,48,0)');
-  g.fillStyle=cg;g.fillRect(0,0,view,ceilY+46);
-  g.strokeStyle='rgba(220,252,255,.78)';g.lineWidth=2.2;
+ // E. 潜镜深殿（里世界）：头顶柔和荡漾的液态银海光带（绝不再叠加屏空间拱门，彻底杜绝重叠！）
+ if(under>.18){
+  g.save();g.globalAlpha=under*.78;
+  const ceilY=Math.max(18,Math.min(110,636-camY));
+  const cg=g.createLinearGradient(0,0,0,ceilY+56);
+  cg.addColorStop(0,'rgba(195,248,255,.42)');cg.addColorStop(.48,'rgba(98,202,236,.16)');cg.addColorStop(1,'rgba(10,24,48,0)');
+  g.fillStyle=cg;g.fillRect(0,0,view,ceilY+56);
+  g.strokeStyle='rgba(222,253,255,.68)';g.lineWidth=1.8;
   g.beginPath();
   for(let x=0;x<=view+32;x+=32){
-   const y=ceilY+Math.sin(x*.018+time*2.2)*4.5;
+   const y=ceilY+Math.sin(x*.015+time*1.9)*3.8;
    if(x===0)g.moveTo(x,y);else g.lineTo(x,y);
   }
   g.stroke();
-  if(ch5Ok('arch')){
-   const stride=340,off=((cam*.20)%stride+stride)%stride;
-   g.globalAlpha=under*.26;
-   for(let x=-off-stride;x<view+stride;x+=stride){
-    g.save();g.translate(x+110,ceilY);g.scale(1,-1);
-    g.drawImage(CH5_ART.arch,-110,-240,220,240);
-    g.restore();
-   }
-  }
   g.restore();
  }
 
@@ -217,26 +238,27 @@ function mirrorEnv55(view,h){
 function mirrorBackdrop55(view,h){
  if(!M55)return;
  const wy=mirrorWaterY55();
+ const {under}=mirrorRegionWeights55();
 
- // A. 手绘经典汉白玉雕花拱廊（自带科林斯柱头、金缮裂纹、悬吊金莲灯！单次 drawImage 正倒各一）
- if(ch5Ok('arch')&&camY<620&&camY+h>-380){
-  const aw=268,ah=312;
+ // A. 手绘经典汉白玉雕花拱廊（仅在表世界绘制，潜入海底后彻底隐去，绝不与海底建筑打架重叠！）
+ if(ch5Ok('arch')&&under<.85&&camY<540&&camY+h>-380){
+  const aw=268,ah=312,surfVis=Math.max(0,1-under*1.25);
   for(let i=0;i<30;i++){
    const ax=180+i*540;
    if(ax+aw<cam-80||ax>cam+view+80)continue;
    const darkArea=ax>11700;
    const topY=wy-ah+10;
    g.save();
-   g.globalAlpha=darkArea?.54:.92;
+   g.globalAlpha=(darkArea?.54:.92)*surfVis;
    g.drawImage(CH5_ART.arch,ax,topY,aw,ah);
    // 柔和金莲灯光晕
    g.save();g.globalCompositeOperation='lighter';
-   g.globalAlpha=(darkArea?.32:.48)+.14*Math.sin(time*2.4+i);
+   g.globalAlpha=((darkArea?.32:.48)+.14*Math.sin(time*2.4+i))*surfVis;
    g.drawImage(MC55.gold,ax+aw*.5-42,topY+ah*.30-42,84,84);
    g.restore();
    // 水下对称拱门倒影（1 次翻贴，极速 60fps！）
    g.save();
-   g.globalAlpha=darkArea?.20:.30;
+   g.globalAlpha=(darkArea?.20:.30)*surfVis;
    g.translate(0,2*wy);g.scale(1,-1);
    g.drawImage(CH5_ART.arch,ax,topY,aw,ah);
    g.restore();
@@ -271,15 +293,15 @@ function mirrorBackdrop55(view,h){
   }
  }
 
- // C. 潜镜深殿 / 逆流月渊（y > 540）：倒悬手绘雕花石拱 + 逆流银瀑
- if(camY+h>560){
+ // C. 潜镜深殿 / 逆流月渊（y > 540）：仅保留单一疏朗层次的淡雅倒悬水宫拱门（间距 900px 零重叠）+ 逆流银瀑
+ if(camY+h>580&&under>.12){
   if(ch5Ok('arch')){
-   for(let i=0;i<16;i++){
-    const ux=2150+i*520;
-    if(ux+260<cam-80||ux-60>cam+view+80)continue;
-    g.save();g.globalAlpha=.42;
-    g.translate(ux+130,640);g.scale(1,-1);
-    g.drawImage(CH5_ART.arch,-130,-290,260,290);
+   for(let i=0;i<10;i++){
+    const ux=2320+i*900;
+    if(ux+220<cam-80||ux-60>cam+view+80)continue;
+    g.save();g.globalAlpha=.20*under;
+    g.translate(ux+110,636);g.scale(1,-1);
+    g.drawImage(CH5_ART.arch,-110,-242,220,242);
     g.restore();
    }
   }
@@ -287,9 +309,9 @@ function mirrorBackdrop55(view,h){
   if(2320>cam&&2060<cam+view){
    g.save();
    const wg=g.createLinearGradient(2180,1080,2180,640);
-   wg.addColorStop(0,'rgba(165,244,255,.35)');wg.addColorStop(.5,'rgba(220,252,255,.55)');wg.addColorStop(1,'rgba(150,235,255,.15)');
+   wg.addColorStop(0,'rgba(165,244,255,.32)');wg.addColorStop(.5,'rgba(220,252,255,.52)');wg.addColorStop(1,'rgba(150,235,255,.12)');
    g.fillStyle=wg;g.fillRect(2135,640,92,440);
-   g.strokeStyle='rgba(240,255,255,.72)';g.lineWidth=2;
+   g.strokeStyle='rgba(240,255,255,.68)';g.lineWidth=2;
    for(let j=0;j<6;j++){
     const sx=2144+j*15,off=(time*140+j*70)%440;
     g.beginPath();g.moveTo(sx,1080-off);g.lineTo(sx,Math.max(640,1080-off-68));g.stroke();
@@ -356,12 +378,29 @@ function mirrorDrawPlatform55(b){
    g.fillStyle='#9ff6ff';g.fillRect(b.x,b.y,b.w,2.5);
   }
  }else if(b.skin==='under'){
+  // 沉水白玉琉璃浮台：精致汉白玉微雕顶边 + 深海琉璃嵌金线 + 随水流轻摆的垂丝水藻
   const gr=g.createLinearGradient(b.x,b.y,b.x,b.y+Math.min(b.h,90));
-  gr.addColorStop(0,'#2e5478');gr.addColorStop(.22,'#162c4a');gr.addColorStop(1,'#091428');
+  gr.addColorStop(0,'#4e89ab');gr.addColorStop(.26,'#1f486e');gr.addColorStop(.78,'#112a4a');gr.addColorStop(1,'#09172d');
   g.fillStyle=gr;g.fillRect(b.x,b.y,b.w,b.h);
-  g.fillStyle='#cef6ff';g.fillRect(b.x,b.y,b.w,3);
-  g.fillStyle='rgba(155,232,255,.24)';
-  for(let sx=b.x+16;sx<b.x+b.w-16;sx+=44)g.fillRect(sx,b.y+9,24,2);
+  // 顶缘流光白玉切面 + 细金镶边
+  g.fillStyle='#e2fbff';g.fillRect(b.x,b.y,b.w,3.2);
+  g.fillStyle='rgba(255,232,168,.52)';g.fillRect(b.x+4,b.y+4.2,b.w-8,1.2);
+  // 左右角玉石护边
+  g.fillStyle='rgba(195,245,255,.58)';
+  g.fillRect(b.x,b.y,4,Math.min(b.h,16));g.fillRect(b.x+b.w-4,b.y,4,Math.min(b.h,16));
+  // 嵌刻琉璃菱纹
+  g.fillStyle='rgba(148,236,255,.28)';
+  for(let sx=b.x+20;sx<b.x+b.w-20;sx+=48){
+   g.beginPath();g.moveTo(sx,b.y+8);g.lineTo(sx+6,b.y+12);g.lineTo(sx,b.y+16);g.lineTo(sx-6,b.y+12);g.closePath();g.fill();
+  }
+  // 轻柔摇曳的垂挂发光水藻（仅浮空薄平台）
+  if(b.h<=40){
+   g.strokeStyle='rgba(130,236,238,.28)';g.lineWidth=1.4;
+   for(let sx=b.x+24;sx<b.x+b.w-18;sx+=66){
+    const len=18+((sx*13)%22),sway=Math.sin(time*1.6+sx*.03)*6;
+    g.beginPath();g.moveTo(sx,b.y+b.h);g.quadraticCurveTo(sx+sway,b.y+b.h+len*.5,sx+sway*1.2,b.y+b.h+len);g.stroke();
+   }
+  }
  }else{
   if(b.shallow){
    // 天空之镜浅滩玉石步道：既完全通透让下方无限镜海倒影纤毫毕现，又用精致水下汉白玉条石与两端立石标出清晰落脚边界（绝不误踩断口！）
@@ -396,10 +435,12 @@ function mirrorDrawPlatform55(b){
 function mirrorWorld55(view,h){
  if(!M55)return;
  const wy=mirrorWaterY55();
+ const {under}=mirrorRegionWeights55();
 
- // --- A. 实时镜海倒影层（天空之镜灵魂！倒映隐藏阶梯、星屑、Boss 与玩家本体！） ---
- if(wy<camY+h+60&&camY<620){
+ // --- A. 实时镜海倒影层（仅在表世界与浅潜过渡层绘制，潜入海底后干净隐去！） ---
+ if(wy<camY+h+60&&camY<540&&under<.75){
   g.save();
+  g.globalAlpha=Math.max(0,1-under*1.35);
   g.beginPath();g.rect(cam-40,wy,view+80,Math.max(120,camY+h-wy+60));g.clip();
   const wg=g.createLinearGradient(0,wy,0,wy+240);
   wg.addColorStop(0,'rgba(195,244,255,.16)');wg.addColorStop(.45,'rgba(36,84,124,.12)');wg.addColorStop(1,'rgba(8,20,42,.30)');
@@ -504,12 +545,32 @@ function mirrorWorld55(view,h){
  }
 
  // --- E. 潜镜倒影镇海碑 (5600,1180) & 镜影圣坛 (9120,1140) ---
- if(5720>cam&&5480<cam+view&&camY+h>920){
+ if(5740>cam&&5460<cam+view&&camY+h>920){
   const on=mirrorFlag55('underObelisk');
-  g.save();g.fillStyle=on?'#cfefff':'#395776';
-  poly([[5600,1040],[5624,1080],[5618,1180],[5582,1180],[5576,1080]],g.fillStyle);
-  g.strokeStyle=on?'#ffe9a8':'#88b8d6';g.lineWidth=2;g.stroke();
-  if(on){g.globalCompositeOperation='lighter';g.drawImage(MC55.pearl,5540,1010,120,120)}
+  g.save();
+  // 三层雕石基座
+  g.fillStyle='#1f3f60';g.fillRect(5564,1170,72,10);
+  g.fillStyle='#2c587e';g.fillRect(5572,1160,56,10);
+  g.fillStyle='rgba(205,248,255,.65)';g.fillRect(5572,1160,56,2);
+  // 多切面琉璃晶碑本体（彻底告别纯白蜡笔色块！）
+  const sg=g.createLinearGradient(5600,1034,5600,1162);
+  sg.addColorStop(0,on?'#e2fbff':'#6da4c8');sg.addColorStop(.45,on?'#6fd6f2':'#386288');sg.addColorStop(1,on?'#245c8a':'#1b3452');
+  poly([[5600,1034],[5624,1076],[5617,1162],[5583,1162],[5576,1076]],sg);
+  // 左侧高光切面与右侧深影切面
+  poly([[5600,1034],[5600,1162],[5583,1162],[5576,1076]],on?'rgba(255,255,255,.26)':'rgba(195,235,255,.14)');
+  g.strokeStyle=on?'#ffe9a8':'#88c2de';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(5600,1034);g.lineTo(5624,1076);g.lineTo(5617,1162);g.lineTo(5583,1162);g.lineTo(5576,1076);g.closePath();g.stroke();
+  // 碑心星纹与菱晶铭刻
+  g.strokeStyle=on?'#fff2be':'rgba(170,226,248,.55)';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(5600,1054);g.lineTo(5600,1144);
+  g.moveTo(5591,1084);g.lineTo(5600,1074);g.lineTo(5609,1084);g.lineTo(5600,1094);g.closePath();g.stroke();
+  if(on){
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.68+.22*Math.sin(time*2.6);
+   g.drawImage(MC55.pearl,5536,1004,128,128);
+   g.strokeStyle='rgba(255,238,176,.75)';g.lineWidth=1.4;
+   g.beginPath();g.ellipse(5600,1084,32,9,Math.sin(time)*.15,0,Math.PI*2);g.stroke();
+   g.restore();
+  }
   g.restore();
  }
  if(9260>cam&&8980<cam+view&&camY+h>900){
@@ -569,13 +630,26 @@ function mirrorFront55(view,h){
  if(!M55)return;
  const {under}=mirrorRegionWeights55();
 
+ // 潜镜海渊前景：晶莹上升水泡 + 柔和荧光星尘微粒（彻底删除突兀白竖线！）
  if(under>.12){
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=under*.60;
-  g.strokeStyle='#ccf8ff';g.lineWidth=1.5;
-  for(let i=0;i<30;i++){
-   const sx=((i*113.3-cam*.6)%(view+40)+view+40)%(view+40)-20;
-   const sy=h-(((time*(55+(i%4)*18)+i*63)%(h+60))-30);
-   g.beginPath();g.moveTo(sx,sy);g.lineTo(sx,sy+14+(i%3)*6);g.stroke();
+  g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<22;i++){
+   const baseX=((i*137.5-cam*.42)%(view+80)+view+80)%(view+80)-40;
+   const sx=baseX+Math.sin(time*(1.1+(i%4)*.28)+i*1.7)*11;
+   const sy=h-(((time*(24+(i%5)*9)+i*71)%(h+70))-35);
+   const r=2.0+(i%5)*1.4;
+   g.globalAlpha=under*(.18+.18*Math.sin(time*2+i));
+   if(i%3===0){
+    // 发光海底星尘光点
+    g.fillStyle=i%6===0?'#ffeab8':'#b2f6ff';
+    g.beginPath();g.arc(sx,sy,r*.55,0,Math.PI*2);g.fill();
+   }else{
+    // 晶莹半透明水泡 + 高光弧
+    g.strokeStyle='rgba(205,248,255,.85)';g.lineWidth=1.1;
+    g.beginPath();g.arc(sx,sy,r,0,Math.PI*2);g.stroke();
+    g.fillStyle='rgba(255,255,255,.78)';
+    g.beginPath();g.arc(sx-r*.34,sy-r*.34,Math.max(.8,r*.24),0,Math.PI*2);g.fill();
+   }
   }
   g.restore();
  }
