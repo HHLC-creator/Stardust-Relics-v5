@@ -14,8 +14,8 @@ function m37Chrome(){
  m37.querySelector('[data-m37="journal"]').hidden=!!T||level>2;
  m37.classList.toggle('travel',!!T);
  const tv=m37.querySelector('.m37-travel');tv.hidden=!T;
- if(T){const o=T.opts[M37.sel];tv.querySelector('small').textContent=T.title;tv.querySelector('h3').textContent=o?o.name:'';
-  tv.querySelector('p').textContent=o?(o.here?'你就在这里':o.ok?(o.note||'可以前往'):'尚未唤醒 · 要先自己走到'):'';
+ if(T){const o=T.opts[M37.sel];const otherReady=T.opts.some(x=>x.ok&&!x.here);tv.querySelector('small').textContent=T.title;tv.querySelector('h3').textContent=o?o.name:'';
+  tv.querySelector('p').textContent=o?(o.here?(otherReady?'你就在这里 · 按 A/D 切换其他星门':'你就在这里 · 先探索并唤醒另一座星门即可双向传送'):o.ok?(o.note||'可以前往 · 按 J / Enter / R 出发'):'尚未唤醒 · 要先自己走到'):'';
   tv.querySelector('[data-m37="go"]').disabled=!o||o.here||!o.ok}
 }
 function m37Sfx(kind){try{
@@ -134,7 +134,7 @@ addEventListener('keydown',e=>{
   if(e.repeat&&!['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(c))return;
   if(c==='KeyA'||c==='ArrowLeft')m37Pick(-1,0);else if(c==='KeyD'||c==='ArrowRight')m37Pick(1,0);
   else if(c==='KeyW'||c==='ArrowUp')m37Pick(0,-1);else if(c==='KeyS'||c==='ArrowDown')m37Pick(0,1);
-  else if(['KeyJ','KeyK','Enter','Space'].includes(c))m37Go();
+  else if(['KeyJ','KeyK','KeyR','Enter','Space'].includes(c))m37Go();
   return}
  if(c==='Tab'){if(!e.repeat)m37SetWorld(!M37.world);return}
  if(c==='KeyC'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome();return}

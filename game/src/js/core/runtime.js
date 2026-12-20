@@ -156,8 +156,8 @@ const sfxPent48=[0,2,4,7,9];
 const sfxBuffers50=new Map();
 const sfxVariantIndex50=Object.create(null);
 const sfxVariants50={slash:3,power_slash:2,power_hit:1,impact:3,impact_boss:2,impact_armor:2,parry:2,pogo:2,hurt:2,death:1,
- enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1};
-const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480]};
+ enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1,vine_open:1,harp_awaken:1};
+const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480],vine_open:[.70,1750],harp_awaken:[.24,9800]};
 // Each cue defines its vibration, weak and strong rumble, duration, and optional shake floor.
 const sfxHaptics50={
  parry:[18,.35,.55,45,4.2],
@@ -165,7 +165,9 @@ const sfxHaptics50={
  impact_armor:[12,.25,.30,35],
  hurt:[[35,30,55],.7,.85,130],
  death:[[70,40,110],.8,1,220],
- boss_roar:[[50,30,80],.55,.8,180,5]
+ boss_roar:[[50,30,80],.55,.8,180,5],
+ vine_open:[[30,40,35,60,55],.35,.55,240,3.2],
+ harp_awaken:[[25,50,35,70,60],.25,.45,320,2.8]
 };
 function preloadSfx50(ctx){
  const fetchFiles=/^https?:$/.test(location.protocol)&&document.getElementById('sfx-data50')?.hasAttribute('data-split');
@@ -187,6 +189,8 @@ async function decodeSfx50(ctx,name,uri,fetchFiles){
 }
 function nextSfxSample50(kind,at){
  if(kind==='land')return level===1?'land_moss':level===2?'land_metal':level===3?'land_wood':'land_stone';
+ if(kind==='vine_open')return 'vine_open';
+ if(kind==='harp_awaken')return 'harp_awaken';
  if(kind==='collect'){
   sfxState48.collectCombo=at-sfxState48.collectAt<1250?Math.min(sfxPent48.length-1,sfxState48.collectCombo+1):0;
   sfxState48.collectAt=at;
@@ -276,7 +280,7 @@ function sfx(kind,opts){
  if(buffer){
   const source=music.createBufferSource();
   source.buffer=buffer;
-  if(kind!=='collect'){
+  if(kind!=='collect'&&kind!=='vine_open'&&kind!=='harp_awaken'){
    const comboBoost=kind==='slash'&&opts?.combo ? .05 : 0;
    source.playbackRate.value=1+(Math.random()*2-1)*.04+comboBoost;
   }

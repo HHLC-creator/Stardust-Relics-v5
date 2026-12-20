@@ -116,7 +116,7 @@ function forestRootTick454(dt){
  const room=rootRoom454();if(room&&!((forestState.rootSeen454||0)&room.bit)){forestState.rootSeen454=(forestState.rootSeen454||0)|room.bit;forestWrite();forestToast('发现 · '+room.name,2.2)}
  const near=(x,y,range=70)=>Math.abs(player.x+13.5-x)<range&&Math.abs(player.y+player.h-y)<65;
  let node=null,label='';
- if(near(775,610,62)){node='entry';label=forestState.rootDoor454?'根下入口已开放 · 向下探索':'拨开缠根 · 跟随地底水声'}
+ if(near(855,610,120)){node='entry';label=forestState.rootDoor454?'地下古树通道已开 · 向下探索':'拨开重重藤蔓密林 · 步入地下古树'}
  if(rootInside454()){
   if(near(1250,1290)){node='note';label=forestState.rootNote454?'重读园丁手记':'阅读封存的园丁手记'}
   if(near(2040,1550)){node='loop';label=forestState.rootLoop454?'根闸已开启 · 右侧藤蔓回交汇室':'从内侧拉开根闸 · 接通回环'}
@@ -155,7 +155,7 @@ function forestRootDraw454(){
   if(!s.rootBloom454)rootTree454();
  }
  if(s.rootBloom454&&cam<4200&&cam+W/scale>1100&&camY<1600&&camY+H/scale>100)rootTree454();
- if(!s.rootDoor454&&cam<1100&&cam+W/scale>800){g.strokeStyle='#8b9160';g.lineWidth=7;for(let x=870;x<1000;x+=25){g.beginPath();g.moveTo(x,610);g.quadraticCurveTo(x+12,590,x+23,610);g.stroke()}g.fillStyle='#e5e5b7';g.font='12px system-ui';g.textAlign='center';g.fillText('树根间传来水声',775,570)}
+ // 密林入口已由 vine-gate.js 的重重藤蔓密林与拨开仪式精绘接管
  g.restore();
 }
 function forestLanternDraw454(){if(!forestState.rootLantern454)return;const target=rootLanternTarget454(),cx=player.x+14,cy=player.y-14;g.save();for(let i=0;i<7;i++){const f=((time*.35+i/7)%1),a=time+i*6.28/7,x=target?cx+(target[0]-cx)/Math.max(1,Math.hypot(target[0]-cx,target[1]-cy))*f*100:cx+Math.cos(a)*24,y=target?cy+(target[1]-cy)/Math.max(1,Math.hypot(target[0]-cx,target[1]-cy))*f*100:cy+Math.sin(a)*14;g.shadowColor='#eaff9a';g.shadowBlur=9;g.fillStyle='#f5ffd4';g.beginPath();g.arc(x,y,2.3,0,7);g.fill()}g.restore()}

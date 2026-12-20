@@ -5,7 +5,7 @@ let srFreeze22=false;
 function srGateAwake22(id){
  const s=forestState,cp=s.checkpoint;if(Array.isArray(s.gates22)&&s.gates22.includes(id))return true;
  // 旧存档没有星门记录：按已有进度推断
- return id==='root'?s.sigil||cp!=='entry':id==='heart'?s.heartLit:id==='valve'?s.windLift:id==='crown'?s.crownBell:id==='court'?s.courtLit:id==='grove'?s.rootBloom454:false;
+ return id==='root'?s.sigil||cp!=='entry':id==='heart'?s.heartLit:id==='hollow'?s.windLift||s.vineWallOpened54||cp==='hollow':id==='valve'?s.windLift:id==='crown'?s.crownBell:id==='court'?s.courtLit:id==='grove'?s.rootBloom454:false;
 }
 function srGateLabel22(gate){return srGateAwake22(gate.id)?'星门 · 选择目的地':'唤醒星门 · '+gate.name}
 const gatePanel22=document.createElement('section');gatePanel22.id='gatePanel22';gatePanel22.hidden=true;gatePanel22.setAttribute('role','dialog');gatePanel22.setAttribute('aria-modal','true');gatePanel22.setAttribute('aria-labelledby','gateTitle22');

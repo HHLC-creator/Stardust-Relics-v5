@@ -186,20 +186,34 @@ var devTools=(()=>{
   return [
    forestCheckpoints.map(l=>at(l.id,FOREST_CP_NAMES[l.id],l,l.id==='burrow'?rootPrep:undefined)),
    [point('boss','苔光巨灵 · 苔光庭院',FOREST_ARENA.left+120,FOREST_FLOOR,()=>{
-    Object.assign(forestState,{sigil:true,windLift:true,crownBell:true,echo:true,cleared:false,bossReward18:false});
+    Object.assign(forestState,{sigil:true,windLift:true,vineWallOpened54:true,crownBell:true,echo:true,cleared:false,bossReward18:false});
     forestApplySeal();boss.alive=true;forestRespawn(false);
     Object.assign(boss,{x:FOREST_ARENA.boss,y:FOREST_FLOOR-95,hp:boss.maxHp,flash:0,cool:1.5,phase:1});
    })],
    [roomPoint('forest-sigil','荧光沼泽 · 根印',forestSurface('sigil')),
     roomPoint('forest-valve','古树内部 · 引流轮',forestSurface('valve')),
+    point('forest-gloam53','巨树之腹 · 萤火树腹主线',1840,-920),
+    point('forest-west-sap54','巨树西侧 · 水脉暗室',1260,-1255),
+    point('forest-west-harp54','巨树西腹 · 根琴回音厅',380,-2010),
+    point('forest-vine-gate54','藤蔓封印墙 · 手动揭幕仪式',2640,-1280,()=>{
+     forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=false;
+     forestApplySeal();
+    }),
+    point('forest-spore-mid54','立体孢子林 · 中层孢林主径',3080,-1520,()=>{
+     forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;forestApplySeal();
+    }),
+    point('forest-spore-low54','立体孢子林 · 下层幽苔溪谷',2980,-1240,()=>{
+     forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;forestApplySeal();
+    }),
+    point('forest-spore-high54','立体孢子林 · 上层穹冠密枝',3520,-1760,()=>{
+     forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;forestApplySeal();
+    }),
     roomPoint('forest-trial','风枝守望 · 双守卫',forestSurface('bough'),()=>{
      forestState.echo=false;for(const e of enemies)if(e.trial==='bough')e.alive=true;
     }),
     point('forest-mirror','回声横廊 · 回音镜',mirror.x+player.w*3,mirror.y),
     roomPoint('forest-garden',FOREST_AREA_NAMES.garden,forestSurface('moonGarden')),
     roomPoint('forest-secret',FOREST_AREA_NAMES.secret,altar),
-    point('forest-spore53','树冠长桥 · 荆棘花苞主线试炼',3120,-1520),
-    point('forest-gloam53','古树内部 · 深邃萤火树腹主线',1840,-920),
     point('forest-vines',FOREST_AREA_NAMES.leaftrail,altar.x+altar.w*.65,altar.y,()=>{
      forestState.leafTrail451=true;forestSecretSync451();
      return roomPoint('forest-vines',FOREST_AREA_NAMES.leaftrail,platforms.find(p=>p.id==='leaf-reward'));
