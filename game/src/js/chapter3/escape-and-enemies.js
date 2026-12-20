@@ -327,13 +327,15 @@ function mobs22Tick(dt){
    m.cool-=dt;const inRange=Math.abs(dx)<(m.range||500)&&Math.abs(py-(m.y-38))<300;
    m.eye=inRange?Math.min(1,m.eye+dt*2):Math.max(0,m.eye-dt);
    if(!inRange)m.cool=Math.max(m.cool,1.1);
-   else if(m.cool<=0){m.cool=1.7;const ex=m.x,ey=m.y-38,a=Math.atan2(py-ey,px-ex);mobOrbs22.push({x:ex+Math.cos(a)*24,y:ey+Math.sin(a)*24,vx:Math.cos(a)*265,vy:Math.sin(a)*265,life:3.5,ref:false,owner:m});if(typeof sfx==='function')sfx('shoot')}
+   else if(m.cool<=0&&enemyShotWall(m.x,m.y-38,px,py)===null){m.cool=1.7;const ex=m.x,ey=m.y-38,a=Math.atan2(py-ey,px-ex);mobOrbs22.push({x:ex+Math.cos(a)*24,y:ey+Math.sin(a)*24,vx:Math.cos(a)*265,vy:Math.sin(a)*265,life:3.5,ref:false,owner:m});if(typeof sfx==='function')sfx('shoot')}
   }
   // 接触伤害（回音镜本身不伤人）
   if(m.t!=='mirror'&&!(m.t==='shell'&&m.st==='tired')&&p.inv<=0&&overlap(p,mobs22Box(m)))hurt();
  }
  for(const o of mobOrbs22){
+  const ox=o.x,oy=o.y;
   o.life-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;
+  if(!o.ref&&stopEnemyShot(o,ox,oy))continue;
   if(o.ref){const m=o.owner;if(m.alive&&Math.hypot(o.x-m.x,o.y-(m.y-38))<28){o.life=0;m.hp-=3;if(typeof growthNum30==='function')growthNum30(m.x,m.y-64,3,true);m.flash=.3;burst(m.x,m.y-38,'#e8d8ff',24);shake=Math.max(shake,5);if(m.hp<=0){m.alive=false;burst(m.x,m.y-30,'#fff2c8',40)}}}
   else if(p.inv<=0&&o.x>p.x-6&&o.x<p.x+p.w+6&&o.y>p.y-6&&o.y<p.y+p.h+6){o.life=0;hurt()}
   // 玩家子弹碰到光球只会互相抵消
@@ -342,7 +344,7 @@ function mobs22Tick(dt){
  mobOrbs22=mobOrbs22.filter(o=>o.life>0);
  // 子弹：甲虫和回音镜弹开，垂丝蛛吃伤害
  for(const s of shots){if(s.life<=0)continue;for(const m of mobs22){if(!m.alive)continue;const b=mobs22Box(m);
-  if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;if(m.t==='spinner'){m.hp-=s.damage459||1;m.flash=.2;burst(s.x,s.y,'#c9ffe9',10);if(m.hp<=0){m.alive=false;burst(m.x,m.y+m.len,'#c9ffe9',26)}}else if(m.t==='mirror'){mobs22Hurt24(m,s.damage459||1)}else{m.clang=.2;burst(s.x,s.y,'#fff0c0',8)}}}}
+  if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;if(m.t==='spinner'){m.hp-=growthShot30(s);m.flash=.2;burst(s.x,s.y,'#c9ffe9',10);if(m.hp<=0){m.alive=false;burst(m.x,m.y+m.len,'#c9ffe9',26)}}else if(m.t==='mirror'){mobs22Hurt24(m,growthShot30(s))}else{m.clang=.2;burst(s.x,s.y,'#fff0c0',8)}}}}
 }
 function mobs22Hurt24(m,dmg){m.hp-=dmg;m.flash=.25;const b=mobs22Box(m);burst(b.x+b.w/2,b.y+b.h/2,m.t==='shell'?'#c3fbff':'#c9ffe9',16);shake=Math.max(shake,4);if(typeof combatHitstop!=='undefined')combatHitstop=Math.max(combatHitstop,.05);if(typeof sfx==='function')sfx('impact');
  if(m.t==='shell'&&m.st!=='tired'&&m.hp>0){m.st='tired';m.stT=.9}

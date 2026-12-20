@@ -26,7 +26,7 @@ function forgeCanSee10(e,p){
  if(room!==e.room&&!escaping)return false;
  const dx=p.x+14-e.x,dy=p.y+22-e.y-14,range=e.main09&&forgeRun09?.kind==='combat'?620:e.fly09?365:e.type==='archer'?440:e.heavy09?335:350;
  if(Math.hypot(dx,dy)>range||Math.abs(dy)>(e.fly09?250:240))return false;
- return forgeRay09(e.x,e.y+10,p.x+14,p.y+20);
+ return e.type==='archer'?enemyShotWall(e.x,e.y+11,p.x+p.w/2,p.y+p.h/2)===null:forgeRay09(e.x,e.y+10,p.x+14,p.y+20);
 }
 const forgeEnemyStepBase10=forgeEnemyStep09;
 forgeEnemyStep09=function(e,p,dt){

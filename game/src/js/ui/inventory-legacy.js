@@ -6,7 +6,7 @@ function saveRelics459(){try{localStorage.setItem('stardust_relics459',JSON.stri
 function own459(id){if(relics459.owned.includes(id))return;relics459.owned.push(id);saveRelics459();if(id==='double'||id==='fan'){const text='获得'+(id==='fan'?'月轮星纹 · 扇射':'苔光星纹 · 二连发')+' · 打开「收藏 / 能力」装备';if(level===0)moonSay(text,6);else forestToast(text,6)}}
 let volley459=0;
 function fireOrb459(p,a){const kind=relics459.equip,volley=++volley459;const emit=(angle,damage)=>shots.push({x:p.x+14+Math.cos(angle)*20,y:p.y+18,vx:Math.cos(angle)*560,vy:Math.sin(angle)*560,life:1.6,r:kind==='none'?7:5,volley459:volley,damage459:damage});if(kind==='fan'){for(const d of [-.22,0,.22])emit(a+d,.30)}else if(kind==='double'){emit(a,.45);pending4510.push({owner:p,level,angle:a,volley,remaining:.12})}else emit(a,1)}
-function orbBossDamage459(shot){const b=boss,amount=shot.damage459||1,key=level===0?'damage451':'damageCooldown';if(shot.volley459&&b.lastVolley459===shot.volley459)b[key]=0;const old=b.hp;if(level===0)moonBossDamage451(amount,'ranged');else forestBossDamage448(amount,'ranged');if(b.hp<old)b.lastVolley459=shot.volley459}
+function orbBossDamage459(shot){const b=boss,amount=growthShot30(shot),key=level===0?'damage451':'damageCooldown';if(shot.volley459&&b.lastVolley459===shot.volley459)b[key]=0;const old=b.hp;if(level===0)moonBossDamage451(amount,'ranged');else forestBossDamage448(amount,'ranged');if(b.hp<old)b.lastVolley459=shot.volley459}
 const relicInfo459=[
  ['double','☾ 月轮球','击败月痕守望者','把守望者的追射刻进武器。每次发射两枚近轴月弹，每枚60%伤害；射击间隔不变。'],
  ['fan','✺ 苔光球','击败苔光巨灵','树冠散开的光被收进星核。每次三枚扇形弹，每枚45%伤害；适合近距离与成群敌人。'],
@@ -18,7 +18,7 @@ const relicInfo459=[
 ];
 function collectionTick459(dt=0){tickVolley4510(dt);if(level>1)return;const p=level===0?moonProgress:forestState;if(level===0&&boss&&!boss.alive&&!p.bossDefeated4511){p.bossDefeated4511=true;p.bossReward18=false;p.rewardX18=rewardX18(0,boss.x);moonSaveExploration()}
  const map=level===0?{moonfragment:!!p.fragment,fan:!!p.bossReward18}:{seed:!!p.seed,fragment:!!p.fragment,leaf:!!p.leafRelic451,lantern:!!p.rootLantern454,double:!!p.bossReward18};
- journeyBag4511[level===0?'moon':'forest']=Object.keys(map).filter(k=>map[k]);syncJourney4511();}
+ journeyBag4511[level===0?'moon':'forest']=Object.keys(map).filter(k=>map[k]);devTools?.addTestRelics();syncJourney4511();}
 let bagOpen459=false,bagFocus459=null;
 const bag459=document.createElement('section');bag459.id='bag459';bag459.className='hide';bag459.setAttribute('role','dialog');bag459.setAttribute('aria-modal','true');bag459.setAttribute('aria-label','收藏与能力');
 bag459.innerHTML='<article><button id="bagClose459">返回游戏 · Esc</button><h2>收藏与能力</h2><p>能力槽只有一个，装备后自动改变远程射击。纪念物与探索奖励不占槽。</p><div id="orbSlots459"></div><div id="relicCards459"></div></article>';document.body.appendChild(bag459);
@@ -72,7 +72,7 @@ relics459.equip=journeyBag4511.equip;syncJourney4511();
 // Saving equipment does not promote a stale global-history item into a new journey.
 saveRelics459=function(){syncJourney4511()};
 const startBefore4511=startBtn.onclick;
-startBtn.onclick=function(...args){const chapter=selectedLevel,resuming=chapter===0?moonSaveToResume:forestResume;if(!resuming&&chapter<2){if(chapter===0)journeyBag4511.moon=[];journeyBag4511.forest=[];relics459.equip='none';syncJourney4511()}const result=startBefore4511.apply(this,args);collectionTick459();return result};
+startBtn.onclick=function(...args){const chapter=selectedLevel,resuming=chapter===0?moonSaveToResume:forestResume;if(!resuming&&chapter<2){if(chapter===0)journeyBag4511.moon=[];journeyBag4511.forest=[];if(!devTools?.testUnlocks)relics459.equip='none';devTools?.addTestRelics();syncJourney4511()}const result=startBefore4511.apply(this,args);collectionTick459();return result};
 // Current screenshot already matches the combat defaults; page controls use its Q/Tab conventions.
 stardustReserved.add('KeyQ');
 if(Object.values(stardustCustom).includes('KeyQ')){try{localStorage.setItem('stardust443_keymap_before4511',JSON.stringify(stardustCustom))}catch{}for(const action of Object.keys(stardustCustom))if(stardustCustom[action]==='KeyQ')delete stardustCustom[action];stardustApply()}

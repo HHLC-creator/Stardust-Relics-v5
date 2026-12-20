@@ -209,7 +209,7 @@ function srOverlay21(){
 let srPaused21=false,srFsQuiet21=0;
 const pause21=document.createElement('section');pause21.id='pause21';pause21.hidden=true;pause21.setAttribute('role','dialog');pause21.setAttribute('aria-modal','true');pause21.setAttribute('aria-labelledby','pauseTitle21');
 pause21.innerHTML='<div class="pause21-card"><header><h2 id="pauseTitle21">暂停</h2><p id="pauseWhere21"></p></header><p id="pauseGoal21"></p><div id="pauseStats21"></div><nav class="pause21-actions" aria-label="暂停菜单">'
- +[['resume','继续','Esc'],['guide','召唤星引','G'],['bag','行囊与星灯刻印','Q'],['map','地图','M'],['help','怎么玩','F1'],['options','设置与按键',''],['fullscreen','全屏',''],['exit','保存并返回章节','']].map(([a,t,k])=>'<button type="button" data-pause21="'+a+'"><span>'+t+'</span>'+(k?'<kbd>'+k+'</kbd>':'')+'</button>').join('')
+ +[['resume','继续','Esc'],['guide','召唤星引','G'],['bag','行囊与星灯刻印','Q'],['map','地图','M'],['help','怎么玩','F1'],['options','设置与按键',''],['fullscreen','全屏',''],['devtools','制作人测试','F9'],['exit','保存并返回章节','']].map(([a,t,k])=>'<button type="button" data-pause21="'+a+'"><span>'+t+'</span>'+(k?'<kbd>'+k+'</kbd>':'')+'</button>').join('')
  +'</nav><footer>↑ ↓ 或 W S 选择 · Enter / J 确认 · Esc 继续</footer></div>';
 document.body.appendChild(pause21);
 function srCanPause21(){return playing&&!won&&!portraitPaused&&!bagOpen459&&!tutorialOpen455&&!moonJournalOpen&&!forestJournalOpen&&!forgeMap460&&dialogue18.hidden&&!window.stardustSettingsPaused&&!forgeRide12&&!mobile05MoreOpen&&!forgeRun09?.failed}
@@ -221,7 +221,7 @@ function srPause21(open){
   document.getElementById('pauseWhere21').textContent=levelName[level]||'';
   document.getElementById('pauseGoal21').textContent=[t?'下一步 · '+t.text:'',trial?'试玩关卡不存档，返回后本次进度不会保留':''].filter(Boolean).join('。');
   pause21.querySelector('[data-pause21="exit"] span').textContent=trial?'返回章节':'保存并返回章节';
- document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>可用于刻印 <b>'+srBalance21()+'</b></span><span>生命 <b>'+player.hp+' / 3</b></span>';
+ document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>可用于刻印 <b>'+srBalance21()+'</b></span><span>生命 <b>'+player.hp+' / '+growthMaxHp30()+'</b></span>';
  pause21.querySelector('[data-pause21="map"]').hidden=level>2;
  pause21.querySelector('[data-pause21="fullscreen"] span').textContent=document.fullscreenElement?'退出全屏':'全屏';
  pause21.querySelector('[data-pause21="resume"]').focus();
@@ -235,10 +235,12 @@ function srPauseAct21(act){
  else if(act==='help')help455.click();
  else if(act==='options')document.getElementById('gameOptions448').click();
  else if(act==='fullscreen'){srFsQuiet21=performance.now()+1500;document.getElementById('gameFullscreen').click()}
+ else if(act==='devtools')devTools.show(true);
  else if(act==='exit')returnToChapters();
 }
 pause21.addEventListener('click',e=>{const b=e.target.closest('[data-pause21]');if(b)srPauseAct21(b.dataset.pause21);else if(e.target===pause21)srPause21(false)});
 addEventListener('keydown',e=>{
+ if(e.code==='F9'){devTools?.hotkey(e);return}
  if(srPaused21){
   const bs=[...pause21.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat&&!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;

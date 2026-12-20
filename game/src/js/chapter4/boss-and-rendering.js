@@ -76,7 +76,7 @@ function windKiteTick23(dt){
  if(p.inv<=0&&K.st!=='down'&&K.st!=='intro'&&!windKiteVuln24(K)&&overlap(p,{x:K.x-38,y:K.y-20,w:76,h:38}))hurt();
  if(p.inv<=0&&B.state==='hung'&&K.st==='swoop'&&overlap(p,windBellBox24(K)))hurt();
  // 子弹
- for(const s of shots){if(s.life<=0)continue;const b=windKiteBox24(K);if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;windKiteHurt24(s.damage459||1)}}
+ for(const s of shots){if(s.life<=0)continue;const b=windKiteBox24(K);if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;windKiteHurt24(growthShot30(s))}}
  // 下劈：踩鸟（喘气时）或踩吊着的钟（只弹起）
  if(typeof POGO24!=='undefined'&&POGO24.t>0&&!POGO24.done){const PB=pogoBox24(p),hit=b=>b.x<PB.x+PB.w&&b.x+b.w>PB.x&&b.y<PB.y+PB.h&&b.y+b.h>PB.y;
   if(B.state==='hung'&&hit(windBellBox24(K))&&!POGO24.hit.has(B)){POGO24.hit.add(B);pogoBounce24(p,B.x,B.y-26);tone(392,.3,'sine',.05)}

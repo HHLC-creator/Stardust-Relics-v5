@@ -68,10 +68,18 @@ function moonGrass23(k){if(!moonGrassPat23[k]&&sc23Ok(k)){const p=g.createPatter
 function moonDecor23(b){
  if(b.h<30||b.crypt22||b.cryptWall22||b.gate22||b.arena22||b.moonPrelude&&b.w<200||b.y>700)return;
  const f=moonStyleF23(b.x+b.w/2)>.5,pat=moonGrass23(f?'f_grass':'m_grass');if(!pat)return;
+ const spHole=typeof spikes!=='undefined'?spikes.filter(s=>Math.abs((s.y+22)-b.y)<=8&&s.x<b.x+b.w&&s.x+s.w>b.x):[];
+ g.save();
+ if(spHole.length){const ex=spHole.map(s=>[s.x-6,s.x+s.w+6]).sort((a,b)=>a[0]-b[0]);
+  g.beginPath();g.rect(b.x-8,b.y-30,b.w+16,60);
+  let px=-1e9;for(const [l,r] of ex){const cl=Math.max(l,px);if(r>cl){g.rect(cl,b.y-30,r-cl,60);px=r}}
+  g.clip('evenodd')}
  stripX24(SC23[f?'f_grass':'m_grass'],SC23_R[f?'f_grass':'m_grass'],b.x-2,b.y-15,b.w+4,26);
+ g.restore();
  const seed=Math.abs(Math.round(b.x*1.3+b.y)),n=Math.floor(b.w/140),lily=f?'f_lily':'m_lily';
  if(!sc23Ok(lily))return;const [iw,ih]=[SC23[lily].naturalWidth/SC23_R[lily],SC23[lily].naturalHeight/SC23_R[lily]];
  for(let i=0;i<n;i++){const x=b.x+40+((seed*37+i*131)%Math.max(1,b.w-80)),s=.7+((seed+i*7)%5)*.08,sway=Math.sin(time*1.6+x*.05)*.06;
+  if(spHole.some(sp=>x>sp.x-16&&x<sp.x+sp.w+16))continue;
   g.save();g.translate(x,b.y+2);g.rotate(sway);g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(f?sc22GlowLime:sc22GlowCyan,-16,-ih*s*.75,32,32);g.restore();
   g.save();g.translate(x,b.y+2);g.rotate(sway);g.drawImage(SC23[lily],-iw*s/2,-ih*s,iw*s,ih*s);g.restore()}
 }

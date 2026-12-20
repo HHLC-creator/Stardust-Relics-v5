@@ -283,11 +283,20 @@ function moonWorld22(){
   g.fillStyle='#f4ecff';g.beginPath();g.arc(s.x,y,16,0,7);g.fill();g.fillStyle='#6a4fa8';g.beginPath();g.arc(s.x+(k==='a'?7:k==='b'?-7:0),y-(k==='c'?0:3),k==='c'?7:13,0,7);g.fill();
   g.strokeStyle='#e8dcff';g.lineWidth=1.5;g.beginPath();g.arc(s.x,y,22+Math.sin(time*3)*2,0,7);g.stroke();
   g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#efe6ff';g.fillText(s.name,s.x,y-32);g.restore()}
- // 坠石：先落灰、地上出影子，再砸下来
+ // 坠石：顶隙松动碎石预警 + 垂直尘柱 + 地面落点脉冲圈，再砸下整块落岩
  for(const s of moonStones22){if(s.x<cam-60||s.x>cam+W/scale+60)continue;g.save();
-  if(s.warn>0){const k=1-s.warn/.85;g.fillStyle='rgba(10,14,30,'+(.25+.4*k)+')';g.beginPath();g.ellipse(s.x,MOON_LOW22-2,14+16*k,4+3*k,0,0,7);g.fill();
-   g.fillStyle='rgba(200,190,160,.7)';for(let i=0;i<4;i++){const yy=745+((time*220+i*40)%(60+120*k));g.fillRect(s.x-6+i*4,yy,2,4)}}
-  else{g.fillStyle='#4a5570';g.beginPath();g.moveTo(s.x-18,s.y-30);g.lineTo(s.x+14,s.y-34);g.lineTo(s.x+20,s.y-6);g.lineTo(s.x-4,s.y);g.lineTo(s.x-20,s.y-10);g.closePath();g.fill();g.strokeStyle='#8a96b4';g.lineWidth=1.5;g.stroke()}
+  if(s.warn>0){const k=1-s.warn/.85,topY=Math.max(740,MOON_LOW22-440),span=MOON_LOW22-6-topY;
+   const shaft=g.createLinearGradient(0,topY,0,MOON_LOW22);shaft.addColorStop(0,'rgba(220,185,140,'+(.18*k)+')');shaft.addColorStop(1,'rgba(220,185,140,'+(.04+.12*k)+')');
+   g.fillStyle=shaft;g.fillRect(s.x-14,topY,28,span);
+   g.fillStyle='rgba(10,14,30,'+(.32+.45*k)+')';g.beginPath();g.ellipse(s.x,MOON_LOW22-2,16+18*k,4+3.5*k,0,0,7);g.fill();
+   g.strokeStyle='rgba(245,195,140,'+(.45+.45*Math.sin(time*18))+')';g.lineWidth=1.5;g.beginPath();g.ellipse(s.x,MOON_LOW22-2,18+16*k,4.5+3.5*k,0,0,7);g.stroke();
+   g.fillStyle='rgba(225,205,170,.85)';for(let i=0;i<7;i++){const yy=topY+((time*340+i*(span/7))%span),dx=Math.sin(i*2.3+s.x)*11;g.fillRect(s.x+dx-1,yy,2.5,5+i%3*2)}
+   if(k>.5){const jx=Math.sin(time*48)*2.5,ry=topY+14*(k-.5)/.5;g.fillStyle='#52607c';g.beginPath();g.moveTo(s.x+jx-13,ry-10);g.lineTo(s.x+jx+12,ry-12);g.lineTo(s.x+jx+15,ry+4);g.lineTo(s.x+jx-10,ry+6);g.closePath();g.fill();g.strokeStyle='#9db0d4';g.lineWidth=1.2;g.stroke()}}
+  else{g.fillStyle='rgba(10,14,30,.52)';g.beginPath();g.ellipse(s.x,MOON_LOW22-2,20,5,0,0,7);g.fill();
+   g.fillStyle='rgba(210,195,170,.45)';g.fillRect(s.x-8,s.y-48,2,10);g.fillRect(s.x+6,s.y-54,2.5,12);
+   g.fillStyle='#3c4760';g.beginPath();g.moveTo(s.x-18,s.y-30);g.lineTo(s.x+14,s.y-34);g.lineTo(s.x+20,s.y-6);g.lineTo(s.x-4,s.y);g.lineTo(s.x-20,s.y-10);g.closePath();g.fill();
+   g.fillStyle='#5b6a8a';g.beginPath();g.moveTo(s.x-18,s.y-30);g.lineTo(s.x+14,s.y-34);g.lineTo(s.x+2,s.y-16);g.lineTo(s.x-14,s.y-14);g.closePath();g.fill();
+   g.strokeStyle='#a8b7d6';g.lineWidth=1.5;g.beginPath();g.moveTo(s.x-18,s.y-30);g.lineTo(s.x+14,s.y-34);g.lineTo(s.x+20,s.y-6);g.lineTo(s.x-4,s.y);g.lineTo(s.x-20,s.y-10);g.closePath();g.stroke()}
   g.restore()}
 }
 

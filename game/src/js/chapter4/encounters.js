@@ -106,10 +106,10 @@ function windMobsTick24(dt){
  for(const w of windWaves24){w.life-=dt;w.x+=w.d*300*dt;if(p.inv<=0&&Math.abs(px-w.x)<18&&p.y+p.h>w.y-34&&p.y+p.h<=w.y+6)hurt()}
  windWaves24=windWaves24.filter(w=>w.life>0);
  // 子弹
- for(const s of shots){if(s.life<=0)continue;for(const m of windMobs24){if(!m.alive)continue;const b=windMobBox24(m);if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;windMobHurt24(m,s.damage459||1);break}}}
+ for(const s of shots){if(s.life<=0)continue;for(const m of windMobs24){if(!m.alive)continue;const b=windMobBox24(m);if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){s.life=0;windMobHurt24(m,growthShot30(s));break}}}
  // 下劈弹跳：纸鸢、绒团（特别高）、风铃精
  if(typeof POGO24!=='undefined'&&POGO24.t>0&&!POGO24.done){const B=pogoBox24(p);for(const m of windMobs24){if(!m.alive||POGO24.hit.has(m))continue;const b=windMobBox24(m);
-  if(b.x<B.x+B.w&&b.x+b.w>B.x&&b.y<B.y+B.h&&b.y+b.h>B.y){POGO24.hit.add(m);const big=m.t==='puff';windMobHurt24(m,1);pogoBounce24(p,m.x,b.y);if(big){p.vy=m.big?-840:-760;burst(m.x,m.y,'#ffffff',18)}break}}}
+  if(b.x<B.x+B.w&&b.x+b.w>B.x&&b.y<B.y+B.h&&b.y+b.h>B.y){POGO24.hit.add(m);const big=m.t==='puff';windMobHurt24(m,growthTestDamage30(1));pogoBounce24(p,m.x,b.y);if(big){p.vy=m.big?-840:-760;burst(m.x,m.y,'#ffffff',18)}break}}}
 }
 let windWaves24=[];
 function windFloorBelow24(x,y){let best=y+400;for(const b of platforms)if(!b.gone&&x>b.x&&x<b.x+b.w&&b.y>y&&b.y<best)best=b.y;return best}

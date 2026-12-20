@@ -10,15 +10,15 @@ function moonLoad(){try{
  }catch(e){return null}}
 function moonWrite(x){try{
  localStorage.setItem(MOON_SAVE,JSON.stringify({version:43,x:[65,1730,3510,4665,720,2720,4780].includes(x)?x:65,
-  progress:moonProgress,collected:collect.filter(s=>s.got).map(s=>s.saveKey452||s.x+':'+s.y),stamp:Date.now()}));return true;
+  progress:moonProgress,collected:collect.filter(s=>s.got).map(s=>s.saveKey452||(s.realX23??s.x)+':'+s.y),stamp:Date.now()}));return true;
  }catch(e){return false}}
 function moonSay(text,duration=2.8){moonToast.textContent=text;moonToast.classList.add('shown');moonToastUntil=time+duration}
-function moonRespawn(){const p=player,from=moonLastSafeX||65;if(boss){Object.assign(boss,{x:5200,hp:boss.maxHp,engaged451:false,state451:'intro',damage451:0,chain451:false});platforms=platforms.filter(b=>!b.moonArena451)}
+function moonRespawn(keepHp=false){const p=player,from=moonLastSafeX||65;if(boss){Object.assign(boss,{x:5200,hp:boss.maxHp,engaged451:false,state451:'intro',damage451:0,chain451:false});platforms=platforms.filter(b=>!b.moonArena451)}
  const seg=platforms.find(b=>!b.moving&&!b.crumble&&from+14>=b.x&&from+14<=b.x+b.w&&b.y>=GROUND-20);
- p.x=from;p.y=(moonSafeY22(from)!==GROUND?moonSafeY22(from):(seg?seg.y:GROUND))-p.h;p.vx=0;p.vy=0;p.hp=growthMaxHp30();p.inv=1.25;p.on=true;p.jumps=0;p.dashReady=true;
+ p.x=from;p.y=(moonSafeY22(from)!==GROUND?moonSafeY22(from):(seg?seg.y:GROUND))-p.h;p.vx=0;p.vy=0;if(!keepHp)p.hp=growthMaxHp30();p.inv=keepHp?0:1.25;p.on=true;p.jumps=0;p.dashReady=true;
  enemyShots=[];bossMarks=[];resetButtons();
  cam=Math.max(Math.min(0,65-W/scale*.50),Math.min(Math.max(0,WORLD-W/scale),p.x-W/scale*.50));camVelocity=0;camY=Math.max(-720,Math.min(1010,p.y+22-H/scale*.48));if(typeof moonArenaReset22==='function'&&moonArena22.state==='fight')moonArenaReset22();
- hpEl.textContent=growthHpText30();moonSay('✧ 星光重聚 · 生命已恢复',2.2);
+ hpEl.textContent=growthHpText30();if(!keepHp)moonSay('✧ 星光重聚 · 生命已恢复',2.2);
  for(let i=0;i<38;i++)burst(p.x+15,p.y+20,'#bceeff',1);
 }
 function moonLampActivate(lamp){const relit24=lamp.on;lamp.on=true;lamp.arm24=false;moonLastSafeX=lamp.spawn;checkpoint=lamp.spawn;

@@ -366,7 +366,7 @@ function forgeWardenShot17(shot, oldX, oldY) {
  if (forgeSegmentHit05(oldX, oldY, shot.x, shot.y,
    {x: fight.x - 54, y: fight.floor - 159, w: 108, h: 157}, shot.r || 5) === null) return;
  shot.life = 0;
- forgeWardenDamage17(shot.damage459 || 1, 'shot');
+ forgeWardenDamage17(growthShot30(shot), 'shot');
 }
 
 const forgeWardenMusic17 = new Audio('assets/audio/agnes.mp3');

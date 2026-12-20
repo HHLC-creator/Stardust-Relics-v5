@@ -2,13 +2,13 @@
 function journey452(){return level===0?moonProgress:level===1?forestState:null}
 function supplyState452(p){if(!p)return null;if(!p.supplies452||typeof p.supplies452!=='object')p.supplies452={bottles:1,tiers:0};const s=p.supplies452;s.bottles=Math.max(0,Math.min(2,Number.isFinite(s.bottles)?Math.floor(s.bottles):1));s.tiers=Math.max(0,Math.min(2,Number.isFinite(s.tiers)?Math.floor(s.tiers):0));return s}
 function journeySave452(){return level===0?moonSaveExploration():level===1?forestWrite():false}
-function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)forestToast(text,4)}
+function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)forestToast(text,4);else if(level===2)forgeSay460(text,4)}
 function useNectar452(){
  if(!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455||window.stardustSettingsPaused||moonDeath||won||player.hp<=0)return false;
- const s=supplyState452(journey452());if(!s)return false;
+ const s=supplyState452(level===2?forge460:journey452());if(!s)return false;
  if(player.hp>=growthMaxHp30()){journeyNotice452('生命已满 · 蜜酿留在行囊');return false}
- if(!s.bottles){journeyNotice452('蜜酿已用完 · 本章 8 / 16 星屑奖励各补一瓶');return false}
- s.bottles--;player.hp++;hpEl.textContent=growthHpText30();journeySave452();burst(player.x+14,player.y+20,'#c7f5b2',20);tone(660,.16,'sine',.025);journeyNotice452('生命蜜酿 · 恢复一颗心');return true;
+ if(!s.bottles){journeyNotice452(level===2?'蜜酿已用完':'蜜酿已用完 · 本章 8 / 16 星屑奖励各补一瓶');return false}
+ s.bottles--;player.hp++;hpEl.textContent=growthHpText30();if(level===2)forgeSave460();else journeySave452();burst(player.x+14,player.y+20,'#c7f5b2',20);tone(660,.16,'sine',.025);journeyNotice452('生命蜜酿 · 恢复一颗心');return true;
 }
 function rewardTick452(){
  const s=supplyState452(journey452());if(!s)return;

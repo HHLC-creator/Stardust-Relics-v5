@@ -151,10 +151,10 @@ function shaftTurretsStep19(run){
   if(t.y>run.lava-20)continue;
   if(t.fireAt!==null){
    if(run.clock<t.fireAt)continue;
-   enemyShots.push({x:t.x+Math.cos(t.angle)*27,y:t.y+Math.sin(t.angle)*27,
+   if(enemyCanShoot(t.x,t.y,player,460,240))enemyShots.push({x:t.x+Math.cos(t.angle)*27,y:t.y+Math.sin(t.angle)*27,
     vx:Math.cos(t.angle)*305,vy:Math.sin(t.angle)*305,life:2.6,r:7,col:'#ffc57f'});
    t.fireAt=null;t.next=run.clock+2.2+t.phase*.6;
-  }else if(run.clock>=t.next&&Math.abs(py-t.y)<240&&Math.abs(px-t.x)<460&&forgeRay09(t.x,t.y,px,py)){
+  }else if(run.clock>=t.next&&enemyCanShoot(t.x,t.y,player,460,240)){
    t.angle=Math.atan2(py-t.y,px-t.x);t.fireAt=run.clock+.49;
   }
  }

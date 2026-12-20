@@ -9,10 +9,10 @@ var G30_KEY='stardust_growth30';
 var G30=(function(){const d={v:1,shards:[],ore:0,oreTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<4);
-  d.ore=Math.max(0,v.ore|0);d.oreTotal=Math.max(d.ore,v.oreTotal|0);d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated}}catch(e){}
+  d.ore=Math.max(0,v.ore|0);d.oreTotal=Math.max(d.ore,v.oreTotal|0);d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
  return d})();
 function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e){}}
-function growthMaxHp30(){try{return 3+Math.floor(((G30&&G30.shards)||[]).length/4)}catch(e){return 3}}
+function growthMaxHp30(){try{return Math.max(3,3+Math.floor(((G30&&G30.shards)||[]).length/4)+(G30.devHeartOffset||0))}catch(e){return 3}}
 function growthHpText30(hp){const m=growthMaxHp30(),h=Math.max(0,Math.min(m,hp===undefined?(typeof player!=='undefined'&&player?player.hp:m):hp));return '♥ '.repeat(h)+'♡ '.repeat(m-h)}
 
 const NEEDLE30=[
@@ -50,7 +50,9 @@ const g30Has=id=>G30.shards.includes(id);
 function growthExpected30(){return Math.max(1,Math.min(5,(level|0)+1))}
 function growthNeedleK30(lv){return Math.max(.45,Math.min(2.4,1+.35*((lv||G30.needle)-growthExpected30())))}
 function growthFinisher30(){return typeof player!=='undefined'&&player&&!!player.charged30}
-function growthHit30(){return growthNeedleK30()*(growthFinisher30()?2.5:1)}
+function growthTestDamage30(amount){return devTools?.oneHit?10000:amount}
+function growthShot30(shot){return growthTestDamage30(shot.damage459||1)}
+function growthHit30(){return growthTestDamage30(growthNeedleK30()*(growthFinisher30()?2.5:1))}
 function growthBossImpact41(){if(growthFinisher30())combatHitstop=Math.max(combatHitstop,.08);else g30EnGain(1)}
 const g30Nums=[];
 function growthNum30(x,y,d,fin){g30Nums.push({x:x+(Math.random()*10-5),y,v:Math.max(1,Math.round(d*10)),fin,t:0});if(g30Nums.length>24)g30Nums.shift()}
