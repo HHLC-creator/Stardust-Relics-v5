@@ -88,7 +88,15 @@ for(const type of ['pointerdown','pointerup','keydown','touchstart','touchend','
  addEventListener(type,unlockTitleBgm43,{capture:true,passive:true,signal:titleAudioUnlock43.signal});
 }
 syncTitleBgm43();
-function initAudio(){if(music)return;music=new (window.AudioContext||window.webkitAudioContext)();const comp=music.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=12;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.12;const master=music.createGain();master.gain.value=.28;master.connect(comp);comp.connect(music.destination);music.master=master;music.comp=comp;musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240)}function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
+function initAudio(){
+ if(music)return;
+ music=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=music.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=12;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.12;
+ const master=music.createGain();master.gain.value=.28;master.connect(comp);comp.connect(music.destination);music.master=master;music.comp=comp;
+ preloadSfx50(music);
+ musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240);
+}
+function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
 // 毛毡般的起音、低音石钟共鸣。每个提示的所有声部都经过同一低通。
 const uiStone43={
  hover:{cutoff:1100,attack:.003,notes:[[246.94,0,.020,.022]]},
@@ -140,10 +148,67 @@ function playUiStone43(cue){
  if(music.state==='running')play();
  else uiAudioResume43?.then(play,()=>{});
 }
-// 分层星屑音效引擎（预览48 首席声音设计重构：防炸麦压限、微随机防疲劳、瞬态分层与受击闪避）
-const sfxState48={white:null,pink:null,last:Object.create(null),collectCombo:0,collectAt:0,duckTimer:0,duckBase:null};
+// 采样与合成回退共用冷却、压限和配乐闪避。
+const sfxState48={white:null,pink:null,last:Object.create(null),collectCombo:0,collectAt:-Infinity,duckTimer:0,duckBase:null};
 const sfxCool48={slash:45,impact:40,impact_armor:45,impact_boss:45,pogo:45,parry:45,hurt:140,land:65,jump:55,double_jump:55,collect:38,enemy_die:45,ranged:60};
-const sfxPent48=[0,2,4,7,9,12,14,16];
+const sfxPent48=[0,2,4,7,9];
+const sfxBuffers50=new Map();
+const sfxVariantIndex50=Object.create(null);
+const sfxVariants50={slash:3,impact:3,impact_boss:2,impact_armor:2,parry:2,pogo:2,hurt:2,death:1,
+ enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1};
+const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480]};
+// Each cue defines its vibration, weak and strong rumble, duration, and optional shake floor.
+const sfxHaptics50={
+ parry:[18,.35,.55,45,4.2],
+ impact_boss:[28,.45,.75,70,5.5],
+ impact_armor:[12,.25,.30,35],
+ hurt:[[35,30,55],.7,.85,130],
+ death:[[70,40,110],.8,1,220],
+ boss_roar:[[50,30,80],.55,.8,180,5]
+};
+function preloadSfx50(ctx){
+ const fetchFiles=/^https?:$/.test(location.protocol)&&document.getElementById('sfx-data50')?.hasAttribute('data-split');
+ for(const [name,uri] of Object.entries(window.STARDUST_SFX_DATA50||{})){
+  decodeSfx50(ctx,name,uri,fetchFiles).then(buffer=>sfxBuffers50.set(name,buffer),error=>{
+   console.warn(`SFX ${name}:`,error);
+  });
+ }
+}
+async function decodeSfx50(ctx,name,uri,fetchFiles){
+ if(fetchFiles){
+  try{
+   const response=await fetch(`assets/audio/sfx/${name}.mp3`);
+   if(response.ok)return await ctx.decodeAudioData(await response.arrayBuffer());
+  }catch{} // 原文件请求失败时仍可解码同一条内嵌采样。
+ }
+ const bytes=atob(uri.slice(uri.indexOf(',')+1));
+ return ctx.decodeAudioData(Uint8Array.from(bytes,byte=>byte.charCodeAt(0)).buffer);
+}
+function nextSfxSample50(kind,at){
+ if(kind==='land')return level===1?'land_moss':level===2?'land_metal':level===3?'land_wood':'land_stone';
+ if(kind==='collect'){
+  sfxState48.collectCombo=at-sfxState48.collectAt<1250?Math.min(sfxPent48.length-1,sfxState48.collectCombo+1):0;
+  sfxState48.collectAt=at;
+  return `collect_${sfxState48.collectCombo}`;
+ }
+ const index=sfxVariantIndex50[kind]??0;
+ sfxVariantIndex50[kind]=(index+1)%sfxVariants50[kind];
+ return `${kind}_${index}`;
+}
+function triggerSfxHaptic50(kind){
+ const cue=sfxHaptics50[kind];
+ if(!cue)return;
+ const [pattern,weakMagnitude,strongMagnitude,duration,shakeFloor]=cue;
+ if(shakeFloor)shake=Math.max(shake,shakeFloor);
+ try{navigator.vibrate?.(pattern)}catch{}
+ let pads;
+ try{pads=navigator.getGamepads?.()}catch{}
+ for(const pad of pads||[]){
+  try{
+   pad?.vibrationActuator?.playEffect?.('dual-rumble',{duration,weakMagnitude,strongMagnitude})?.catch(()=>{});
+  }catch{}
+ }
+}
 function sfxEnsureNoise48(ctx){
  if(sfxState48.white&&sfxState48.white.sampleRate===ctx.sampleRate)return;
  const len=Math.floor(ctx.sampleRate*.5);
@@ -198,12 +263,31 @@ function sfxOsc48(ctx,now,type,f0,f1,dur,vol,att=.003,delay=0,lpf=0){
  o.start(at);o.stop(at+dur+.015);
 }
 function sfx(kind,opts){
- if(!music||muted||music.state!=='running')return;
+ if(kind!=='land'&&kind!=='collect'&&!Object.hasOwn(sfxVariants50,kind))return;
  const tMs=performance.now(),cool=sfxCool48[kind]||0;
- if(cool&&(tMs-(sfxState48.last[kind]||-9999))<cool)return;
+ if(tMs-(sfxState48.last[kind]??-Infinity)<cool)return;
  sfxState48.last[kind]=tMs;
+ triggerSfxHaptic50(kind);
+ if(!music||muted||music.state!=='running')return;
+ const duck=sfxDucks50[kind];
+ if(duck)duckBgm48(...duck);
+ const buffer=sfxBuffers50.get(nextSfxSample50(kind,tMs));
+ if(buffer){
+  const source=music.createBufferSource();
+  source.buffer=buffer;
+  if(kind!=='collect'){
+   const comboBoost=kind==='slash'&&opts?.combo ? .05 : 0;
+   source.playbackRate.value=1+(Math.random()*2-1)*.04+comboBoost;
+  }
+  source.connect(music.master);
+  source.start();
+  return;
+ }
+ playSynthSfx48(kind,opts);
+}
+function playSynthSfx48(kind,opts){
  const ctx=music,now=ctx.currentTime;sfxEnsureNoise48(ctx);
- const jit=1+(Math.random()*2-1)*(kind==='collect'?.015:.055);
+ const jit=kind==='collect'?1:1+(Math.random()*2-1)*.04;
  const gJit=1+(Math.random()*2-1)*.08;
  const W=sfxState48.white,P=sfxState48.pink;
  if(kind==='slash'){
@@ -235,13 +319,11 @@ function sfx(kind,opts){
   for(const [r,v,d] of [[1,.24,.26],[2.38,.14,.19],[3.62,.075,.12]])sfxOsc48(ctx,now,'sine',740*r*jit,740*r*jit,d,v*gJit,.0015,0,3800);
   sfxOsc48(ctx,now,'sine',1480*jit,1480*jit,.22,.07*gJit,.004,.018,3200);
  }else if(kind==='hurt'){
-  duckBgm48(.42,260);
   sfxOsc48(ctx,now,'sine',148*jit,48*jit,.21,.50*gJit,.002,0,380);
   sfxNoise48(ctx,now,P,.14,'bandpass',1350*jit,420*jit,.9,.34*gJit,.002);
   sfxOsc48(ctx,now,'sawtooth',296*jit,215*jit,.19,.15*gJit,.004,0,1050);
   sfxOsc48(ctx,now,'triangle',278*jit,196*jit,.21,.14*gJit,.004,.01,1050);
  }else if(kind==='death'){
-  duckBgm48(.22,820);
   sfxOsc48(ctx,now,'sine',196,82,.85,.44,.008,0,620);
   sfxOsc48(ctx,now,'triangle',293.66,146.83,.72,.18,.012,.04,1100);
   for(const [i,f] of [[0,587.33],[1,440],[2,329.63],[3,220]])sfxOsc48(ctx,now,'sine',f,f*.96,.38,.09,.008,.08+i*.085,1800);
@@ -256,7 +338,7 @@ function sfx(kind,opts){
   sfxNoise48(ctx,now,P,dbl?.085:.06,'bandpass',(dbl?1650:1050)*jit,(dbl?2300:1450)*jit,1.1,(dbl?.14:.11)*gJit,.004);
   if(dbl)sfxOsc48(ctx,now,'sine',880*jit,1174*jit,.11,.065*gJit,.006,.016,2400);
  }else if(kind==='land'){
-  const lv=typeof level==='number'?level:0;
+  const lv=level;
   const f0=lv===1?115:lv===2?195:lv===3?145:160;
   const nf=lv===1?580:lv===2?1450:lv===3?760:940;
   sfxOsc48(ctx,now,'sine',f0*jit,52*jit,.065,.20*gJit,.002,0,460);
@@ -275,9 +357,6 @@ function sfx(kind,opts){
   sfxOsc48(ctx,now,'sine',255*jit,640*jit,.16,.20*gJit,.003,0,1900);
   sfxOsc48(ctx,now,'triangle',510*jit,960*jit,.13,.09*gJit,.005,.018,2400);
  }else if(kind==='collect'){
-  if(tMs-sfxState48.collectAt<1250)sfxState48.collectCombo=Math.min(sfxPent48.length-1,sfxState48.collectCombo+1);
-  else sfxState48.collectCombo=0;
-  sfxState48.collectAt=tMs;
   const base=587.33*Math.pow(2,sfxPent48[sfxState48.collectCombo]/12)*jit;
   sfxOsc48(ctx,now,'sine',base,base,.18,.15*gJit,.003,0,2800);
   sfxOsc48(ctx,now,'sine',base*2,base*2,.12,.055*gJit,.003,0,3400);
@@ -290,7 +369,6 @@ function sfx(kind,opts){
   sfxOsc48(ctx,now,'sine',130,86,.14,.24,.004,0,500);
   for(const [i,f] of [[0,293.66],[1,440],[2,587.33],[3,880]])sfxOsc48(ctx,now,'sine',f,f,.48,.11,.01,.035+i*.065,2000);
  }else if(kind==='boss_roar'){
-  duckBgm48(.55,480);
   sfxOsc48(ctx,now,'sawtooth',76,58,.52,.22,.03,0,420);
   sfxOsc48(ctx,now,'triangle',114,96,.48,.18,.035,.02,680);
   sfxNoise48(ctx,now,P,.46,'lowpass',460,180,.8,.22,.04,0);

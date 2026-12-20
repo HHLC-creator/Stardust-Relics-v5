@@ -1,7 +1,8 @@
-"""Build the split game, offline HTML, or code-only AI export."""
+"""Build v5.5.2 开发预览50《星刃清鸣》 as split, offline HTML, or code-only AI export."""
 
 import argparse
 import base64
+import json
 import re
 import shutil
 from pathlib import Path
@@ -11,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 DIST = ROOT / "dist"
-OFFLINE = "星屑遗迹_v5.5.1_预览49_星声回响.html"
+OFFLINE = "星屑遗迹_v5.5.2_预览50_星刃清鸣.html"
+SFX_MARKER = "<!-- @sfx-data -->"
 INCLUDE = re.compile(r"/\* @include ([a-z0-9/.-]+) \*/")
 ASSET = re.compile(r"assets/(?:audio|img)/[a-zA-Z0-9_/-]+\.(?:mp3|webp|png|svg)\b")
 MIME = {".mp3": "audio/mpeg", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml"}
@@ -44,6 +46,20 @@ def pack_offline(html):
     return ASSET.sub(embed, html)
 
 
+def embed_sfx(html, *, split):
+    if html.count(SFX_MARKER) != 1:
+        raise ValueError(f"Expected exactly one {SFX_MARKER} in src/index.html")
+    samples = {}
+    for sample in sorted((ROOT / "assets/audio/sfx").glob("*.mp3")):
+        payload = base64.b64encode(sample.read_bytes()).decode("ascii")
+        samples[sample.stem] = f"data:audio/mpeg;base64,{payload}"
+    data = json.dumps(samples, separators=(",", ":"))
+    split_attr = " data-split" if split else ""
+    return html.replace(SFX_MARKER, (
+        f'<script id="sfx-data50"{split_attr}>window.STARDUST_SFX_DATA50={data};</script>'
+    ))
+
+
 def export_ai(modules):
     folder = DIST / "ai"
     files = ("index.html", *modules)
@@ -51,7 +67,7 @@ def export_ai(modules):
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, target)
-    with ZipFile(DIST / "星屑遗迹_AI协作_预览49.zip", "w", ZIP_DEFLATED) as archive:
+    with ZipFile(DIST / "星屑遗迹_AI协作_预览50.zip", "w", ZIP_DEFLATED) as archive:
         for name in files:
             archive.write(folder / name, name)
     return folder
@@ -69,7 +85,7 @@ def build(mode):
     else:
         target = DIST / OFFLINE
         html = pack_offline(html)
-    target.write_bytes(html.encode("utf-8"))
+    target.write_bytes(embed_sfx(html, split=(mode == "split")).encode("utf-8"))
     return target
 
 
