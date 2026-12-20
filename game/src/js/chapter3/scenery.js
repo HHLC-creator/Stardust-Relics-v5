@@ -335,8 +335,7 @@ function forgeBreakTick460(){
  for(const s of shots)if(s.life>0&&s.x>d.x-14&&s.x<d.x+d.w+14&&s.y>d.y&&s.y<d.y+d.h){s.life=0;hit=true;break;}
  if(hit){d.hp--;shake=Math.max(shake,2);burst(cx,cy,'#d1b68a',13);if(d.hp<=0){forge460.broken=true;d.target=1;forgeSay460('腐蚀隔栅拆开了 · 名册被保存在旧库房里');forgeSave460();}}
 }
-const forgeUseNectarBefore04=useNectar452;
-useNectar452=function(){const used=forgeUseNectarBefore04();if(used&&level===2&&forge460.relics.includes(28))player.inv=Math.max(player.inv,.6);return used;};
+
 
 // Spatial room reveal. The same canonical doorway is used on BOTH sides of a
 // threshold, so crossing its coordinate never swaps two unrelated clip sets.

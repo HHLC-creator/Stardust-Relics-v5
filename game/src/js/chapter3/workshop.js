@@ -52,30 +52,30 @@ forgeFinish09=function(){
  forgeSay460(forge460.chain?'传动总室已经安全 · 可在西侧星灯休息。':'总室已夺回 · 地面控制台亮起，按 R 亲手合上传动。',7);
 };
 
-// Four supported landing portals are far apart. A camper can block one, never
-// the whole wave. Incoming machines count toward the same three-machine cap.
+// Use the actual catwalks so airborne arrivals stay clear of solid geometry.
 function forgeSpawnPortals12(type,preferred){
- const source=preferred||{};
- let points=type==='archer'?
-  [{x:9560,f:460},{x:10070,f:390},{x:10205,f:490},{x:9320,f:610},{x:10470,f:610}]:
-  type==='drone'?[{x:9420,f:300},{x:10380,f:300},{x:9850,f:220}]:
-  [{x:9320,f:610},{x:9500,f:610},{x:10180,f:610},{x:10470,f:610}];
- if(Number.isFinite(source.x)&&Number.isFinite(source.f))points.unshift({x:source.x,f:source.f});
- const unique=[];for(const p of points){if(unique.some(o=>o.x===p.x&&o.f===p.f))continue;
-  const grounded=type==='drone'||platforms.some(b=>!b.gone&&p.x>b.x+18&&p.x<b.x+b.w-18&&Math.abs(b.y-p.f)<3);
-  if(grounded)unique.push({...p,y:p.f-29});
+ const high=type==='archer'||type==='drone';
+ const alternatives=high?platforms.filter(b=>b.room===5&&b.kind==='catwalk').flatMap(b=>[.33,.68].map(t=>({
+  x:b.x+b.w*t,f:b.y-(type==='drone'?90:0)
+ }))):(type==='overseer'?[9380,9530,9820]:[9370,9530,9740,10190,10355]).map(x=>({x,f:610}));
+ const points=[preferred,...alternatives],unique=[];
+ for(const p of points){
+  if(p.x<9280||p.x>10480||unique.some(o=>o.x===p.x&&o.f===p.f))continue;
+  const deck=p.f+(type==='drone'?90:0);
+  if(platforms.some(b=>!b.gone&&(!high||b.room===5&&b.kind==='catwalk')&&
+    p.x>b.x+18&&p.x<b.x+b.w-18&&Math.abs(b.y-deck)<3))unique.push({...p,y:p.f-29});
  }
  return unique;
 }
-function forgeChooseSpawn12(type,preferred){
+function forgeChooseSpawn12(type,preferred,ignore){
  const px=player.x+player.w/2,py=player.y+player.h/2;
+ const occupied=enemies.filter(e=>e!==ignore&&e.main09&&e.alive)
+  .concat(forgeRun09.arrivals12.filter(w=>w!==ignore));
  const points=forgeSpawnPortals12(type,preferred).map(p=>({...p,distance:Math.hypot(px-p.x,py-p.y-14)}));
- const clear=points.filter(p=>p.distance>=170);
- if(!clear.length)return null;
- // Prefer the authored perch when safe. Alternate exits deliberately favor the
-// furthest available portal, leaving a useful warning and reaction distance.
- const authored=clear.find(p=>p.x===preferred?.x&&p.f===preferred?.f);
- return authored||clear.sort((a,b)=>b.distance-a.distance)[0];
+ const clear=points.filter(p=>p.distance>=155&&!occupied.some(e=>Math.hypot(p.x-e.x,p.y-e.y)<70));
+ const visible=p=>p.x>=cam+24&&p.x<=cam+W/scale-24&&p.y>=forgeCamera460+12&&p.y<forgeCamera460+H/scale-12;
+ const inView=clear.filter(visible),choices=inView.length?inView:clear;
+ return choices.find(p=>p.x===preferred.x&&p.f===preferred.f)||choices.sort((a,b)=>a.distance-b.distance)[0];
 }
 function forgeQueueArrival12(a,i,wave){
  const [dx,type,hp,f]=wave[i],preferred={x:9000+dx,f};
@@ -89,7 +89,7 @@ function forgeArrivalHold12(e,dt){
  // Walking into a lit arrival capsule is harmless too. The machine releases
 // only once its new position is clear; the opposite portal is always available.
  if(e.arrival12===0&&Math.hypot(player.x+player.w/2-e.x,player.y+player.h/2-e.y-14)<95){
-  const p=forgeChooseSpawn12(e.fly09?'drone':e.type,{x:e.x,f:e.y+29});
+  const p=forgeChooseSpawn12(e.elite10?'overseer':e.fly09?'drone':e.type,{x:e.x,f:e.y+29},e);
   if(p){e.x=p.x;e.y=e.baseY=p.y;}
   player.inv=Math.max(player.inv,.35);
  }
@@ -106,7 +106,7 @@ forgeTick09=function(dt){
   warning.wait=Math.max(0,warning.wait-dt);if(warning.wait>0)continue;
   // Resolve again at materialization, so moving onto an old yellow warning
 // cannot permanently suppress the enemy and cannot cause a contact hit.
-  const preferred={x:warning.x,f:warning.f};let point=forgeChooseSpawn12(warning.type,preferred);
+  const preferred={x:warning.x,f:warning.f};let point=forgeChooseSpawn12(warning.type,preferred,warning);
   if(!point){warning.wait=.15;continue;}
   const e=forgeNewEnemy09(5,point.x-9000,warning.type,warning.hp,point.y);
   e.main09=true;e.arrival12=.65;e.ai09.cool=1.25;e.home09={left:9228,right:10555};
@@ -114,7 +114,6 @@ forgeTick09=function(dt){
  }
  let occupied=enemies.filter(e=>e.main09&&e.alive).length+a.arrivals12.length;
  for(let i=0;i<wave.length&&occupied<3;i++)if(!a.spawned.includes(i)&&!a.arrivals12.some(w=>w.i===i)){
-  if(wave[i][1]==='overseer'&&occupied>0)break;
   if(forgeQueueArrival12(a,i,wave))occupied++;
  }
  if(a.spawned.length===wave.length&&!a.arrivals12.length&&!enemies.some(e=>e.main09&&e.alive)){

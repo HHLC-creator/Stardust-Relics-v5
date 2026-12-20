@@ -26,9 +26,7 @@ function moonLampActivate(lamp){const relit24=lamp.on;lamp.on=true;lamp.arm24=fa
  burst(lamp.x,lamp.y-51,'#bdefff',30);moonSay(relit24?(persisted?'✧ 星灯 · 已在这里重新存档 · 恢复生命':'✧ 星灯 · 检查点已更新 · 恢复生命'):(persisted?'✧ 星灯点亮 · 进度已保存 · 恢复生命':'✧ 星灯点亮 · 检查点已激活 · 恢复生命'),3);tone(640,.32,'sine',.065);tone(840,.43,'triangle',.035)}
 function moonHealCheck(){for(const h of moonHeals){if(h.used)continue;
  if(Math.hypot(player.x+13-h.x,player.y+24-h.y)>=36)continue;
- const s=supplyState452(moonProgress);
- if(player.hp>=growthMaxHp30()&&s.bottles>=2){if(!h.seenFull){h.seenFull=true;moonSay('蜜酿已满 · 花蜜留在这里',2)}continue}
- if(player.hp<growthMaxHp30()){player.hp++;hpEl.textContent=growthHpText30();moonSay('月露花蜜 · 恢复一颗心',2)}else{s.bottles++;moonSay('月露花蜜入瓶 · 蜜酿 '+s.bottles+'/2',2)}
+ if(!refillFlask452())continue;
  h.used=true;const key=h.saveKey459||h.x+':'+h.y;moonProgress.nectarPicked453=[...new Set([...(moonProgress.nectarPicked453||[]),key])];moonSaveExploration();burst(h.x,h.y,'#baffdf',20);tone(880,.25,'sine',.06)
 }}
 function moonInitMap(){WORLD=6200;
@@ -62,7 +60,7 @@ function moonInitMap(){WORLD=6200;
  boss={x:5200,y:GROUND-105,w:102,h:105,hp:28,maxHp:28,flash:0,cool:1.4,phase:0,alive:true};
  moonLamps=[{x:1690,y:GROUND,spawn:1730,on:false},{x:3480,y:GROUND,spawn:3510,on:false},
   {x:4640,y:GROUND,spawn:4665,on:false}];
- moonHeals=[{x:870,y:GROUND-82,used:false},{x:2410,y:GROUND-82,used:false},{x:4145,y:GROUND-82,used:false}];
+ moonHeals=[{x:870,y:GROUND-82,used:false},{x:4145,y:GROUND-82,used:false}];
  bouncePads=[];windZones=[];bossMarks=[];moonDeath=0;moonDeathTime=0;moonIntroUntil=3.1;moonAreaIndex=-1;
  moonAmbient=[];const savedSeed=seed;seed=84012;
  for(let i=0;i<145;i++)moonAmbient.push({x:rand()*WORLD,y:100+rand()*490,r:.8+rand()*2.6,p:rand()*Math.PI*2,s:.25+rand()*.85});

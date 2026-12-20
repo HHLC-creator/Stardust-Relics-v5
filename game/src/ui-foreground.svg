@@ -1,0 +1,56 @@
+<svg class="sr-weapons" id="titleWeapons" viewBox="0 0 480 430" role="img" aria-label="星笺的星辉长剑与汐雪的汐月银杖立在覆苔石座上">
+ <defs>
+  <linearGradient id="relicStone" x2=".85" y2="1"><stop stop-color="#5a6d75"/><stop offset=".42" stop-color="#293d50"/><stop offset="1" stop-color="#10192b"/></linearGradient>
+  <linearGradient id="relicFace" x2=".45" y2="1"><stop stop-color="#334457"/><stop offset=".55" stop-color="#1d2b40"/><stop offset="1" stop-color="#0c1322"/></linearGradient>
+  <linearGradient id="relicMoss" x2="1" y2="1"><stop stop-color="#799486"/><stop offset=".43" stop-color="#496b66"/><stop offset="1" stop-color="#243c45"/></linearGradient>
+  <linearGradient id="swordCrystal" x1="0" x2="1" y1="0" y2=".8"><stop stop-color="#f5fefa"/><stop offset=".22" stop-color="#a5e8fb"/><stop offset=".48" stop-color="#477694"/><stop offset=".7" stop-color="#e7f6f3"/><stop offset="1" stop-color="#6c99ce"/></linearGradient>
+  <linearGradient id="swordGold" x2=".7" y2="1"><stop stop-color="#fff4c5"/><stop offset=".44" stop-color="#d8b778"/><stop offset="1" stop-color="#78634d"/></linearGradient>
+  <linearGradient id="staffSilver" x2="1" y2=".33"><stop stop-color="#6482a4"/><stop offset=".4" stop-color="#b1d7e1"/><stop offset=".7" stop-color="#e8faf3"/><stop offset="1" stop-color="#7d9dbd"/></linearGradient>
+  <linearGradient id="staffRibbon" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#e3f9ff"/><stop offset=".47" stop-color="#90d5e8" stop-opacity=".8"/><stop offset="1" stop-color="#7085da" stop-opacity="0"/></linearGradient>
+  <radialGradient id="relicMist"><stop stop-color="#81d6e6" stop-opacity=".33"/><stop offset=".58" stop-color="#438ac0" stop-opacity=".13"/><stop offset="1" stop-color="#478bbb" stop-opacity="0"/></radialGradient>
+  <pattern id="stoneGrain" width="19" height="17" patternUnits="userSpaceOnUse"><path d="M3 4l2-1m7 11 3-1M7 8h1" stroke="#bbdce7" stroke-width=".6" opacity=".23"/><circle cx="17" cy="6" r=".6" fill="#030917"/></pattern>
+ </defs>
+ <ellipse cx="295" cy="270" rx="185" ry="149" fill="url(#relicMist)"/>
+ <path d="M21 430q43-44 113-55l60-12 83 2 107-24 96 14v75Z" fill="#121d2d"/>
+ <path d="m119 394 32-23 63-7 26 10 42-30 68-19 75 16 55-6v95H104Z" fill="#192a38"/>
+ <path d="m180 343 43-23 41-6 23 5 35-12 46 10 18 15-27 25-125 13Z" fill="url(#relicStone)" stroke="#67808b" stroke-width="1"/>
+ <path d="m180 343 53 15 64-5 62-12 27-9-9 32-27 11-15 32-94 15-30-13-15-31Z" fill="url(#relicFace)" stroke="#151e2d" stroke-width="2"/>
+ <path d="m180 343 43-23 41-6 23 5 35-12 46 10 18 15-9 32-27 11-15 32-94 15-30-13-15-31Z" fill="url(#stoneGrain)"/>
+ <path d="m207 376 29 11 65-9 19-11m-80 21 9 11-4 14m54-60-6 12 13 10-10 16m-10-70-28 12-17 2-6 9m101-27-12 13-13 1m56 14-18 11-3 10" fill="none" stroke="#778c9b" stroke-opacity=".48" stroke-width="1.2"/>
+ <path d="m179 343 20-12 26-7 12 1-9 6 18 2-19 6-28 1 13 9 22 3 14-3 22 2-6 5-35 5-26-8-9-5Zm107-23 36-13 46 10 18 15-13 6-18-4-21-1 6-6-12-6-14 3-21-1Z" fill="url(#relicMoss)"/>
+ <path d="m194 356 9 4 5 13-1-10 10 4 8 13-2-11 17 5 10-5 34-8m66-11 17-5-6 12 9-5 2 9" fill="none" stroke="#729787" stroke-width="1.5" stroke-linecap="round"/>
+ <ellipse cx="253" cy="336" rx="24" ry="5" fill="#101829"/><ellipse cx="323" cy="322" rx="13" ry="4" fill="#101829"/>
+ <g transform="rotate(-17 253 336)">
+  <path d="m253 340-13-26-5-99 7-16 11-7 12 7 6 16-5 99Z" fill="url(#swordCrystal)" stroke="#c5edf7" stroke-width="1.5"/>
+  <path d="m253 196 6 21-6 120-6-120Z" fill="#eefcf7" opacity=".9"/>
+  <path d="m240 224 7-7 6 120-13-25Z" fill="#527fa2" opacity=".72"/>
+  <path d="m259 217 7 7-3 68-10 45Z" fill="#86c8e1"/>
+  <path d="M253 206v93m12-79-2 41" fill="none" stroke="#fff" opacity=".86" stroke-width=".9"/>
+  <path d="M248 199v-56l-4-7 9-11 9 11-4 7v56Z" fill="url(#swordGold)" stroke="#ead7a6"/>
+  <path d="M250 146h6v42h-6Z" fill="#26394e"/><path d="m249 153 8-5m-8 15 8-5m-8 15 8-5m-8 15 8-5" stroke="#aab9ac" stroke-width="2"/>
+  <path d="m213 195 17-3 13 3 10-16 10 16 13-3 17 3-15 8-15 1-10 16-10-16-15-1Z" fill="url(#swordGold)" stroke="#fff0c2" stroke-width="1.15"/>
+  <path d="m253 190 7 9-7 9-7-9Z" fill="#effbfe" stroke="#8bcde4"/>
+  <path class="sr-relic-spark" d="m239 235 2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#f0fbff"/>
+ </g>
+ <g transform="rotate(13 323 322)">
+  <path d="M323 322q-3-49 2-94l-2-59q-1-21 11-33l-5-6q-17 13-15 40l3 57-1 89Z" fill="url(#staffSilver)" stroke="#aacbdc" stroke-width="1.1"/>
+  <path d="M322 302q-2-38 1-72l-3-58m-6 36 10 1m-10-9 10 1m-9-10 8 2m-8-11 8 2" fill="none" stroke="#426587" stroke-width="1.6"/>
+  <path d="M345 67c-25 5-36 25-31 44 3 16 16 29 37 27-9 9-24 10-37 4-22-10-28-37-13-55 11-14 26-20 44-20Z" fill="url(#staffSilver)" stroke="#d9f4f9" stroke-width="1.3"/>
+  <path d="M339 70q-29 6-32 31-2 24 21 35" fill="none" stroke="#e6fbfb" stroke-width="1.2"/>
+  <path d="M337 87v12m0 24v7m-8-30h16l4 8-4 14h-16l-4-14Z" fill="#315573" stroke="#b7ecf8" stroke-width="1.6"/>
+  <path class="sr-relic-spark" d="m337 101 6 9-6 10-6-10Z" fill="#e2fbff" stroke="#92e9f8"/>
+  <path class="sr-ribbon" d="M327 142c41-5 42 36 78 24-33 25-51-19-75-14 12 11 31 12 34 30-11-14-40-12-42-33Z" fill="url(#staffRibbon)"/>
+ </g>
+ <g fill="none" stroke="#6a9c92" stroke-linecap="round"><path d="M236 365q-33 14-65 8t-61 21m232-29q52-7 68 14t56 10m-248 12q-20 5-30 23"/><path d="M166 373q-4-11-18-12 3 10 18 12m-14 2q-11 9-23 4 13-9 23-4m263 5q-14 1-17 10 13 3 17-10m11 7q-3-13 10-15 3 9-10 15" fill="#507c73"/></g>
+ <path d="M0 430q45-11 69-13l40-19 37 9 37-11 27 17 40 1 36-13 33 6 44-22 37 12 39-9 41 13v29Z" fill="#0b1320"/>
+ <g class="sr-relic-spark" fill="#b1ebed"><circle cx="190" cy="232" r="1.8"/><circle cx="356" cy="236" r="1.5"/><circle cx="401" cy="135" r="1.7"/><circle cx="301" cy="189" r="1"/><circle cx="139" cy="307" r="1.2"/><path d="m392 276 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g>
+</svg>
+<svg class="sr-vine-edge" viewBox="0 0 290 370" fill="none" aria-hidden="true">
+ <path d="M0 30q95 9 129 77 13 28 10 52l-28 4-13-35L77 99l-28-17L0 78Z" fill="#1a2c42" stroke="#3f5c6d"/>
+ <path d="M0 44q106 9 125 100m-91-86 11-16m16 28 16-15m2 40 20-12m3 25 21-8m-9 32 21-4" stroke="#687f8e" opacity=".47"/>
+ <path d="m0 226 17-27 21-3 8-22 29 4 12 29-17 30 7 27-10 25 15 37-9 44H0Z" fill="#162438" stroke="#375365"/>
+ <path d="m0 270 31-14 46 8m-43-7 8-26-11-18 7-17m30 91-42 12-26-7m24 9 7 23-10 24 53 4" stroke="#5a7384" opacity=".42"/>
+ <path d="M0 128q43 8 54 54t44 78q23 29 96 22M0 306q56 33 96-27m-51-72q-4 49-45 60M36 145q20-65 78-37m-22 136q31-21 58 9" stroke="#668e81" stroke-width="2"/>
+ <path d="M59 193q-24-2-29-22 19-1 29 22m7 20q15-19 29-12-5 16-29 12m39 53q-1-21 15-26 7 15-15 26m37 15q11-22 27-13-5 12-27 13m-103 33q15-19 28-12-6 14-28 12m5-177q-9-17 6-25 9 8-6 25m35-33q4-16 16-13 2 12-16 13" fill="#466e68" stroke="#73998a" stroke-width=".7"/>
+ <g class="sr-relic-spark" fill="#b9ede6"><circle cx="95" cy="239" r="1.8"/><circle cx="143" cy="230" r="1.4"/><circle cx="171" cy="265" r="1"/><circle cx="68" cy="194" r="1.4"/><circle cx="130" cy="180" r="1.2"/><path d="m110 198 1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Z"/></g>
+</svg>

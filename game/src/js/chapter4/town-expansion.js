@@ -9,7 +9,7 @@ const WIND_ROOMS31=[
   shelves:[[220,-100,175],[430,-195,190],[660,-135,160]],
   inspect:{x:750,k:'oven',label:'看看烤面包窑'},
   env:['#23140d','#110906'],
-  npc:{name:'面包师',col:'#e9e0cc',hat:'chef'},chest:{ore:15}},
+  npc:{name:'面包师',col:'#e9e0cc',hat:'chef'},chest:{stardust:15}},
  {name:'风筝铺',sign:'风 筝',x0:2700,music:'street',kind:'kite',npcX:550,
   shelves:[[190,-105,145],[390,-185,160],[600,-255,240],[790,-155,145]],
   inspect:{x:280,k:'kiteBoard',label:'看看风筝草图板'},
@@ -19,7 +19,7 @@ const WIND_ROOMS31=[
   shelves:[[210,-110,165],[420,-205,175],[700,-120,170]],
   inspect:{x:760,k:'bellSketch',label:'看看旧钟与图纸'},
   env:['#111726','#090d16'],
-  npc:{name:'老钟表匠',col:'#3a4a6a',hat:'glass'},chest:{ore:20}},
+  npc:{name:'老钟表匠',col:'#3a4a6a',hat:'glass'},chest:{stardust:20}},
  {name:'磨坊宿舍',sign:'磨 坊',x0:5700,music:'belly',kind:'mill',npcX:430,
   shelves:[[210,-95,150],[560,-115,130],[720,-195,200]],
   inspect:{x:265,k:'stove',label:'看看取暖铁炉'},
@@ -29,15 +29,15 @@ const WIND_ROOMS31=[
   shelves:[[220,-105,155],[435,-175,150],[635,-115,175]],
   inspect:{x:690,k:'lanternRack',label:'看看半成品星灯'},
   env:['#201016','#0d070a'],
-  npc:{name:'退休的灯匠',col:'#7a3a32',hat:'none'},chest:{ore:20}}
+  npc:{name:'退休的灯匠',col:'#7a3a32',hat:'none'},chest:{stardust:20}}
 ];
 function windLampStats31(){const list=typeof WIND_LAMPS23!=='undefined'?WIND_LAMPS23:[];const on=list.filter(L=>L.on||windFlag23('lamp_'+L.id)).length;return {on,total:list.length}}
 function windTalkLines31(R){
  const n=R.npc.name,millOn=windFlag23('mill'),bossDone=windFlag23('boss');
  if(n==='面包师'){
   if(bossDone)return['钟塔那阵清脆的钟声传到集市时，刚出炉的一盘星角包刚好金黄。','风和了，街上的行人也敢慢慢挑面包了。','窑火我还留着余温，赶路累了随时进来歇歇脚。'];
-  if(millOn)return['哎呀，听见对面大风车吱呀呀转起来的声音了，磨坊今晚总算有新面粉可磨了！','前些天面粉全靠老存货撑着，我都快改行烤玉米饼了。','墙角箱子里是我攒的星铁，打铁铺不收面包，你拿去吧。'];
-  return['早啊！风大的日子面包发得最好——连发酵的面团都想往天上飘。','往东爬上风车坡，坡顶那架大风车停了好些天了，磨坊宿舍的人正发愁呢。','右边箱子里是我攒的星铁，打铁铺不收面包，你尽管拿去。'];
+  if(millOn)return['哎呀，听见对面大风车吱呀呀转起来的声音了，磨坊今晚总算有新面粉可磨了！','前些天面粉全靠老存货撑着，我都快改行烤玉米饼了。','墙角箱子里是我攒的星屑，打铁铺不收面包，你拿去吧。'];
+  return['早啊！风大的日子面包发得最好——连发酵的面团都想往天上飘。','往东爬上风车坡，坡顶那架大风车停了好些天了，磨坊宿舍的人正发愁呢。','右边箱子里是我攒的星屑，打铁铺不收面包，你尽管拿去。'];
  }
  if(n==='风筝匠'){
   const got=WIND_KITES31.filter(k=>windFlag23(k.id)).length;
@@ -62,7 +62,7 @@ function windTalkLines31(R){
   const {on,total}=windLampStats31();
   if(bossDone&&on>=total)return['整条长街与云坡的 '+total+' 盏星灯全都亮透了，屋顶这串小纸灯也一盏不落。','风从街尾吹到钟塔，再也没有被吹熄的地方了。'];
   if(on>=total)return['了不得……整整 '+total+' 盏灯你一盏都没落下，全点亮了！','你看屋顶这排对照的小纸灯，跟着外面一起暖融融的，比过节还敞亮。'];
-  return['这条风下长街的灯笼，大半是我年轻时一根竹篾一根竹篾扎出来的。','你看梁上这 '+total+' 盏小纸灯，每点亮外面一处星灯，这里就会跟着亮起一盏——现在已经亮了 '+on+' 盏啦。','灯笼不怕风，最怕没人心惦记着去点亮；旁边箱子里的星铁你拿去打铁铺用吧。'];
+  return['这条风下长街的灯笼，大半是我年轻时一根竹篾一根竹篾扎出来的。','你看梁上这 '+total+' 盏小纸灯，每点亮外面一处星灯，这里就会跟着亮起一盏——现在已经亮了 '+on+' 盏啦。','灯笼不怕风，最怕没人心惦记着去点亮；旁边箱子里的星屑你拿去打铁铺用吧。'];
  }
  return ['风还在吹着呢。'];
 }
@@ -154,7 +154,7 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
 /* ---------- 镜头、云海、风、音乐：室内与滑索例外 ---------- */
 {const ct=windCamTarget23;windCamTarget23=function(p){const h=H/scale;
  if(wind23&&wind23.inRoom!=null)return WIND_FY31-h*.78;
- if(wind23&&wind23.zip)return Math.max(-900,Math.min(260,p.y+p.h-h*.5));
+ if(wind23&&wind23.zip)return Math.max(-1450,Math.min(260,p.y+p.h-h*.5));
  return ct(p)}}
 {const st=windSafeTick23;windSafeTick23=function(dt){if(wind23&&(wind23.inRoom!=null||wind23.zip))return;st(dt)}}
 if(typeof WIND_ZONES24!=='undefined'){const last=WIND_ZONES24[WIND_ZONES24.length-1];last[2]=9640;WIND_ZONES24.push(['street',9640,12400],['bridge',12400,15000],['dawn',15000,1e9])}
@@ -192,8 +192,8 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
   }
   openDialogue18(n,lines);return}
  if(t.k==='inspect31'){const R=windRoomAt31();if(typeof g30Voice==='function')g30Voice(659.3,0,.22,.01,[1,2],[1,.2]);openDialogue18(R.name,windInspectLines31(R));return}
- if(t.k==='chest31'){const i=wind23.inRoom,R=WIND_ROOMS31[i];windSet23('chest'+i);if(typeof g30DropOre==='function')g30DropOre(R.x0+880,WIND_FY31-30,R.chest.ore);
-  if(typeof g30Voice==='function'){g30Noise(0,.3,.03,600,.7,'lowpass');g30Voice(784,.1,.8,.016,[1,2],[1,.3])}windSay23('箱子里有 '+R.chest.ore+' 枚星铁',2.4);return}
+ if(t.k==='chest31'){const i=wind23.inRoom,R=WIND_ROOMS31[i];windSet23('chest'+i);g30ChangeDust(R.chest.stardust);
+  if(typeof g30Voice==='function'){g30Noise(0,.3,.03,600,.7,'lowpass');g30Voice(784,.1,.8,.016,[1,2],[1,.3])}windSay23('箱子里有 '+R.chest.stardust+' 枚星屑',2.4);return}
  if(t.k==='winchDead31'){openDialogue18('绞盘',['绞盘锈得纹丝不动，皮带一直连到东边的坡上去。','往东看，坡顶那架大风车的叶片一动不动。','要让绞盘转起来，得先让大风车转起来。']);windSet23('millAsked');return}
  if(t.k==='brake31'){if(!windFlag23('millKey')){openDialogue18('大风车',['刹车被一把铜锁锁住了。','坡下磨坊宿舍里的人，大概有钥匙。']);return}
   windSet23('mill');wind23.millSpinT=0;windSay23('刹车松开了 · 大风车转起来了！对岸的绞盘有劲了',4.2);
@@ -203,7 +203,12 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
 }}
 
 /* ---------- 每帧：风筝拾取、滑索、风车 ---------- */
-function windZipPos31(t){const x0=18860,y0=150,x1=8930,y1=140,u=t;const x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(Math.PI*u)*110;return [x,y]}
+function windZipPos31(t){
+ const x=18860+(8930-18860)*t,y=150-10*t-Math.sin(Math.PI*t)*115;
+ const rise=Math.max(0,1-Math.abs(x-WIND_MILL31.x)/2080);
+ const bank=rise*rise*(3-2*rise);
+ return [x,y-bank*1050];
+}
 {const wt=windTick23;windTick23=function(dt){
  if(level===3&&wind23&&wind23.zip){const Z=wind23.zip,p=player;Z.t+=dt;const u=Math.min(1,(1-Math.cos(Math.min(1,Z.t/Z.dur)*Math.PI))/2);const [x,y]=windZipPos31(u);
   p.x=x-p.w/2;p.y=y+8;p.vx=-300;p.vy=0;p.on=false;p.inv=Math.max(p.inv,.2);
@@ -226,10 +231,18 @@ function windKiteToy31(x,y,col,t){g.save();g.translate(x,y);g.rotate(Math.sin(t*
  g.strokeStyle='#5a4030';g.beginPath();g.moveTo(0,18);for(let i=1;i<6;i++)g.lineTo(Math.sin(t*3+i)*5,18+i*7);g.stroke();
  for(let i=1;i<4;i++){g.fillStyle=['#ffd34d','#ff6b8a','#9be3d8'][i-1];g.fillRect(Math.sin(t*3+i*1.6)*5-3,18+i*9,6,3)}g.restore()}
 function windZipDraw31(){
- // 滑索
- if(wVisible(8900,19000,-100,700)){g.save();g.strokeStyle='#4a4450';g.lineWidth=2;g.beginPath();for(let u=0;u<=1.001;u+=.02){const [x,y]=windZipPos31(u);u?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-  g.fillStyle='#5a4a3a';g.fillRect(18840,140,40,80);g.fillStyle='#3a2a20';g.fillRect(8995,120,14,80);
-  if(wind23.zip){const p=player,cx=p.x+p.w/2,ly=p.y-8;g.fillStyle='#6a5a4a';g.fillRect(cx-9,ly-7,18,9);g.fillStyle='#d8a848';g.beginPath();g.arc(cx-5,ly-6,3,0,7);g.arc(cx+5,ly-6,3,0,7);g.fill();g.strokeStyle='#8a6a48';g.lineWidth=2;g.beginPath();g.moveTo(cx-3,ly+2);g.lineTo(cx+2,p.y+15);g.moveTo(cx+3,ly+2);g.lineTo(cx+5,p.y+15);g.stroke()}
+ // 滑索与双端 A 型木架锚塔（观风台 18860,150 -> 对岸站台 8930,140）
+ if(wVisible(8840,19000,-1150,700)){g.save();
+  g.strokeStyle='#3f3946';g.lineWidth=2.6;g.beginPath();for(let u=0;u<=1.001;u+=.02){const [x,y]=windZipPos31(u);u?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  g.strokeStyle='rgba(220,210,235,.32)';g.lineWidth=1;g.beginPath();for(let u=0;u<=1.001;u+=.04){const [x,y]=windZipPos31(u);u?g.lineTo(x,y-1):g.moveTo(x,y-1)}g.stroke();
+  for(const [tx,ty,base] of [[8930,140,200],[18860,150,220]]){
+   g.strokeStyle='#5a4534';g.lineWidth=6;g.beginPath();g.moveTo(tx-16,base);g.lineTo(tx-3,ty-4);g.moveTo(tx+16,base);g.lineTo(tx+3,ty-4);g.stroke();
+   g.fillStyle='#453528';g.fillRect(tx-12,ty+18,24,5);g.fillRect(tx-20,base-6,40,6);
+   g.fillStyle='#3d3540';g.fillRect(tx-8,ty-8,16,8);g.fillStyle='#d8ab56';g.beginPath();g.arc(tx,ty,6,0,7);g.fill();
+   g.fillStyle='#453528';g.beginPath();g.arc(tx,ty,2.2,0,7);g.fill();
+  }
+  if(wind23.zip){const p=player,cx=p.x+p.w/2,ly=p.y-8;g.fillStyle='#4a404c';g.fillRect(cx-11,ly-9,22,10);g.fillStyle='#e2b458';g.beginPath();g.arc(cx-6,ly-7,3.5,0,7);g.arc(cx+6,ly-7,3.5,0,7);g.fill();
+   g.strokeStyle='#8a6a48';g.lineWidth=2.2;g.beginPath();g.moveTo(cx-4,ly+1);g.lineTo(cx+1,p.y+15);g.moveTo(cx+4,ly+1);g.lineTo(cx+6,p.y+15);g.moveTo(cx-8,p.y+14);g.lineTo(cx+9,p.y+14);g.stroke()}
   g.restore()}
 }
 function windMillDraw31(){const M=WIND_MILL31;if(!wVisible(M.x-320,M.x+320,M.hub-300,M.base+10))return;

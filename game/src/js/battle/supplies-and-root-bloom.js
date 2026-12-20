@@ -1,23 +1,47 @@
 // Chapter-local supplies and rewards. Persist with the existing journey, never on death.
-function journey452(){return level===0?moonProgress:level===1?forestState:null}
+function journey452(){
+ return level===0?moonProgress:level===1?forestState:level===2?forge460:level===3?wind23?.s:null;
+}
 function supplyState452(p){if(!p)return null;if(!p.supplies452||typeof p.supplies452!=='object')p.supplies452={bottles:1,tiers:0};const s=p.supplies452;s.bottles=Math.max(0,Math.min(2,Number.isFinite(s.bottles)?Math.floor(s.bottles):1));s.tiers=Math.max(0,Math.min(2,Number.isFinite(s.tiers)?Math.floor(s.tiers):0));return s}
-function journeySave452(){return level===0?moonSaveExploration():level===1?forestWrite():false}
-function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)forestToast(text,4);else if(level===2)forgeSay460(text,4)}
-function useNectar452(){
- if(!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455||window.stardustSettingsPaused||moonDeath||won||player.hp<=0)return false;
- const s=supplyState452(level===2?forge460:journey452());if(!s)return false;
- if(player.hp>=growthMaxHp30()){journeyNotice452('生命已满 · 蜜酿留在行囊');return false}
- if(!s.bottles){journeyNotice452(level===2?'蜜酿已用完':'蜜酿已用完 · 本章 8 / 16 星屑奖励各补一瓶');return false}
- s.bottles--;player.hp++;hpEl.textContent=growthHpText30();if(level===2)forgeSave460();else journeySave452();burst(player.x+14,player.y+20,'#c7f5b2',20);tone(660,.16,'sine',.025);journeyNotice452('生命蜜酿 · 恢复一颗心');return true;
+function journeySave452(){return [moonSaveExploration,forestWrite,forgeSave460,windWrite23][level]?.()}
+function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)forestToast(text,4);else if(level===2)forgeSay460(text,4);else if(level===3)windSay23(text,4)}
+function refillFlask452(){
+ const s=supplyState452(journey452());
+ if(!s||s.bottles>=2)return false;
+ s.bottles++;journeyNotice452('✦ 星露瓶 +1 · '+s.bottles+'/2');return true;
+}
+function useFlask452(){
+ if(!mobile05CanAct()||srPaused21||srFreeze22||player.hp<=0)return false;
+ const s=supplyState452(journey452());if(!s)return false;
+ if(g30En>=g30EnMax){journeyNotice452('星能已满 · 星露瓶留在行囊');return false}
+ if(!s.bottles){journeyNotice452('星露瓶已用完 · 本章 8 / 16 颗地图星屑各奖一瓶');return false}
+ const before=g30En;
+ s.bottles--;g30EnGain(4);journeySave452();
+ if(level===2&&forge460.relics.includes(28))player.inv=Math.max(player.inv,.6);
+ burst(player.x+14,player.y+20,'#b2f4fb',20);tone(660,.16,'sine',.025);
+ journeyNotice452('✦ 星露瓶 · 星能 +'+(g30En-before));return true;
 }
 function rewardTick452(){
  const s=supplyState452(journey452());if(!s)return;
  const tier=score>=16?2:score>=8?1:0;
- if(tier>s.tiers){const gain=tier-s.tiers;s.bottles=Math.min(2,s.bottles+gain);s.tiers=tier;journeySave452();journeyNotice452(tier===1?'8 枚星屑 · 星引微光解锁，近处星屑更易拾取；蜜酿 +1（上限 2）':'16 枚星屑 · 点亮旅人星徽；蜜酿 +1（上限 2）')}
+ if(tier>s.tiers){
+  s.bottles=Math.min(2,s.bottles+tier-s.tiers);s.tiers=tier;journeySave452();
+  journeyNotice452(tier===1?'8 颗地图星屑 · 星引微光解锁 · 星露瓶 +1（上限 2）':'16 颗地图星屑 · 点亮旅人星徽 · 星露瓶 +1（上限 2）');
+ }
 }
-function rewardDescription452(){const s=supplyState452(journey452());return s?`探索奖赏：8 枚解锁星引微光（拾取半径 35 → 65），16 枚获得旅人星徽；各补一瓶蜜酿，上限两瓶。当前蜜酿 ${s.bottles}/2。${s.tiers>=2?'旅人星徽 ✓':''} 均非通关条件。`:''}
-const nectarButton452=document.createElement('button');nectarButton452.id='nectar452';nectarButton452.type='button';nectarButton452.hidden=true;nectarButton452.setAttribute('aria-label','使用生命蜜酿，恢复一颗心');nectarButton452.onclick=useNectar452;document.body.appendChild(nectarButton452);
-function supplyHud452(){const visible=playing&&level<2&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused&&!moonDeath&&!won;nectarButton452.hidden=!visible;if(visible){const action=level===0?moonInteract:forestAction;nectarButton452.style.bottom=Math.max(H<=450?48:66,action.classList.contains('hide')?0:H-action.getBoundingClientRect().top+6)+'px';const s=supplyState452(journey452());nectarButton452.textContent='♧ 蜜酿 '+s.bottles+'/2 · '+stardustReadable(stardustCustom.heal||stardustKeyDefaults.heal);nectarButton452.setAttribute('aria-disabled',String(!s.bottles||player.hp>=growthMaxHp30()))}}
+function rewardDescription452(){const s=supplyState452(journey452());return s?'探索奖赏：地图星屑达到 8 / 16 颗，各补一瓶星露瓶。8 颗扩大拾取范围，16 颗点亮旅人星徽。星露瓶 '+s.bottles+'/2。':''}
+function flaskButton452(b,s,withKey=false){
+ const label='✦ 星露瓶 '+s.bottles+'/2'+(withKey?' · '+stardustReadable(stardustCustom.heal||stardustKeyDefaults.heal):'');
+ if(b.textContent!==label){
+  b.textContent=label;b.setAttribute('aria-label','使用星露瓶（'+s.bottles+'/2），恢复 4 格星能');
+ }
+ b.disabled=!s.bottles||g30En>=g30EnMax;
+}
+const nectarButton452=document.createElement('button');nectarButton452.id='nectar452';nectarButton452.type='button';nectarButton452.hidden=true;nectarButton452.onclick=useFlask452;document.body.appendChild(nectarButton452);
+function supplyHud452(){
+ const visible=level<4&&level!==2&&mobile05CanAct();nectarButton452.hidden=!visible;
+ if(visible)flaskButton452(nectarButton452,supplyState452(journey452()),true);
+}
 
 function rootAtmosphere454(){
  const alive=forestState.rootBloom454;g.save();
@@ -77,7 +101,7 @@ function forestRootSync454(){
  spikes=spikes.filter(s=>!s.root454);if(forestState.rootDoor454)spikes.push({x:1860,y:1688,w:60,root454:true});
 }
 function rootObjective454(){
- const s=forestState,room=rootRoom454();let title='探索根下回廊',detail='交汇室右侧的根扉从另一边上闩；下层潜流能绕到它背后。',target=forestState.rootLoop454?(forestState.rootClog454?[3490,1550]:[2467,1550]):[2140,1550];
+ const s=forestState,room=rootRoom454();let title='探索根下回廊',detail='交汇室右侧的根扉从另一边上闩；下层潜流能绕到它背后。',target=forestState.rootLoop454?(forestState.rootClog454?[3490,1550]:[2467,1550]):[2040,1550];
  if(room?.id==='vestibule'){title='落根门廊 · 寻找水声';detail='向右落到交汇室；身后的归藤始终能返回地表。';target=[1700,1100]}
  if(room?.id==='rain'){title='封存雨室 · 留下的园丁手记';detail='旧雨罐还在等待来水；旁边的攀藤可以返回潜流层。';target=[1250,1290]}
  if(room?.id==='grove'){title=s.rootBloom454?'树心复苏 · 回到来时的森林':'一棵仍在等待的树';detail=s.rootBloom454?'在树前取走提灯；右侧新生天藤会带你看见旧路的新样子。':!s.seed?'这片树庭缺一颗幽蓝林种。雨室留下了线索。':!s.windLift?'树根仍然干涸。上层古树内部的引流轮能唤回水脉。':!s.rootClog454?'水道被下层枯枝堵住，近战或远程都能清开。':'水已抵达，靠近枯树按互动，种下林种。';target=[3490,1550]}
@@ -92,10 +116,10 @@ function forestRootTick454(dt){
  const room=rootRoom454();if(room&&!((forestState.rootSeen454||0)&room.bit)){forestState.rootSeen454=(forestState.rootSeen454||0)|room.bit;forestWrite();forestToast('发现 · '+room.name,2.2)}
  const near=(x,y,range=70)=>Math.abs(player.x+13.5-x)<range&&Math.abs(player.y+player.h-y)<65;
  let node=null,label='';
- if(near(920,610,95)){node='entry';label=forestState.rootDoor454?'根下入口已开放 · 向下探索':'拨开缠根 · 跟随地底水声'}
+ if(near(775,610,62)){node='entry';label=forestState.rootDoor454?'根下入口已开放 · 向下探索':'拨开缠根 · 跟随地底水声'}
  if(rootInside454()){
   if(near(1250,1290)){node='note';label=forestState.rootNote454?'重读园丁手记':'阅读封存的园丁手记'}
-  if(near(2140,1550)){node='loop';label=forestState.rootLoop454?'根闸已开启 · 右侧藤蔓回交汇室':'从内侧拉开根闸 · 接通回环'}
+  if(near(2040,1550)){node='loop';label=forestState.rootLoop454?'根闸已开启 · 右侧藤蔓回交汇室':'从内侧拉开根闸 · 接通回环'}
   if(near(3490,1550,90)){node='tree';label=!forestState.rootBloom454?'查看枯树 · 种下林种':!rootReady454()?'水脉正在唤醒古树':!forestState.rootLantern454?'取走萤火提灯':'新枝已通往来路 · 右侧攀藤'}
  }
  if(node)forestTarget={kind:'root454',node,label};
@@ -131,7 +155,7 @@ function forestRootDraw454(){
   if(!s.rootBloom454)rootTree454();
  }
  if(s.rootBloom454&&cam<4200&&cam+W/scale>1100&&camY<1600&&camY+H/scale>100)rootTree454();
- if(!s.rootDoor454&&cam<1100&&cam+W/scale>800){g.strokeStyle='#8b9160';g.lineWidth=7;for(let x=870;x<1000;x+=25){g.beginPath();g.moveTo(x,610);g.quadraticCurveTo(x+12,590,x+23,610);g.stroke()}g.fillStyle='#e5e5b7';g.font='12px system-ui';g.textAlign='center';g.fillText('树根间传来水声',930,570)}
+ if(!s.rootDoor454&&cam<1100&&cam+W/scale>800){g.strokeStyle='#8b9160';g.lineWidth=7;for(let x=870;x<1000;x+=25){g.beginPath();g.moveTo(x,610);g.quadraticCurveTo(x+12,590,x+23,610);g.stroke()}g.fillStyle='#e5e5b7';g.font='12px system-ui';g.textAlign='center';g.fillText('树根间传来水声',775,570)}
  g.restore();
 }
 function forestLanternDraw454(){if(!forestState.rootLantern454)return;const target=rootLanternTarget454(),cx=player.x+14,cy=player.y-14;g.save();for(let i=0;i<7;i++){const f=((time*.35+i/7)%1),a=time+i*6.28/7,x=target?cx+(target[0]-cx)/Math.max(1,Math.hypot(target[0]-cx,target[1]-cy))*f*100:cx+Math.cos(a)*24,y=target?cy+(target[1]-cy)/Math.max(1,Math.hypot(target[0]-cx,target[1]-cy))*f*100:cy+Math.sin(a)*14;g.shadowColor='#eaff9a';g.shadowBlur=9;g.fillStyle='#f5ffd4';g.beginPath();g.arc(x,y,2.3,0,7);g.fill()}g.restore()}

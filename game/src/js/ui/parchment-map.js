@@ -386,7 +386,6 @@ const MAP37_GEO={
       [-28,2170,28,822,"w"],
       [1780,2170,20,570,"w"],
       [230,2825,240,24,""],
-      [560,2700,260,24,""],
       [1130,2815,260,24,""],
       [1800,2950,1800,42,""],
       [3580,2170,20,570,"w"],
@@ -435,7 +434,7 @@ const MAP37_GEO={
       [13600,2575,200,24,""],
       [13850,2450,200,24,""],
       [13700,2325,200,24,""],
-      [13940,2220,200,24,""],
+      [13940,2220,180,24,""],
       [650,2170,30,575,"w"],
       [4380,460,420,24,""],
       [4970,535,70,24,""],
@@ -449,7 +448,7 @@ const MAP37_GEO={
       [9680,1390,285,22,"p"],
       [9710,1255,230,22,"p"],
       [9900,1165,175,22,"p"],
-      [10550,1390,250,42,""],
+      [10550,1390,230,42,""],
       [10445,1230,286,22,"p"],
       [10160,1060,616,22,"p"],
       [10280,915,200,22,"p"],
@@ -492,7 +491,7 @@ const MAP37_GEO={
       2992
     ],
     "lamps": [
-      [180,610,"灰烬城门",0],
+      [420,610,"灰烬城门",0],
       [2950,610,"守炉人休息所",1],
       [5150,610,"中央炉厅",2],
       [4500,1390,"塔底检修站",10],
@@ -503,8 +502,8 @@ const MAP37_GEO={
       [6120,2170,"滤芯庭",19],
       [9900,2170,"冷却总阀",21],
       [11000,2170,"重锤车间",22],
-      [900,2950,"记忆库",24],
-      [4500,2950,"地下档案",26],
+      [1220,2950,"记忆库",24],
+      [4780,2950,"地下档案",26],
       [8460,2950,"地热井",28],
       [11700,2950,"炉心回廊",30],
       [13500,2950,"余烬眺台",31],
@@ -711,7 +710,12 @@ const M37_LINKS=[[0,[7300,610],1,[65,610]],[1,[6400,-2720],2,[40,610]],[2,[14300
 /* ---------------- 探索记录 ---------------- */
 const M37V={0:new Set(),1:new Set(),2:new Set(),3:new Set()};let m37Dirty=false,m37SaveT=0;
 try{const raw=JSON.parse(localStorage.getItem('stardust_map37')||'{}');for(const k in M37V)if(typeof raw[k]==='string'&&raw[k])for(const c of raw[k].split(';'))M37V[k].add(c)}catch(e){}
-function m37Save(){if(!m37Dirty)return;m37Dirty=false;const o={};for(const k in M37V)o[k]=[...M37V[k]].join(';');try{localStorage.setItem('stardust_map37',JSON.stringify(o))}catch(e){}}
+function m37Save(){
+ if(!m37Dirty)return true;
+ const data={};for(const k in M37V)data[k]=[...M37V[k]].join(';');
+ try{localStorage.setItem('stardust_map37',JSON.stringify(data));m37Dirty=false;return true}
+ catch{return false}
+}
 addEventListener('pagehide',m37Save);
 function m37Mark(ch,x,y,rx=620,ry=400){
  const V=M37V[ch];if(!V)return;const i0=Math.floor((x-rx)/M37C),i1=Math.floor((x+rx)/M37C),j0=Math.floor((y-ry)/M37C),j1=Math.floor((y+ry)/M37C);

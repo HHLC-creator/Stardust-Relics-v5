@@ -1,26 +1,31 @@
-// ===== 预览31 · 成长系统地基：心之容器 / 星针锻造 / 星铁 =====
+// ===== 预览31 · 成长系统地基：心之容器 / 星针锻造 / 星屑 =====
 // 设计要点（完整说明见《成长系统设计》文档）：
 //  · 生命：起始 3 颗心；每章藏 3 枚「心之碎片」，集齐 4 枚 = 生命上限 +1。
-//  · 星针：主武器，Ⅰ→Ⅴ 五级。锻造要「星铁」（击败敌人掉落，可重复获得）+ 每章守卫留下的一种「锻材」。
+//  · 星针：主武器，Ⅰ→Ⅴ 五级。锻造要「星屑」（击败敌人掉落，可重复获得）+ 每章守卫留下的一种「锻材」。
 //  · 章节强度：每章有推荐星针等级（第 N 章 = N 级）。达到推荐等级时伤害 = 原手感；
 //    高于推荐打得更痛，低于推荐打得更慢——等于给每章敌人做了血量缩放，但不需要逐个改敌人。
-//  · 近战：每一下都一样（不再三段递增）。命中积攒「星能」；按住攻击蓄满再松开 = 蓄力斩（×2.5，耗 2 格星能）。
+//  · 近战：每一下都一样（不再三段递增）。命中积攒「星能」；按住攻击蓄满再松开 = 蓄力斩（×2.5）。
 var G30_KEY='stardust_growth30';
-var G30=(function(){const d={v:1,shards:[],ore:0,oreTotal:0,needle:1,cores:[],migrated:false};
+var G30=(function(){const d={v:2,shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<4);
-  d.ore=Math.max(0,v.ore|0);d.oreTotal=Math.max(d.ore,v.oreTotal|0);d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
+  d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
  return d})();
 function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e){}}
+function g30ChangeDust(amount){
+ const before=G30.stardust;G30.stardust=Math.max(0,before+amount);
+ G30.stardustTotal+=Math.max(0,G30.stardust-before);
+ g30Save();return G30.stardust;
+}
 function growthMaxHp30(){try{return Math.max(3,3+Math.floor(((G30&&G30.shards)||[]).length/4)+(G30.devHeartOffset||0))}catch(e){return 3}}
 function growthHpText30(hp){const m=growthMaxHp30(),h=Math.max(0,Math.min(m,hp===undefined?(typeof player!=='undefined'&&player?player.hp:m):hp));return '♥ '.repeat(h)+'♡ '.repeat(m-h)}
 
 const NEEDLE30=[
  {lv:1,roman:'Ⅰ',name:'星针',line:'旧灯塔守夜人留下的细针，刃口里封着一线星光。'},
- {lv:2,roman:'Ⅱ',name:'月银星针',ore:30,core:0,line:'月银包住针身，挥过的地方会留下一道冷光。'},
- {lv:3,roman:'Ⅲ',name:'林心星针',ore:70,core:1,line:'林心木做柄，握久了是温的；针尖更稳。'},
- {lv:4,roman:'Ⅳ',name:'烬钢星针',ore:120,core:2,line:'在熔城的余火里回炉，针芯透出一线橙光。'},
- {lv:5,roman:'Ⅴ',name:'风铃星针',ore:180,core:3,line:'柄尾系着一枚小铃，挥针时有风跟着走。'}
+ {lv:2,roman:'Ⅱ',name:'月银星针',cost:120,core:0,line:'月银包住针身，挥过的地方会留下一道冷光。'},
+ {lv:3,roman:'Ⅲ',name:'林心星针',cost:240,core:1,line:'林心木做柄，握久了是温的；针尖更稳。'},
+ {lv:4,roman:'Ⅳ',name:'烬钢星针',cost:380,core:2,line:'在熔城的余火里回炉，针芯透出一线橙光。'},
+ {lv:5,roman:'Ⅴ',name:'风铃星针',cost:540,core:3,line:'柄尾系着一枚小铃，挥针时有风跟着走。'}
 ];
 const CORES30=[
  {name:'月银',from:'第一章守卫 · 月痕守望者',color:'#d7e8ff'},
@@ -52,12 +57,16 @@ function growthNeedleK30(lv){return Math.max(.45,Math.min(2.4,1+.35*((lv||G30.ne
 function growthFinisher30(){return typeof player!=='undefined'&&player&&!!player.charged30}
 function growthTestDamage30(amount){return devTools?.oneHit?10000:amount}
 function growthShot30(shot){return growthTestDamage30(shot.damage459||1)}
-function growthHit30(){return growthTestDamage30(growthNeedleK30()*(growthFinisher30()?2.5:1))}
-function growthBossImpact41(){if(growthFinisher30())combatHitstop=Math.max(combatHitstop,.08);else g30EnGain(1)}
+function growthHit30(){return growthTestDamage30(growthNeedleK30()*(growthFinisher30()?2.5:1)*(srDashSurge21()&&Math.random()<.2?1.5:1))}
+function g30MeleeEnergy30(fin){
+ const gain=Number(!fin)+Number(srHas21('corefocus')&&Math.random()<.35);
+ if(gain)g30EnGain(gain);
+}
+function growthBossImpact41(){const fin=growthFinisher30();if(fin)combatHitstop=Math.max(combatHitstop,.08);g30MeleeEnergy30(fin)}
 const g30Nums=[];
 function growthNum30(x,y,d,fin){g30Nums.push({x:x+(Math.random()*10-5),y,v:Math.max(1,Math.round(d*10)),fin,t:0});if(g30Nums.length>24)g30Nums.shift()}
 function growthDeal30(x,y,e){
- const fin=growthFinisher30(),d=growthHit30();growthNum30(x,y,d,fin);if(!fin)g30EnGain(1);
+ const fin=growthFinisher30(),d=growthHit30();growthNum30(x,y,d,fin);g30MeleeEnergy30(fin);
  if(fin){combatHitstop=Math.max(combatHitstop,.08);shake=Math.max(shake,6);if(e&&typeof e.vel==='number')e.vel+=Math.sign(e.x-(player.x+player.w/2)||player.face)*220;
   hitRings.push({x,y:y+8,life:.26,max:.26,r:16,color:'#ffe2a8'})}
  return d;
@@ -81,7 +90,7 @@ function g30Noise(at,dur,vol,freq,q=1,type='bandpass'){const out=g30Out();if(!ou
  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+.004);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
  s.connect(bp);bp.connect(gn);gn.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.05);s.onended=()=>{s.disconnect();bp.disconnect();gn.disconnect()}}
 const G30S={
- ore(streak){const f=1320*Math.pow(2,Math.min(12,streak)/12);g30Voice(f,0,.09,.016,[1,2],[1,.25]);},
+ dust(streak){const f=1320*Math.pow(2,Math.min(12,streak)/12);g30Voice(f,0,.09,.016,[1,2],[1,.25]);},
  shardNear(){g30Voice(2637,0,.9,.006,[1,2],[1,.3],.02);g30Voice(3136,.12,.8,.005,[1],[1],.02)},
  shardTake(){[1318.5,1661.2,1975.5,2637].forEach((f,i)=>g30Voice(f,i*.075,1.5,.026,[1,2,3.01],[1,.22,.07]));g30Noise(0,.35,.012,7200,.8,'highpass')},
  quarter(){g30Voice(1108.7,0,1.3,.03,[1,2,4.07],[1,.3,.06]);g30Voice(2217.5,.03,.9,.012,[1],[1])},
@@ -95,13 +104,13 @@ const G30S={
  core(){[392,587.3,784,1174.7].forEach((f,i)=>g30Voice(f,i*.09,2,.022,[1,2,3],[1,.3,.1],.02))}
 };
 
-/* ---------------- HUD：心之碎片 + 星铁 ---------------- */
+/* ---------------- HUD：心之碎片 + 星屑 ---------------- */
 const g30Css=document.createElement('style');g30Css.id='growth30css';g30Css.textContent=`
 #g30hud{position:fixed;z-index:4;display:flex;align-items:center;gap:10px;pointer-events:none;font:600 13px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4ead0;text-shadow:0 2px 4px #06101e;transition:opacity .3s}
 #g30hud.hide{opacity:0}
 #mend41{pointer-events:auto;touch-action:manipulation;min-width:52px;min-height:30px;padding:2px 7px;border:1px solid #91dfc774;border-radius:7px;color:#daf5e9;font:600 12px system-ui;background:linear-gradient(to right,#287461 var(--mend-progress,0%),#142d38 var(--mend-progress,0%))}
 body.mobile-ui05 #mend41{min-height:40px}
-body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
+body:has(#frontEnd:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 #g30hud .g30en{display:flex;gap:3px;align-items:center}
 #g30hud .g30en i{width:9px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#9ceaff26;transition:background .2s,transform .2s,box-shadow .2s}
 #g30hud .g30en i.on{background:linear-gradient(160deg,#ffffff,#9ceaff 55%,#4fb8d6)}
@@ -110,9 +119,7 @@ body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 @keyframes g30ready{50%{filter:brightness(1.35)}}
 #g30hud .g30q{width:20px;height:18px;opacity:.85;transition:transform .25s,opacity .25s}
 #g30hud .g30q.glow{transform:scale(1.35);opacity:1;filter:drop-shadow(0 0 6px #ffb3c1)}
-#g30hud .g30ore{display:flex;align-items:center;gap:4px;opacity:0;transform:translateY(-3px);transition:opacity .35s,transform .35s}
-#g30hud .g30ore.on{opacity:1;transform:none}
-#g30hud .g30ore i{width:7px;height:10px;background:linear-gradient(135deg,#fff3cf,#e9b85c 55%,#9a6b2a);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:inline-block}
+#g30hud .g30wallet{display:flex;align-items:center;gap:4px;color:#ffe8a9}
 #hp.g30grow{animation:g30grow 1.1s cubic-bezier(.2,.8,.2,1)}
 @keyframes g30grow{0%{filter:none}25%{filter:drop-shadow(0 0 10px #ffd0da) brightness(1.4);transform:scale(1.12)}100%{filter:none;transform:none}}
 #g30banner{position:fixed;left:50%;top:22vh;transform:translate(-50%,6px);z-index:61;text-align:center;pointer-events:none;opacity:0;transition:opacity .45s,transform .45s;color:#f4ead0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -171,30 +178,30 @@ body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 #growth30 .g30shake{animation:g30shake .18s}
 @keyframes g30shake{0%,100%{transform:none}30%{transform:translate(2px,1px)}60%{transform:translate(-2px,-1px)}}
 @media (max-width:820px){#growth30 .g30body{grid-template-columns:1fr}#growth30 .g30life{border-left:0;padding-left:0}}
-@media (prefers-reduced-motion:reduce){#g30banner,#g30hud .g30ore,#hp.g30grow{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){#g30banner,#g30hud .g30wallet,#hp.g30grow{transition:none;animation:none}}
 `;document.head.appendChild(g30Css);
 const G30_QSVG=(n)=>{const q=['M12 20 L12 6 C9 2 3 2 2 7 C1.3 11 5 15 12 20Z','M12 20 L12 6 C15 2 21 2 22 7 C22.7 11 19 15 12 20Z'];
  // 四分：左上、右上、右下、左下
  const parts=['M12 6.2 C9 2 3 2 2 7 L12 11Z','M12 6.2 C15 2 21 2 22 7 L12 11Z','M22 7 C22.7 11 19 15 12 20.5 L12 11Z','M2 7 C1.3 11 5 15 12 20.5 L12 11Z'];
  return '<svg viewBox="0 0 24 22" aria-hidden="true">'+parts.map((d,i)=>'<path d="'+d+'" fill="'+(i<n?'#ff9fb1':'#ff9fb11c')+'" stroke="#ffc4cf" stroke-width=".7" stroke-linejoin="round"/>').join('')+'</svg>'};
-const g30Hud=document.createElement('div');g30Hud.id='g30hud';g30Hud.innerHTML='<span class="g30en" title="星能"></span><span class="g30q" title="心之碎片"></span><span class="g30ore"><i></i><b>0</b></span>';document.body.appendChild(g30Hud);
+const g30Hud=document.createElement('div');g30Hud.id='g30hud';g30Hud.innerHTML='<span class="g30en" title="星能"></span><span class="g30q" title="心之碎片"></span><span class="g30wallet">✦ 星屑 <b>'+G30.stardust+'</b></span>';document.body.appendChild(g30Hud);
 const g30Ban=document.createElement('div');g30Ban.id='g30banner';document.body.appendChild(g30Ban);
-let g30OreShown=0,g30OreIdle=0,g30HudT=0,g30BanTimer=0;
+let g30DustShown=G30.stardust,g30HudT=0,g30BanTimer=0;
 function g30QRender(extra=0){g30Hud.querySelector('.g30q').innerHTML=G30_QSVG(Math.min(4,G30.shards.length%4+extra))}
 function g30Banner(small,big,line,ms=2800){g30Ban.innerHTML='<small>'+small+'</small><b>'+big+'</b>'+(line?'<span>'+line+'</span>':'');g30Ban.classList.add('on');clearTimeout(g30BanTimer);g30BanTimer=setTimeout(()=>g30Ban.classList.remove('on'),ms)}
 function g30HudPlace(){const r=hpEl.getBoundingClientRect();g30Hud.style.left=Math.round(r.left)+'px';g30Hud.style.top=Math.round(r.bottom+4)+'px'}
 g30QRender();
 
-/* ---------------- 世界里的物件：星铁、心之碎片 ---------------- */
-let g30Ore=[],g30Takes=[],g30Streak=0,g30StreakT=0,g30NearT=0;
+/* ---------------- 世界里的物件：星屑、心之碎片 ---------------- */
+let g30Dust=[],g30Takes=[],g30Streak=0,g30StreakT=0,g30NearT=0;
 const g30AliveSeen=new WeakSet(),g30Dropped=new WeakSet();
-function g30DropOre(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=150+Math.random()*170;g30Ore.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,delay:.3+Math.random()*.22,trail:[]})}}
+function g30DropDust(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=150+Math.random()*170;g30Dust.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,delay:.3+Math.random()*.22,trail:[]})}}
 function g30ScanDeaths(){
- const scan=(arr,pos)=>{if(!arr)return;for(const e of arr){if(!e||typeof e!=='object')continue;if(e.alive){g30AliveSeen.add(e);continue}
-  if(g30AliveSeen.has(e)&&!g30Dropped.has(e)){g30Dropped.add(e);const [x,y,big]=pos(e);g30DropOre(x,y,big?5:2+(Math.random()<.4?1:0))}}};
- scan(typeof enemies!=='undefined'?enemies:null,e=>[e.x,e.y+6,e.elite10||e.heavy09]);
+ const scan=(arr,pos)=>{if(!arr)return;for(const e of arr){if(!e||typeof e!=='object')continue;if(e.alive){g30AliveSeen.add(e);g30Dropped.delete(e);continue}
+  if(g30AliveSeen.has(e)&&!g30Dropped.has(e)){g30Dropped.add(e);const [x,y,big]=pos(e);g30DropDust(x,y,big?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2))}}};
+ scan(typeof enemies!=='undefined'?enemies:null,e=>[e.x,e.y+6,e.elite10||e.heavy09||e.emberHeavy07||e.type==='shell']);
  scan(typeof mobs22!=='undefined'?mobs22:null,m=>{const b=mobs22Box(m);return [b.x+b.w/2,b.y+b.h/2,m.t==='shell']});
- scan(typeof windMobs24!=='undefined'?windMobs24:null,m=>[m.x,m.y,false]);
+ scan(typeof windMobs24!=='undefined'?windMobs24:null,m=>[m.x,m.y,m.type==='shell'||m.t==='shell'||m.elite]);
 }
 function g30Pickups(){return SHARDS30.filter(s=>s.ch===level&&s.kind==='pick'&&!g30Has(s.id)&&!g30Takes.some(t=>t.id===s.id))}
 function g30Award(s,x,y){if(g30Has(s.id)||g30Takes.some(t=>t.id===s.id))return;g30Takes.push({id:s.id,x,y,t:0});G30S.shardTake();combatHitstop=Math.max(combatHitstop,.08);
@@ -206,7 +213,7 @@ function g30Fly(id,wx,wy){
  const mx=(sx+tx)/2+(sx<tx?-60:60),my=Math.min(sy,ty)-80,K=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t,x=u*u*sx+2*u*t*mx+t*t*tx,y=u*u*sy+2*u*t*my+t*t*ty;K.push({transform:`translate(${x}px,${y}px) scale(${1.3-.6*t}) rotate(${t*360}deg)`,opacity:t>.92?(1-t)*12:1})}
  el.style.left='0px';el.style.top='0px';
  const an=el.animate(K,{duration:820,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'});
- an.onfinish=()=>{el.remove();g30Gain(id)};
+ const owner=player;an.onfinish=()=>{el.remove();if(owner===player&&playing)g30Gain(id)};
 }
 function g30Gain(id){
  if(g30Has(id))return;const before=growthMaxHp30();G30.shards.push(id);g30Save();
@@ -222,18 +229,16 @@ function g30Gain(id){
 function growthTick30(dt){
  if(!playing||!player)return;
  g30HudT-=dt;if(g30HudT<=0){g30HudT=.5;g30HudPlace()}
- g30ScanDeaths();
+ g30ScanDeaths();let dust=0;
  const p=player,pcx=p.x+p.w/2,pcy=p.y+p.h*.45;
- // 星铁
+ // 星屑
  g30StreakT-=dt;if(g30StreakT<=0)g30Streak=0;
- for(const o of g30Ore){o.t+=dt;o.trail.unshift([o.x,o.y]);if(o.trail.length>5)o.trail.pop();
+ for(const o of g30Dust){o.t+=dt;o.trail.unshift([o.x,o.y]);if(o.trail.length>5)o.trail.pop();
   if(o.t<o.delay){o.vx*=Math.pow(.04,dt);o.vy=o.vy*Math.pow(.06,dt)+60*dt}
-  else{const dx=pcx-o.x,dy=pcy-o.y,d=Math.hypot(dx,dy)||1,sp=Math.min(1100,260+(o.t-o.delay)*1400);o.vx+=(dx/d*sp-o.vx)*Math.min(1,dt*9);o.vy+=(dy/d*sp-o.vy)*Math.min(1,dt*9);if(d<16){o.dead=true;G30.ore++;G30.oreTotal++;G30S.ore(g30Streak++);g30StreakT=.45;g30OreIdle=2.4}}
+  else{const dx=pcx-o.x,dy=pcy-o.y,d=Math.hypot(dx,dy)||1,sp=Math.min(1100,260+(o.t-o.delay)*1400);o.vx+=(dx/d*sp-o.vx)*Math.min(1,dt*9);o.vy+=(dy/d*sp-o.vy)*Math.min(1,dt*9);if(d<16){o.dead=true;dust++;G30S.dust(g30Streak++);g30StreakT=.45}}
   o.x+=o.vx*dt;o.y+=o.vy*dt}
- if(g30Ore.some(o=>o.dead)){g30Ore=g30Ore.filter(o=>!o.dead);g30Save()}
- const oreEl=g30Hud.querySelector('.g30ore');g30OreIdle-=dt;
- if(g30OreShown!==G30.ore){g30OreShown+=Math.sign(G30.ore-g30OreShown)*Math.max(1,Math.ceil(Math.abs(G30.ore-g30OreShown)*dt*8));oreEl.querySelector('b').textContent=g30OreShown}
- oreEl.classList.toggle('on',g30OreIdle>0);
+ if(dust){g30Dust=g30Dust.filter(o=>!o.dead);g30ChangeDust(dust)}
+ if(g30DustShown!==G30.stardust){g30DustShown=G30.stardust;g30Hud.querySelector('.g30wallet b').textContent=g30DustShown}
  // 心之碎片：实物拾取
  let near=false;
  for(const s of g30Pickups()){const by=s.y+Math.sin(time*2.2)*4;if(Math.hypot(pcx-s.x,pcy-by)<300)near=true;if(Math.abs(pcx-s.x)<24&&Math.abs(p.y+p.h/2-by)<36)g30Award(s,s.x,by)}
@@ -250,23 +255,23 @@ function growthTick30(dt){
 }
 function g30CoreNow(ch){try{
  if(ch===0)return level===0?!!moonProgress.bossDefeated4511:!!moonLoad()?.bossDefeated4511;
- if(ch===1)return level===1?!!forestState.cleared:false;
+ if(ch===1)return level===1?!!forestState.cleared:!!JSON.parse(localStorage.getItem(FOREST_SAVE)||'null')?.progress?.cleared;
  if(ch===2)return level===2?!!forge460.wardenDown17:!!forgeLoad460()?.wardenDown17;
  if(ch===3){if(level===3&&typeof windFlag23==='function')return windFlag23('boss');const w=JSON.parse(localStorage.getItem('stardust_wind_v470')||'null');return !!w?.flags?.boss}
 }catch(e){}return false}
 let g30CoreT=0;
 function g30CoreTick(){g30CoreT-=1/60;if(g30CoreT>0)return;g30CoreT=1.2;
- for(let ch=0;ch<4;ch++){if(G30.cores.includes(ch)||!g30CoreNow(ch))continue;G30.cores.push(ch);G30.ore+=25;G30.oreTotal+=25;g30Save();
-  if(level===ch){G30S.core();g30Banner('获得锻材',CORES30[ch].name,'星针可以锻造到 '+NEEDLE30[ch+1].roman+' 级 · 按 B 打开星针与生命',3600)}}}
+ for(let ch=0;ch<4;ch++){if(G30.cores.includes(ch)||!g30CoreNow(ch))continue;G30.cores.push(ch);g30ChangeDust(25);
+  if(level===ch){G30S.core();g30Banner('获得锻材',CORES30[ch].name,'星针可以锻造到 '+NEEDLE30[ch+1].roman+' 级 · ✦ 星屑 +25 · 按 B 打开星针与生命',3600)}}}
 // 旧存档迁移：按已经击败的守卫补齐锻材，并直接把星针升到对应等级（老玩家不会因为新系统变弱）
-function g30Migrate(){if(G30.migrated)return;let n=0;for(let ch=0;ch<4;ch++){let ok=false;try{ok=ch===0?!!moonLoad()?.bossDefeated4511:ch===1?!!JSON.parse(localStorage.getItem(FOREST_SAVE)||'null')?.cleared:ch===2?!!forgeLoad460()?.wardenDown17:!!JSON.parse(localStorage.getItem('stardust_wind_v470')||'null')?.flags?.boss}catch(e){}
+function g30Migrate(){if(G30.migrated)return;let n=0;for(let ch=0;ch<4;ch++){let ok=false;try{ok=ch===0?!!moonLoad()?.bossDefeated4511:ch===1?!!forestLoad()?.progress?.cleared:ch===2?!!forgeLoad460()?.wardenDown17:!!JSON.parse(localStorage.getItem('stardust_wind_v470')||'null')?.flags?.boss}catch(e){}
   if(ok){if(!G30.cores.includes(ch))G30.cores.push(ch);n++}}
- G30.needle=Math.max(G30.needle,Math.min(5,1+n));G30.migrated=true;g30Save();if(n)setTimeout(()=>srToast21&&srToast21('旧存档已同步：星针 '+NEEDLE30[G30.needle-1].roman+' · 锻材 '+n+' 种',4200),1200)}
+ G30.needle=Math.max(G30.needle,Math.min(5,1+n));G30.migrated=true;if(n||localStorage.getItem(G30_KEY)!==null)g30Save();if(n)setTimeout(()=>srToast21&&srToast21('旧存档已同步：星针 '+NEEDLE30[G30.needle-1].roman+' · 锻材 '+n+' 种',4200),1200)}
 try{g30Migrate()}catch(e){}
 
-/* 世界层绘制：放在角色之前（碎片、星铁）与刀光之后（伤害数字） */
+/* 世界层绘制：放在角色之前（碎片、星屑）与刀光之后（伤害数字） */
 const g30Glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,224,.9)');gr.addColorStop(.35,'rgba(255,170,190,.35)');gr.addColorStop(1,'rgba(255,170,190,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return c})();
-const g30OreGlow=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,236,180,.9)');gr.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);return c})();
+const g30DustGlow=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,236,180,.9)');gr.addColorStop(1,'rgba(124,238,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);return c})();
 function g30HeartPath(c,s){c.beginPath();c.moveTo(0,9*s);c.bezierCurveTo(-7*s,3.5*s,-10.6*s,-.5*s,-10*s,-4.5*s);c.bezierCurveTo(-9*s,-9.5*s,-3*s,-9.5*s,0,-5.3*s);c.bezierCurveTo(3*s,-9.5*s,9*s,-9.5*s,10*s,-4.5*s);c.bezierCurveTo(10.6*s,-.5*s,7*s,3.5*s,0,9*s);c.closePath()}
 function g30DrawShard(x,y,t,k=1,spin=1){
  g.save();g.translate(x,y);
@@ -282,9 +287,9 @@ function g30DrawShard(x,y,t,k=1,spin=1){
 function growthWorld30(){
  for(const s of g30Pickups())g30DrawShard(s.x,s.y+Math.sin(time*2.2)*4,time);
  for(const tk of g30Takes){const k=Math.min(1,tk.t/.55),e=1-Math.pow(1-k,3);g30DrawShard(tk.x,tk.y-e*26,time*4+k*6,1,3)}
- for(const o of g30Ore){g.globalAlpha=.55;g.drawImage(g30OreGlow,o.x-10,o.y-10,20,20);
-  if(o.t>o.delay&&o.trail.length>2){g.strokeStyle='rgba(255,226,160,.45)';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(o.trail[0][0],o.trail[0][1]);for(const q of o.trail)g.lineTo(q[0],q[1]);g.stroke()}
-  g.globalAlpha=1;g.save();g.translate(o.x,o.y);g.rotate(o.t*6);g.fillStyle='#f3c873';g.beginPath();g.moveTo(0,-4.5);g.lineTo(3.2,0);g.lineTo(0,4.5);g.lineTo(-3.2,0);g.closePath();g.fill();g.fillStyle='#fff4d6';g.beginPath();g.moveTo(0,-4.5);g.lineTo(1.4,-.6);g.lineTo(-1.4,-.6);g.closePath();g.fill();g.restore()}
+ for(const o of g30Dust){g.globalAlpha=.55;g.drawImage(g30DustGlow,o.x-10,o.y-10,20,20);
+  if(o.t>o.delay&&o.trail.length>2){g.strokeStyle='rgba(162,240,255,.52)';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(o.trail[0][0],o.trail[0][1]);for(const q of o.trail)g.lineTo(q[0],q[1]);g.stroke()}
+  g.globalAlpha=1;g.save();g.translate(o.x,o.y);g.rotate(o.t*6);const crystal=g.createLinearGradient(0,-5,0,5);crystal.addColorStop(0,'#ffdf83');crystal.addColorStop(1,'#83ebf6');g.fillStyle=crystal;g.beginPath();g.moveTo(0,-4.5);g.lineTo(3.2,0);g.lineTo(0,4.5);g.lineTo(-3.2,0);g.closePath();g.fill();g.fillStyle='#fff4d6';g.beginPath();g.moveTo(0,-4.5);g.lineTo(1.4,-.6);g.lineTo(-1.4,-.6);g.closePath();g.fill();g.restore()}
  g.globalAlpha=1;
 }
 function growthNums30(){

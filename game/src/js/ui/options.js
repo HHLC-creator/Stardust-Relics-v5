@@ -1,6 +1,6 @@
 (()=>{
  function init(){
- const bar=document.getElementById('gameSettingsBar'),menu=document.getElementById('menu');
+ const bar=document.getElementById('gameSettingsBar'),menu=document.getElementById('frontEnd');
  const gear=document.createElement('button');gear.id='gameOptions448';gear.type='button';gear.textContent='☰ 设置';gear.setAttribute('aria-haspopup','dialog');gear.setAttribute('aria-expanded','false');document.body.appendChild(gear);
  const overlay=document.createElement('section');overlay.id='gameOptionsOverlay448';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','optionsTitle448');
  overlay.innerHTML='<article><header><h2 id="optionsTitle448">游戏设置</h2><button id="closeOptions448" type="button">返回游戏 ×</button></header><p>已暂停 · 调整后关闭即可继续</p><div id="optionsItems448"></div><p class="options-help">需要看路线时，点游戏中的任务条或「地图」。全屏可选；「返回主菜单」会先保存进度。</p></article>';

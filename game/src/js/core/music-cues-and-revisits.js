@@ -37,7 +37,7 @@ function rv33Tick(dt){
  // 匣子
  const key='eye'+e.lv;
  if(!RV33[key]&&Math.abs(cx-(e.px+60))<40&&Math.abs(p.y+p.h-e.py)<8){RV33[key]=1;rv33Save();
-  if(typeof g30DropOre==='function')g30DropOre(e.px+60,e.py-20,30);
+  if(typeof g30DropDust==='function')g30DropDust(e.px+60,e.py-20,30);
   if(typeof g30Voice==='function'){[659.3,987.8,1318.5].forEach((f,i)=>g30Voice(f,i*.1,1.4,.02,[1,2],[1,.25]))}
   setTimeout(()=>{if(typeof g30Banner==='function')g30Banner('风眼','旧匣子',e.lore[0],4200)},500)}
 }

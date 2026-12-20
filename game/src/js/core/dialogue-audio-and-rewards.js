@@ -117,22 +117,8 @@ function moonAqueductSetup18() {
 }
 
 function moonReadAqueduct18() {
- if (!moonProgress.aqueduct18) {
-  const supplies = supplyState452(moonProgress);
-  const grant = supplies.bottles < 2;
-  if (grant) {
-   supplies.bottles++;
-   moonProgress.aqueduct18=true;
-   moonSaveExploration();
-   burst(1215,310,'#c2e6f7',17);
-  }
-  openDialogue18('旧引水台', [
-   '「把月光引到桥下，归来的人便能在水里认出回家的方向。」',
-   grant ? '铭牌下的铁盒还留着一瓶生命蜜酿。已放入行囊。' : '铁盒里还有一瓶生命蜜酿。你的瓶位已满，可以晚些回来取。',
-  ]);
- } else {
-  openDialogue18('旧引水台', ['「把月光引到桥下，归来的人便能在水里认出回家的方向。」']);
- }
+ if(!moonProgress.aqueduct18){moonProgress.aqueduct18=true;moonSaveExploration()}
+ openDialogue18('旧引水台', ['「把月光引到桥下，归来的人便能在水里认出回家的方向。」']);
 }
 
 function drawAqueduct18() {

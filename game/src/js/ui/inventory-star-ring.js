@@ -295,7 +295,7 @@
     if (!detail) return;
     if (kind === 'core') {
       const lv = (typeof G30 !== 'undefined' && G30.needle) ? G30.needle : 1;
-      const N = (typeof NEEDLE30 !== 'undefined' && NEEDLE30[lv - 1]) ? NEEDLE30[lv - 1] : { roman: 'I', name: '旧星针', line: '一寸星铁磨出锋芒。' };
+      const N = (typeof NEEDLE30 !== 'undefined' && NEEDLE30[lv - 1]) ? NEEDLE30[lv - 1] : { roman: 'I', name: '旧星针', line: '一线星光磨出锋芒。' };
       const [k, f] = typeof g30Stats === 'function' ? g30Stats(lv) : [1, 2.5];
       detail.innerHTML =
         '<div class="det42-emblem">' + V42_ICONS.needle + '</div>' +

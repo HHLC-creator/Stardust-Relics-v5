@@ -74,10 +74,10 @@ function readable455(a){const key=Object.keys(km).find(k=>km[k]===a);return key?
 function lessonCards455(){return [
  ['先走，再看，靠近再互动','方向键 / A、D 移动；'+readable455('jump')+' 跳跃，空中再按一次可二段跳。先找苔光亮边的平台。','→　♟　↗','移动'],
  ['看见按钮，再按互动','靠近星灯、树洞或机关，底部才会出现互动按钮。按 R 或直接点它；没有按钮时，不用反复按。','♟　✧　[R]','互动'],
- ['星屑是奖励，不是门票','碰到金色菱形就能收集。8 枚：吸取附近星屑更方便；16 枚：获得星徽。两档各补一瓶蜜酿，最多存两瓶。不用全收集也能通关。','✦　8　→　16','星屑'],
- ['星灯存进度，蜜酿补一颗心','在星灯旁按 R：回血、记录位置。受伤时按 '+readable455('heal')+' 或点底部蜜酿：补一颗心，最多存两瓶；满血不会浪费。','✧　♥　♧','生存'],
+ ['星屑是奖励，不是门票','碰到金色菱形就能收集。8 枚：吸取附近星屑更方便；16 枚：获得星徽。两档各补一瓶星露瓶，最多存两瓶。不用全收集也能通关。','✦　8　→　16','星屑'],
+ ['星灯存进度，星露瓶补星能','在星灯旁按 R：回血、记录位置。星能不足时按 '+readable455('heal')+' 或点星露瓶，恢复 4 格星能。站定后按 F 凝息，消耗 4 格星能恢复 2 颗心。','✧　♥　♧','生存'],
  ['亮叶藤可以爬，普通垂藤是背景','贴近亮叶藤，按住 '+readable455('aimUp')+' 抓住；上下攀爬，按跳跃松手，爬到顶会翻上枝台。'+readable455('attack')+' 近战；'+readable455('ranged')+' 远程。','↑　❧　↓','藤与战斗'],
- ['工具可以随时打开','点底部按钮查看地图、使用蜜酿或重看操作。靠近物件再互动，遇到锁门先看提示；详细线索在地图中按需查看。','地图　♧　怎么玩','工具'],
+ ['工具可以随时打开','点底部按钮查看地图、使用星露瓶或重看操作。靠近物件再互动，遇到锁门先看提示；详细线索在地图中按需查看。','地图　♧　怎么玩','工具'],
  ['迷路时，先看看自己在哪','点「地图」看附近走过的平台和自己的位置。暗处表示还没探索；故事与线索收在折叠栏。需要帮助时，可手动打开落脚提示。','▰　●你　▰','地图']
  ]}
 function renderLesson455(){const cards=lessonCards455(),c=cards[tutorialPage455];document.getElementById('learnPicture455').textContent=c[2];document.getElementById('learnTitle455').textContent=c[0];document.getElementById('learnCopy455').textContent=c[1];document.getElementById('learnCount455').textContent=(tutorialPage455+1)+' / '+cards.length;document.getElementById('learnPrev455').disabled=tutorialPage455===0;document.getElementById('learnNext455').textContent=tutorialPage455===cards.length-1?'开始探索':'下一张';const tabs=document.getElementById('learnTabs455');tabs.replaceChildren();cards.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[3];b.setAttribute('aria-pressed',String(i===tutorialPage455));b.onclick=()=>{tutorialPage455=i;renderLesson455()};tabs.appendChild(b)})}

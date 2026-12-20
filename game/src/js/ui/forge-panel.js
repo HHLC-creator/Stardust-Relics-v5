@@ -3,7 +3,7 @@ const g30Panel=document.createElement('div');g30Panel.id='growth30';g30Panel.cla
 g30Panel.innerHTML='<article class="g30folio"><header><div><small>STARDUST · 星屑遗迹</small><h2 id="g30title">星针与生命</h2></div><button id="g30close" type="button">返回 <kbd>Esc</kbd></button></header>'
  +'<div class="g30body"><section class="g30forge"><h3>星针 · 锻造</h3><canvas id="g30needleCv" width="1120" height="300"></canvas><div class="g30title"><b id="g30roman"></b><span id="g30name"></span></div><div class="g30pips" id="g30pips"></div><p class="g30lore" id="g30lore"></p><dl class="g30stats" id="g30stats"></dl><div class="g30cost" id="g30cost"></div><button id="g30forge" type="button"><span>按住锻造</span></button></section>'
  +'<section class="g30life"><h3>心之容器</h3><div class="g30hearts" id="g30hearts"></div><ul class="g30list" id="g30list"></ul><div class="g30cores" id="g30cores"></div></section></div>'
- +'<footer><span><kbd>J</kbd> / <kbd>K</kbd> 按住锻造</span><span><kbd>B</kbd> / <kbd>Esc</kbd> 返回</span><span>星铁：击败敌人掉落 · 锻材：击败章节守卫</span></footer></article>';
+ +'<footer><span><kbd>J</kbd> / <kbd>K</kbd> 按住锻造</span><span><kbd>B</kbd> / <kbd>Esc</kbd> 返回</span><span>✦ 星屑可在地图拾取或击败敌人获得 · 锻材：击败章节守卫</span></footer></article>';
 document.body.appendChild(g30Panel);
 let g30Open=false,g30Focus=null,g30Anim=null,g30Hold=null;
 const g30Cv=g30Panel.querySelector('#g30needleCv'),g30X=g30Cv.getContext('2d');
@@ -56,10 +56,10 @@ function g30Render(){
  g30Panel.querySelector('#g30stats').innerHTML=rows;
  const cost=g30Panel.querySelector('#g30cost'),btn=g30Panel.querySelector('#g30forge');
  if(!next){cost.innerHTML='<span class="ok">星针已经锻到最高</span>';btn.disabled=true;btn.querySelector('span').textContent='已是最高等级'}
- else{const oreOk=G30.ore>=next.ore,coreOk=G30.cores.includes(next.core);
-  cost.innerHTML='<span class="'+(oreOk?'ok':'no')+'"><i style="background:linear-gradient(135deg,#fff3cf,#e9b85c 55%,#9a6b2a)"></i>星铁 '+G30.ore+' / '+next.ore+'</span>'
-   +'<span class="'+(coreOk?'ok':'no')+'"><i style="background:'+CORES30[next.core].color+'"></i>锻材 · '+CORES30[next.core].name+(coreOk?'':' <small>（'+CORES30[next.core].from+'）</small>')+'</span>';
-  btn.disabled=!(oreOk&&coreOk);btn.querySelector('span').textContent=oreOk&&coreOk?'按住锻造 → '+next.roman+' '+next.name:'材料不足'}
+ else{const dustOk=G30.stardust>=next.cost,cdustOk=G30.cores.includes(next.core);
+  cost.innerHTML='<span class="'+(dustOk?'ok':'no')+'"><i style="background:linear-gradient(135deg,#fff3cf,#e9b85c 55%,#9a6b2a)"></i>✦ 星屑 '+G30.stardust+' / '+next.cost+'</span>'
+   +'<span class="'+(cdustOk?'ok':'no')+'"><i style="background:'+CORES30[next.core].color+'"></i>锻材 · '+CORES30[next.core].name+(cdustOk?'':' <small>（'+CORES30[next.core].from+'）</small>')+'</span>';
+  btn.disabled=!(dustOk&&cdustOk);btn.querySelector('span').textContent=dustOk&&cdustOk?'按住锻造 → '+next.roman+' '+next.name:'材料不足'}
  const m=growthMaxHp30(),q=G30.shards.length%4;
  g30Panel.querySelector('#g30hearts').innerHTML='<svg viewBox="0 0 24 22">'+G30_QSVG(q).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</svg><p><b>'+m+'</b> 颗心<br>心之碎片 '+q+' / 4 · 共找到 '+G30.shards.length+' / '+SHARDS30.length+'</p>';
  g30Panel.querySelector('#g30list').innerHTML=SHARDS30.map(s=>{const got=g30Has(s.id);return '<li class="'+(got?'got':'')+'"><span class="dot"></span><span>'+CH30[s.ch]+'</span><span>'+(got?'已找到':s.hint)+'</span></li>'}).join('');
@@ -73,8 +73,8 @@ function g30HoldStart(){const b=g30Panel.querySelector('#g30forge');if(g30Anim||
  const snd=G30S.charge(),t0=performance.now();g30Hold={snd,raf:0};const step=()=>{const k=Math.min(1,(performance.now()-t0)/650);b.style.setProperty('--p',k);if(k>=1){g30HoldEnd(true);return}g30Hold.raf=requestAnimationFrame(step)};g30Hold.raf=requestAnimationFrame(step)}
 function g30HoldEnd(done){if(!g30Hold)return;cancelAnimationFrame(g30Hold.raf);g30Hold.snd?.stop();g30Hold=null;const b=g30Panel.querySelector('#g30forge');b.style.setProperty('--p',0);if(done)g30Forge()}
 function g30Forge(){
- const next=NEEDLE30[G30.needle];if(!next||G30.ore<next.ore||!G30.cores.includes(next.core))return;
- G30.ore-=next.ore;g30OreShown=G30.ore;const from=G30.needle;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const next=NEEDLE30[G30.needle];if(!next||G30.stardust<next.cost||!G30.cores.includes(next.core))return;
+ const from=G30.needle;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const art=g30Panel.querySelector('.g30forge');let sparks=[],t0=performance.now(),hits=0,last=t0;
  g30Anim=true;g30Panel.querySelector('#g30forge').disabled=true;
  const strikes=[.25,.75,1.25],END=2.35;
@@ -85,7 +85,7 @@ function g30Forge(){
   const heat=t<1.5?Math.min(.55,(hits/3)*.5+.05*Math.sin(t*30)):Math.max(0,.55-(t-1.5)*1.2);
   const lvShow=t<1.62?from:from+1;
   if(!reduce||t>1.5)g30DrawNeedle(lvShow,heat,t>1.62&&t<2.2?(t-1.62)/.58:-1,sparks);
-  if(t>=1.62&&G30.needle===from){G30.needle=from+1;g30Save();G30S.forged();g30Render();g30Panel.querySelector('#g30forge').disabled=true}
+  if(t>=1.62&&G30.needle===from){G30.needle=from+1;g30ChangeDust(-next.cost);G30S.forged();g30Render();g30Panel.querySelector('#g30forge').disabled=true}
   if(t<END)requestAnimationFrame(frame);else{g30Anim=null;g30Render();srToast21('星针锻造完成 · '+NEEDLE30[G30.needle-1].roman+' '+NEEDLE30[G30.needle-1].name,2600);(g30Panel.querySelector('#g30forge').disabled?g30Panel.querySelector('#g30close'):g30Panel.querySelector('#g30forge')).focus()}};
  requestAnimationFrame(frame);
 }

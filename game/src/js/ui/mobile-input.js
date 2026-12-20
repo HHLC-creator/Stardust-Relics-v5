@@ -55,12 +55,13 @@ function mobile05OpenMore(){
 function mobile05Sync(){
  if(!mobile05Mounted)return;const phone=mobile05IsPhone();document.body.classList.toggle('mobile-ui05',phone);
  const live=phone&&playing&&!portraitPaused&&!moonDeath&&!won&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused;
- for(const id of ['mobileQuick05','mobileHeal05','mobileNotice05'])document.getElementById(id).hidden=!live;
+ for(const id of ['mobileQuick05','mobileNotice05'])document.getElementById(id).hidden=!live;
  if(!phone||!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455){if(mobile05MoreOpen)mobile05CloseMore();}
+ const heal=document.getElementById('mobileHeal05');heal.hidden=!live||level>3;
  if(phone&&playing){
   const area=level===2&&typeof forgeRoomAt460==='function'?forgeRoomAt460(player.x+14,player.y+player.h).name:['月影遗迹','幽蓝深林'][level]||'星屑遗迹';document.getElementById('mobileStats05').textContent=`✦ ${score}/${total} · ${area}`;
   const notice=level===2&&typeof forgeNotice460!=='undefined'?(time<forgeUntil460?forgeNotice460:''):level===1?(forestNotice.classList.contains('shown')?forestNotice.textContent:''):(moonToast.classList.contains('shown')?moonToast.textContent:'');let summary=notice;document.getElementById('mobileNotice05').textContent=summary;
-  const s=supplyState452(journey452());document.getElementById('mobileHeal05').textContent='蜜酿 '+(s?.bottles||0);document.getElementById('mobileHeal05').setAttribute('aria-label','生命蜜酿 '+(s?.bottles||0)+'瓶，使用后恢复一颗心');
+  if(!heal.hidden)flaskButton452(heal,supplyState452(journey452()));
   document.getElementById('mobileQuality05').textContent='画质：'+(mobile05Quality==='clear'?'清晰':'省电');
   for(const id of ['forestAction','moonInteract','forgeAction460']){const b=document.getElementById(id);if(b)b.textContent=b.textContent.replace(/\s*[·•]\s*R\s*$/,'');}
   document.getElementById('mobileDirection05').textContent='方向：'+(window.stardustDirectionMode449==='stick'?'摇杆轮盘':'十字按键');
@@ -76,7 +77,7 @@ function mobile05Mount(){
  const picker=document.querySelector('#touchSelect option[value="4"]');if(picker)picker.textContent='射击';
  const quick=document.createElement('nav');quick.id='mobileQuick05';quick.hidden=true;quick.setAttribute('aria-label','手机快捷工具');quick.innerHTML='<span id="mobileStats05"></span><button id="mobileMap05" aria-label="打开区域地图">地图</button><button id="mobileMoreOpen05" aria-label="打开行囊和其他工具">工具</button>';document.body.appendChild(quick);
  const notice=document.createElement('div');notice.id='mobileNotice05';notice.hidden=true;notice.setAttribute('role','status');document.body.appendChild(notice);
- const heal=document.createElement('button');heal.id='mobileHeal05';heal.hidden=true;heal.type='button';heal.onclick=()=>useNectar452();document.body.appendChild(heal);
+ const heal=document.createElement('button');heal.id='mobileHeal05';heal.hidden=true;heal.type='button';heal.onclick=useFlask452;document.body.appendChild(heal);
  const more=document.createElement('section');more.id='mobileMore05';more.hidden=true;more.setAttribute('role','dialog');more.setAttribute('aria-modal','true');more.setAttribute('aria-label','手机探索工具');more.innerHTML='<article><header><b>探索工具</b><button id="mobileMoreClose05" aria-label="返回游戏">返回 ×</button></header><div class="mobile-tools05"><button id="mobileBag05">行囊与装备</button><button id="mobileHelp05">操作说明</button><button id="mobileLayout05">调整触控布局</button><button id="mobileDirection05">方向操作</button><button id="mobileQuality05">画质</button><button id="mobileSettings05">游戏设置</button></div><small>左手移动与瞄准；右侧近战、射击独立操作。</small></article>';document.body.appendChild(more);
  document.getElementById('mobileMap05').onclick=mobile05Map;document.getElementById('mobileMoreOpen05').onclick=mobile05OpenMore;document.getElementById('mobileMoreClose05').onclick=mobile05CloseMore;
  document.getElementById('mobileBag05').onclick=()=>{mobile05CloseMore();openBag459()};

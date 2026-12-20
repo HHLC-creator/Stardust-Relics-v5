@@ -26,7 +26,7 @@ function forgeLoad460(){try{const a=JSON.parse(localStorage.getItem(FORGE460_KEY
 function forgeSave460(){if(level!==2)return false;forge460.stars=collect.filter(s=>s.got).map(s=>s.emberId);forge460.seen=[...forgeSeen460];try{localStorage.setItem(FORGE460_KEY,JSON.stringify(forge460));return true}catch{forgeSay460('本次发现已生效，浏览器没有保存成功。请勿关闭页面');return false}}
 function forgeSay460(s,d=4){forgeNotice460=s;forgeUntil460=time+d}
 function forgePlace460(x,f){Object.assign(player,{x,y:f-player.h,vx:0,vy:0,on:true,jumps:0,dash:0,dashReady:true,inv:1.5,attack:0,attackCD:0,shootCD:0,attackWindow:0});cam=Math.max(0,Math.min(WORLD-W/scale,x-W/scale*.5));forgeCamera460=f-H/scale*.70;camY=0;camVelocity=0;shots=[];enemyShots=[];attackBufferTime=0;resetButtons();forgeSafe460={x,f};}
-function forgeSpawn460(){const q=forgeRooms460[forge460.checkpoint];forgePlace460(q.x+180,q.f);player.hp=growthMaxHp30();checkpoint=player.x;hpEl.textContent=growthHpText30()}
+function forgeSpawn460(){const p=forgePoint460(forge460.checkpoint);forgePlace460(p.x,p.y);player.hp=growthMaxHp30();checkpoint=player.x;hpEl.textContent=growthHpText30()}
 function forgeGeometry460(){
  forgeSolids460=[];forgeStars460=[];forgeVents460=[];forgePresses460=[];forgeLava460=[];forgeBelts460=[];forgeNectar460=[];forgeRelics460=[];
  const solid=(x,y,w,h,kind='deck',room=-1)=>forgeSolids460.push({x,y,w,h,emberWall:kind==='wall',kind,room});
@@ -39,19 +39,22 @@ function forgeGeometry460(){
   if(q.c===0)solid(x-28,f-FH460,28,FH460+42,'wall',id);
   if(q.c===7)solid(x+1800,f-FH460,28,FH460+42,'wall',id);
   if(q.c<7)solid(x+1780,f-FH460,20,forgeEdges460.some(e=>e.a===id&&!e.vertical)?FH460-210:FH460,'wall',id);
-  if(up){for(let i=1;i<=6;i++)solid(x+forgeStairOffset460(q,i),f-(i===6?730:i*125),200,24,'stair',id);}
+  if(up){for(let i=1;i<=6;i++)solid(x+forgeStairOffset460(q,i),f-(i===6?730:i*125),id===31&&i===6?180:200,24,'stair',id);}
   else if(!down&&![0,1,2,12,14,16,26,31].includes(id)){
    const variants=[[[230,125,240],[560,250,260],[1130,135,260]],[[240,150,300],[650,285,220],[1220,150,270]],[[300,125,220],[650,240,330],[1210,350,260]],[[250,140,260],[620,140,330],[1210,260,250]]];
-   for(const [dx,dy,w] of variants[id%4]){solid(x+dx,f-dy,w,24,'catwalk',id);forgeStars460.push([x+dx+w*.5,f-dy-35]);}
+   for(const [dx,dy,w] of variants[id%4]){
+    if(id===24&&dx===560){forgeStars460.push([490,f-35]);continue}
+    solid(x+dx,f-dy,w,24,'catwalk',id);forgeStars460.push([x+dx+w*.5,f-dy-35]);
+   }
   }
   // Every chamber has discoveries on its traversable floor, not leftovers in empty air.
   for(const dx of down?[290,550,1640]:[320,650,1540])forgeStars460.push([x+dx,f-35,1]);
   if(up)for(const i of [2,4,6])forgeStars460.push([x+forgeStairOffset460(q,i)+100,f-(i===6?730:i*125)-35]);
   if([3,4,9,11,13,17,20,21,25,28,29,30].includes(id))forgeVents460.push({x:x+(down?450:down===false&&up?560:1250),y:f,phase:id*.67,room:id});
   if([6,20,22,29].includes(id)){forgePresses460.push({x:x+1260,y:f,phase:id*.41,room:id});forgeBelts460.push({x:x+1120,y:f,w:440,dir:id%2?1:-1});}
-  if([1,10,12,16,19,24,26,30].includes(id))forgeNectar460.push({id,x:x+480,y:f-26});
+  const flaskX={1:390,16:480,24:1510}[id];if(flaskX)forgeNectar460.push({id,x:x+flaskX,y:f-26});
  }
- forgeRelics460=[{id:9,x:9%8*1800+410,y:forgeRooms460[9].f-185,name:'守炉人的保温壶',detail:'收下时补一瓶蜜酿。星灯休息时可补一瓶，上限两瓶。'},{id:24,x:350,y:forgeRooms460[24].f-35,name:'无名工匠名册',detail:'地图中整理八处铭文的已读进度，并显示未读铭文所在区域名。它记录工人留下的故事。'},{id:27,x:forgeRooms460[27].x+1100,y:forgeRooms460[27].f-410,name:'星核透镜',detail:'地图上显示与你当前房间相邻、尚未进入的通道。'}];
+ forgeRelics460=[{id:9,x:9%8*1800+410,y:forgeRooms460[9].f-185,name:'守炉人的保温壶',detail:'收下时补一瓶星露瓶。星灯休息时至少补到一瓶，上限两瓶。'},{id:24,x:180,y:forgeRooms460[24].f-35,name:'无名工匠名册',detail:'地图中整理八处铭文的已读进度，并显示未读铭文所在区域名。它记录工人留下的故事。'},{id:27,x:forgeRooms460[27].x+1100,y:forgeRooms460[27].f-410,name:'星核透镜',detail:'地图上显示与你当前房间相邻、尚未进入的通道。'}];
  // The transmission coupling is reached through its service gallery, above the floor route.
  for(const [dx,dy,w] of [[960,120,240],[1340,240,260],[1080,360,240],[1370,480,260]]){solid(9000+dx,610-dy,w,24,'catwalk',5);forgeStars460.push([9000+dx+w*.5,610-dy-35]);}
  // Put optional rewards on actual authored perches.
@@ -60,7 +63,7 @@ function forgeGeometry460(){
  // Keep the existing collectible id while clearing the corroded grille silhouette.
  const grilleStar=forgeStars460.find(a=>a[0]===650&&a[1]===forgeRooms460[24].f-35);if(grilleStar)grilleStar[0]=590;
  forgeStars460.push([forgeRooms460[2].x+500,forgeRooms460[2].f-35]);
- forgeRelics460.push({id:28,x:forgeRooms460[20].x+1590,y:forgeRooms460[20].f-35,name:'耐热瓶套',detail:'使用生命蜜酿后获得0.6秒受伤保护。每次仍只回一颗心，携带上限仍是两瓶。'});
+ forgeRelics460.push({id:28,x:forgeRooms460[20].x+1590,y:forgeRooms460[20].f-35,name:'耐热瓶套',detail:'使用星露瓶后至少获得 0.6 秒受伤保护。'});
 }
 function forgeSync460(){
  const old=new Map(forgeDoors460.map(d=>[d.id,d]));forgeDoors460=[];
@@ -81,8 +84,9 @@ const journeyBefore460=journey452;journey452=function(){return level===2?forge46
 const saveBefore460=journeySave452;journeySave452=function(){return level===2?forgeSave460():saveBefore460()};
 const noticeBefore460=journeyNotice452;journeyNotice452=function(s){if(level===2)forgeSay460(s);else noticeBefore460(s)};
 const hurtBefore460=hurt;hurt=function(){if(level!==2)return hurtBefore460();if(player.inv>0||srVigil21())return;player.hp--;player.inv=1.3;shake=5;burst(player.x+14,player.y+20,'#ffc18b',12);if(player.hp<=0){forgeResetTrial460();forgeSpawn460();forgeSay460('返回最近星灯 · 机关与发现保留')}hpEl.textContent=growthHpText30()};
+const forgeNotePoint460=id=>forgePoint460(id,id===9?210:420);
 const forgeNear460=(x,y,r=80)=>Math.abs(player.x+14-x)<r&&Math.abs(player.y+player.h-y)<38&&player.on;
-const FORGE_LAMP_DX22={1:1150,2:1550,9:760,10:900,14:900,15:740,16:760,19:720,21:900,22:200,24:900,26:900,28:1260,30:900,31:900};
+const FORGE_LAMP_DX22={0:420,1:1150,2:1550,9:760,10:900,14:900,15:740,16:760,19:720,21:900,22:200,24:1220,26:1180,28:1260,30:900,31:900};
 const forgePoint460=(id,dx=180)=>({x:forgeRooms460[id].x+(dx===180&&FORGE_LAMP_DX22[id]!=null?FORGE_LAMP_DX22[id]:id===4&&dx===180?1520:dx),y:forgeRooms460[id].f});
 function forgeInteract460(){if(level!==2||!playing||tutorialOpen455||window.stardustSettingsPaused||portraitPaused||!forgeTarget460)return;const t=forgeTarget460;
  if(t.kind==='lamp'){
@@ -112,9 +116,9 @@ function forgeBefore460(dt){
 function forgeHazardPhase460(a){const t=(time+a.phase)%5;return {warn:t>=2.3&&t<3.2,hit:t>=3.2&&t<3.95,t}}
 function forgeAfter460(){
  const q=forgeRoomAt460(player.x+14,player.y+player.h);forgeTarget460=null;
- const candidates=[{kind:'return',id:0,...forgePoint460(0,100)},{kind:'keeper',id:1,...forgePoint460(1,650)},{kind:'console',id:2,...forgePoint460(2,590)},{kind:'chain',id:5,x:9000+1510,y:610-480},{kind:'wheel',id:21,...forgePoint460(21,400)},{kind:'travel',id:14,...forgePoint460(14,620)},{kind:'vista',id:31,...forgePoint460(31,1640)},{kind:'archive',id:28,...forgePoint460(28,forgeLatchOffset16)},{kind:'trial',id:28,...forgePoint460(28,620)}];
+ const candidates=[{kind:'return',id:0,...forgePoint460(0,100)},{kind:'keeper',id:1,...forgePoint460(1,650)},{kind:'console',id:2,...forgePoint460(2,590)},{kind:'chain',id:5,x:9000+1510,y:610-480},{kind:'wheel',id:21,...forgePoint460(21,400)},{kind:'travel',id:14,...forgePoint460(14,620)},{kind:'vista',id:31,...forgePoint460(31,1774)},{kind:'archive',id:28,...forgePoint460(28,forgeLatchOffset16)},{kind:'trial',id:28,...forgePoint460(28,620)}];
  for(const id of forgeLampIds460)candidates.push({kind:'lamp',id,...forgePoint460(id)});
- for(const id of Object.keys(forgeNotes460).map(Number))candidates.push({kind:'note',id,...forgePoint460(id,420)});
+ for(const id of Object.keys(forgeNotes460).map(Number))candidates.push({kind:'note',id,...forgeNotePoint460(id)});
  for(const t of candidates)if(forgeNear460(t.x,t.y)&&!(['wheel','chain','archive'].includes(t.kind)&&forge460[t.kind])&&!(t.kind==='trial'&&(forge460.trial||forgeTrial460.stage!=='idle'))&&!(t.kind==='vista'&&!forge460.guard)){forgeTarget460=t;break}
  if(q.id!==forgeArea460){forgeArea460=q.id;forgeAreaUntil460=time+3.5;}
  if(!forgeSeen460.has(q.id)){forgeSeen460.add(q.id);forgeSave460();}
@@ -123,18 +127,20 @@ function forgeAfter460(){
  let fell=player.y>610+3*FH460+220;for(const a of forgeLava460)if(forgeLavaRelevant10(a)&&overlap(player,{x:a.x,y:a.y-12,w:a.w,h:a.h+12}))fell=true;
  if(fell){const safe=forgeSafe460?{...forgeSafe460}:null,alive=player.hp>1;player.inv=0;hurt();if(alive&&safe)forgePlace460(safe.x,safe.f);forgeSay460('避开熔沟与深井 · 返回刚才的落脚处，损失一颗心');}
  if(player.on&&!platforms.some(b=>b.emberGate&&Math.abs(player.x-b.x)<55))forgeSafe460={x:player.x,f:player.y+player.h};
- for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&Math.hypot(player.x+14-a.x,player.y+22-a.y)<35){const s=supplyState452(forge460);if(player.hp<growthMaxHp30()){player.hp++;forge460.nectar.push(a.id);forgeSay460('生命蜜酿 · 恢复一颗心')}else if(s.bottles<2){s.bottles++;forge460.nectar.push(a.id);forgeSay460('生命蜜酿已装瓶 · H 使用，上限两瓶')}else continue;hpEl.textContent=growthHpText30();forgeSave460();}
+ for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&Math.hypot(player.x+14-a.x,player.y+22-a.y)<35&&refillFlask452()){
+  forge460.nectar.push(a.id);forgeSave460();burst(a.x,a.y,'#b2f4fb',18);
+ }
  for(const a of forgeRelics460)if((a.id!==28||forge460.trial)&&!forge460.relics.includes(a.id)&&Math.hypot(player.x+14-a.x,player.y+22-a.y)<38){forge460.relics.push(a.id);if(a.id===9)supplyState452(forge460).bottles=Math.min(2,supplyState452(forge460).bottles+1);forgeSay460(a.name+' · '+a.detail,9);forgeSave460();}
  if(collect.filter(s=>s.got).length!==forge460.stars.length)forgeSave460();forgeUi460();
 }
 const updateBefore460=update;update=function(dt){if(level!==2)return updateBefore460(dt);forgeBefore460(dt);updateBefore460(dt);forgeBreakTick460();forgeAfter460();};
 function forgeGoal460(){return !forge460.chain&&!forge460.wheel?'唤醒工厂：接通东侧传动与下层冷却，再回中央炉厅。':!forge460.chain?'冷却已接通 · 寻找上层传动总室。':!forge460.wheel?'传动已接通 · 寻找下层冷却总阀。':!forge460.power?'两路已经就绪 · 回中央炉厅启动熔炉。':!forge460.guard?'城市已苏醒 · 东段货运与双哨关已开放。':'余烬眺台已经开放 · 可继续探索支路与档案。'}
-const forgeHud460=document.createElement('div');forgeHud460.id='forgeHud460';forgeHud460.hidden=true;forgeHud460.innerHTML='<div id="forgeNotice460" role="status"></div><button id="forgeAction460"></button><nav><button id="forgeMapButton460">地图 · M / Tab</button><button id="forgeHeal460">蜜酿 · H</button><button id="forgeBag460">行囊 · Q</button></nav>';document.body.appendChild(forgeHud460);
+const forgeHud460=document.createElement('div');forgeHud460.id='forgeHud460';forgeHud460.hidden=true;forgeHud460.innerHTML='<div id="forgeNotice460" role="status"></div><button id="forgeAction460"></button><nav><button id="forgeMapButton460">地图 · M / Tab</button><button id="forgeHeal460">✦ 星露瓶 · H</button><button id="forgeBag460">行囊 · Q</button></nav>';document.body.appendChild(forgeHud460);
 const forgeMapPanel460=document.createElement('section');forgeMapPanel460.id='forgeMap460';forgeMapPanel460.hidden=true;forgeMapPanel460.setAttribute('role','dialog');forgeMapPanel460.setAttribute('aria-modal','true');forgeMapPanel460.innerHTML='<article><header><h2>烬星熔城 · 区域图</h2><button id="forgeMapClose460">返回 · Esc / M / Tab</button></header><p id="forgeGoal460"></p><svg id="forgeMapSvg460" viewBox="0 0 1120 530" role="img" aria-label="已探索的房间、实体通道、星灯与当前位置"></svg><p>金点：你　菱形：星灯　连接线：实际通道　虚线轮廓：已发现入口，内部尚未探索</p><p id="forgeStates460"></p><div id="forgeTravel460"></div><details><summary>已收录的工厂手记 · Enter 展开</summary><div id="forgeNotes460"></div></details></article>';document.body.appendChild(forgeMapPanel460);
 const forgeStyle460=document.createElement('style');forgeStyle460.textContent='.ember-playing460 #explorerDock455{display:none!important}#forgeHud460[hidden],#forgeMap460[hidden]{display:none!important}#forgeHud460{position:fixed;z-index:12;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;width:max-content;max-width:min(610px,92vw);pointer-events:none}#forgeHud460 nav{display:flex;gap:5px;background:#121c24ed;padding:5px;border:1px solid #806b51;border-radius:11px}#forgeHud460 button,#forgeMap460 button{pointer-events:auto;background:#29333b;color:#f5dfc4;border:1px solid #a48d68;border-radius:7px;padding:8px 12px;font:600 13px system-ui}#forgeNotice460{padding:9px 15px;background:#14212bf2;color:#f6dfbc;border:1px solid #7c6956;border-radius:10px;font:14px/1.6 system-ui;text-align:center;max-width:90vw}#forgeNotice460:empty{display:none}#forgeAction460[hidden]{display:none}#forgeMap460{position:fixed;inset:0;z-index:120;background:#080f18f5;display:grid;place-items:center;padding:16px;box-sizing:border-box}#forgeMap460 article{box-sizing:border-box;width:min(1120px,96vw);max-height:96vh;overflow:auto;background:#15212a;border:1px solid #947d60;border-radius:14px;padding:20px;color:#ecd8bd;font:14px/1.6 system-ui}#forgeMap460 header{display:flex;justify-content:space-between;align-items:center;gap:16px}#forgeMap460 h2{font-size:23px;margin:0}#forgeMap460 svg{width:100%;background:#0b141d;border-radius:10px}#forgeMap460 summary{cursor:pointer}#forgeMap460 button:focus-visible,#forgeMap460 summary:focus-visible{outline:3px solid #ffe1a0;outline-offset:3px}#forgeTravel460{display:flex;flex-wrap:wrap;gap:7px}#forgeNotes460 p{padding:9px 13px;border-left:2px solid #af9873;background:#1f2c35} @media(max-height:450px){#forgeHud460{gap:4px;bottom:5px}#forgeHud460 button{padding:5px 9px;font-size:11px}#forgeNotice460{padding:5px 10px;font-size:12px}#forgeMap460 article{padding:12px}}';document.head.appendChild(forgeStyle460);
 const forgeLabels460={return:'返回幽蓝深林',keeper:'守炉人 · 阿岑',lamp:'星灯 · 休息／保存',note:'阅读工厂手记',archive:'解除检修门锁扣',trial:'热井稳压 · 可选解谜',wheel:'接通冷却总阀',chain:'接通传动总轴',console:'中央炉 · 检查／启动',travel:'货运调度 · 搭车',vista:'眺望山外'};
-function forgeUi460(){document.body.classList.toggle('ember-playing460',level===2&&playing);const visible=level===2&&playing&&!tutorialOpen455&&!portraitPaused&&!window.stardustSettingsPaused;forgeHud460.hidden=!visible;if(!visible)return;document.getElementById('forgeNotice460').textContent=time<forgeUntil460?forgeNotice460:'';const a=document.getElementById('forgeAction460');a.hidden=!forgeTarget460;a.textContent=(forgeLabels460[forgeTarget460?.kind]||'')+' · R';const s=supplyState452(forge460);document.getElementById('forgeHeal460').textContent='♧ '+s.bottles+'/2 · '+stardustReadable(stardustCustom.heal||stardustKeyDefaults.heal);}
-document.getElementById('forgeAction460').onclick=forgeInteract460;document.getElementById('forgeHeal460').onclick=()=>useNectar452();document.getElementById('forgeBag460').onclick=openBag459;
+function forgeUi460(){document.body.classList.toggle('ember-playing460',level===2&&playing);const visible=level===2&&playing&&!tutorialOpen455&&!portraitPaused&&!window.stardustSettingsPaused;forgeHud460.hidden=!visible;if(!visible)return;document.getElementById('forgeNotice460').textContent=time<forgeUntil460?forgeNotice460:'';const a=document.getElementById('forgeAction460');a.hidden=!forgeTarget460;a.textContent=(forgeLabels460[forgeTarget460?.kind]||'')+' · R';flaskButton452(document.getElementById('forgeHeal460'),supplyState452(forge460),true);}
+document.getElementById('forgeAction460').onclick=forgeInteract460;document.getElementById('forgeHeal460').onclick=useFlask452;document.getElementById('forgeBag460').onclick=openBag459;
 function forgeShowMap460(open,travel=false){if(open&&(level!==2||!playing||tutorialOpen455||portraitPaused||window.stardustSettingsPaused))return;forgeMap460=open;forgeTravel460=open&&travel;forgeMapPanel460.hidden=!open;tutorialOpen455=open;resetButtons();if(open){stopBgm();document.getElementById('forgeGoal460').textContent=forgeGoal460();document.getElementById('forgeStates460').textContent=`已探索 ${forgeSeen460.size}/32 房间 · `+(forge460.chain?'✓':'○')+' 传动　'+(forge460.wheel?'✓':'○')+' 冷却　'+(forge460.power?'✓':'○')+' 中央炉　'+(forge460.guard?'✓':'○')+' 双哨';
  const discovered=new Set(forgeSeen460);if(forge460.relics.includes(27))for(const e of forgeEdges460){if(forgeSeen460.has(e.a))discovered.add(e.b);if(forgeSeen460.has(e.b))discovered.add(e.a);}let s='';const rect=q=>({x:15+q.c*138,y:25+q.r*121});
  for(const e of forgeEdges460){if(!forgeSeen460.has(e.a)&&!forgeSeen460.has(e.b))continue;if(!forge460.relics.includes(27)&&!(forgeSeen460.has(e.a)&&forgeSeen460.has(e.b)))continue;const a=rect(forgeRooms460[e.a]),b=rect(forgeRooms460[e.b]);s+=`<path d="M${a.x+61} ${a.y+40} L${b.x+61} ${b.y+40}" stroke="${e.gate&&!forge460[e.gate]?'#d89d65':'#6e9196'}" stroke-width="5" fill="none"/>`;}
@@ -231,7 +237,7 @@ function forgeDraw460(){
  for(const [kind,id,dx] of [['chain',5,1510],['wheel',21,400],['console',2,590],['travel',14,620]]){
   if(forgeRun09?.phase13!=='shaft19'||(id!==5&&id!==21))forgeDrawControl12(kind,id,dx);
  }
- for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgePoint460(id,420);if(!visible(x-18,y-60,36,65))continue;forgePlate460(x-14,y-52,28,37,'#acaa8f',4);for(let j=0;j<3;j++)forgeLine460([[x-7,y-42+j*7],[x+8,y-42+j*7]],'#374950',2);}
+ for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgeNotePoint460(id);if(!visible(x-18,y-60,36,65))continue;forgePlate460(x-14,y-52,28,37,'#acaa8f',4);for(let j=0;j<3;j++)forgeLine460([[x-7,y-42+j*7],[x+8,y-42+j*7]],'#374950',2);}
  for(const a of forgeRelics460)if((a.id!==28||forge460.trial)&&!forge460.relics.includes(a.id)&&visible(a.x-20,a.y-20,40,40)){g.shadowColor='#f4d6a3';g.shadowBlur=16;forgeGear460(a.x,a.y,17,false);poly([[a.x,a.y-11],[a.x+7,a.y],[a.x,a.y+11],[a.x-7,a.y]],'#f7dda3');g.shadowBlur=0;}
  for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&visible(a.x-15,a.y-20,30,40)){g.shadowBlur=10;g.shadowColor='#a1f0c9';forgePlate460(a.x-8,a.y-10,16,24,'#b1f2ca',6);forgePlate460(a.x-5,a.y-17,10,8,'#ccbd8b',2);g.shadowBlur=0;}
  for(const s of collect)if(!s.got&&visible(s.x-10,s.y-15,20,30)){const y=s.y+Math.sin(time*2+s.x)*3;poly([[s.x,y-8],[s.x+6,y],[s.x,y+8],[s.x-6,y]],'#f5d79b');}

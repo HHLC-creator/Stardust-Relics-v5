@@ -16,7 +16,6 @@ var devTools=(()=>{
  forgeSave460=duringPractice(forgeSave460,true);
  windWrite23=duringPractice(windWrite23,true);
  g30Save=duringPractice(g30Save);
- srLampSave21=duringPractice(srLampSave21);
  syncJourney4511=duringPractice(syncJourney4511);
  m37Mark=duringPractice(m37Mark);
  m37Seed=duringPractice(m37Seed);
@@ -26,11 +25,34 @@ var devTools=(()=>{
  const active=()=>playing&&!won;
  const saveChapter=()=>writers[level]?.();
  const textInput=e=>e?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+ function beginPractice(){
+  if(practice)return;
+  if(level===2&&!forgeSave460())throw Error('第三章存档写入失败，未进入练习。');
+  if(!m37Save())throw Error('地图探索记录写入失败，未进入练习。');
+  const before=structuredClone({growth:G30,journey:journeyBag4511,relics:relics459,unlocks,
+   revisit:RV33,explored:explored455,moonHints:moonHint22,mobs:mobs22Seen,twig:srTwigHinted22,feather:rv33Feath});
+  practice=before;
+  srSaveSlots.setPractice(true);
+ }
  function discardPractice(){
-  practice=null;
+  if(practice){
+   G30=practice.growth;srLamp21=G30.lamp;
+   journeyBag4511=practice.journey;relics459=practice.relics;
+   Object.assign(unlocks,practice.unlocks);
+   for(const key of Object.keys(RV33))delete RV33[key];
+   Object.assign(RV33,practice.revisit);
+   explored455=practice.explored;lastMapCamera455='';
+   moonHint22=practice.moonHints;mobs22Seen=practice.mobs;srTwigHinted22=practice.twig;
+   m37SeededFor=-1;rv33Glide=0;rv33Feath=practice.feather;
+   practice=null;srSaveSlots.setPractice(false);
+  }
   if(typeof windAction23El!=='undefined'&&windAction23El)windAction23El.classList.add('hide');
   if(typeof wind23!=='undefined'&&wind23){wind23.inRoom=null;wind23.zip=null;wind23.ride=null;wind23.race=null;wind23.kite=null}
  }
+ const beforeReturn=returnToChapters;
+ returnToChapters=function(){
+  try{return beforeReturn()}finally{if(practice)discardPractice()}
+ };
  const held=new Set();
  const directions=['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
 
@@ -76,14 +98,17 @@ var devTools=(()=>{
   localStorage.setItem(unlockKey,JSON.stringify(unlocks));
   return unlocks.feather;
  }
+ function unlockLampSkills(){
+  srLamp21.owned=SR_ENGRAVES21.map(e=>e.id);
+  srLamp21.capacity=Math.max(srLamp21.capacity,SR_MAX_CAPACITY21);
+  srLampSave21();
+ }
  function unlockAll(){
   unlocks.all=true;
   setFeather(true);
   addTestRelics();
   syncJourney4511();
-  srLamp21.owned=SR_ENGRAVES21.map(e=>e.id);
-  srLamp21.spent=SR_ENGRAVES21.reduce((sum,e)=>sum+e.cost,0);
-  srLampSave21();
+  unlockLampSkills();
   return active()?applyGifts():undefined;
  }
  function equip(kind){
@@ -99,14 +124,13 @@ var devTools=(()=>{
   discardPractice();
   const selected=relics459.equip;
   beforeSetup();
-  if(unlocks.all){addTestRelics();relics459.equip=selected;syncJourney4511();applyGifts()}
+  if(unlocks.all){addTestRelics();relics459.equip=selected;syncJourney4511();unlockLampSkills();applyGifts()}
   if(unlocks.feather){
    if(level===3&&!windFlag23('feather'))windSet23('feather');
    rv33Feath=true;
   }
  };
- addTestRelics();
- syncJourney4511();
+ if(unlocks.all){addTestRelics();syncJourney4511()}
 
  async function launch(ch){
   if(!Number.isInteger(ch)||ch<1||ch>7)return false;
@@ -129,9 +153,10 @@ var devTools=(()=>{
   return [
    [point('entry','旅途起点',MOON_SAFE_X22[0],moonSafeY22(MOON_SAFE_X22[0])),
     ...moonLamps.map(l=>at('lamp'+l.spawn,l.name22||'星灯 '+l.spawn,l))],
-   [point('boss','月痕守望者 · 首领场',rewardX18(0)-108,GROUND,()=>{
-    moonProgress.gate22=true;moonProgress.bossDefeated4511=false;
-    platforms=platforms.filter(p=>!p.gate22);moonRespawn(true);boss.alive=true;
+   [point('boss','月痕守望者 · 首领场',4920,GROUND,()=>{
+    moonProgress.gate22=true;moonProgress.bossDefeated4511=false;moonProgress.bossReward18=false;
+    platforms=platforms.filter(p=>!p.gate22&&!p.moonArena451);moonRespawn(true);
+    Object.assign(boss,{alive:true,phase:1,flash:0,clock451:0,pattern451:0,follow457:false,announced457:1});
    })],
    [point('gate','月轮之门',MOON_GATE22.x-MOON_GATE22.w-24,GROUND,()=>{
     moonProgress.gate22=false;if(!platforms.some(p=>p.gate22))platforms.push({...MOON_GATE22,gate22:true});
@@ -161,8 +186,9 @@ var devTools=(()=>{
   return [
    forestCheckpoints.map(l=>at(l.id,FOREST_CP_NAMES[l.id],l,l.id==='burrow'?rootPrep:undefined)),
    [point('boss','苔光巨灵 · 苔光庭院',FOREST_ARENA.left+120,FOREST_FLOOR,()=>{
-    Object.assign(forestState,{sigil:true,windLift:true,crownBell:true,echo:true,cleared:false});
+    Object.assign(forestState,{sigil:true,windLift:true,crownBell:true,echo:true,cleared:false,bossReward18:false});
     forestApplySeal();boss.alive=true;forestRespawn(false);
+    Object.assign(boss,{x:FOREST_ARENA.boss,y:FOREST_FLOOR-95,hp:boss.maxHp,flash:0,cool:1.5,phase:1});
    })],
    [roomPoint('forest-sigil','荧光沼泽 · 根印',forestSurface('sigil')),
     roomPoint('forest-valve','古树内部 · 引流轮',forestSurface('valve')),
@@ -197,8 +223,10 @@ var devTools=(()=>{
   };
   return [
    forgeLampIds460.map(id=>at('lamp'+id,forgeRooms460[id].name,forgePoint460(id))),
-   [point('boss','阿格尼斯 · 炉心机庭',forgeWardenTrigger20+player.w,forgeWardenFloor17,()=>{
-    Object.assign(forge460,{driveClear09:true,coolClear09:true,chain:true,wheel:true,power:true,guard:true,wardenDown17:false});forgeSync460();
+   [point('boss','阿格尼斯 · 炉心机庭',forgeWardenTrigger20+60,forgeWardenFloor17,()=>{
+    Object.assign(forge460,{driveClear09:true,coolClear09:true,chain:true,wheel:true,power:true,guard:true,
+     westRecords14:true,westInterlock14:true,wardenDown17:false,wardenReward18:false});
+    forgeWardenReset17();forgeCommission09();forgeSync460();
    })],
    [at('forge-combat','传动总室 · 封锁战',drive,driveFight(false)),
     at('forge-elite','传动总室 · 铸钳督工',drive,driveFight(true)),
@@ -242,8 +270,9 @@ var devTools=(()=>{
   if(!active())return [];
   const byGroup=level<4?[moonTargets,forestTargets,forgeTargets,windTargets][level]():[
    [point('entry','起点',65,GROUND),point('checkpoint','星光检查点',[3240,2930,3830][level-4],GROUND)],
-   [point('boss',['潮汐观测者','霜晶守门人','破晓司辰'][level-4],boss.x-140,GROUND,()=>{
-    Object.assign(boss,{alive:true,hp:boss.maxHp,patternIndex:0,windup:0,cool:1.5});
+   [point('boss',['潮汐观测者','霜晶守门人','破晓司辰'][level-4],(boss.baseX??boss.x)-140,GROUND,()=>{
+    Object.assign(boss,{x:boss.baseX??boss.x,y:GROUND-95,alive:true,hp:boss.maxHp,phase:1,flash:0,patternIndex:0,windup:0,cool:1.5,strike:0,dashHit:null});
+    enemyShots=[];bossMarks=[];
    })],[]
   ];
   const eye=rv33Eye();
@@ -262,13 +291,26 @@ var devTools=(()=>{
  function teleport(target){
   let to=typeof target==='string'?targets().find(p=>p.id===target):target;
   if(!active()||!to)return false;
-  practice={level};
+  beginPractice();
+  if(to.id==='boss'&&state.fly)setToggle('fly',false);
+  shots=[];enemyShots=[];bossMarks=[];combatHitstop=0;
   if(level===0){
    moonDeath=moonDeathTime=0;
    if(typeof moonArenaReset22==='function')moonArenaReset22();
    if(boss){boss.engaged451=false;boss.state451='intro'}
    platforms=platforms.filter(b=>!b.moonArena451);enemyShots=[];bossMarks=[];
    if(typeof closeDialogue18==='function')closeDialogue18();
+  }
+  if(level===2){
+   if(forgeRun09){
+    if(forgeRun09.failed)tutorialOpen455=false;
+    forgeRun09=null;forgeRetryPanel09.hidden=true;enemies=enemies.filter(e=>!e.main09);
+    forgeApplyDoors460();
+   }
+   if(forgeRide12){
+    clearInterval(forgeRideTimer12);forgeRideTimer12=0;forgeRide12=null;
+    forgeRidePanel12.hidden=true;tutorialOpen455=false;
+   }
   }
   if(level===3){
    windKiteReset23();windArenaReset24();
@@ -278,7 +320,7 @@ var devTools=(()=>{
   if(to.prepare){const next=to.prepare();if(next&&next.prepare===undefined&&Number.isFinite(next.x))to={...next,interior:to.interior}}
   if(!Number.isFinite(to.x)||!Number.isFinite(to.y))return false;
   Object.assign(player,{x:clamp(to.x,0,WORLD-player.w),y:to.y-player.h,vx:0,vy:0,on:false,
-   climb45:null,mantle451:false,dash:0,jumps:0,dashReady:true});
+   climb45:null,mantle451:false,dash:0,dashCooldown21:0,dashSurge21:0,jumps:0,dashReady:true});
   resetButtons();
   syncCamera(state.fly);
   if(level===3&&to.interior!=null)windEnterRoom31(to.interior,{x:to.x,y:to.y});
@@ -307,28 +349,20 @@ var devTools=(()=>{
   if(delta>=0)g30EnGain(delta);else g30EnSpend(-delta);
   return g30En;
  }
- function changeOre(delta){
-  const before=G30.ore;
-  G30.ore=Math.max(0,before+delta);
-  G30.oreTotal+=Math.max(0,G30.ore-before);
-  g30Save();
-  return G30.ore;
- }
  function collectStars(count){
   if(!active())return false;
   let added=0;
   for(const star of collect){
    if(added>=count)break;
    if(star.got)continue;
-   star.got=true;added++;score++;srLampPickup21();
+   star.got=true;added++;score++;srLampPickup21(star);
   }
   rewardTick452();
   stats.textContent='✦ '+score+' / '+total+'　·　'+levelName[level];
   return saveChapter()===false?false:added;
  }
- function nectar(){return level===2?forge460:journey452()}
- function refillNectar(){
-  const pack=active()&&nectar();
+ function refillFlasks(){
+  const pack=active()&&journey452();
   if(!pack)return false;
   supplyState452(pack).bottles=2;
   return saveChapter()!==false;
@@ -363,38 +397,11 @@ var devTools=(()=>{
   syncCamera(true);
  }
 
- function saveKeys(){
-  return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key?.startsWith('stardust')).sort();
- }
  function exportSaves(){
-  return JSON.stringify(Object.fromEntries(saveKeys().map(key=>[key,localStorage.getItem(key)])),null,2);
+  return srSaveSlots.exportSlot(srSaveSlots.getActiveSlot());
  }
- function writeSaves(entries){
-  const changed=[];
-  const write=(key,value)=>value===null?localStorage.removeItem(key):localStorage.setItem(key,value);
-  try{
-   for(const [key,value] of entries){const previous=localStorage.getItem(key);write(key,value);changed.push([key,previous])}
-  }catch(error){
-   for(const [key,value] of changed.reverse())write(key,value);
-   throw error;
-  }
-  return entries.length;
- }
- function importSaves(text){
-  const data=JSON.parse(text);
-  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('请粘贴从工具导出的 JSON 对象。');
-  const entries=Object.entries(data);
-  if(entries.some(([key,value])=>!key.startsWith('stardust')||typeof value!=='string'))throw Error('备份中的键须以 stardust 开头，值须为原始存档文本。');
-  return writeSaves(entries);
- }
- function clearSaves(){return writeSaves(saveKeys().map(key=>[key,null]))}
- function reloadSaves(message){
-  // The outgoing chapter and map normally save during reload.
-  playing=false;
-  m37Dirty=false;
-  if(message)window.alert(message);
-  location.reload();
- }
+ function importSaves(text){return srSaveSlots.importSlot(srSaveSlots.getActiveSlot(),text)}
+ function clearSaves(){return srSaveSlots.clearSlot(srSaveSlots.getActiveSlot())}
 
  const panel=document.createElement('aside'),badge=document.createElement('output'),style=document.createElement('style');
  panel.id='devTools46';panel.hidden=true;panel.setAttribute('aria-labelledby','devToolsTitle46');
@@ -422,12 +429,12 @@ var devTools=(()=>{
   '<section><h3>星针、生命与星能</h3><output data-growth></output><div class="dev-row">'+button('needleUp','星针 +1')+button('needleDown','星针 −1')+
   button('hpFull','生命回满',true)+button('hpUp','当前 +1 心',true)+button('hpDown','当前 −1 心',true)+button('heartUp','上限 +1 心')+button('heartDown','上限 −1 心')+
   button('energyFull','星能回满',true)+button('energyUp','星能 +2',true)+button('energyDown','星能 −2',true)+'</div></section>'+
-  '<section><h3>资源与测试开关</h3><output data-resources></output><div class="dev-row">'+button('oreUp','星铁 +50')+button('oreDown','星铁 −50')+
-  button('starsAll','星屑全收集',true)+button('starsAdd','星屑 +5',true)+button('nectar','蜜酿补满',true)+'</div><div class="dev-row">'+
+  '<section><h3>资源与测试开关</h3><output data-resources></output><div class="dev-row">'+button('dustUp','✦ 星屑 +100')+button('dustDown','✦ 星屑 −100')+
+  button('starsAll','地图星屑全收集',true)+button('starsAdd','地图星屑 +5',true)+button('flasks','星露瓶补满',true)+'</div><div class="dev-row">'+
   button('invincible','无敌锁血')+button('oneHit','高伤秒杀')+button('fly','穿墙飞行 · WASD / ↑↓←→')+button('coords','实时坐标')+'</div></section>'+
   '<section class="dev-saves"><h3>存档管理</h3><textarea rows="3" spellcheck="false" aria-label="存档 JSON" placeholder="导出的 JSON 会显示在这里，也可以粘贴备份。"></textarea>'+
   '<div class="dev-row">'+button('export','导出并复制')+button('import','导入存档')+button('askClear','清空存档')+'</div>'+
-  '<div class="dev-row" data-clear hidden>清空所有 stardust 存档与设置？'+button('clear','确认清空')+button('cancelClear','取消')+'</div><output role="status"></output></section></div>';
+  '<div class="dev-row" data-clear hidden>清空当前存档位的游戏进度？'+button('clear','确认清空')+button('cancelClear','取消')+'</div><output role="status"></output></section></div>';
  document.head.append(style);document.body.append(panel,badge);
  const $dev=selector=>panel.querySelector(selector);
  const actionButton=id=>$dev('[data-dev="'+id+'"]');
@@ -459,12 +466,12 @@ var devTools=(()=>{
   }
   select.disabled=!inGame;
   panel.querySelectorAll('[data-game]').forEach(el=>el.disabled=!inGame);
-  actionButton('nectar').disabled=!inGame||!nectar();
+  actionButton('flasks').disabled=!inGame||!journey452();
   for(const name of Object.keys(state))actionButton(name).setAttribute('aria-pressed',String(state[name]));
   for(const kind of ['fan','double','none'])actionButton(kind).setAttribute('aria-pressed',String(relics459.equip===kind));
   actionButton('feather').setAttribute('aria-pressed',String(rv33Feather()));
   $dev('[data-growth]').textContent='星针 '+G30.needle+' / 5 · 生命 '+(inGame?player.hp+'/':'')+growthMaxHp30()+(inGame?' · 星能 '+g30En+'/'+g30EnMax:'');
-  $dev('[data-resources]').textContent='星铁 '+G30.ore+(inGame?' · 星屑 '+score+'/'+total:'')+(inGame&&nectar()?' · 蜜酿 '+supplyState452(nectar()).bottles+'/2':'');
+  $dev('[data-resources]').textContent='✦ 星屑 '+G30.stardust+(inGame?' · 地图 '+score+'/'+total:'')+(inGame&&journey452()?' · 星露瓶 '+supplyState452(journey452()).bottles+'/2':'');
  }
  function show(open){
   panel.hidden=!open;clearRow.hidden=true;
@@ -490,15 +497,15 @@ var devTools=(()=>{
   needleUp:()=>changeNeedle(1),needleDown:()=>changeNeedle(-1),hpFull:()=>setHp(growthMaxHp30()),
   hpUp:()=>setHp(player.hp+1),hpDown:()=>setHp(player.hp-1),heartUp:()=>changeHearts(1),heartDown:()=>changeHearts(-1),
   energyFull:()=>changeEnergy(g30EnMax),energyUp:()=>changeEnergy(2),energyDown:()=>changeEnergy(-2),
-  oreUp:()=>changeOre(50),oreDown:()=>changeOre(-50),starsAll:()=>collectStars(Infinity),starsAdd:()=>collectStars(5),nectar:refillNectar,
+  dustUp:()=>g30ChangeDust(100),dustDown:()=>g30ChangeDust(-100),starsAll:()=>collectStars(Infinity),starsAdd:()=>collectStars(5),flasks:refillFlasks,
   askClear:()=>{clearRow.hidden=false;actionButton('cancelClear').focus()},cancelClear:()=>{clearRow.hidden=true;actionButton('askClear').focus()},
   async export(){
    saveText.value=exportSaves();
    try{await navigator.clipboard.writeText(saveText.value);notice.textContent='备份已复制。'}
    catch{saveText.focus();saveText.select();notice.textContent=document.execCommand('copy')?'备份已复制。':'已选中备份，请按 Ctrl+C 复制。'}
   },
-  import(){const n=importSaves(saveText.value);reloadSaves('已导入 '+n+' 项存档。确认后刷新页面以载入。')},
-  clear(){clearSaves();reloadSaves()}
+  import:()=>importSaves(saveText.value),
+  clear:()=>clearSaves()
  };
  panel.addEventListener('click',async e=>{
   const el=e.target.closest('button[data-dev]');if(!el)return;
@@ -524,6 +531,6 @@ var devTools=(()=>{
  setInterval(refresh,120);
  return {get invincible(){return state.invincible},get oneHit(){return state.oneHit},get fly(){return state.fly},get testUnlocks(){return unlocks.all},
   show,hotkey,launch,targets,teleport,changeNeedle,unlockAll,equip,setFeather,setToggle,
-  changeHearts,setHp,changeEnergy,changeOre,collectStars,refillNectar,exportSaves,importSaves,flightStep,addTestRelics};
+  changeHearts,setHp,changeEnergy,changeDust:g30ChangeDust,collectStars,refillFlasks,exportSaves,importSaves,clearSaves,flightStep,addTestRelics};
 })();
 window.devTools=devTools;

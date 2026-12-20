@@ -1,6 +1,4 @@
-/* ===== v4.6.0 预览20 · 菜单候选版：主菜单、进入、续玩、新手提示 =====
-   入口只有一条：主按钮 / 存档芯片 / 章节面板只负责改「要去哪」，真正起局统一走 launch21。
-   退出只有一条：returnToChapters（按钮、竖屏卡、Esc/退格共用），见上方定义。 */
+/* 封面、选章大厅与四个旅途档案共用同一个出发入口。 */
 {
 const CH21=[
  {no:'第一章',name:'月影遗迹',line:'跟随星灯，在月光下的古城里拾起第一枚星屑。'},
@@ -14,11 +12,15 @@ const CH21=[
 const MOON_AREA21=['月之门扉','断桥之庭','潮声回廊','坠星石阶','古树眠庭','月轮之门'],MOON_AREA_X21=[0,950,1900,2800,3650,4500];
 const RECENT21='stardust_menu_recent';
 const $=id=>document.getElementById(id);
+const ROMAN_SLOTS21=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'];
 const el={art:$('heroArt'),badge:$('heroBadge'),kicker:$('heroKicker'),title:$('heroTitle'),detail:$('heroDetail'),saves:$('saveList'),label:$('startLabel'),sub:$('startSub'),
  restart:$('restartChapter'),result:$('menuResult'),resultTitle:$('menuResultTitle'),resultText:$('menuResultText'),toast:$('menuToast'),gate:$('rotateGate'),gateTarget:$('rotateGateTarget'),
- gateMsg:$('rotateGateMsg'),veil:$('launchVeil'),veilText:$('launchVeilText'),coach:$('coach'),dust:$('menuDust')};
+ gateMsg:$('rotateGateMsg'),veil:$('launchVeil'),veilText:$('launchVeilText'),coach:$('coach'),dust:$('menuDust'),
+ slotPill:$('menuSlotPill'),slotCards:$('slotCards'),slotIoStatus:$('slotIoStatus'),slotBackupBox:$('slotBackupBox'),
+ cover:$('menu'),lobby:$('lobby'),archive:$('saveSelectScreen'),mascot:$('mascotWrap')};
 const launchChain21=startBtn.onclick;startBtn.onclick=null;
 const portraitMq21=matchMedia('(orientation: portrait)');
+let archiveReturn21='menu',backupSlot21=1;
 let saves21={},resultNext21=null,resultLabel21='',launching21=false,gateIntent21=null,sheetReturn21=null,toastTimer21=0;
 
 function readRecent21(){try{const v=JSON.parse(localStorage.getItem(RECENT21));return v&&typeof v==='object'&&v.at&&typeof v.at==='object'?v:{last:null,at:{}}}catch{return {last:null,at:{}}}}
@@ -49,6 +51,53 @@ function pickDefault21(){
 }
 function refresh21(){saves21=readSaves21()}
 
+function renderActiveSlot21(){
+ const slot=srSaveSlots.getActiveSlot();
+ try {
+  const current=srSaveSlots.list()[slot-1];
+  el.slotPill.textContent='当前档案：档案 '+ROMAN_SLOTS21[slot]+' · ✦ '+current.dust;
+ } catch {
+  el.slotPill.textContent='当前档案：档案 '+ROMAN_SLOTS21[slot];
+ }
+}
+
+const slotIcons21={
+ backup:'<path d="M4 6h12l2 4v7H2v-7Zm-2 4h5l1 2h4l1-2h5M6 3h8"/>',
+ trash:'<path d="M3 5h14m-10 0V3h6v2M5 5l1 12h8l1-12m-7 3v6m4-6v6"/>'
+};
+function renderSlots21(){
+ el.slotCards.replaceChildren();
+ let slots;
+ try { slots=srSaveSlots.list(); }
+ catch(error){showToast21(error.message,'warn');return;}
+ for(const slot of slots){
+  const {slot:id,active,empty,currentChapter,currentPlace,maxHp,lampCapacity,dust,lampsTotal,lastPlayedAt}=slot;
+  const scene=empty?'Empty':'Scene'+currentChapter;
+  const card=document.createElement('article');
+  card.className='sr-archive-slot';
+  Object.assign(card.dataset,{slot:id,active:String(active),empty:String(empty),scene:empty?'empty':currentChapter});
+  const details=empty?'<span class="sr-archive-new">新游戏</span>':
+   '<span class="sr-archive-top"><span class="sr-hearts" aria-label="生命上限 '+maxHp+' 颗心">'+
+   '♥'.repeat(Math.min(3,maxHp))+(maxHp>3?' × '+maxHp:'')+
+   '</span><span class="sr-lamp">◈ 星灯 '+lampCapacity+' 格</span></span>'+
+   '<span class="sr-archive-data"><strong>✦ '+dust+'</strong><span>已点亮 '+lampsTotal+' 盏星灯</span>'+
+   '<span>'+(lastPlayedAt?'上次游玩 '+ago21(lastPlayedAt):'旅途中')+'</span></span>';
+  card.innerHTML='<button type="button" class="sr-archive-card" data-slot-play="'+id+'"'+(active?' aria-current="true"':'')+'>'+
+   '<svg class="sr-archive-art" viewBox="0 0 240 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+   '<rect width="240" height="340" fill="url(#srArchiveStars)"/><use href="#srArchive'+scene+'"/></svg>'+
+   '<svg class="sr-archive-frame" viewBox="0 0 240 340" preserveAspectRatio="none" aria-hidden="true"><use href="#srArchiveFrame"/></svg>'+
+   details+'<span class="sr-archive-foot"><b>'+id+'.</b><span></span></span></button>'+
+   '<div class="sr-archive-actions">'+
+   '<button type="button" data-slot-backup="'+id+'"><svg viewBox="0 0 20 20" aria-hidden="true">'+slotIcons21.backup+'</svg>备份</button>'+
+   '<button type="button" data-slot-ask-wipe="'+id+'"'+(empty?' disabled':'')+'><svg viewBox="0 0 20 20" aria-hidden="true">'+slotIcons21.trash+'</svg>清空</button></div>'+
+   '<div class="sr-archive-confirm" hidden><span>确认清空？</span><button type="button" data-slot-wipe="'+id+'">确定</button><button type="button" data-slot-cancel>取消</button></div>';
+  const title=empty?'新游戏':'第'+currentChapter+'章 · '+currentPlace;
+  card.querySelector('.sr-archive-foot span').textContent=empty?'':title;
+  card.querySelector('.sr-archive-card').setAttribute('aria-label','档案 '+ROMAN_SLOTS21[id]+'，'+title+(active?'，当前使用':''));
+  el.slotCards.appendChild(card);
+ }
+}
+
 function render21(){
  const ch=selectedLevel,meta=CH21[ch],save=saves21[ch];
  const img=chapterBtns[ch]?.querySelector('img');if(img&&el.art.src!==img.src)el.art.src=img.src;
@@ -56,7 +105,7 @@ function render21(){
  el.kicker.textContent=meta.no+(save&&save.stamp?' · 上次游玩 '+ago21(save.stamp):'');
  el.title.textContent=meta.name;
  el.detail.textContent=save?saveSentence21(ch,save):meta.line;
- el.label.textContent=save?'继续旅程':resultNext21===ch&&resultLabel21?resultLabel21:ch>=3?'开始试玩':'开始旅程';
+ el.label.textContent=save?'继续旅程':resultNext21===ch&&resultLabel21?resultLabel21:ch>=4?'开始试玩':'开始旅程';
  el.sub.textContent=(save?'从「'+save.place+'」继续 · ':'')+meta.no+' '+meta.name;
  startBtn.setAttribute('aria-label',el.label.textContent+'：'+el.sub.textContent);
  el.restart.hidden=!save;
@@ -71,16 +120,48 @@ function select21(ch){selectedLevel=ch;render21()}
 function showToast21(text,tone=''){el.toast.textContent=text;el.toast.dataset.tone=tone;el.toast.classList.add('shown');clearTimeout(toastTimer21);toastTimer21=setTimeout(()=>el.toast.classList.remove('shown'),3600)}
 function clearResult21(){el.result.hidden=true;resultNext21=null;resultLabel21=''}
 
-/* 菜单回到前台：退出、结算、首次就绪共用。 */
-function show21(focus=true){refresh21();render21();menuDust21.start();if(focus)requestAnimationFrame(()=>startBtn.focus({preventScroll:true}))}
+const screens21=[el.cover,el.lobby,el.archive];
+function showScreen21(id,focus){
+ closeSheets21(true);
+ menu.dataset.screen=id;
+ for(const screen of screens21)screen.hidden=screen.id!==id;
+ if(id==='menu'||id==='lobby'){
+  $(id==='menu'?'titleMascot':'lobbyMascot').appendChild(el.mascot);
+  $(id==='menu'?'titleTools':'lobbyTools').appendChild($('menuFsSlot'));
+  menuDust21.start();
+ } else menuDust21.stop();
+ if(focus)focus.focus({preventScroll:true});
+}
+function showLobby21(focus=startBtn){
+ refresh21();render21();renderActiveSlot21();
+ showScreen21('lobby',focus);
+}
+function showArchives21(from){
+ archiveReturn21=from==='lobby'?'lobby':'menu';
+ renderSlots21();
+ el.archive.scrollTop=0;
+ showScreen21('saveSelectScreen',el.slotCards.querySelector('[data-active="true"] [data-slot-play]')||$('saveSelectBack'));
+}
+function leaveArchives21(){
+ if(archiveReturn21==='lobby')showLobby21($('lobbySavesBtn'));
+ else showScreen21('menu',$('menuSavesBtn'));
+}
+$('menuStart').onclick=()=>showLobby21();
+$('menuSavesBtn').onclick=()=>showArchives21('menu');
+$('lobbyBack').onclick=()=>showScreen21('menu',$('menuStart'));
+$('lobbySavesBtn').onclick=()=>showArchives21('lobby');
+$('saveSelectBack').onclick=leaveArchives21;
+
 function home21(from,saved){
- clearResult21();if(saved!==null)writeRecent21(from);show21();
+ clearResult21();if(saved!==null)writeRecent21(from);
+ try{srSaveSlots.syncActive()}catch{}
+ showLobby21();
  const meta=CH21[from],s=saves21[from];
  if(saved===false)showToast21('这次没能写入存档。请先别关闭页面，稍后再试一次返回菜单。','warn');
  else if(saved===true&&s)showToast21('已保存 · '+meta.no+' '+meta.name+'，下次从「'+s.place+'」继续');
  else if(saved==='auto'&&s)showToast21(meta.no+'进度随时自动保存，下次从「'+s.place+'」继续');
 }
-function result21(title,html,next,label){el.resultTitle.textContent=title;el.resultText.innerHTML=html;el.result.hidden=false;selectedLevel=next;resultNext21=next;resultLabel21=label||'';show21()}
+function result21(title,html,next,label){el.resultTitle.textContent=title;el.resultText.innerHTML=html;el.result.hidden=false;selectedLevel=next;resultNext21=next;resultLabel21=label||'';showLobby21()}
 
 /* ---- 出发 ---- */
 function primary21(){if(menu.dataset.boot!=='ready'||launching21)return;const ch=selectedLevel;go21({chapter:ch,resume:!!saves21[ch]})}
@@ -152,20 +233,108 @@ $('confirmCancel').onclick=()=>closeSheets21();
 
 /* ---- 次级面板 ---- */
 const sheets21=[...menu.querySelectorAll('.sr-sheet')];
-function openSheet21(id,from){closeSheets21(true);sheetReturn21=from||document.activeElement;const s=$(id);s.hidden=false;if(id==='sheetGuide')guide21();s.querySelector('[data-close],button')?.focus({preventScroll:true})}
-function closeSheets21(silent){const open=sheets21.some(s=>!s.hidden);sheets21.forEach(s=>s.hidden=true);if(open&&!silent&&sheetReturn21?.isConnected)sheetReturn21.focus({preventScroll:true});if(!silent)sheetReturn21=null}
+function openSheet21(id,from){
+ closeSheets21(true);
+ sheetReturn21=from||document.activeElement;
+ const sheet=$(id);
+ screens21.forEach(screen=>screen.inert=true);
+ sheet.hidden=false;
+ if(id==='sheetControls')guide21();
+ sheet.querySelector('[data-close],button')?.focus({preventScroll:true});
+}
+function closeSheets21(silent){
+ const open=sheets21.find(sheet=>!sheet.hidden);
+ if(!open)return;
+ open.hidden=true;
+ screens21.forEach(screen=>screen.inert=false);
+ if(!silent&&sheetReturn21?.isConnected)sheetReturn21.focus({preventScroll:true});
+ sheetReturn21=null;
+}
 menu.addEventListener('click',e=>{
  const t=e.target;
- const opener=t.closest('[data-sheet]');if(opener){openSheet21(opener.dataset.sheet,opener);return}
+ const opener=t.closest('[data-sheet]');
+ if(opener){openSheet21(opener.dataset.sheet,opener);return}
  if(t.closest('[data-close]')||t.classList.contains('sr-sheet')){closeSheets21();return}
- const ch=t.closest('[data-chapter]');if(ch){clearResult21();select21(Number(ch.dataset.chapter));closeSheets21(true);startBtn.focus({preventScroll:true});return}
- const sv=t.closest('[data-save]');if(sv){select21(Number(sv.dataset.save));return}
+ const ch=t.closest('[data-chapter]');
+ if(ch){clearResult21();select21(Number(ch.dataset.chapter));closeSheets21(true);startBtn.focus({preventScroll:true});return}
+ const sv=t.closest('[data-save]');if(sv)select21(Number(sv.dataset.save));
 });
+el.slotCards.addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(!button)return;
+ const card=button.closest('[data-slot]');
+ const slot=Number(card.dataset.slot);
+ const active=slot===srSaveSlots.getActiveSlot();
+ try {
+  if(button.hasAttribute('data-slot-play')){
+   if(active)showLobby21();
+   else srSaveSlots.switchSlot(slot,{intent:{action:'lobby'}});
+  } else if(button.hasAttribute('data-slot-backup')){
+   backupSlot21=slot;
+   $('slotBackupTitle').textContent='档案 '+ROMAN_SLOTS21[slot]+' · 备份';
+   el.slotBackupBox.value='';el.slotIoStatus.textContent='';
+   openSheet21('sheetSlotBackup',button);
+  } else if(button.hasAttribute('data-slot-wipe')){
+   srSaveSlots.clearSlot(slot,{intent:{action:'wipe',from:archiveReturn21,wiped:slot}});
+   if(!active){
+    renderSlots21();
+    el.slotCards.querySelector('[data-slot-play="'+slot+'"]').focus({preventScroll:true});
+    showToast21('已清空档案 '+ROMAN_SLOTS21[slot]);
+   }
+  } else {
+   const ask=button.hasAttribute('data-slot-ask-wipe');
+   card.querySelector('.sr-archive-confirm').hidden=!ask;
+   card.querySelector('.sr-archive-actions').hidden=ask;
+   card.querySelector(ask?'[data-slot-wipe]':'[data-slot-ask-wipe]').focus({preventScroll:true});
+  }
+ } catch(error){showToast21(error.message,'warn');}
+});
+$('slotExport').onclick=()=>{
+ try {
+  const text=srSaveSlots.exportSlot(backupSlot21);
+  el.slotBackupBox.value=text;
+  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='stardust-slot-'+backupSlot21+'.json';
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  el.slotIoStatus.textContent='已导出档案 '+ROMAN_SLOTS21[backupSlot21];
+ } catch(error){el.slotIoStatus.textContent=error.message;}
+};
+$('slotImport').onclick=()=>{
+ try {
+  const active=backupSlot21===srSaveSlots.getActiveSlot();
+  srSaveSlots.importSlot(backupSlot21,el.slotBackupBox.value,{intent:{action:'openSaves',from:archiveReturn21,imported:backupSlot21}});
+  if(!active){
+   closeSheets21(true);renderSlots21();
+   el.slotCards.querySelector('[data-slot-backup="'+backupSlot21+'"]').focus({preventScroll:true});
+   showToast21('已导入档案 '+ROMAN_SLOTS21[backupSlot21]);
+  }
+ } catch(error){el.slotIoStatus.textContent='导入失败：'+error.message;}
+};
 menu.addEventListener('keydown',e=>{
- const open=sheets21.find(s=>!s.hidden);
- if(!open)return;
- if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSheets21();return}
- if(e.key==='Tab'){const f=[...open.querySelectorAll('button,input,select,[tabindex]:not([tabindex="-1"])')].filter(n=>n.getClientRects().length);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+ const open=sheets21.find(sheet=>!sheet.hidden);
+ if(e.key==='Escape'){
+  const confirm=e.target.closest('.sr-archive-confirm');
+  if(open)closeSheets21();
+  else if(confirm)confirm.querySelector('[data-slot-cancel]').click();
+  else if(!el.archive.hidden)leaveArchives21();
+  else if(!el.lobby.hidden)$('lobbyBack').click();
+  else return;
+  e.preventDefault();e.stopPropagation();return;
+ }
+ if(open&&e.key==='Tab'){
+  const focusable=[...open.querySelectorAll('button:not(:disabled),input,textarea,select,[tabindex]:not([tabindex="-1"])')].filter(node=>node.getClientRects().length);
+  const first=focusable[0],last=focusable.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  return;
+ }
+ const nav=e.target.closest('.sr-title-nav');
+ if(nav&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+  const buttons=[...nav.querySelectorAll('button')];
+  const next=buttons.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+  e.preventDefault();buttons[(next+buttons.length)%buttons.length].focus();
+ }
 });
 el.saves.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const bs=[...el.saves.children],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+bs.length)%bs.length];n.click();el.saves.querySelector('[data-save="'+n.dataset.save+'"]')?.focus()});
 startBtn.addEventListener('click',primary21);
@@ -227,8 +396,8 @@ const menuDust21=(()=>{
   ctx.globalAlpha=1;if(motion)raf=requestAnimationFrame(draw)}
  return {start(){cancelAnimationFrame(raf);size();last=performance.now();raf=requestAnimationFrame(draw)},stop(){cancelAnimationFrame(raf)},size};
 })();
-addEventListener('resize',()=>{if(!menu.classList.contains('hide'))menuDust21.size()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)menuDust21.stop();else if(!menu.classList.contains('hide'))menuDust21.start()});
+addEventListener('resize',()=>{if(!menu.classList.contains('hide')&&el.archive.hidden)menuDust21.size()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)menuDust21.stop();else if(!menu.classList.contains('hide')&&el.archive.hidden)menuDust21.start()});
 function menuArt21(){
  const layers=[['sr-sky',art_sky],['sr-far',art_far],['sr-mid',art_mid],['sr-vines',art_vines]];
  Promise.all(layers.map(([,i])=>i.decode().catch(()=>{}))).then(()=>{for(const [cls,i] of layers)menu.querySelector('.'+cls).style.backgroundImage='url("'+i.src+'")';menu.dataset.art='on'});
@@ -243,9 +412,26 @@ window.stardustProbe21=()=>({level,playing,portraitPaused,tutorialOpen455,won,se
 
 menu21={launch:launch21,home:home21,result:result21,render:render21,
  init(){
-  const ready=()=>{menu.dataset.boot='ready';selectedLevel=pickDefault21();show21(matchMedia('(pointer:fine)').matches);menuArt21();
-   if(menu.dataset.queued){delete menu.dataset.queued;primary21()}};
-  refresh21();
+  const ready=()=>{
+   menu.dataset.boot='ready';
+   for(const button of el.cover.querySelectorAll('.sr-title-nav button'))button.disabled=false;
+   refresh21();selectedLevel=pickDefault21();
+   menuArt21();
+   const intent=srSaveSlots.consumeIntent();
+   if(intent?.action==='lobby'){showLobby21();return;}
+   if(intent?.action==='wipe'||intent?.action==='openSaves'){
+    showArchives21(intent.from);
+    if(intent.wiped)showToast21('已清空档案 '+ROMAN_SLOTS21[intent.wiped]);
+    if(intent.imported)showToast21('已导入档案 '+ROMAN_SLOTS21[intent.imported]);
+    return;
+   }
+   if(intent?.action==='launch'){
+    showLobby21();
+    go21({chapter:Math.max(0,Math.min(CH21.length-1,Number(intent.chapter)||0)),resume:!!intent.resume});
+    return;
+   }
+   showScreen21('menu',matchMedia('(pointer:fine)').matches?$('menuStart'):null);
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  }};
 }

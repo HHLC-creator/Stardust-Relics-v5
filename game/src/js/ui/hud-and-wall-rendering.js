@@ -1,12 +1,12 @@
 // ================= 预览37：游玩界面减负 =================
 // 原来顶部四栏：章节+星屑 / 一排按钮 / 当前目标 / 提示，一路往下摞。现在：
-//  · 左上一簇：血、星能（原有），下面一行小字：星屑数、蜜酿余量，再下一行当前目标（变化时亮一下，然后退成淡字）。
+//  · 左上一簇：血、星能（原有），下面一行小字：星屑数、星露瓶余量，再下一行当前目标（变化时亮一下，然后退成淡字）。
 //  · 右上只留一个圆形菜单键（打开暂停菜单，设置、全屏、地图、行囊都在里面）。桌面端那排按钮整排收起。
 //  · 进入新区域：画面上方淡入一次区域名（丝之歌式），两秒半后消失。
 //  · 互动提示（R 休息、对话等）和临时通知挪到画面下方中间，像字幕一样，只在需要时出现。
 //  · 桌面端不再显示触屏按键；一旦检测到触摸，自动出现。
 const side37=document.createElement('div');side37.id='side37';side37.setAttribute('aria-live','polite');
-side37.innerHTML='<span id="count37"></span><span id="heal37" hidden></span><p id="goal37"></p>';
+side37.innerHTML='<span id="count37"></span><button id="heal37" type="button" hidden></button><p id="goal37"></p>';
 document.body.appendChild(side37);
 const count37=side37.querySelector('#count37'),heal37=side37.querySelector('#heal37'),goal37=side37.querySelector('#goal37');
 const area37=document.createElement('div');area37.id='area37';area37.setAttribute('aria-hidden','true');area37.innerHTML='<small></small><b></b>';document.body.appendChild(area37);
@@ -22,11 +22,7 @@ function hudAreaName37(){
  const el=level===1?document.getElementById('forestGuide447'):level===2?document.getElementById('forgeAreaText20'):null;
  const t=(el&&!el.hidden?el.textContent:'')||'';return t.split(/\s*·\s*/)[0].replace(/^[^一-龥]+/,'').trim();
 }
-function hudHeal37(){
- const b=level===2?document.getElementById('forgeHeal460'):[...document.querySelectorAll('#explorerDock455 button')].find(x=>/蜜酿|♧/.test(x.textContent));
- if(!b||b.hidden||b.classList.contains('hide'))return '';
- const m=b.textContent.match(/(\d+)\s*\/\s*(\d+)/);return m?'♧ '+m[1]+'/'+m[2]:'';
-}
+heal37.onclick=useFlask452;
 function hudTick37(dt){
  HUD37.t+=dt;if(HUD37.t<.2)return;HUD37.t=0;
  document.body.classList.add('hud37');
@@ -34,7 +30,8 @@ function hudTick37(dt){
  if(r&&r.height)side37.style.top=Math.round(r.bottom+5)+'px';
  const st=(document.getElementById('stats')?.textContent||'').split('·')[0].replace(/\s+/g,' ').trim();
  if(count37.textContent!==st)count37.textContent=st;
- const h=hudHeal37();heal37.hidden=!h;if(heal37.textContent!==h)heal37.textContent=h;
+ heal37.hidden=level>3||!mobile05CanAct()||srPaused21;
+ if(!heal37.hidden)flaskButton452(heal37,supplyState452(journey452()),true);
  let goal='';try{goal=srGuideTarget21()?.text||''}catch{}
  if(goal!==HUD37.goal){HUD37.goal=goal;goal37.textContent=goal;goal37.hidden=!goal;if(goal&&HUD37.lvl===level){goal37.classList.add('fresh');HUD37.fresh=4}}
  if(HUD37.fresh>0){HUD37.fresh-=.2;if(HUD37.fresh<=0)goal37.classList.remove('fresh')}
@@ -68,7 +65,8 @@ html body.hud37 #prompts20 :is(#moonInteract,#forestAction,#forgeAction460){back
 html body.hud37 #srToast21{top:auto!important;bottom:var(--toast37,calc(9vh + 8px))!important;max-width:min(640px,78vw)!important;border-radius:12px!important;font-size:13px!important;line-height:1.55!important;text-align:center}
 #side37{position:fixed;left:calc(12px + env(safe-area-inset-left));top:62px;z-index:20;pointer-events:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;max-width:min(380px,46vw);padding:5px 10px 6px;border-radius:11px;background:rgba(8,18,32,.48);border:1px solid rgba(190,225,255,.15);backdrop-filter:blur(4px);font:600 12px/1.35 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#e8efe4;text-shadow:0 1px 3px #031016}
 #side37 #count37{color:#f6e6b4;letter-spacing:.5px}
-#side37 #heal37{color:#cfe8c4}
+#side37 #heal37{pointer-events:auto;padding:2px 7px;border:1px solid #a9dfd966;border-radius:8px;background:#142e37;color:#d6f3ef;font:inherit;cursor:pointer}
+#side37 #heal37:disabled{opacity:.55;cursor:default}
 #side37 #goal37{flex-basis:100%;margin:3px 0 0;font-weight:500;color:#e8f2ec;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .8s ease,color .8s ease}
 #side37 #goal37.fresh{opacity:1;color:#fff2c8}
 #side37 #goal37::before{content:'';display:inline-block;width:5px;height:5px;margin:0 8px 2px 1px;transform:rotate(45deg);background:#e9cf8f;box-shadow:0 0 6px #e9cf8f}
@@ -84,7 +82,7 @@ html body.hud37 #srToast21{top:auto!important;bottom:var(--toast37,calc(9vh + 8p
 #menu37:hover,#menu37:focus-visible{opacity:1;border-color:#e9cf8f;outline:none}
 #menu37:active{transform:scale(.94)}
 #menu37 i{display:block;width:14px;height:1.5px;background:#e8efe4;border-radius:1px}
-body:not(.hud37) :is(#side37,#menu37,#area37),body.mobile-ui05 #menu37,body:has(#menu:not(.hide)) :is(#side37,#menu37,#area37){display:none!important}
+body:not(.hud37) :is(#side37,#menu37,#area37),body.mobile-ui05 #menu37,body:has(#frontEnd:not(.hide)) :is(#side37,#menu37,#area37){display:none!important}
 body.mobile-ui05 #side37 #count37,body.mobile-ui05 #side37 #heal37{display:none}
 body.mobile-ui05 #side37{max-width:36vw;font-size:11px}
 body.mobile-ui05 #area37 b{font-size:20px;letter-spacing:6px}

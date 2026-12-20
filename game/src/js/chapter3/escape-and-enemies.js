@@ -137,7 +137,7 @@ function forgeDrawLamp22(id){
 //   冷凝长廊：宽熔渣渠，靠一只来回摆的吊钩渡过去；上方的猫道是给会二段跳的人的近路
 //   熔渣回收场：节拍蒸汽口，喷气那一下踩上去能被顶到高处的废料架（有星屑）
 //   空轨装卸场：顶上的空轨吊车来回跑，跳上去能到左上角的调度台（有星屑）
-// 通电灯柜：前半章 5 个车站房间里放断电的灯柜，全城通电后亮起来，打开给星屑（和一瓶蜜酿）。列车面板会标出还有灯柜没开的车站。
+// 通电灯柜：前半章 5 个车站房间里放断电的灯柜，全城通电后亮起来，打开给星屑。列车面板会标出还有灯柜没开的车站。
 const FORGE_LOCKERS22=[{id:0,room:0,dx:700},{id:1,room:1,dx:1600},{id:2,room:8,dx:700},{id:3,room:9,dx:1500},{id:4,room:16,dx:1550}];
 const FORGE_LAUNCH22=[{room:29,dx:595,w:64,off:0}];
 let forgeLockerStar22={},forgePowerSeen22=null;
@@ -185,10 +185,9 @@ forgeInteract460=function(){
   if(!forge460.power){forgeSay460('灯柜断电了 · 修好飞轮和传动总轴、全城通电后再来',3.5);forgeSound06('latch',.03);return}
   forge460.lockers22=[...(forge460.lockers22||[]),L.id];const p=forgeLocker22Pos(L);
   for(const s of collect)if(forgeLockerStar22[s.emberId]===L.id&&s.realX22!==undefined){s.x=s.realX22;delete s.realX22}
-  if(L.id===1||L.id===3){const st=supplyState452(forge460);st.bottles=Math.min(2,st.bottles+1)}
   burst(p.x,p.y-50,'#9ff8ea',30);forgeSound06('latch',.07);tone(784,.25,'sine',.04);
   const left=FORGE_LOCKERS22.filter(l=>!forgeLockerOpen22(l.id)).length;
-  forgeSay460('灯柜打开了 · 星屑掉了出来'+(L.id===1||L.id===3?' · 补了一瓶蜜酿':'')+(left?' · 城里还有 '+left+' 个灯柜':' · 灯柜全部打开'),4);
+  forgeSay460('灯柜打开了 · 星屑掉了出来'+(left?' · 城里还有 '+left+' 个灯柜':' · 灯柜全部打开'),4);
   forgeTarget460=null;forgeSave460();forgeUi460();return}
  forgeInteractBefore22();
 };

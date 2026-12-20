@@ -26,7 +26,7 @@ const forgePressureDecks13=[
  {x:9680,y:1390,w:285,room:13,route:'steps'},
  {x:9710,y:1255,w:230,room:13,release13:true},
  {x:9900,y:1165,w:175,room:13},
- {x:10550,y:1390,w:250,h:42,room:13,route:'rail'},
+ {x:10550,y:1390,w:230,h:42,room:13,route:'rail'},
  {x:10445,y:1230,w:286,room:13},
  {x:10160,y:1060,w:616,room:13},
  forgeInspectionLanding13,

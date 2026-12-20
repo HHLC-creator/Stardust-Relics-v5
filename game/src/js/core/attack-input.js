@@ -30,7 +30,7 @@ function aimFromInput(){
 function resetAimVisual(){attackRing.classList.remove('active');attackPointer=null;attackDragging=false;}
 function attackArcHits(ox,oy,angle,tx,ty,radius,reach){
  const dx=tx-ox,dy=ty-oy,dist=Math.hypot(dx,dy);
- return dist<=reach+radius && (dist<16 || (dx*Math.cos(angle)+dy*Math.sin(angle)) / dist > Math.cos(.88));
+ return dist<=reach+radius && (dist<16 || (dx*Math.cos(angle)+dy*Math.sin(angle)) / dist > Math.cos(player.charged30&&srHas21('corefocus')?1.12:.88));
 }
 // Independent touch actions: motion determines horizontal facing; vertical cuts are explicit.
 function tapAssistAngle(){return player.face>0?0:Math.PI;}

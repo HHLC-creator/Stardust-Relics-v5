@@ -18,7 +18,7 @@ forgeGeometry460=function(){forgeGeometryBase09();
  forgeSolids460=forgeSolids460.filter(b=>!([13,21].includes(b.room)&&['stair','catwalk'].includes(b.kind)));
  // Widen only the real floor aperture of 13 -> 21; keep the rest of the city.
  forgeSolids460=forgeSolids460.filter(b=>!(b.room===13&&b.kind==='deck'));
- for(const [x,w] of [[9000,340],[10550,250]])forgeSolids460.push({x,y:1390,w,h:42,kind:'deck',room:13});
+ for(const [x,w] of [[9000,340],[10550,230]])forgeSolids460.push({x,y:1390,w,h:42,kind:'deck',room:13});
  forgeSolids460.push(...forgeRacePlatforms09.map(b=>({...b})));
  for(const [x,y] of [[9740,965],[10020,840],[10300,715]])forgeSolids460.push({x,y,w:240,h:24,kind:'stair',room:13,specialShortcut08:true,route09:true});
  // Safe valve approach, visible refuge and returning maintenance steps.

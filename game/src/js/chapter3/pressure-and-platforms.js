@@ -16,7 +16,7 @@ forgeGeometry460=function(){forgeGeometryBase10();
  for(let i=0;i<reseated.length;i++){const b=perches[i%perches.length],n=Math.ceil((reseated.length-i%perches.length)/perches.length);reseated[i][0]=b.x+b.w*(Math.floor(i/perches.length)+1)/(n+1);reseated[i][1]=b.y-35;}
  const stairs=forgeSolids460.filter(b=>b.room===30&&b.kind==='stair').sort((a,b)=>b.y-a.y);
  for(let i=0;i<stairs.length;i++){const b=stairs[i],oldX=b.x,oldY=b.y;b.x=10800+(i===5?1120:i%2?1500:1280);b.w=180;b.specialShortcut08=true;for(const a of forgeStars460)if(Math.abs(a[0]-oldX-100)<2&&Math.abs(a[1]-oldY+35)<2){a[0]=b.x+90;a[1]=b.y-35;}}
- const sleeve=forgeRelics460.find(a=>a.id===28);sleeve.x=7200+1580;sleeve.y=2950-35;sleeve.detail='热井稳压奖励：喝蜜酿后增加0.6秒受伤保护，携带上限仍为两瓶。';
+ const sleeve=forgeRelics460.find(a=>a.id===28);sleeve.x=7200+1580;sleeve.y=2950-35;sleeve.detail='热井稳压奖励：使用星露瓶后至少获得 0.6 秒受伤保护，携带上限仍为两瓶。';
  forgeCleanupReport10={beltsBefore,beltsAfter:forgeBelts460.map(b=>({...b})),obsoleteTransmissionPerches:old5.length,newTransmissionPerches:perches.length,bossSite:{...forgeBossSite10},maintenanceStairs:stairs.map(b=>({x:b.x,y:b.y,w:b.w}))};
 };
 
@@ -53,11 +53,6 @@ function forgeEliteResolve10(e,p){
  }else{a.state='rush';a.dir=dir;a.timer=.4;a.cool=2;a.follow10=.55;}
  forgeSound06('latch',.045);
 }
-forgeFightWaves09.splice(0,forgeFightWaves09.length,
- [[500,'crawler',2,610],[1250,'crawler',2,610],[560,'archer',3,460],[1190,'drone',2,300]],
- [[520,'knight',3,610],[1200,'crawler',2,610],[1060,'archer',3,390],[560,'archer',3,460],[800,'drone',2,290]],
- [[560,'crawler',2,610],[1250,'knight',3,610],[930,'heavy',5,610],[1060,'archer',3,390],[700,'drone',2,310],[1180,'drone',2,300]],
- [[550,'knight',3,610],[1260,'knight',3,610],[900,'overseer',7,610],[560,'archer',3,460],[1060,'archer',3,390],[740,'drone',2,300]]);
 const forgeInitBase10=forgeInit460;
 forgeInit460=function(){forgeEliteBursts10=[];forgeInitBase10();enemies=enemies.filter(e=>![28,30].includes(e.room));};
 const forgeBeforeBase10=forgeBefore460;
@@ -203,9 +198,9 @@ forgeLandmark460=function(q){forgeBackdrop11=true;try{
 // distinctive elite without the previous six-enemy crossfire and floor presses.
 forgeFightWaves09.splice(0,forgeFightWaves09.length,
  [[480,'crawler',2,610],[1300,'knight',3,610],[560,'archer',2,460]],
- [[500,'knight',3,610],[1300,'crawler',2,610],[1070,'archer',2,390],[1250,'drone',2,310]],
+ [[500,'knight',3,610],[1300,'crawler',2,610],[950,'archer',2,390],[1190,'drone',2,400]],
  [[500,'crawler',2,610],[1250,'heavy',4,610],[560,'archer',2,460],[900,'knight',3,610]],
- [[500,'knight',3,610],[1070,'archer',2,390],[1250,'drone',2,310],[900,'overseer',18,610]]);
+ [[500,'knight',3,610],[950,'archer',2,390],[1190,'drone',2,400],[680,'overseer',18,610]]);
 const forgeSealsBase11=forgeSeals09;
 forgeSeals09=function(){const a=forgeSealsBase11();if(forgeRun09?.kind==='combat')for(const b of a){if(b.id==='west')b.x=9180;if(b.id==='east')b.x=10590;}return a;};
 const forgeEnemyStepBase11=forgeEnemyStep09;

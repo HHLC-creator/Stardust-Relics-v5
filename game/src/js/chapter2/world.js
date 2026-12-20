@@ -41,10 +41,11 @@ const forestCheckpoints=[
  {id:'entry',x:65,y:610},{id:'root',x:820,y:300},{id:'heart',x:1450,y:-800},
  {id:'hollow',x:2630,y:-1280},{id:'crown',x:3900,y:-2000},{id:'bough',x:4930,y:-2240},{id:'court',x:6062,y:FOREST_FLOOR},{id:'burrow',x:1720,y:1100}
 ];
+const FOREST_FLASKS452=[{id:'root',x:1000,y:276},{id:'heart',x:1295,y:-824}];
 const FOREST_CP_NAMES={entry:'幽林入口',root:'根系枢纽',heart:'巨树心室',hollow:'树干中庭',crown:'树冠钟台',bough:'风枝守望',court:'庭院门前',burrow:'根脉交汇'};
 const FOREST_AREA_NAMES={entry:'幽林入口',root:'根系枢纽',swamp:'荧光沼泽',canopy:'树干回廊',secret:'萤火隐庭',heart:'巨树心室',inner:'古树内部',hollow:'树干中庭',garden:'倒悬月庭',crown:'树冠钟台',bough:'风枝守望',court:'封印庭院',end:'林光归途',leaftrail:'晨叶藤海',rootmaze:'根下回廊'};
 const FOREST_TRIALS=[{id:'bough-archer',x:5180,y:-2270,l:5150,r:5250,type:'archer',hp:2},{id:'bough-crawler',x:5070,y:-2270,l:5010,r:5110,type:'crawler',hp:2}];
-function forestFresh(){return {routeRevision:447,checkpoint:'entry',gates22:[],sigil:false,heartLit:false,windLift:false,crownBell:false,echo:false,courtLit:false,crownLoop:false,fragment:false,loop:false,clue:false,seed:false,cleared:false,vista:false,vineLearned45:false,leafTrail451:false,leafRelic451:false,rootDoor454:false,rootClog454:false,rootLoop454:false,rootBloom454:false,rootLantern454:false,rootNote454:false,rootSeen454:0,visited:[]}}
+function forestFresh(){return {routeRevision:447,checkpoint:'entry',gates22:[],sigil:false,heartLit:false,windLift:false,crownBell:false,echo:false,courtLit:false,crownLoop:false,fragment:false,loop:false,clue:false,seed:false,cleared:false,vista:false,vineLearned45:false,leafTrail451:false,leafRelic451:false,rootDoor454:false,rootClog454:false,rootLoop454:false,rootBloom454:false,rootLantern454:false,rootNote454:false,rootSeen454:0,visited:[],flasks452:[]}}
 function forestInit(){
  WORLD=7800;platforms=forestSurfaces.map(([id,x,y,w,h])=>({id,x,y,w,h,forest:true,specialShortcut08:h<=26,twig22:h<=26}));
  spikes=[{x:60,y:68,w:65},{x:2450,y:38,w:60},{x:3400,y:-1542,w:70}];saws=[];lasers=[];meteorites=[];windZones=[];bouncePads=[];bossMarks=[];moonDeath=0;
@@ -169,6 +170,7 @@ function forestLoad(){
 
  const pr=data.progress,p=forestFresh();p.supplies452=JSON.parse(JSON.stringify(supplyState452({supplies452:pr.supplies452})));
  for(const k of ['sigil','loop','clue','seed','cleared','vista','heartLit','windLift','crownBell','echo','courtLit','crownLoop','fragment','vineLearned45','leafTrail451','leafRelic451','rootDoor454','rootClog454','rootLoop454','rootBloom454','rootLantern454','rootNote454'])p[k]=pr[k]===true;p.bossReward18=p.cleared&&pr.bossReward18!==false;p.rewardX18=rewardX18(1,pr.rewardX18);p.rootSeen454=Number.isInteger(pr.rootSeen454)?Math.max(0,Math.min(63,pr.rootSeen454)):0;p.gates22=Array.isArray(pr.gates22)?pr.gates22.filter(id=>FOREST_GATES22_DATA.some(g=>g.id===id)):[];
+ p.flasks452=FOREST_FLASKS452.filter(f=>pr.flasks452?.includes(f.id)).map(f=>f.id);
  // Old completed journeys retain their unlocked destinations. Partial journeys
  // keep discoveries and checkpoint IDs while gaining the new exploration arc.
  if(!Number.isFinite(pr.routeRevision)){
@@ -360,6 +362,10 @@ function forestTick(dt){
  if(cx<800&&feet<260&&feet>-360){forestGuideTime+=dt;if(forestGuideTime>3&&!forestState.clue){forestState.clue=true;forestWrite();forestToast('萤火飞向沼泽上方隐庭 · 可继续攀登，也可从树干的金色门户抵达',4)}}
  if(boss&&!boss.alive&&!forestState.cleared){forestState.cleared=true;forestState.bossReward18=false;forestState.rewardX18=rewardX18(1,boss.x);forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);enemyShots=[];bossMarks=[];forestWrite();forestToast('苔光巨灵安息了 · 接住落下的苔光星纹',6)}
  if(!forestBattle&&boss?.alive&&forestState.sigil&&forestState.windLift&&forestState.crownBell&&forestState.echo&&player.x>FOREST_ARENA.left+50&&cx<FOREST_ARENA.right&&player.on&&Math.abs(feet-FOREST_FLOOR)<8){forestBattle=true;boss.state='intro';boss.clock=1.1;boss.announcedPhase=1;boss.damageCooldown=0;platforms.push({x:FOREST_ARENA.left,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true},{x:FOREST_ARENA.right,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true});forestToast('苔光巨灵 · 蓄力时躲避，光芒散开后反击',5)}
+ for(const f of FOREST_FLASKS452){
+  if(forestState.flasks452.includes(f.id)||Math.hypot(cx-f.x,feet-24-f.y)>=36||!refillFlask452())continue;
+  forestState.flasks452.push(f.id);forestWrite();burst(f.x,f.y,'#b2f4fb',18);tone(880,.25,'sine',.06);
+ }
  forestTarget=null;const near=(x,y,r=54)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<28&&p.on;
  for(const cp of forestCheckpoints)if(near(cp.x,cp.y))forestTarget={kind:'lamp',point:cp,label:'在'+FOREST_CP_NAMES[cp.id]+'星灯休息 / 保存'};
  if(near(560,-260))forestTarget={kind:'sigil',label:forestState.sigil?'根印已唤醒 · 休息':'唤醒沼泽根印 · 然后回枢纽向东攀登'};

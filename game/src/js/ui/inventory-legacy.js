@@ -39,7 +39,7 @@ forestDrawVines45=function(){oldVineDraw459();if(player.climb45&&forestState.lea
 let pending4510=[];
 function tickVolley4510(dt){pending4510=pending4510.filter(s=>{if(s.owner!==player||s.level!==level||!playing||player.hp<=0)return false;s.remaining-=dt;if(s.remaining>0)return true;shots.push({x:player.x+14+Math.cos(s.angle)*20,y:player.y+18,vx:Math.cos(s.angle)*560,vy:Math.sin(s.angle)*560,life:1.6,r:5,damage459:.45,volley459:s.volley});return false})}
 // Migrate ownership by defeated guardian, not by the earlier mistaken firing label.
-try{if(!localStorage.getItem('stardust_orb_migration4510')){const swap=x=>x==='fan'?'double':x==='double'?'fan':x;relics459.owned=relics459.owned.map(swap);relics459.equip=swap(relics459.equip);saveRelics459();localStorage.setItem('stardust_orb_migration4510','true')}}catch{}
+try{if(localStorage.getItem('stardust_relics459')&&!localStorage.getItem('stardust_orb_migration4510')){const swap=x=>x==='fan'?'double':x==='double'?'fan':x;relics459.owned=relics459.owned.map(swap);relics459.equip=swap(relics459.equip);saveRelics459();localStorage.setItem('stardust_orb_migration4510','true')}}catch{}
 const lore4510={
  fan:{name:'月轮星纹',source:'月痕守望者',kind:'武器星纹',color:'#b9d9ff',story:'守望者散开的月辉，凝在一枚微凉的星核里。',effect:'一次发射三枚扇形月弹，每枚30%基础伤害。',trade:'覆盖较宽；三枚全中合计90%，远处单体容易漏弹。',shape:'fan'},
  double:{name:'苔光星纹',source:'苔光巨灵',kind:'武器星纹',color:'#c1dd99',story:'根潮的第二次回响，仍留在这枚林间星核中。',effect:'同一瞄准方向发射两弹，间隔0.12秒，每弹45%基础伤害。',trade:'较易连续命中；两弹全中合计90%，需要多一次命中。',shape:'double'},
@@ -62,13 +62,13 @@ bag459.addEventListener('keydown',e=>{if(e.code==='Enter'&&e.target.tagName==='B
 const beforeGate4510=forestDrawPlatform;
 forestDrawPlatform=function(b){if(!b.forestArenaWall)return beforeGate4510(b);g.save();g.fillStyle='#315344ee';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle='#b8d9a4';g.lineWidth=2;g.strokeRect(b.x,b.y,b.w,b.h);for(let y=b.y+10;y<b.y+b.h;y+=32){g.strokeStyle='#92b38a';g.beginPath();g.moveTo(b.x,y);g.lineTo(b.x+b.w,y+18);g.stroke()}if(Math.abs(player.x-b.x)<180){g.fillStyle='#dce9bf';g.font='12px system-ui';g.textAlign='center';g.fillText('根栅封门 · 击败守卫后开启',b.x+12,FOREST_FLOOR-180)}g.restore()};
 
-style459.textContent+='#bag459{background:radial-gradient(ellipse at 25% 70%,#182e31,#08131b 72%)}.folio4510{background:#0a1b21}#detail4510>svg{filter:drop-shadow(0 0 16px #aec5a522)}#loadout4510 small{line-height:1.7}';
+style459.textContent+='#lampExpand21{border:1px solid #e3cf9a88;border-radius:9px;background:#263b38;color:#ffe7ae;padding:7px 11px;cursor:pointer}#lampExpand21:disabled{opacity:.48;cursor:default}#lampExpand21:focus-visible{outline:2px solid #ffe7ae;outline-offset:3px}#bag459{background:radial-gradient(ellipse at 25% 70%,#182e31,#08131b 72%)}.folio4510{background:#0a1b21}#detail4510>svg{filter:drop-shadow(0 0 16px #aec5a522)}#loadout4510 small{line-height:1.7}';
 
 let journeyBag4511={moon:[],forest:[],equip:'none'};
 try{const raw=localStorage.getItem('stardust_journey_bag4511');if(raw){const s=JSON.parse(raw);for(const [chapter,allowed] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']]])journeyBag4511[chapter]=Array.isArray(s[chapter])?s[chapter].filter(k=>allowed.includes(k)):[];journeyBag4511.equip=s.equip||'none'}else{const old=localStorage.getItem('stardust_relics459');if(old&&!localStorage.getItem('stardust_relics459_before4511'))localStorage.setItem('stardust_relics459_before4511',old)}}catch{}
 let lastBagWrite4511='';
-function syncJourney4511(){relics459.owned=[...new Set([...journeyBag4511.moon,...journeyBag4511.forest])];if(!relics459.owned.includes(relics459.equip))relics459.equip='none';journeyBag4511.equip=relics459.equip;try{const text=JSON.stringify(journeyBag4511);if(text!==lastBagWrite4511){localStorage.setItem('stardust_journey_bag4511',text);lastBagWrite4511=text}}catch{}}
-relics459.equip=journeyBag4511.equip;syncJourney4511();
+function syncJourney4511(persist=true){relics459.owned=[...new Set([...journeyBag4511.moon,...journeyBag4511.forest])];if(!relics459.owned.includes(relics459.equip))relics459.equip='none';journeyBag4511.equip=relics459.equip;if(persist)try{const text=JSON.stringify(journeyBag4511);if(text!==lastBagWrite4511){localStorage.setItem('stardust_journey_bag4511',text);lastBagWrite4511=text}}catch{}}
+relics459.equip=journeyBag4511.equip;syncJourney4511(false);
 // Saving equipment does not promote a stale global-history item into a new journey.
 saveRelics459=function(){syncJourney4511()};
 const startBefore4511=startBtn.onclick;

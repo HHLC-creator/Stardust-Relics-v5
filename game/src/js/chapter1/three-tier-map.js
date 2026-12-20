@@ -267,7 +267,7 @@ moonDrawLamps=function(){
   if(l.on){g.fillStyle='#e3fbff';for(let i=0;i<5;i++){const a=time*.9+i*1.257;g.beginPath();g.arc(Math.sin(a)*32,-88+Math.cos(a)*18,1.8,0,7);g.fill()}}
   else{g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#c8dcff';g.globalAlpha=.8;g.fillText('星 灯',0,-120)}
   g.restore()}
- // 蜜酿：沿用原来的样子
+ // 星露瓶：沿用原补给标记
  const lamps=moonLamps;moonLamps=[];try{moonDrawLampsBase22()}finally{moonLamps=lamps}
  moonWorld22();
 };

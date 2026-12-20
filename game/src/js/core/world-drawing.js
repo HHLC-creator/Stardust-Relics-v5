@@ -103,6 +103,10 @@ function forestFireflies453(t){const path=[[230,32],[210,-90],[310,-198],[560,-3
 function forestDrawFireflies453(visible){g.save();for(const p of forestFireflies453(time)){if(!visible(p.x,p.y,35))continue;const glow=g.createRadialGradient(p.x,p.y,0,p.x,p.y,13);glow.addColorStop(0,'#f4ffb9aa');glow.addColorStop(1,'#d9ff9800');g.fillStyle=glow;g.beginPath();g.arc(p.x,p.y,13,0,7);g.fill();g.fillStyle='#dfff96';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.fillStyle='#fffde6';g.beginPath();g.arc(p.x,p.y,1.3,0,7);g.fill()}g.restore()}
 function forestDrawWorld(){
  forestDrawVines45();forestSecretDraw451();forestLanternDraw454();
+ for(const f of FOREST_FLASKS452)if(!forestState.flasks452.includes(f.id)){
+  g.save();g.shadowColor='#b2f4fb';g.shadowBlur=9;g.fillStyle='#c1f5f8';g.fillRect(f.x-7,f.y-8,14,19);
+  g.fillStyle='#fae7a4';g.fillRect(f.x-4,f.y-12,8,5);g.restore();
+ }
  const visible=(x,y,r=100)=>x>cam-r&&x<cam+W/scale+r&&y>camY-r&&y<camY+H/scale+r;
  g.save();
  // Quiet pools distinguish the swamp; solid platforms retain bright edges.

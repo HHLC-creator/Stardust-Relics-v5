@@ -1,7 +1,7 @@
 // v4.3.12: rebuild from immutable aliases and validate the entire effective map.
 const stardustBase={...km};
 const stardustKeyDefaults={left:'KeyA',right:'KeyD',jump:'KeyK',dash:'KeyL',attack:'KeyJ',ranged:'KeyU',heal:'KeyH',aimUp:'KeyW',aimDown:'KeyS'};
-const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'生命蜜酿',aimUp:'向上瞄准',aimDown:'向下瞄准'};
+const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustCustom={},stardustHeld=new Set();
 const stardustReserved=new Set(['Escape','Backspace','KeyM','KeyR','Tab','Enter']);
 let stardustCapture=null;
