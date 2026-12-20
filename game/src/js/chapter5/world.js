@@ -399,7 +399,8 @@ function mirrorInit55(){
  mirrorPlace55(lp.x,lp.y);
  mirrorSpawnRipple55(lp.x,lp.y,1.6);
  M55.zoneId=mirrorZoneAt55(lp.x,lp.y).id;
- M55.zoneBanner={name:'第五章 · 镜海回廊',sub:'浅滩初镜 · 天空之镜与半月合圆',t:4.2};
+ // 开局已有全局章节大标题 #g30banner，不再同屏重复叠出 zoneBanner 避免文字重影
+ M55.zoneBanner={name:'',sub:'',t:0};
  mirrorSay55('✧ 镜海回廊 · 低头看看水面倒影，或许藏着通往高处的路',4.8);
 }
 

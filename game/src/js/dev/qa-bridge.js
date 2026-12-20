@@ -59,6 +59,16 @@
    }
    return false;
   },
+  devPrepMend(){
+   // 仅 ?qa=1 开发者专项测试用：设残血与 4 格星能，用于按真实 F 键验收「凝息星华」特效与回血
+   if(typeof player!=='undefined'&&player){
+    player.hp=1;
+    if(typeof srHp21==='function')srHp21();
+    if(typeof g30En!=='undefined'&&typeof g30EnGain==='function')g30EnGain(6);
+    return {hp:player.hp,en:typeof g30En!=='undefined'?g30En:0};
+   }
+   return null;
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();
