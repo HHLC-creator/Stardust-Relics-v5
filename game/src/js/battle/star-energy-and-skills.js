@@ -1,8 +1,8 @@
 /* ---------------- 星能 + 蓄力斩 ----------------
-   命中敌人 +1 格（最多 6 格，以后可以用「星能扩容」加格子）；蓄力斩消耗 2 格。
+   命中敌人 +1 格（最多 6 格，以后可以用「星能扩容」加格子）；蓄力斩不消耗星能。
    以后的「星技」「星愈」都从这里花——和丝之歌的丝线是同一种循环：打出去 → 攒起来 → 用掉。 */
 let g30En=0,g30EnMax=6;
-const C30={hold:0,charge:0,full:false,snd:null,motes:[],flash:0,fireId:-1,armed:false};
+const C30={hold:0,charge:0,full:false,snd:null,motes:[],flash:0,fireId:-1,impactPlayed:false};
 const C30_DELAY=.2,C30_FULL=.75,C30_COST=0;
 function g30EnRender(pop){const el=g30Hud.querySelector('.g30en');if(!el)return;if(el.children.length!==g30EnMax)el.innerHTML='<i></i>'.repeat(g30EnMax);
  [...el.children].forEach((x,i)=>{x.classList.toggle('on',i<g30En);if(pop&&i===g30En-1){x.classList.add('pop');setTimeout(()=>x.classList.remove('pop'),160)}});el.classList.toggle('ready',g30En>=4)}
@@ -10,14 +10,36 @@ function g30EnGain(n){const b=g30En;g30En=Math.min(g30EnMax,g30En+n);if(g30En>b)
 function g30EnSpend(n){g30En=Math.max(0,g30En-n);g30EnRender()}
 g30EnRender();
 const C30S={
- start(){const out=g30Out();if(!out)return null;const c=music,t=c.currentTime,o=c.createOscillator(),o2=c.createOscillator(),gn=c.createGain(),lp=c.createBiquadFilter();
-  o.type='sawtooth';o2.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(220,t+C30_FULL);o2.frequency.setValueAtTime(440,t);o2.frequency.exponentialRampToValueAtTime(880,t+C30_FULL);
-  lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(1800,t+C30_FULL);
-  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.012,t+.12);o.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(out);o.start(t);o2.start(t);
-  return {hold(){const n=c.currentTime;gn.gain.cancelScheduledValues(n);gn.gain.setValueAtTime(Math.max(.0002,gn.gain.value),n);gn.gain.exponentialRampToValueAtTime(.005,n+.2)},
-   stop(){const n=c.currentTime;gn.gain.cancelScheduledValues(n);gn.gain.setValueAtTime(Math.max(.0002,gn.gain.value),n);gn.gain.exponentialRampToValueAtTime(.0001,n+.07);o.stop(n+.1);o2.stop(n+.1)}}},
- full(){g30Voice(1760,0,.9,.022,[1,2,3.01],[1,.3,.08],.003);g30Voice(2637,.04,.7,.012,[1],[1],.003)},
- release(){g30Noise(0,.32,.05,900,.7,'lowpass');g30Noise(0,.18,.03,3200,1.2);g30Voice(98,0,.35,.05,[1,2],[1,.3],.003,'triangle')}
+ start(){
+  const out=g30Out();if(!out)return null;
+  const c=music,t=c.currentTime,env=c.createGain();
+  env.connect(out);
+  const voices=[['triangle',98,147,.59],['sine',147,220,.31],['sine',440,587,.085]].map(([wave,lo,hi,weight])=>{
+   const o=c.createOscillator(),g=c.createGain();
+   o.type=wave;o.frequency.setValueAtTime(lo,t);o.frequency.exponentialRampToValueAtTime(hi,t+C30_FULL);
+   g.gain.value=weight;o.connect(g);g.connect(env);o.start(t);o.stop(t+C30_FULL+.65);
+   return o;
+  });
+  sfxEnsureNoise48(c);
+  const air=c.createBufferSource(),band=c.createBiquadFilter(),wind=c.createGain();
+  air.buffer=sfxState48.white;air.loop=true;band.type='bandpass';band.Q.value=.86;
+  band.frequency.setValueAtTime(380,t);band.frequency.exponentialRampToValueAtTime(3400,t+C30_FULL);
+  wind.gain.value=1.65;air.connect(band);band.connect(wind);wind.connect(env);
+  air.start(t);air.stop(t+C30_FULL+.65);voices.push(air);
+  const a=env.gain;
+  a.setValueAtTime(0,t);a.linearRampToValueAtTime(.034,t+.14);
+  a.exponentialRampToValueAtTime(.105,t+C30_FULL);
+  a.exponentialRampToValueAtTime(.0001,t+C30_FULL+.5);
+  return {stop(){
+   const n=c.currentTime;
+   a.cancelAndHoldAtTime(n);a.linearRampToValueAtTime(0,n+.035);
+   voices.forEach(o=>o.stop(n+.04));
+  }};
+ },
+ full(){
+  g30Voice(1860,0,.25,.045,[1,1.56,2.34],[1,.58,.35],.003);
+  g30Noise(0,.12,.055,4800,.85);
+ }
 };
 const mendCost41 = 4, mendDuration41 = .9;
 let mendCast41 = null;
@@ -78,7 +100,7 @@ addEventListener('keydown', e => {
 function g30ChargeTick(dt){
  const p=player;
  // 蓄力斩结束后清掉标记；并在出刀第一帧给一点前冲
- if(p.charged30){if(p.attackId!==C30.fireId&&C30.fireId>=0&&!C30.lunged){}
+ if(p.charged30){
   if(p.attackId===C30.fireId+1&&!C30.lunged){C30.lunged=true;p.vx=p.face*420;shake=Math.max(shake,4)}
   if(C30.lunged&&p.attack<=0){p.charged30=false;C30.fireId=-1}}
  const held=input('attack')&&!window.starRangedMode&&!tutorialOpen455;
@@ -87,11 +109,11 @@ function g30ChargeTick(dt){
  if(can&&C30.hold>C30_DELAY){
   if(C30.charge===0)C30.snd=C30S.start();
   C30.charge+=dt;
-  if(C30.charge>=C30_FULL&&!C30.full){C30.full=true;C30.flash=.25;C30S.full();C30.snd?.hold();hitRings.push({x:p.x+p.w/2,y:p.y+p.h*.45,life:.35,max:.35,r:30,color:'#e8fbff'})}
+  if(C30.charge>=C30_FULL&&!C30.full){C30.full=true;C30.flash=.25;C30S.full();hitRings.push({x:p.x+p.w/2,y:p.y+p.h*.45,life:.35,max:.35,r:30,color:'#e8fbff'})}
   if(Math.random()<dt*40){const a=Math.random()*Math.PI*2,r=34+Math.random()*16;C30.motes.push({a,r,life:.45})}
  }else if(!held){
   if(C30.full){ // 松手出刀
-   p.charged30=true;C30.lunged=false;C30.fireId=p.attackId;p.attackCD=0;attackBufferTime=.08;g30EnSpend(C30_COST);C30S.release();combatHitstop=Math.max(combatHitstop,.04);
+   p.charged30=true;C30.lunged=false;C30.fireId=p.attackId;p.attackCD=0;attackBufferTime=.08;g30EnSpend(C30_COST);C30.impactPlayed=false;combatHitstop=Math.max(combatHitstop,.04);
    burst(p.x+p.w/2+p.face*24,p.y+p.h*.45,'#fff4d6',14)}
   C30.snd?.stop();C30.snd=null;C30.hold=0;C30.charge=0;C30.full=false;
  }else if(C30.charge>0&&!can){C30.snd?.stop();C30.snd=null;C30.charge=0;C30.full=false}

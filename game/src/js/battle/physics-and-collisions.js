@@ -56,7 +56,8 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  const ax=Math.cos(p.attackAngle),ay=Math.sin(p.attackAngle);rootStrike454(ox,oy,p.attackAngle,reach);
  if(Math.abs(ax)>.38)p.face=ax>0?1:-1;
  burst(ox+ax*reach*.7,oy+ay*reach*.7,'#9ef8ff',10+p.attackIndex*4);srEdge21(p,ox,oy,ax,ay);
- sfx('slash',{combo:(p.swing30%3)===0});
+ if(p.charged30)sfx('power_slash');
+ else sfx('slash',{combo:(p.swing30%3)===0});
  for(const e of enemies){
   if(!e.alive||(level===2&&e.arrival12>0))continue;
   if(attackArcHits(ox,oy,p.attackAngle,e.x,e.y+(e.elite10?6:13),e.elite10?29:19,reach)){

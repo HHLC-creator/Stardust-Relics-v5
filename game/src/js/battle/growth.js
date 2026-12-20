@@ -58,16 +58,22 @@ function growthFinisher30(){return typeof player!=='undefined'&&player&&!!player
 function growthTestDamage30(amount){return devTools?.oneHit?10000:amount}
 function growthShot30(shot){return growthTestDamage30(shot.damage459||1)}
 function growthHit30(){return growthTestDamage30(growthNeedleK30()*(growthFinisher30()?2.5:1)*(srDashSurge21()&&Math.random()<.2?1.5:1))}
-function g30MeleeEnergy30(fin){
+function meleeContact51(fin){
+ if(fin&&!C30.impactPlayed){
+  C30.impactPlayed=true;
+  combatHitstop=Math.max(combatHitstop,.08);
+  shake=Math.max(shake,6);
+  sfx('power_hit');
+ }
  const gain=Number(!fin)+Number(srHas21('corefocus')&&Math.random()<.35);
  if(gain)g30EnGain(gain);
 }
-function growthBossImpact41(){const fin=growthFinisher30();if(fin)combatHitstop=Math.max(combatHitstop,.08);g30MeleeEnergy30(fin)}
+function growthBossImpact41(){meleeContact51(growthFinisher30())}
 const g30Nums=[];
 function growthNum30(x,y,d,fin){g30Nums.push({x:x+(Math.random()*10-5),y,v:Math.max(1,Math.round(d*10)),fin,t:0});if(g30Nums.length>24)g30Nums.shift()}
 function growthDeal30(x,y,e){
- const fin=growthFinisher30(),d=growthHit30();growthNum30(x,y,d,fin);g30MeleeEnergy30(fin);
- if(fin){combatHitstop=Math.max(combatHitstop,.08);shake=Math.max(shake,6);if(e&&typeof e.vel==='number')e.vel+=Math.sign(e.x-(player.x+player.w/2)||player.face)*220;
+ const fin=growthFinisher30(),d=growthHit30();growthNum30(x,y,d,fin);meleeContact51(fin);
+ if(fin){if(e&&typeof e.vel==='number')e.vel+=Math.sign(e.x-(player.x+player.w/2)||player.face)*220;
   hitRings.push({x,y:y+8,life:.26,max:.26,r:16,color:'#ffe2a8'})}
  return d;
 }

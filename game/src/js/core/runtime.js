@@ -27,6 +27,7 @@ function stepShaftView(p,dt){
 try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch{}
 const muteBtn=document.createElement('button');muteBtn.id='muteBtn';muteBtn.textContent=muted?'♫ 音乐关':'♫ 音乐开';muteBtn.style.cssText='position:fixed;right:14px;top:48px;z-index:5;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bbd;color:#c9f6ff;padding:7px 12px;font-size:12px';document.body.appendChild(muteBtn);muteBtn.onclick=()=>{
  muted=!muted;
+ if(muted)C30.snd?.stop();
  try{localStorage.setItem(MUTE_KEY,muted?'1':'0')}catch{}
  muteBtn.textContent=muted?'♫ 音乐关':'♫ 音乐开';if(music&&music.state==='suspended')music.resume();bgms.forEach(a=>a.muted=muted);syncTitleBgm43();if(!muted&&playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!portraitPaused)resumeMusicAtPosition()};
 const titleBgm43=document.getElementById('titlebgm');
@@ -154,7 +155,7 @@ const sfxCool48={slash:45,impact:40,impact_armor:45,impact_boss:45,pogo:45,parry
 const sfxPent48=[0,2,4,7,9];
 const sfxBuffers50=new Map();
 const sfxVariantIndex50=Object.create(null);
-const sfxVariants50={slash:3,impact:3,impact_boss:2,impact_armor:2,parry:2,pogo:2,hurt:2,death:1,
+const sfxVariants50={slash:3,power_slash:2,power_hit:1,impact:3,impact_boss:2,impact_armor:2,parry:2,pogo:2,hurt:2,death:1,
  enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1};
 const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480]};
 // Each cue defines its vibration, weak and strong rumble, duration, and optional shake floor.
@@ -283,7 +284,10 @@ function sfx(kind,opts){
   source.start();
   return;
  }
- playSynthSfx48(kind,opts);
+ if(kind==='power_slash'){
+  g30Noise(0,.26,.05,620,.7,'lowpass');g30Noise(0,.14,.03,3200,1.2);
+ }else if(kind==='power_hit')g30Noise(0,.1,.045,460,1.2);
+ else playSynthSfx48(kind,opts);
 }
 function playSynthSfx48(kind,opts){
  const ctx=music,now=ctx.currentTime;sfxEnsureNoise48(ctx);

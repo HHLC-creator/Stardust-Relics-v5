@@ -1,12 +1,12 @@
-# 星屑遗迹 · v5.5.2 开发预览50《星刃清鸣》
+# 星屑遗迹 · v5.5.3 开发预览51《凝锋破风》
 
 代码改在 `src/`，音频与贴图放在 `assets/`。在本目录用本机 Python 3.12 运行以下命令。三种导出共用同一份源码。
 
 | 命令 | 输出 | 用途 |
 | --- | --- | --- |
 | `& D:/components/python/py312/python.exe build.py` | `dist/split/index.html` 和旁边的 `assets/` | 用浏览器打开 HTML 日常试玩。复制试玩版时带上整个 `split/`。 |
-| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.5.2_预览50_星刃清鸣.html` | 发给朋友离线试玩。 |
-| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览50.zip` | 发单个模块或整包代码给 AI。 |
+| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.5.3_预览51_凝锋破风.html` | 发给朋友离线试玩。 |
+| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览51.zip` | 发单个模块或整包代码给 AI。 |
 | `& D:/components/python/py312/python.exe build.py --mode all` | 上面三种输出 | 一次更新所有产物。 |
 
 AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验证。需要让 AI 通读时可以发 ZIP。要直接读内容或修改少量逻辑，发下面对应的代码文件。
@@ -29,6 +29,10 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 
 `src/index.html` 中的 `/* @include 路径 */` 决定原有脚本拼接顺序。游戏模块共享原脚本作用域，编辑后通过构建命令拼装，避免改动模块执行顺序。新音频和图片放入 `assets/audio/` 或 `assets/img/`，代码使用相对路径。原有四组 WebP 图集的对应目录用于还原预览 42 的单文件格式。
 
+
+## 2026-12-12 · 预览 51
+
+预览 50 第八十三版的独立后续。运行 python tools/forge51.py 可重新生成三条普通斩、两条蓄力释放和一条重击叠层，随后运行 python build.py --mode all。蓄力和满蓄提示由 Web Audio 生成。自动检查见 codex_audio_check/verify_edition84.cjs。
 
 ## 2026-12-11 · 预览 50
 
