@@ -4,7 +4,7 @@ const FOREST_GATES22=FOREST_GATES22_DATA;
 let srFreeze22=false;
 function srGateAwake22(id){
  const s=forestState,cp=s.checkpoint;
- if(id==='abyss')return !!(s.abyssGate59||s.abyssShrine59||s.gates22?.includes('abyss'));
+ if(id==='abyss')return !!(s.abyssElite60||s.abyssGate59||s.gates22?.includes('abyss'));
  if(Array.isArray(s.gates22)&&s.gates22.includes(id))return true;
  // 旧存档没有星门记录：按已有进度推断
  return id==='root'?s.sigil||cp!=='entry':id==='heart'?s.heartLit:id==='hollow'?s.windLift||s.vineWallOpened54||cp==='hollow':id==='valve'?s.windLift:id==='crown'?s.crownBell:id==='court'?s.courtLit:id==='grove'?s.rootBloom454:false;
@@ -19,7 +19,7 @@ function srGateTravel22(x,y,name){
 }
 let srGateFlash22=0;
 function srGateUse22(gate){
- if(gate.id==='abyss'&&!forestState.abyssGate59)ea59WakeGate();
+ if(gate.id==='abyss'&&!srGateAwake22('abyss'))return;
  if(!srGateAwake22(gate.id)){
   forestState.gates22=[...new Set([...(forestState.gates22||[]),gate.id])];forestWrite();
   burst(gate.x,gate.y-60,'#bff7e4',26);tone(523,.25,'sine',.03);setTimeout(()=>tone(784,.4,'sine',.03),160);
@@ -61,7 +61,7 @@ function forestDrawPortal448(gate){
  g.restore();
  // 根座上的三颗符石
  for(let i=-1;i<=1;i++){const sx=x+i*26,sy=y-6;g.fillStyle='#163238';g.beginPath();g.ellipse(sx,sy,9,6,0,0,7);g.fill();g.fillStyle=awake?`rgba(170,255,230,${.6+.4*Math.sin(time*2+i)})`:'rgba(120,160,150,.35)';g.fillRect(sx-1.5,sy-3,3,4)}
- if(Math.abs(player.x+14-x)<140&&Math.abs(player.y+player.h-y)<100){g.font='600 12px system-ui';g.textAlign='center';g.fillStyle=awake?'#c9fff0':'#9fbdb4';g.fillText((awake?'星门 · ':'沉睡的星门 · ')+gate.name,x,y-176)}
+ if(Math.abs(player.x+14-x)<140&&Math.abs(player.y+player.h-y)<100){g.font='600 12px system-ui';g.textAlign='center';g.fillStyle=awake?'#c9fff0':'#9fbdb4';forestLabel60((awake?'星门 · ':'沉睡的星门 · ')+gate.name,x,y-176,x,y)}
  g.restore();
 }
 
@@ -79,7 +79,7 @@ function forestDrawLantern448(cp){
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=lit?.95:.45;const r=lit?34:20;g.drawImage(lit?sc22GlowGold:sc22GlowCyan,x-r,fy-r-4,r*2,r*2);g.restore();
  g.fillStyle=lit?'#fffbe6':'#cfeee0';g.beginPath();g.arc(x,fy-4,4.5,0,7);g.fill();
  if(lit){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const a=t*.9+i*1.26,fx=x+Math.cos(a)*34,fy2=fy+Math.sin(a*1.3)*22;g.globalAlpha=.6+.4*Math.sin(t*3+i);g.drawImage(sc22GlowLime,fx-6,fy2-6,12,12)}g.restore()}
- if(Math.abs(player.x+14-x)<160&&Math.abs(player.y+player.h-y)<110){g.font='600 12px system-ui';g.textAlign='center';g.fillStyle=lit?'#ffeec0':'#bfdccf';g.fillText(FOREST_CP_NAMES[cp.id]+' · 星灯',x,y-150)}
+ if(Math.abs(player.x+14-x)<160&&Math.abs(player.y+player.h-y)<110){g.font='600 12px system-ui';g.textAlign='center';g.fillStyle=lit?'#ffeec0':'#bfdccf';forestLabel60(FOREST_CP_NAMES[cp.id]+' · 星灯',x,y-150,x,y)}
  g.restore();
 }
 
@@ -89,5 +89,5 @@ function srTwigHint22(){
  if(srTwigHinted22||level!==1||!player.on)return;
  const b=platforms.find(b=>b.twig22&&Math.abs(player.y+player.h-b.y)<2&&player.x+player.w>b.x&&player.x<b.x+b.w);
  if(!b)return;srTwigHinted22=true;try{localStorage.setItem('stardust_twig22','1')}catch(e){}
- forestToast('亮着芽点的细枝可以从下方直接跳上来；长苔的粗树干是实心的',4.2);
+ forestToast('长着嫩芽的细枝可以从下方直接跳上来；长苔的粗树干是实心的',4.2);
 }

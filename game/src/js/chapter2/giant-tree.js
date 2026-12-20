@@ -1,8 +1,17 @@
+function harpReward60(){
+ if(srLamp21.harp60)return '星灯已共鸣';
+ srLamp21.harp60=true;
+ if(srLamp21.capacity<SR_MAX_CAPACITY21){
+  srLamp21.capacity++;srLampSave21();return '全章永久星灯槽位 +1';
+ }
+ g30ChangeDust(90);
+ return '星灯槽位已满，折算 +90 ✦星屑';
+}
 // ===== v5.6.0 开发预览54《巨树与孢林》· 模块 1：巨树之腹与西腹根琴回音厅 =====
 // 彻底扩建古树内部为双壁宏伟巨树空间：
 // 1) 东侧主升通道（heart -> inner1..6 -> hollow -> valve）：深邃 0.90 树腹暗幕 + 聚拢萤火 + 3 盏古树幽灯花。
 // 2) 西侧水脉暗室（x: 940..1550, y: -1585..-950）：从巨树心室向左上方延伸的立体支路，含琥珀星屑匣与单向回环古藤捷径（从引流轮或解开根琴后垂落）。
-// 3) 巨树西腹 · 根琴回音厅（x: 165..1120, y: -2340..-1885）：4 根可挥剑拨奏的 E-Dorian 古树根弦，真实阻尼波动与竖琴共鸣，按古碑旋律（1→3→4→2）拨响解锁巨树核心祝福与 +160 ✦星屑。
+// 3) 巨树西腹 · 根琴回音厅（x: 165..1120, y: -2340..-1885）：4 根可挥剑拨奏的 E-Dorian 古树根弦，真实阻尼波动与竖琴共鸣，按古碑旋律（1→3→4→2）拨响解锁巨树核心祝福与星灯扩容。
 
 const GT54_INNER_BOUNDS={x0:910,x1:2745,y0:-1860,y1:-770};
 const GT54_WEST_BOUNDS={x0:120,x1:1220,y0:-2420,y1:-1860};
@@ -121,7 +130,7 @@ function gt54PluckString(s,dir=1,fromDemo=false,hitY=null){
   GT54.harpGlow=7.5;
   GT54.awakenWave=9.0;
   gt54SyncShortcutVine();
-  if(typeof g30ChangeDust==='function')g30ChangeDust(45);
+  const reward=harpReward60();
   if(player){player.hp=growthMaxHp30();hpEl.textContent=growthHpText30()}
   // 奏响 11.4 秒绵长震撼的管弦竖琴共鸣乐章（harp_awaken.mp3）！
   if(typeof sfx==='function')sfx('harp_awaken');
@@ -142,7 +151,7 @@ function gt54PluckString(s,dir=1,fromDemo=false,hitY=null){
   burst(GT54_CRYSTAL.x,GT54_CRYSTAL.y-24,'#9ef8ea',38);
   if(typeof shake!=='undefined')shake=Math.max(shake,6.5);
   forestWrite();
-  forestToast('巨树根琴轰然共鸣——整座古树的灵脉在绵长琴声中苏醒！（+45 ✦星屑 · 满生命 · 西侧回环古藤已垂落）',8);
+  forestToast('根琴共鸣 · '+reward+' · 生命已回满',6);
   forestGuideUpdate447();
  }else{
   // 不再剧透数字或进度，保持纯听觉+微光氛围；若弹错前缀自动保留可能的新起点
@@ -601,15 +610,10 @@ function gt54DrawWorld(visible){
 
   // 古碑（左端 x=325：仅刻神秘星叶符纹，绝不剧透 1342！）
   const sx=GT54_STELE.x,sy=GT54_STELE.y;
-  g.fillStyle='#183a42';g.strokeStyle=solved?'#ffe89e':'#8ce8d8';g.lineWidth=1.5;
-  g.beginPath();g.moveTo(sx-22,sy);g.lineTo(sx-16,sy-58);g.quadraticCurveTo(sx,sy-72,sx+16,sy-58);g.lineTo(sx+22,sy);g.closePath();g.fill();g.stroke();
-  // 碑面神秘星徽（替代数字提示）
-  if(typeof forestStar448==='function')forestStar448(sx,sy-38,solved?9:6.5,solved?'#ffe89e':'#9ef8ea');
-  g.strokeStyle=solved?'rgba(255,232,158,.75)':'rgba(158,248,234,.55)';g.lineWidth=1.2;
-  g.beginPath();g.arc(sx,sy-38,12,0,7);g.stroke();
+  if(CH2_ART.stele.decoded60)g.drawImage(CH2_ART.stele,sx-34,sy-86,68,86);
   if(player&&Math.hypot(player.x-sx,player.y+player.h-sy)<150){
    g.fillStyle='#d8fff2';g.font='11px system-ui';g.textAlign='center';
-   g.fillText(solved?'根琴古碑 · R 重温古调':'根琴古碑 · R 聆听古调',sx,sy-80);
+   forestLabel60(solved?'根琴古碑 · R 重温古调':'根琴古碑 · R 聆听古调',sx,sy-96,sx,sy);
   }
 
   // 上层穹顶树心结晶
@@ -631,14 +635,10 @@ function gt54DrawWorld(visible){
   gr.addColorStop(0,opened?'rgba(160,220,200,.24)':'rgba(255,222,130,.62)');
   gr.addColorStop(1,'rgba(40,100,100,0)');
   g.fillStyle=gr;g.beginPath();g.arc(x,y-20,opened?28:54,0,7);g.fill();
-  g.fillStyle=opened?'#24494a':'#5d482b';g.strokeStyle=opened?'#76b8b0':'#ffd986';g.lineWidth=1.6;
-  g.beginPath();g.roundRect(x-18,y-24,36,24,5);g.fill();g.stroke();
-  if(!opened){
-   g.fillStyle='#fff2b0';g.beginPath();g.arc(x,y-13,5,0,7);g.fill();
-  }
+  forestChest60(x,y,opened);
   if(player&&Math.hypot(player.x-x,player.y+player.h-y)<135){
    g.fillStyle='#ffeec2';g.font='11px system-ui';g.textAlign='center';
-   g.fillText(opened?'琥珀灵匣 · 已开启':'琥珀灵匣 · R 开启',x,y-36);
+   forestLabel60(opened?'琥珀灵匣 · 已开启':'琥珀灵匣 · R 开启',x,y-72,x,y);
   }
  }
 
@@ -650,7 +650,7 @@ function gt54DrawWorld(visible){
   g.fillStyle='#c4ffe6';g.beginPath();g.arc(x,y-18,4.5,0,7);g.fill();
   if(player&&Math.hypot(player.x-x,player.y+player.h-y)<130){
    g.fillStyle='#c8ffe8';g.font='11px system-ui';g.textAlign='center';
-   g.fillText('西侧古藤闩 · R 垂落捷径',x,y-40);
+   forestLabel60('西侧古藤闩 · R 垂落捷径',x,y-40);
   }
  }
 
@@ -672,7 +672,7 @@ function gt54DrawWorld(visible){
   g.beginPath();g.arc(l.x,l.y-48,r,Math.PI*.15,Math.PI*.85);g.stroke();
   if(player&&Math.hypot(player.x+player.w/2-l.x,player.y+player.h-l.y)<135){
    g.fillStyle=on?'#d7ffdf':'#c5ece6';g.font='11px system-ui';g.textAlign='center';
-   g.fillText(on?l.name+' · 已点亮':l.name+' · R 点亮',l.x,l.y-68);
+   forestLabel60(on?l.name+' · 已点亮':l.name+' · R 点亮',l.x,l.y-68);
   }
  }
 

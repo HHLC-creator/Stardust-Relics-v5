@@ -1,3 +1,4 @@
+let forestBossHint60;
 // 巨树与孢林 · 苔光巨灵。每次蓄力锁定一套招式数据，跨血线也不改变已预告的落点。
 {
  const F=FOREST_FLOOR,L=FOREST_ARENA.left+24,R=FOREST_ARENA.right;
@@ -10,15 +11,14 @@
   canopyBind:'苍穹荆海 · ↓+J 连弹空中花苞滞空破甲',sporeVolley:'花冠散孢 · J 弹反',
   charge:'根臂突进 · 跳过箭头'
  };
- const objective=forestObjective447,respawn=forestRespawn;
- forestObjective447=function(){
-  if(!forestBattle||!boss?.alive)return objective();
-  const b=boss;
+ const respawn=forestRespawn;
+ function bossHint(b){
   const title=b.state==='intro'?'苔光巨灵 · 林之守望':b.state==='recover'?'核心外露 · 现在反击':
    b.state==='rest'?'苔光巨灵 · 伺机出招':
    b.move==='vineWhip'&&b.cast?.twin?'双重藤鞭 · 低扫后高扫':labels[b.move]||'根甲重组 · 第'+b.phase+'阶段';
-  return {step:6,title,detail:'攻击根甲可累积失衡，弹反孢子能直接破甲。金色核心外露时伤害最高。',target:[b.x,F],route:[]};
- };
+  return title;
+ }
+ forestBossHint60=bossHint;
  function clearCast(b){
   b.cast=null;b.move=null;b.stagger=0;
  }
@@ -33,8 +33,8 @@
  }
  forestBossDamage448=function(amount,kind){
   const b=boss;
-  if(!forestBattle||!b?.alive||b.state==='intro'||(b.damageCooldown>0&&kind!=='parry'))return false;
-  const core=b.state==='recover',damage=core?amount:Math.max(.35,+(amount*.4).toFixed(2));
+  if(!forestBattle||!b?.alive||b.state==='intro'||(b.damageCooldown>0&&kind!=='parry'&&kind!=='spear'))return false;
+  const core=b.state==='recover',damage=core||kind==='spear'?amount:Math.max(.35,+(amount*.4).toFixed(2));
   if(core&&kind==='melee')growthBossImpact41();
   b.hp=Math.max(0,+(b.hp-damage).toFixed(4));b.phase=phase(b);
   b.flash=core?.18:.09;b.damageCooldown=core?.23:.14;
@@ -44,7 +44,7 @@
   burst(b.x,F-44,color,core?17:7);
   hitRings.push({x:b.x,y:F-44,life:.2,max:.2,r:core?21:12,color});
   if(!core)b.stagger=(b.stagger||0)+Math.max(1,amount);
-  const broken=!core&&(kind==='parry'||b.stagger>=4);
+  const broken=!core&&(kind==='parry'||kind==='spear'||b.stagger>=4);
   combatTexts.push({x:b.x,y:b.y-12,life:.55,text:(core?'核心':broken?'破甲':'根甲')+' −'+damage,strong:core||broken});
   if(b.hp<=0){
    b.alive=false;clearCast(b);enemyShots=[];shots=[];bossMarks=[];
@@ -223,7 +223,7 @@
     if(b.move==='sporeVolley')volley(b,c);
     tone(b.move==='sporeVolley'?660:146,.13,'triangle',.035);
    }else{
-    b.state='rest';b.clock=b.phase===3?.28:.51;
+    b.state='rest';b.clock=(b.phase===3?.28:.51)*(b.phase>1?.88:1);
     if(b.phase!==b.announcedPhase){b.announcedPhase=b.phase;sfx('boss_roar');burst(b.x,F-95,tint(b),24)}
    }
   }
@@ -254,7 +254,7 @@
   g.restore();
  }
  // 与中层孢子林同款晶莹水滴状发光花苞（柔和青金微光，视觉语言完全统一！）
- function drawSporeBud54(x,y,pulse){
+ function drawSporeBud54(x,y,pulse,hit){
   const sway=Math.sin(time*2.1+x)*11;
   g.strokeStyle='#1d564f';g.lineWidth=3.6;
   g.beginPath();g.moveTo(x+sway,F-345);g.bezierCurveTo(x-24,F-265,x+22+sway,y-48,x,y-14);g.stroke();
@@ -262,13 +262,8 @@
   const gr=g.createRadialGradient(x,y,3,x,y,38+pulse*8);
   gr.addColorStop(0,'rgba(170,255,242,.60)');gr.addColorStop(.55,'rgba(72,212,226,.20)');gr.addColorStop(1,'rgba(30,120,160,0)');
   g.fillStyle=gr;g.beginPath();g.arc(x,y,38+pulse*8,0,7);g.fill();
-  const cg=g.createRadialGradient(x-4,y-5,2,x,y,22);
-  cg.addColorStop(0,'#fff9d6');cg.addColorStop(.5,'#86f6e4');cg.addColorStop(1,'#1e7288');
-  g.fillStyle=cg;g.strokeStyle='#e8fffacc';g.lineWidth=1.5;
-  g.beginPath();
-  g.moveTo(x,y-18);g.bezierCurveTo(x+22,y-12,x+20,y+15,x,y+16);g.bezierCurveTo(x-20,y+15,x-22,y-12,x,y-18);
-  g.closePath();g.fill();g.stroke();
-  g.fillStyle='#ffffff';g.beginPath();g.arc(x,y-6,2.8,0,7);g.fill();
+  const sq=Math.sin(hit*7.85)*hit*.32,r=25+1.5*Math.sin(time*3+x);
+  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,x-r*(1+sq),y-r*(1-sq),2*r*(1+sq),2*r*(1-sq));
   // 轻柔向下下劈提示小三角
   g.fillStyle='rgba(220,255,246,.82)';
   poly([[x-6,y-31],[x+6,y-31],[x,y-24]],'#dcfff6');
@@ -329,7 +324,7 @@
    if(c.twin&&c.t<.48)drawWhip(whip(b,1,true),c.dir,true);
    drawWhip(c.vine,c.dir,false);
   }else if(b.move==='canopyBind'){
-   for(const bud of c.buds)drawSporeBud54(bud.x,bud.y,pulse+(bud.pulse||0));
+   for(const bud of c.buds)drawSporeBud54(bud.x,bud.y,pulse+bud.pulse,bud.pulse);
    for(const bt of c.bolts||[]){
     const bg=g.createRadialGradient(bt.x,bt.y,1,bt.x,bt.y,18);
     bg.addColorStop(0,'#fffce0');bg.addColorStop(.5,'rgba(162,255,232,.75)');bg.addColorStop(1,'rgba(80,220,210,0)');
@@ -342,7 +337,6 @@
     g.fillStyle=gw;g.fillRect(L,F-98,R-L,98);
     g.fillStyle='#d8fff2';g.fillRect(L,F-3,R-L,3);
     g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#e8fff8';
-    g.fillText('荆海漫地！跳起 ↓+J 连弹空中花苞滞空并反击破甲！',(L+R)*.5,F-196);
    }else if(c.seaH>4){
     const h=c.seaH;
     const sg=g.createLinearGradient(0,F-h,0,F);

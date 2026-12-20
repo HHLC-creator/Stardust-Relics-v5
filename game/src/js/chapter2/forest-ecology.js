@@ -53,10 +53,10 @@ const ECO54={
   // 新增扎实生态敌人：西侧水脉暗室守卫 + 上层东冠喷孢幽花（其发光孢球可弹反也可下劈弹跳！）
   const addMob=(id,x,y,l,r,type,hp,extra={})=>{
    if(!enemies.some(e=>e.id===id)){
-    enemies.push({id,x,y,l,r,type,hp,alive:true,baseY:y,v:type==='bat'?48:36,vel:0,turn:0,flash:0,cool:1.6,...extra});
+    enemies.push({id,x,y,l,r,type,hp,alive:true,baseY:y,v:type==='bat'?48:36,vel:0,turn:0,flash:0,cool:1.31,...extra});
    }
   };
-  addMob('gt54-sap-crawler',1285,-1285,1215,1370,'crawler',2);
+  addMob('gt54-sap-crawler',1285,-1285,1215,1370,'crawler',3);
   addMob('sf54-canopy-bloom',4095,-1815,3980,4210,'turret',3,{spore21:true});
 
   ECO54.lanterns=ECO54_LANTERN_DEFS.map((d,i)=>({...d,ang:0,vel:0,glow:0,ph:i*1.3}));
@@ -152,92 +152,3 @@ function eco54DrawLanterns(visible){
  };
 }
 
-// 4) 主线星引精准同步：覆盖巨树之腹、西腹根琴、手动藤蔓封印墙与三层孢子林
-{
- const origObj54=forestObjective447;
- forestObjective447=function(){
-  if(player){
-   const s=forestState,cx=player.x+player.w/2,feet=player.y+player.h;
-   const area=forestCurrentArea();
-   if(area==='mossnest'||area==='emeraldabyss')return ea59Goal(area,cx,feet);
-   // 在西腹根琴厅中（不剧透旋律数字！）
-   if(typeof gt54InWest==='function'&&gt54InWest(cx,feet)&&!s.westHarp54){
-    return {
-     step:'★',
-     title:'巨树西腹 · 根琴回音厅',
-     detail:'按 R 轻触左侧古碑聆听古树低鸣，记住四根发光根弦的顺序并用剑（J）依次拨响。',
-     target:[325,-2010],
-     route:[]
-    };
-   }
-   // 在巨树之腹暗幕中
-   if(typeof gt54InInner==='function'&&gt54InInner(cx,feet)&&!s.gloamCleared53&&!s.windLift){
-    const lit=typeof gt54LampCount==='function'?gt54LampCount():0;
-    const nextLamp=typeof GT54_LAMPS!=='undefined'?GT54_LAMPS.find(l=>!((s.gloamLamps53||0)&l.bit)):null;
-    return {
-     step:'★',
-     title:`巨树之腹 · 萤火破暗（${lit}/3）`,
-     detail:'随萤火向右上攀登点亮三盏幽灯花，或直上转动古树引流轮（左侧藏有西腹暗室与根琴厅）。',
-     target:nextLamp?[nextLamp.x,nextLamp.y]:[1550,-1760],
-     route:[]
-    };
-   }
-   // 关键仪式引导：已开引流轮、尚未亲手拨开藤蔓封印墙！
-   if(s.windLift&&!s.vineWallOpened54&&!s.crownBell){
-    return {
-     step:4,
-     title:'回到树干中庭 · 亲手拨开藤蔓封印墙',
-     detail:'水脉已松动！用星门回到树干中庭，走到东侧藤蔓墙前按 R 拨开封印，揭开后方立体孢子林。',
-     target:[2690,-1280],
-     route:[]
-    };
-   }
-   // 已经进入立体孢子林（中/下/上层），尚未敲响树冠钟
-   if(s.vineWallOpened54&&!s.crownBell&&cx>=2760&&cx<=4620&&feet>=-1950&&feet<=-1080){
-    if(feet>-1360&&!s.lowSpring54){
-     return {
-      step:4,
-      title:'立体孢子林 · 幽苔溪谷（下层支路）',
-      detail:'越过矮荆棘抵达东端，按 R 唤醒「古林孢泉」开启直冲桥尾的上升气流。',
-      target:[4270,-1240],
-      route:[]
-     };
-    }
-    if(feet<=-1700){
-     return {
-      step:4,
-      title:'立体孢子林 · 穹冠密枝（上层捷径）',
-      detail:'向西收集穹冠露珠碑，或从 x=3742 抓住「穹冠捷藤」直登树冠钟台！',
-      target:s.canopyShrine54?[3742,-1760]:[3010,-1835],
-      route:[]
-     };
-    }
-    if(!s.sporeTrial53){
-     return {
-      step:4,
-      title:'立体孢子林 · 穿越花苞断桥或探索上下层',
-      detail:'中层下劈花苞连跳直抵桥尾孢冠碑；也可从树心台上下分岔探索幽苔溪谷与穹冠密枝！',
-      target:[4480,-1520],
-      route:[]
-     };
-    }
-   }
-  }
-  return origObj54();
- };
-}
-
-// 5) 森林路线手记同步更新
-{
- const origJournal54=forestRenderJournal;
- forestRenderJournal=function(){
-  origJournal54();
-  const txt=document.getElementById('forestJournalText');
-  if(txt){
-   const s=forestState;
-   txt.textContent+=' 深翠荆渊 · '+[['星门',srGateAwake22('abyss')],['深翠古碑',s.abyssShrine59],['萤苔隐巢秘匣',s.abyssNest59],['翠冠归藤',s.abyssLoop59]].map(([name,on])=>name+(on?'✓':'○')).join(' / ')+' · 星屑 '+collect.filter(a=>a.got&&a.saveKey452?.startsWith('ea59_s')).length+'/9。';
-   const lit=typeof gt54LampCount==='function'?gt54LampCount():0;
-   txt.textContent+=` 巨树与孢林探索：树腹幽灯 ${lit}/3 · 西腹根琴 ${forestState.westHarp54?'✓':'待共鸣'} · 藤蔓封印墙 ${forestState.vineWallOpened54?'已揭幕':'待拨开'} · 孢林三层（中碑 ${forestState.sporeTrial53?'✓':'○'} / 下泉 ${forestState.lowSpring54?'✓':'○'} / 上露 ${forestState.canopyShrine54?'✓':'○'}）。`;
-  }
- };
-}

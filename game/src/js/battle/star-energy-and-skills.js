@@ -438,6 +438,91 @@ function g30ChargeDraw(){
  if(C30.flash>0){g.globalAlpha=C30.flash*2.4;g.fillStyle='#ffffff';g.beginPath();g.arc(cx,cy,10+(.25-C30.flash)*90,0,7);g.globalAlpha=C30.flash*1.2;g.fill()}
  g.restore();
 }
-{const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt)}}}
-{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58()}}
+{const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt)}}}
+{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60()}}
 
+
+// 星矛按前锋扫过的范围判定。一次施放对每个实体只结算一次。
+const spearButton60=document.createElement('button');
+spearButton60.type='button';spearButton60.id='spear60';
+spearButton60.textContent='✦ 星矛 I';spearButton60.title='穿刺星矛 · 2 格星能';
+spearButton60.hidden=true;mendButton41.after(spearButton60);
+let spear60=null;
+function castSpear60(){
+ if(window.stardustKeyOpen||!G30.skills.includes('spear')||!mobile05CanAct()||srPaused21||srFreeze22||mendCast41||spear60||!player)return;
+ if(g30En<2){srToast21('穿刺星矛需要 2 格星能');return}
+ g30EnSpend(2);
+ const p=player;
+ spear60={owner:p,ch:level,x:p.x+p.w/2,y:p.y+19,dir:p.face||1,t:0,length:0,hit:new Set(),damage:2.2*growthNeedleK30()};
+ shake=Math.max(3,shake);
+ tone(988,.095,'triangle',.04);tone(1480,.17,'sine',.035);
+ burst(spear60.x,spear60.y,'#99ffcf',12);
+}
+spearButton60.onclick=castSpear60;
+addEventListener('keydown',e=>{
+ if(e.code==='KeyI'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&
+    !e.target.closest?.('input,textarea,select,[contenteditable="true"]'))castSpear60();
+});
+function tickSpear60(dt){
+ const known=G30.skills.includes('spear');
+ if(spearButton60.hidden!==!known)spearButton60.hidden=!known;
+ const s=spear60;
+ if(!s)return;
+ if(player!==s.owner||level!==s.ch||(s.t+=dt)>=.45-1e-8){spear60=null;return}
+ if(s.length>=340)return;
+ const start=s.length;
+ s.length=Math.min(340,s.t*3200);
+ const d=s.damage;
+ function hits(e,x,y,w=20,h=20){
+  const dist=(x-s.x)*s.dir;
+  if(dist+w<start||dist-w>s.length||Math.abs(y-s.y)>h+10||s.hit.has(e))return false;
+  s.hit.add(e);burst(x,y,'#ffde88',9);return true;
+ }
+ function boxHit(e,b){return hits(e,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2)}
+ for(const e of enemies){
+  if(!e.alive||e.arrival12>0||!hits(e,e.x,e.y+13))continue;
+  e.hp-=d;e.flash=.21;e.vel=s.dir*205;e.turn=.2;
+  if(e.elite60)eliteParry60(e,s.dir);
+  if(e.hp<=0){e.alive=false;sfx('enemy_die')}
+ }
+ for(const m of mobs22)if(m.alive&&boxHit(m,mobs22Box(m))){
+  if(m.t==='shell'){m.st='tired';m.stT=1}
+  mobs22Hurt24(m,d);
+ }
+ if(boss?.alive&&hits(boss,boss.x,boss.y+45,46,52)){
+  if(level===0)moonBossDamage451(d,'spear');
+  else if(level===1)forestBossDamage448(d,'spear');
+  else{boss.hp=Math.max(0,boss.hp-d);boss.flash=.2;if(!boss.hp)boss.alive=false}
+ }
+ if(level===2&&forgeWarden17&&hits(forgeWarden17,forgeWarden17.x,forgeWarden17.floor-80,54,78))
+  forgeWardenDamage17(d,'spear');
+ if(level===3){
+  for(const m of windMobs24)if(m.alive&&boxHit(m,windMobBox24(m)))windMobHurt24(m,d);
+  const k=wind23.kite;
+  if(k&&boxHit(k,windKiteBox24(k)))windKiteHurt24(d,false,true);
+ }
+ if(level===4&&M55){
+  for(const e of M55.enemies)if(e.alive&&!e.submerged&&hits(e,e.x,e.y)){
+   if(e.shield)mirrorBreakShield55(e);
+   mirrorDamage55(e,-s.dir,{damage459:d});
+  }
+  const b=M55.boss;
+  if(b?.alive&&b.engaged&&hits(b,b.x,b.y-45,48,50))mirrorTideHit55(b,d);
+ }
+ burst(s.x+s.dir*s.length,s.y,'#fce49a',3);
+}
+function drawSpear60(){
+ const s=spear60;
+ if(!s||s.t>.3||s.owner!==player)return;
+ const n=s.length;
+ g.save();g.translate(s.x,s.y);g.scale(s.dir,1);
+ g.globalAlpha=Math.min(1,(.3-s.t)/.18);
+ const beam=g.createLinearGradient(0,0,340,0);
+ beam.addColorStop(0,'#57ffc400');beam.addColorStop(.75,'#76ffd6');beam.addColorStop(1,'#ffdd83');
+ for(const [width,color] of [[24,'#3bffab26'],[12,'#7efdd977'],[6,beam],[2,'#fff9cc']]){
+  g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(0,0);g.lineTo(n,0);g.stroke();
+ }
+ poly([[n,0],[n-32,-11],[n-50,0],[n-32,11]],'#ffe288');
+ poly([[n,0],[n-32,-6],[n-46,0],[n-32,6]],'#e4ffef');
+ g.restore();
+}

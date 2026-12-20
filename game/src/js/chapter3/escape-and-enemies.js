@@ -286,7 +286,7 @@ const MOB22_TIPS={shell:'壳背甲虫：正面砍会弹刀。①它冲撞完会�
  spinner:'垂丝蛛：从平台底面垂下来咬人。按住 W（↑）再攻击往上劈',
  mirror:'回音镜：会朝你射光球。直接砍它就行；把光球劈回去，能一下打掉一大截'};
 function mobs22Spawn(){
- mobs22=(MOBS22_DATA[level]||[]).map((m,i)=>({...m,i,alive:true,hp:m.t==='mirror'?4:2,flash:0,dir:1,charge:0,ph:i*.7,
+ mobs22=(MOBS22_DATA[level]||[]).map((m,i)=>({...m,i,alive:true,hp:m.t==='mirror'?4:level===1?3:2,flash:0,dir:1,charge:0,ph:i*.7,
   len:18,state:'idle',cool:0,maxLen:0,eye:0,clang:0,st:'walk',stT:0,cd:.8}));
  mobOrbs22=[];
  for(const m of mobs22)if(m.t==='spinner'){ // 垂到下面最近的落脚面上方 52
@@ -308,7 +308,7 @@ function mobs22Tick(dt){
   const dx=px-m.x,near=Math.abs(dx)<420&&Math.abs(py-m.y)<320;
   if(near&&!mobs22Seen[m.t]){mobs22Seen[m.t]=1;try{localStorage.setItem('stardust_mobs22',JSON.stringify(mobs22Seen))}catch(e){};if(typeof srToast21==='function')srToast21(MOB22_TIPS[m.t],5200)}
   if(m.t==='shell'){
-   m.cd=Math.max(0,m.cd-dt);m.stT-=dt;
+   m.cd=Math.max(0,m.cd-dt/(level===1?.82:1));m.stT-=dt;
    if(m.st==='walk'){m.x+=m.dir*52*dt;if(m.x<m.l){m.x=m.l;m.dir=1}if(m.x>m.r){m.x=m.r;m.dir=-1}
     if(m.cd<=0&&Math.abs(dx)<300&&Math.abs(p.y+p.h-m.y)<80){m.st='wind';m.stT=.55;m.dir=Math.sign(dx)||1;if(typeof tone==='function')tone(180,.2,'sawtooth',.03)}}
    else if(m.st==='wind'){if(m.stT<=0){m.st='charge';m.stT=.75}}
@@ -321,9 +321,9 @@ function mobs22Tick(dt){
    const below=Math.abs(dx)<70&&p.y>m.y&&p.y<m.y+m.maxLen+70;
    if(m.state==='idle'&&below&&m.cool<=0){m.state='drop';m.hold=0}
    if(m.state==='drop'){m.len=Math.min(m.maxLen,m.len+520*dt);if(m.len>=m.maxLen){m.hold+=dt;if(m.hold>.55)m.state='up'}}
-   else if(m.state==='up'){m.len=Math.max(18,m.len-170*dt);if(m.len<=18){m.state='idle';m.cool=1.3}}
+   else if(m.state==='up'){m.len=Math.max(18,m.len-170*dt);if(m.len<=18){m.state='idle';m.cool=level===1?1.066:1.3}}
   }else if(m.t==='mirror'){
-   m.cool-=dt;const inRange=Math.abs(dx)<(m.range||500)&&Math.abs(py-(m.y-38))<300;
+   m.cool-=dt/(level===1?.82:1);const inRange=Math.abs(dx)<(m.range||500)&&Math.abs(py-(m.y-38))<300;
    m.eye=inRange?Math.min(1,m.eye+dt*2):Math.max(0,m.eye-dt);
    if(!inRange)m.cool=Math.max(m.cool,1.1);
    else if(m.cool<=0&&enemyShotWall(m.x,m.y-38,px,py)===null){m.cool=1.7;const ex=m.x,ey=m.y-38,a=Math.atan2(py-ey,px-ex);mobOrbs22.push({x:ex+Math.cos(a)*24,y:ey+Math.sin(a)*24,vx:Math.cos(a)*265,vy:Math.sin(a)*265,life:3.5,ref:false,owner:m});if(typeof sfx==='function')sfx('shoot')}
@@ -397,9 +397,9 @@ function mobs22Draw(view){
    if(m.clang>0){g.globalCompositeOperation='lighter';g.globalAlpha=m.clang*3;g.drawImage(sc22GlowGold,x-40,y-50,80,60);g.globalCompositeOperation='source-over';g.globalAlpha=1}
    // 状态提示：蓄力「!」；力竭「头顶转圈的星」+「砍！」
    g.textAlign='center';
-   if(wind){g.font='bold 20px system-ui';g.fillStyle='#ff7a5a';g.globalAlpha=.7+.3*Math.sin(time*30);g.fillText('!',x,y-48);g.globalAlpha=1}
+   if(wind){g.font='bold 20px system-ui';g.fillStyle='#ff7a5a';g.globalAlpha=.7+.3*Math.sin(time*30);(level===1?forestLabel60('!',x,y-48):g.fillText('!',x,y-48));g.globalAlpha=1}
    if(tired){for(let k=0;k<3;k++){const a=time*5+k*2.09;g.fillStyle='#ffe7a0';g.beginPath();g.arc(x+Math.cos(a)*14,y-46+Math.sin(a)*4,2.2,0,7);g.fill()}
-    if(m.stT>.35){g.font='bold 12px system-ui';g.fillStyle='#fff2c0';g.globalAlpha=.85;g.fillText('破绽',x,y-58);g.globalAlpha=1}}
+    if(m.stT>.35){g.font='bold 12px system-ui';g.fillStyle='#fff2c0';g.globalAlpha=.85;(level===1?forestLabel60('破绽',x,y-58):g.fillText('破绽',x,y-58));g.globalAlpha=1}}
    // 头顶下劈提示：玩家在它上方时，甲壳顶亮一圈
    const p=player;if(!tired&&!p.on&&p.y+p.h<m.y-20&&Math.abs(p.x+p.w/2-x)<110){g.strokeStyle='#e8fffb';g.lineWidth=2;g.globalAlpha=.45+.4*Math.sin(time*10);g.beginPath();g.moveTo(x-20,y-28);g.quadraticCurveTo(x,y-42,x+20,y-28);g.stroke();g.globalAlpha=1}
   }else if(m.t==='spinner'){

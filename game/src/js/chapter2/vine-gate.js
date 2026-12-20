@@ -401,7 +401,7 @@ function vg54DrawRootThicket(view,h){
   if(player&&Math.hypot(player.x-cx,player.y+player.h-yFloor)<220){
    g.fillStyle='#d8fff2';g.font='12px system-ui';g.textAlign='center';
    g.shadowColor='#031016';g.shadowBlur=5;
-   g.fillText('重重藤蔓深处传来水声 · R 拨开密林',cx,yFloor-142);
+   forestLabel60('R 拨开藤蔓',cx,yFloor-142,cx,yFloor);
   }
  }
  g.restore();

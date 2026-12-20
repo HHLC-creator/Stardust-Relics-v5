@@ -12,9 +12,9 @@ function windKiteReset23(){wind23.kite=null;platforms=platforms.filter(b=>!b.bel
 function windKiteVuln24(K){return K.st==='perch'||K.st==='rest'||K.st==='sidehover'}
 function windKiteBox24(K){return {x:K.x-66,y:K.y-40,w:132,h:74}}
 function windBellBox24(K){const b=K.bell;return {x:b.x-30,y:b.y-30,w:60,h:56}}
-function windKiteHurt24(d,melee=false){const K=wind23.kite;if(!K||K.st==='down'||K.st==='intro'||K.st==='snap')return;
+function windKiteHurt24(d,melee=false,pierce=false){const K=wind23.kite;if(!K||K.st==='down'||K.st==='intro'||K.st==='snap')return;
  if(melee)growthBossImpact41();
- if(!windKiteVuln24(K))d*=.6;else d*=1.2;
+ if(!pierce)d*=windKiteVuln24(K)?1.2:.6;
  K.hp=Math.max(0,K.hp-d);K.flash=.2;burst(K.x,K.y,'#ffffff',14);shake=Math.max(shake,4);combatHitstop=Math.max(combatHitstop,.05);sfx('impact');
  if(K.phase===1&&K.hp<=KITE24.max/2){K.phase=2;K.st='snap';K.T=1.3;tone(130,.6,'sawtooth',.04);windSay23('绳子断了 —— 钟砸下来了！两边的上升气流打开了',3.6)}
  if(K.hp<=0){K.st='down';K.T=4;tone(196,1.5,'sine',.06);setTimeout(()=>tone(262,1.5,'sine',.05),500);setTimeout(()=>tone(392,2,'sine',.05),1000);windSay23('负铃风鸢松开了钟绳，绕着钟楼飞了三圈 —— 往云海那边去了',4.2)}}

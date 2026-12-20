@@ -118,7 +118,7 @@ function hero28Draw(p){
  }
  else hero28SnowBack(H,L,toW,by);
  g.rotate(lean);g.scale(sx,sy);
- if(H.flashT>0){g.filter='brightness(2.2)'}
+ if(H.flashT>0)g.globalCompositeOperation='screen';
  if(xiaog){
   hero28Xiaog(p,po,H,by);
  }else if(jian){
@@ -153,7 +153,6 @@ function hero28Draw(p){
   if(H.blink<=0){g.fillStyle='#ffffff';g.fillRect(3.9,ey-1.9,.9,.9);g.fillRect(8.9,ey-1.9,.9,.9)}
   g.fillStyle='#ffc6d2';g.globalAlpha*=.5;g.beginPath();g.ellipse(1.2,ey+3.6,2.2,1,0,0,7);g.ellipse(11.4,ey+3.4,1.6,.9,0,0,7);g.fill();g.globalAlpha=blinkInv?.38:1;
  }
- g.filter='none';
  g.restore();
  // 围巾（画在头前、身体之上，飘带向后）
  if(!snow&&!jian&&!xiaog){

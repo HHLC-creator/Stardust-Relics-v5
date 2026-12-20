@@ -335,7 +335,7 @@ function forgeWardenDamage17(strike, mode) {
  if (!fight || fight.stage === 'wake' || fight.stage === 'shift') return;
  const open = fight.stage === 'open';
  if (mode === 'melee') growthBossImpact41();
- const damage = strike * (open ? mode === 'melee' ? 1.65 : 1.05 : mode === 'melee' ? .52 : .26);
+ const damage = mode === 'spear' ? strike : strike * (open ? mode === 'melee' ? 1.65 : 1.05 : mode === 'melee' ? .52 : .26);
  fight.hp = Math.max(0, fight.hp - damage);
  fight.flash = .14;
  if (open && fight.metal <= 0) {

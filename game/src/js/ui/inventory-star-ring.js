@@ -283,6 +283,7 @@
 
   // 3) 丝之歌式圆形星环纹章图标
   const V42_ICONS = {
+    spear:'<svg viewBox="0 0 40 40" width="32" height="32"><path d="M5 35L26 14" stroke="#afffe1" stroke-width="3"/><path d="M36 4L29 19L21 20L22 12Z" fill="#ffe096"/><path d="M36 4L21 20L22 12Z" fill="#8efad6"/></svg>',
     needle: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#f4e6bd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50L50 14"/><path d="M40 14h10v10"/><path d="M22 36l6 6"/><circle cx="15" cy="49" r="3" fill="#f4e6bd"/></g></svg>',
     mend: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#9cead2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14c8 10 12 18 0 34-12-16-8-24 0-34Z" fill="#9cead228"/><circle cx="32" cy="34" r="4" fill="#e6fff6"/></g></svg>',
     lock: '<svg class="crest42-lock" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" opacity=".7"/></g></svg>'
@@ -312,6 +313,9 @@
         '<p>「停下脚步，把散在刃口上的星光收回胸口。」</p>' +
         '<p class="effect4510">落地站定 0.9 秒，消耗 4 格星能恢复 2 颗心（按 F 或点击星能旁的凝息键）。</p>' +
         '<p class="trade4510">与主动星技共享星能池，不占用星环上的任何装备槽位；移动或受击会中断。</p>';
+    } else if (kind === 'art1' && G30.skills.includes('spear')) {
+      detail.innerHTML = '<div class="det42-emblem">'+V42_ICONS.spear+'</div><small>主动星技 · I</small><h3>穿刺星矛</h3>'+
+        '<p class="effect4510">消耗 2 格星能，按 I 键或点星矛按钮，向前贯出穿透敌阵的翠金星矛。全 1～7 章生效。</p>';
     } else if (kind === 'art1' || kind === 'art2') {
       const label = kind === 'art1' ? '自由星技槽 · I' : '自由星技槽 · II';
       detail.innerHTML =
@@ -335,7 +339,7 @@
     const lv = (typeof G30 !== 'undefined' && G30.needle) ? G30.needle : 1;
     const roman = (typeof NEEDLE30 !== 'undefined' && NEEDLE30[lv - 1]) ? NEEDLE30[lv - 1].roman : 'I';
 
-    // 6 枚环绕圆槽坐标（以中心 129,141 为圆心，紧凑对称不裁切）
+    const spear=G30.skills.includes('spear');
     // 12点远射(129,40), 10点星技I(40,91), 2点星技II(218,91), 8点晨叶(40,191), 4点提灯(218,191), 6点凝息(129,242)
     const svg = `
       <svg class="crest42-svg" viewBox="0 0 258 282" aria-hidden="true">
@@ -353,7 +357,7 @@
         <path d="M129 8 L133 15 L129 21 L125 15 Z" fill="#e3cf9a55"/>
         <path d="M129 274 L133 267 L129 261 L125 267 Z" fill="#8fe3c855"/>
         <path class="crest42-conduit ${eqInfo ? 'ranged-lit' : ''}" data-c="ranged" d="M129 71 L129 100"/>
-        <path class="crest42-conduit" data-c="art1" d="M64 104 Q92 117 92 124"/>
+        <path class="crest42-conduit ${spear?'lit':''}" data-c="art1" d="M64 104 Q92 117 92 124"/>
         <path class="crest42-conduit" data-c="art2" d="M194 104 Q166 117 166 124"/>
         <path class="crest42-conduit ${hasLeaf ? 'lit' : ''}" data-c="leaf" d="M64 178 Q92 165 92 158"/>
         <path class="crest42-conduit ${hasLantern ? 'lit' : ''}" data-c="lantern" d="M194 178 Q166 165 166 158"/>
@@ -373,9 +377,9 @@
           (eqInfo ? sigilIcon4510(eq) : '<span class="crest42-empty-dot"></span>') +
           '<span class="crest42-tag">' + (eqInfo ? eqInfo.name : '远射星纹槽') + '</span>' +
         '</button>' +
-        '<button type="button" class="crest42-node art-locked' + (v42InspectNode === 'art1' ? ' active-inspect' : '') + '" style="left:40px;top:91px" data-crest42="art1" aria-label="自由星技槽 I（待启封）">' +
-          V42_ICONS.lock +
-          '<span class="crest42-tag">星技 I</span>' +
+        '<button type="button" class="crest42-node ' + (spear?'mend':'art-locked') + (v42InspectNode === 'art1' ? ' active-inspect' : '') + '" style="left:40px;top:91px" data-crest42="art1" aria-label="'+(spear?'穿刺星矛':'自由星技槽 I（待启封）')+'">' +
+          (spear?V42_ICONS.spear:V42_ICONS.lock) +
+          '<span class="crest42-tag">'+(spear?'穿刺星矛':'星技 I')+'</span>' +
         '</button>' +
         '<button type="button" class="crest42-node art-locked' + (v42InspectNode === 'art2' ? ' active-inspect' : '') + '" style="left:218px;top:91px" data-crest42="art2" aria-label="自由星技槽 II（待启封）">' +
           V42_ICONS.lock +

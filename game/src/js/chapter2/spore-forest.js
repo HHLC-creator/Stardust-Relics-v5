@@ -1,8 +1,5 @@
 // ===== v5.6.0 开发预览54《巨树与孢林》· 模块 3：立体三层孢子林 =====
-// 位于藤蔓封印墙后方（x: 2780..4590, y: -1950..-1120），以《丝之歌·猎者小径》式的立体枝径与生态节奏打造三层连通孢林：
-// - 中层 · 孢林主径（y ≈ -1400..-1625）：跨跃可跳越的矮荆棘路障 + 扎根断木的荧光花苞下劈连跳 + 孢林树心安全休整台 + 桥尾星脉孢冠碑。
-// - 下层 · 幽苔溪谷（y ≈ -1180..-1350）：从 crown1 或树心台均可进入的替代探索路线，含矮荆棘跨栏、扎实地面敌人与「古林孢泉」（唤醒永久孢子上升气流 + 粉弹跳菇直冲桥尾！）。
-// - 上层 · 穹冠密枝（y ≈ -1740..-1880）：从树心台下劈升空花苞直达的高技巧立体树冠，西探「穹冠露珠碑」获 +140 ✦星屑与入口气流捷径，中段借完全无遮挡的「穹冠捷藤（x=3742）」直登树冠钟台！
+// 中层花苞连跳，敲钟后长桥。封印解除时同步开放上下层升流。
 
 const SF54_BUDS_DEF=[
  // 中层断沟 1（扎根于断沟弯木 y=-1434）
@@ -29,9 +26,6 @@ const SF54_THORNS=[
  {id:'hurdle_low2',kind:'hurdle',x:3805,y:-1208,w:40,h:28,respawn:[3735,-1230]}
 ];
 
-const SF54_SHRINE={x:4480,y:-1520};       // 中层桥尾：星脉孢冠碑（+120✦ & 永久藤桥捷径）
-const SF54_SPRING={x:4270,y:-1240};       // 下层溪谷：古林孢泉（+100✦ & 永久孢子上升气流直冲桥尾）
-const SF54_CANOPY_SHRINE={x:3010,y:-1835};// 上层西冠：穹冠露珠碑（+140✦ & 入口气流捷径）
 
 const SF54={
  buds:[],
@@ -41,9 +35,6 @@ const SF54={
  chainX:0,
  chainY:0,
  thornCool:0,
- shrinePulse:0,
- springPulse:0,
- canopyPulse:0
 };
 
 function sf54SpawnSpores(x,y,count=16,goldBias=false){
@@ -64,21 +55,21 @@ function sf54SpawnSpores(x,y,count=16,goldBias=false){
 }
 
 function sf54SyncDynamicWorld(){
- // 1) 中层断桥荧光藤桥捷径（星脉孢冠碑或敲响林光钟后常驻）
- const bridgeOpen=Boolean(forestState?.sporeTrial53||forestState?.crownBell);
+ // 敲钟后断桥常驻。
+ const bridgeOpen=Boolean(forestState?.crownBell);
  for(const [id,x,y,w,h] of [['crownBridge1_53',3335,-1520,405,20],['crownBridge2_53',3955,-1520,425,20]]){
   const idx=platforms.findIndex(b=>b.id===id);
   if(bridgeOpen&&idx<0)platforms.push({id,x,y,w,h,forest:true,specialShortcut08:true,twig22:true,glowBridge53:true});
   else if(!bridgeOpen&&idx>=0)platforms.splice(idx,1);
  }
 
- // 2) 下层幽苔溪谷 -> 入口回跳粉菇（永远存在，防软锁！）
+ // 2) 下层幽苔溪谷 -> 入口回跳苔菇（永远存在，防软锁！）
  if(!bouncePads.some(p=>p.id==='sf54_lowReturnMush')){
   bouncePads.push({id:'sf54_lowReturnMush',x:2900,y:-1240,w:46,pulse:0,power21:890,mush21:true});
  }
 
- // 3) 下层「古林孢泉」唤醒后：在桥尾东侧完全无遮挡的露天通道（x=4550..4670）开启跳跃升空孢子气流（不再放强制弹跳菇，按住跳跃键才上升！）
- const springOn=Boolean(forestState?.lowSpring54);
+ // 封印解除后两股气流常驻，按住跳跃升空。
+ const springOn=Boolean(forestState?.vineWallOpened54);
  bouncePads=bouncePads.filter(p=>p.id!=='sf54_springMush'&&p.id!=='sf54_canopyMush');
  const zIdx=windZones.findIndex(z=>z.id==='sf54_springWind');
  if(springOn&&zIdx<0){
@@ -87,8 +78,7 @@ function sf54SyncDynamicWorld(){
   windZones.splice(zIdx,1);
  }
 
- // 4) 上层「穹冠露珠碑」唤醒后：把旧台 oldCrownPerch 移离风道（2600..2785），在 crown1 开启纯露天跳跃升空孢子气流（按住跳跃才上升！）
- const canopyOn=Boolean(forestState?.canopyShrine54);
+ const canopyOn=Boolean(forestState?.vineWallOpened54);
  const ocp=platforms.find(b=>b.id==='oldCrownPerch');
  if(ocp){ocp.x=2600;ocp.w=185;ocp.specialShortcut08=true;ocp.twig22=true;}
  const cIdx=windZones.findIndex(z=>z.id==='sf54_canopyWind');
@@ -188,18 +178,18 @@ function sf54HitThorn(p,th){
   // 中层 · 孢林主径
   addP('crown2_mid',3740,-1520,215,32,false);     // 孢林树心休整台（3740..3955）
   addP('sf54_midPerch',4130,-1625,115,24,true);   // 中层高枝踏板（4130..4245）
-  addP('crown2_end',4380,-1520,165,32,false);     // 桥尾孢冠碑台（4380..4545，东侧 x>=4550 留出畅通无顶盖上升气流井！）
+  addP('crown2_end',4380,-1520,165,32,false);     // 桥尾（4380..4545，东侧 x>=4550 留出畅通无顶盖上升气流井！）
 
   // 下层 · 幽苔溪谷（y=-1180..-1350）
-  addP('sf54_lowEntry',2860,-1240,350,32,false);  // 溪谷西入口（含回跳粉菇）
+  addP('sf54_lowEntry',2860,-1240,350,32,false);  // 溪谷西入口（含回跳苔菇）
   addP('sf54_lowCreek1',3280,-1180,330,32,false); // 幽苔溪段 1（矮荆棘 + 巡逻甲虫）
   addP('sf54_lowDropStep',3690,-1350,130,24,true);// 树心台 ↔ 溪谷双向枝阶
   addP('sf54_lowCreek2',3695,-1180,350,32,false); // 幽苔溪段 2（矮荆棘 + 扎实地面孢子花）
-  addP('sf54_lowSanctum',4130,-1240,550,32,false);// 古林孢泉秘台（延展至 4680 托住东侧露天弹跳菇与上升气流！）
+  addP('sf54_lowSanctum',4130,-1240,550,32,false);// 溪谷东台（延展至 4680 托住东侧露天弹跳菇与上升气流！）
 
   // 上层 · 穹冠密枝（y=-1760..-1835）
   addP('sf54_canopyWest',3410,-1760,270,28,false); // 西冠主枝（右侧 x=3742 接穹冠捷藤直登钟台）
-  addP('sf54_canopyVista',2910,-1835,260,30,false);// 穹冠露珠碑台（俯瞰藤蔓墙）
+  addP('sf54_canopyVista',2910,-1835,260,30,false);// 穹冠观景台（俯瞰藤蔓墙）
   addP('sf54_canopyEast',3945,-1785,220,28,false); // 东冠眺望枝（俯瞰断沟 2）
 
   // 移除旧孤立尖刺（x=3400, y=-1542 原本在断沟上空）
@@ -239,7 +229,6 @@ function sf54HitThorn(p,th){
   SF54.buds=SF54_BUDS_DEF.map((b,i)=>({...b,squash:0,glow:0,phase:i*1.15,cool:0}));
   SF54.spores=[];
   SF54.chain=0;SF54.chainT=0;SF54.thornCool=0;
-  SF54.shrinePulse=0;SF54.springPulse=0;SF54.canopyPulse=0;
   sf54SyncDynamicWorld();
  };
 }
@@ -267,9 +256,6 @@ function sf54HitThorn(p,th){
   const p=player,cx=p.x+p.w/2,feet=p.y+p.h;
 
   if(SF54.thornCool>0)SF54.thornCool=Math.max(0,SF54.thornCool-dt);
-  if(SF54.shrinePulse>0)SF54.shrinePulse=Math.max(0,SF54.shrinePulse-dt);
-  if(SF54.springPulse>0)SF54.springPulse=Math.max(0,SF54.springPulse-dt);
-  if(SF54.canopyPulse>0)SF54.canopyPulse=Math.max(0,SF54.canopyPulse-dt);
 
   if(forestState.crownBell&&!platforms.some(b=>b.id==='crownBridge1_53'))sf54SyncDynamicWorld();
 
@@ -314,89 +300,7 @@ function sf54HitThorn(p,th){
    s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.95;s.vy=s.vy*.95-16*dt;
   }
 
-  // 互动目标：中层星脉孢冠碑、下层古林孢泉、上层穹冠露珠碑
-  if(!forestTarget&&!forestBattle&&p.on){
-   if(Math.abs(cx-SF54_SHRINE.x)<56&&Math.abs(feet-SF54_SHRINE.y)<28){
-    forestTarget={kind:'crown-shrine53',label:forestState.sporeTrial53?'星脉孢冠碑 · 荧光藤桥已连通':'唤醒星脉孢冠碑 · 展开藤桥捷径并领 +30 ✦星屑'};
-   }else if(Math.abs(cx-SF54_SPRING.x)<58&&Math.abs(feet-SF54_SPRING.y)<28){
-    forestTarget={kind:'sf54-spring',label:forestState.lowSpring54?'古林孢泉 · 涌泉气流已开启':'唤醒古林孢泉 · 开启直通桥尾的上升气流并领 +25 ✦星屑'};
-   }else if(Math.abs(cx-SF54_CANOPY_SHRINE.x)<56&&Math.abs(feet-SF54_CANOPY_SHRINE.y)<28){
-    forestTarget={kind:'sf54-canopy',label:forestState.canopyShrine54?'穹冠露珠碑 · 上层捷径已开启':'收取穹冠星露 · 领 +35 ✦星屑并开启入口气流'};
-   }
-   if(forestTarget){
-    const visible=playing&&!portraitPaused&&!forestJournalOpen&&!window.stardustSettingsPaused;
-    forestAction.classList.toggle('hide',!visible);
-    forestAction.textContent=forestTarget.label+' · R';
-   }
-  }
  };
-
- const origInteractSF54=forestInteract;
- forestInteract=function(){
-  if(level===1&&playing&&!portraitPaused&&!forestJournalOpen&&!window.stardustSettingsPaused&&!forestBattle){
-   forestTick(0);
-   const t=forestTarget;
-   if(t?.kind==='crown-shrine53'){
-    if(!forestState.sporeTrial53){
-     forestState.sporeTrial53=true;
-     SF54.shrinePulse=2.2;
-     if(typeof g30ChangeDust==='function')g30ChangeDust(30);
-     if(player){player.hp=growthMaxHp30();hpEl.textContent=growthHpText30()}
-     if(typeof sfx==='function')sfx('lamp');
-     burst(SF54_SHRINE.x,SF54_SHRINE.y-36,'#a8fff0',36);
-     sf54SpawnSpores(SF54_SHRINE.x,SF54_SHRINE.y-38,32,true);
-     sf54SyncDynamicWorld();
-     forestWrite();
-     forestToast('星脉孢冠盛放！获得 +30 ✦星屑与满生命，断桥间已长出荧光藤桥捷径！',6);
-    }else{
-     SF54.shrinePulse=1.1;
-     sf54SpawnSpores(SF54_SHRINE.x,SF54_SHRINE.y-36,14,true);
-     forestToast('断桥藤桥已常驻 · 东侧树冠悬藤直通树冠钟台',3.5);
-    }
-    forestGuideUpdate447();
-    return;
-   }
-   if(t?.kind==='sf54-spring'){
-    if(!forestState.lowSpring54){
-     forestState.lowSpring54=true;
-     SF54.springPulse=2.4;
-     if(typeof g30ChangeDust==='function')g30ChangeDust(25);
-     if(typeof sfx==='function')sfx('lamp');
-     burst(SF54_SPRING.x,SF54_SPRING.y-28,'#a8ffe0',34);
-     sf54SpawnSpores(4610,-1340,28,true);
-     sf54SyncDynamicWorld();
-     forestWrite();
-     forestToast('古林孢泉苏醒！获得 +25 ✦星屑，进入右侧气流按住跳跃（K）即可乘风直上桥尾！',6);
-    }else{
-     SF54.springPulse=1.0;
-     forestToast('孢子涌泉已涌动 · 踩右侧粉弹跳菇顺气流可直上桥尾！',3.6);
-    }
-    forestGuideUpdate447();
-    return;
-   }
-   if(t?.kind==='sf54-canopy'){
-    if(!forestState.canopyShrine54){
-     forestState.canopyShrine54=true;
-     SF54.canopyPulse=2.4;
-     if(typeof g30ChangeDust==='function')g30ChangeDust(35);
-     if(player){player.hp=growthMaxHp30();hpEl.textContent=growthHpText30()}
-     if(typeof sfx==='function')sfx('lamp');
-     burst(SF54_CANOPY_SHRINE.x,SF54_CANOPY_SHRINE.y-36,'#fff3b0',38);
-     sf54SpawnSpores(SF54_CANOPY_SHRINE.x,SF54_CANOPY_SHRINE.y-34,30,true);
-     sf54SyncDynamicWorld();
-     forestWrite();
-     forestToast('穹冠星露已收录！获得 +35 ✦星屑，入口已升起孢子气流（按住跳跃 K 即可乘风直飞上层）！',6);
-    }else{
-     SF54.canopyPulse=1.0;
-     forestToast('穹冠露珠碑闪耀微光 · 向东可借「穹冠捷藤」直抵树冠钟台！',3.6);
-    }
-    forestGuideUpdate447();
-    return;
-   }
-  }
-  return origInteractSF54();
- };
- forestAction.onclick=forestInteract;
 }
 
 // 4) 立体孢子林背景结构（树干拱枝、溪谷水流反光、三层路标）与有机植物绘制
@@ -514,7 +418,7 @@ function sf54DrawWorld(visible){
  g.save();
 
  // 1) 已开启的断桥荧光藤桥捷径
- if(forestState.sporeTrial53||forestState.crownBell){
+ if(forestState.crownBell){
   for(const [x0,w] of [[3335,405],[3955,425]]){
    if(!visible(x0+w/2,-1520,w))continue;
    g.strokeStyle='rgba(116,238,214,.62)';g.lineWidth=4;
@@ -540,7 +444,7 @@ function sf54DrawWorld(visible){
   if(player&&Math.hypot(player.x-x,player.y+player.h-y)<170){
    g.fillStyle='#d8fff2';g.font='11px system-ui';g.textAlign='center';
    g.shadowColor='#031016';g.shadowBlur=4;
-   g.fillText('↑ 穹冠密枝 · → 孢林主径 · ↓ 幽苔溪谷',x,y-58);
+   forestLabel60('↑ 穹冠密枝 · → 孢林主径 · ↓ 幽苔溪谷',x,y-58);
   }
  }
 
@@ -564,17 +468,8 @@ function sf54DrawWorld(visible){
   gr.addColorStop(1,'rgba(30,120,160,0)');
   g.fillStyle=gr;g.beginPath();g.arc(0,-2,rad,0,7);g.fill();
   g.scale(sx,sy);
-  const cg=g.createRadialGradient(-4,-6,3,0,0,b.rx);
-  cg.addColorStop(0,'#fff9d6');cg.addColorStop(.45,'#7ef5e2');cg.addColorStop(1,'#1e7288');
-  g.fillStyle=cg;g.strokeStyle='#e4fff9cc';g.lineWidth=1.7;
-  g.beginPath();
-  g.moveTo(0,-b.ry);
-  g.bezierCurveTo(b.rx*1.05,-b.ry*.7,b.rx*.95,b.ry*.75,0,b.ry*.78);
-  g.bezierCurveTo(-b.rx*.95,b.ry*.75,-b.rx*1.05,-b.ry*.7,0,-b.ry);
-  g.closePath();g.fill();g.stroke();
-  g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1;
-  g.beginPath();g.moveTo(0,-b.ry+3);g.quadraticCurveTo(9,0,0,b.ry*.65);g.moveTo(0,-b.ry+3);g.quadraticCurveTo(-9,0,0,b.ry*.65);g.stroke();
-  g.fillStyle='#ffffff';g.beginPath();g.arc(0,-b.ry*.35,3,0,7);g.fill();
+  const size=b.rx*2.2*(1+breath*.05);
+  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,-size/2,-size/2,size,size);
   g.restore();
  }
 
@@ -590,72 +485,10 @@ function sf54DrawWorld(visible){
   g.globalAlpha=Math.min(1,SF54.chainT);
   g.fillStyle='#e8fff8';g.font='bold 12px system-ui';g.textAlign='center';
   g.shadowColor='#072536';g.shadowBlur=6;
-  g.fillText(`✦ 花苞连弹 ×${SF54.chain}`,SF54.chainX,SF54.chainY-(2.5-SF54.chainT)*12);
+  forestLabel60(`✦ 花苞连弹 ×${SF54.chain}`,SF54.chainX,SF54.chainY-(2.5-SF54.chainT)*12);
   g.globalAlpha=1;
  }
 
- // 5) 三座生态地标绘制：桥尾星脉孢冠碑、下层古林孢泉、上层穹冠露珠碑
- const drawShrine=(x,y,lit,pulseBoost,titleOn,titleOff,tint)=>{
-  if(!visible(x,y,160))return;
-  const pulse=.5+.5*Math.sin(time*2.6)+pulseBoost*.45;
-  g.save();g.translate(x,y);
-  g.fillStyle='#223b45';g.strokeStyle='#6db8b8';g.lineWidth=1.4;
-  g.beginPath();g.moveTo(-34,0);g.lineTo(-26,-12);g.lineTo(26,-12);g.lineTo(34,0);g.closePath();g.fill();g.stroke();
-  const rad=lit?76+pulse*16:44+pulse*8;
-  const gr=g.createRadialGradient(0,-40,3,0,-40,rad);
-  gr.addColorStop(0,lit?tint:'rgba(110,215,230,.32)');
-  gr.addColorStop(1,'rgba(30,100,140,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(0,-40,rad,0,7);g.fill();
-  const spread=lit?.52:.2;
-  for(const dir of [-1,1]){
-   g.save();g.translate(0,-16);g.rotate(dir*spread);
-   const pg=g.createLinearGradient(0,-40,0,0);
-   pg.addColorStop(0,lit?'#e8ffff':'#8ed9e6');pg.addColorStop(1,'#184759');
-   g.fillStyle=pg;g.strokeStyle=lit?'#d8ffff':'#7cc7d6';g.lineWidth=1.2;
-   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(dir*18,-20,dir*9,-40);g.quadraticCurveTo(0,-28,0,0);g.closePath();g.fill();g.stroke();
-   g.restore();
-  }
-  g.save();g.translate(0,-42+Math.sin(time*3)*2.5);
-  const sr=lit?8.5+pulse*2:5.5;
-  g.fillStyle=lit?'#fff6cc':'#c4fbff';
-  g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+time*.7,r=i%2?sr*.36:sr;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
-  g.closePath();g.fill();g.restore();
-  g.fillStyle=lit?'#e4fff8':'#beeaf0';g.font='12px system-ui';g.textAlign='center';
-  g.shadowColor='#04141f';g.shadowBlur=4;
-  g.fillText(lit?titleOn:titleOff,0,-78);
-  g.restore();
- };
-
- drawShrine(SF54_SHRINE.x,SF54_SHRINE.y,Boolean(forestState.sporeTrial53),SF54.shrinePulse,'星脉孢冠碑 · 捷径已通','星脉孢冠碑 · R 唤醒','rgba(175,255,240,.68)');
- drawShrine(SF54_CANOPY_SHRINE.x,SF54_CANOPY_SHRINE.y,Boolean(forestState.canopyShrine54),SF54.canopyPulse,'穹冠露珠碑 · 气流已通','穹冠露珠碑 · R 收取星露','rgba(255,242,175,.70)');
-
- // 下层古林孢泉（涌泉石盆）
- if(visible(SF54_SPRING.x,SF54_SPRING.y,150)){
-  const x=SF54_SPRING.x,y=SF54_SPRING.y,on=Boolean(forestState.lowSpring54);
-  const p=.5+.5*Math.sin(time*2.8)+SF54.springPulse*.4;
-  g.save();g.translate(x,y);
-  const gr=g.createRadialGradient(0,-16,3,0,-16,on?68+p*14:38);
-  gr.addColorStop(0,on?'rgba(145,255,225,.70)':'rgba(110,200,210,.28)');
-  gr.addColorStop(1,'rgba(20,90,110,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(0,-16,on?68+p*14:38,0,7);g.fill();
-  g.fillStyle='#1f474c';g.strokeStyle='#8ce6d4';g.lineWidth=1.6;
-  g.beginPath();g.moveTo(-32,0);g.quadraticCurveTo(-28,-22,-18,-22);g.lineTo(18,-22);g.quadraticCurveTo(28,-22,32,0);g.closePath();g.fill();g.stroke();
-  g.fillStyle=on?'#b8fff0':'#599ca6';
-  g.beginPath();g.ellipse(0,-20,17,5,0,0,7);g.fill();
-  if(on){
-   for(let i=0;i<4;i++){
-    const u=(time*1.3+i*.25)%1;
-    g.globalAlpha=Math.sin(u*Math.PI)*.9;
-    g.fillStyle='#d8fff8';
-    g.beginPath();g.arc((i-1.5)*7,-22-u*46,2.5,0,7);g.fill();
-   }
-   g.globalAlpha=1;
-  }
-  g.fillStyle=on?'#d6fff4':'#b8e4e6';g.font='12px system-ui';g.textAlign='center';
-  g.shadowColor='#04141f';g.shadowBlur=4;
-  g.fillText(on?'古林孢泉 · 涌泉已开':'古林孢泉 · R 唤醒气流',0,-48);
-  g.restore();
- }
 
  g.restore();
 }

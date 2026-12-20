@@ -3,7 +3,7 @@ const stardustBase={...km};
 const stardustKeyDefaults={left:'KeyA',right:'KeyD',jump:'KeyK',dash:'KeyL',attack:'KeyJ',ranged:'KeyU',heal:'KeyH',aimUp:'KeyW',aimDown:'KeyS'};
 const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustCustom={},stardustHeld=new Set();
-const stardustReserved=new Set(['Escape','Backspace','KeyM','KeyR','Tab','Enter']);
+const stardustReserved=new Set(['Escape','Backspace','KeyM','KeyR','KeyI','KeyG','Tab','Enter']);
 let stardustCapture=null;
 function stardustReadable(code){return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
 function stardustMap(custom){const map={...stardustBase};for(const action of Object.keys(custom))for(const k of Object.keys(map))if(map[k]===action)delete map[k];for(const [action,code] of Object.entries(custom))map[code]=action;return map}

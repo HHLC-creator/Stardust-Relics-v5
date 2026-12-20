@@ -61,6 +61,7 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  for(const e of enemies){
   if(!e.alive||(level===2&&e.arrival12>0))continue;
   if(attackArcHits(ox,oy,p.attackAngle,e.x,e.y+(e.elite10?6:13),e.elite10?29:19,reach)){
+   if(e.elite60&&(e.mode==='rush'||e.mode==='leap'))eliteParry60(e,p.face);
    e.hp-=growthDeal30(e.x,e.y-6,e);e.flash=.23;e.vel+=Math.sign(ax||p.face)*105;e.turn=.15;
    const armored48=e.type==='knight'||e.type==='charger'||e.type==='turret';
    burst(e.x,e.y,'#b9a6ff',18);hitRings.push({x:e.x,y:e.y+13,life:.22,max:.22,r:10,color:'#b8f7ff'});shake=Math.max(shake,4.5);p.hitstop=.05;combatHitstop=Math.max(combatHitstop,.045);sfx(armored48?'impact_armor':'impact');srStep21(p,ay);
@@ -86,11 +87,11 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  }
 }
 if(level===1&&tap('jump')&&input('aimDown')&&ea59AtOpening(p))ea59Drop(p);
-const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=quick?.18:.24;p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=first?-610:-565;p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
+const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=(quick?.18:.24)*(srHas21('gale')?.85:1);p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=first?-610:-565;p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
  for(const b of platforms){if(b.moving){let old=b.x;b.x=b.baseX+Math.sin(time*1.2+b.phase)*b.range;
  if(p.on&&Math.abs(p.y+p.h-b.y)<9&&p.x+p.w>b.x-6&&p.x<b.x+b.w+6)p.x+=b.x-old;}
  if(b.crumble){if(b.timer>0){b.timer-=dt;if(b.timer<=0){b.gone=2.65;b.timer=0;burst(b.x+b.w/2,b.y,'#b8fff9',22)}}else if(b.gone>0)b.gone=Math.max(0,b.gone-dt);}}
- let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}// 飞渡逆风只改变向东的地速，不吞冲刺、起跳或回头输入。
+ let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)*(srHas21('gale')?1.14:1)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}// 飞渡逆风只改变向东的地速，不吞冲刺、起跳或回头输入。
  const travel59=level===1&&p.vx>0?ea59WindFactor(p):1;
  p.x+=p.vx*dt*travel59;p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
  for(const pad of bouncePads){pad.pulse=Math.max(0,pad.pulse-dt);
@@ -123,13 +124,21 @@ const dashTouches = dashActive
  && Math.min(oldY,p.y)-9 < e.y+29 && Math.max(oldY+p.h,p.y+p.h)+9 > e.y-(e.elite10?14:0);
 if(dashTouches && e.dashHit!==p.dashId){
  e.dashHit=p.dashId;
- const armored=e.type==='knight'||e.type==='charger'||e.type==='turret'||e.hp>=4;
+ const armored=e.elite60||e.type==='knight'||e.type==='charger'||e.type==='turret'||e.hp>=4;
  e.hp-=armored?2:e.hp; e.flash=.3;
  e.vel+=p.face*170; e.turn=.18;
  burst(e.x,e.y+12,e.hp<=0?'#b9fbff':'#ffe1ad',24);
  combatTexts.push({x:e.x,y:e.y-15,life:.72,text:e.hp<=0?'✦ 星闪击破':'✦ 冲撞命中',strong:e.hp<=0});
  shake=Math.max(shake,4.5);hitRings.push({x:e.x,y:e.y+12,life:.22,max:.22,r:11,color:'#b9fbff'});combatHitstop=Math.max(combatHitstop,.04);sfx(armored?'impact_armor':'impact');
  if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#aaf5ff',19);sfx('enemy_die');continue}
+}
+if(e.elite60){
+ eliteStep60(e,p,dt);
+ if(!dashActive&&overlap(p,{x:e.x-22,y:e.y-7,w:44,h:37})){
+  if(p.vy>120&&oldY+p.h<e.y+5){p.vy=-325;p.jumps=1}
+  else if(e.mode==='rush'||e.mode==='leap')hurt();
+ }
+ continue;
 }
 if(level===2){forgeEnemyStep09(e,p,dt)}else{e.flash=Math.max(0,e.flash-dt);e.turn=Math.max(0,e.turn-dt);if(level===1&&e.type==='bat'){forestBatUpdate448(e,p,dt)}else{let edge=e.v>0?e.r-e.x:e.x-e.l;if(edge<48&&e.turn<=0){e.v*=-1;e.turn=.28}let desired=e.v*(edge<65?.35:1);e.vel+=(desired-e.vel)*Math.min(1,dt*4.5);e.x+=e.vel*dt;e.x=Math.max(e.l,Math.min(e.r,e.x));
 if(e.type==='bat'){
@@ -168,9 +177,9 @@ if(e.type==='charger'){
  else if(e.warn===0&&e.cool<=0&&Math.abs(p.x-e.x)<290){e.warn=.48;e.cool=2.7}
 }
  if(e.type==='turret'){e.x=e.l+115;e.v=0;e.vel=0;e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+8,p,480,240)){let dir=p.x<e.x?-1:1;
- for(let j=-1;j<=1;j++)enemyShots.push({x:e.x,y:e.y+8,vx:dir*(180+Math.abs(j)*15),vy:j*65-42,life:2.8,r:6});e.cool=2.25;}}
+ for(let j=-1;j<=1;j++)enemyShots.push({x:e.x,y:e.y+8,vx:dir*(180+Math.abs(j)*15),vy:j*65-42,life:2.8,r:6});e.cool=level===1?1.845:2.25;}}
 if(e.type==='knight'&&Math.abs(p.x-e.x)<210)e.v=Math.sign(p.x-e.x)*66;
- if(e.type==='archer'){e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+9,p,480,260)){let dx=p.x+p.w/2-e.x,dy=p.y+p.h/2-(e.y+9),mag=Math.hypot(dx,dy)||1;enemyShots.push({x:e.x,y:e.y+9,vx:dx/mag*245,vy:dy/mag*245,life:3,r:6});e.cool=2.0+rand()*.7;tone(230,.08,'triangle',.018)}}}if((level===2&&e.fly09?forgeRotorOverlap11(e,p):overlap(p,level===2?forgeEnemyBox10(e):{x:e.x-16,y:e.y,w:34,h:29}))&&!dashActive){if(level===2&&e.fly09){forgeRotorContact11(e,p)}else if(p.vy>120&&oldY+p.h<e.y+(e.elite10?-6:8)){if(level===2&&e.heavy09){e.hp--;e.flash=.19;e.alive=e.hp>0;if(e.ai09&&!e.elite10){e.ai09.state='recover';e.ai09.timer=.6;}}else e.alive=false;p.vy=-285;burst(e.x,e.y,'#9df6ff',17)}else hurt()}}for(const shot of shots){const wallOldX05=shot.x,wallOldY05=shot.y;shot.x+=shot.vx*dt;shot.y+=(shot.vy||0)*dt;shot.life-=dt;if(level===2&&forgePlayerWallHit05(shot,wallOldX05,wallOldY05)){shot.life=0;continue;}if(level===1&&!forestState.rootClog454&&Math.abs(shot.x-2467)<44&&shot.y>1460&&shot.y<1550){rootBreak454();shot.life=0;}
+ if(e.type==='archer'){e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+9,p,480,260)){let dx=p.x+p.w/2-e.x,dy=p.y+p.h/2-(e.y+9),mag=Math.hypot(dx,dy)||1;enemyShots.push({x:e.x,y:e.y+9,vx:dx/mag*245,vy:dy/mag*245,life:3,r:6});e.cool=(2.0+rand()*.7)*(level===1?.82:1);tone(230,.08,'triangle',.018)}}}if((level===2&&e.fly09?forgeRotorOverlap11(e,p):overlap(p,level===2?forgeEnemyBox10(e):{x:e.x-16,y:e.y,w:34,h:29}))&&!dashActive){if(level===2&&e.fly09){forgeRotorContact11(e,p)}else if(p.vy>120&&oldY+p.h<e.y+(e.elite10?-6:8)){if(level===2&&e.heavy09){e.hp--;e.flash=.19;e.alive=e.hp>0;if(e.ai09&&!e.elite10){e.ai09.state='recover';e.ai09.timer=.6;}}else e.alive=false;p.vy=-285;burst(e.x,e.y,'#9df6ff',17)}else hurt()}}for(const shot of shots){const wallOldX05=shot.x,wallOldY05=shot.y;shot.x+=shot.vx*dt;shot.y+=(shot.vy||0)*dt;shot.life-=dt;if(level===2&&forgePlayerWallHit05(shot,wallOldX05,wallOldY05)){shot.life=0;continue;}if(level===1&&!forestState.rootClog454&&Math.abs(shot.x-2467)<44&&shot.y>1460&&shot.y<1550){rootBreak454();shot.life=0;}
 for(const e of enemies){if(e.alive&&!(level===2&&e.arrival12>0)&&Math.abs(shot.x-e.x)<(e.elite10?34:25)&&Math.abs(shot.y-(e.y+(e.elite10?6:13)))<(e.elite10?35:31)){e.hp-=growthShot30(shot);e.flash=.19;shot.life=0;burst(e.x,e.y,'#a6faff',13);tone(370,.12,'triangle',.04);if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b4dfff',26)}break}}
 if(boss&&boss.alive&&(level!==1||forestBattle)&&Math.abs(shot.x-boss.x)<55&&Math.abs(shot.y-(boss.y+45))<65){if(level===1){orbBossDamage459(shot);shot.life=0}else if(level===0){orbBossDamage459(shot);shot.life=0}else{boss.hp-=growthShot30(shot);boss.flash=.18;shot.life=0;burst(boss.x,boss.y+45,'#ffebbd',14);if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffedc0',90)}}}
 if(level===2)forgeWardenShot17(shot,wallOldX05,wallOldY05);

@@ -19,7 +19,8 @@ function hudArea37(name,sub){
  clearTimeout(HUD37.areaTimer);HUD37.areaTimer=setTimeout(()=>area37.classList.remove('on'),2700);
 }
 function hudAreaName37(){
- const el=level===1?document.getElementById('forestGuide447'):level===2?document.getElementById('forgeAreaText20'):null;
+ if(level===1)return rootRoom454()?.name||FOREST_AREA_NAMES[forestCurrentArea()]||'幽蓝深林';
+ const el=level===2?document.getElementById('forgeAreaText20'):null;
  const t=(el&&!el.hidden?el.textContent:'')||'';return t.split(/\s*·\s*/)[0].replace(/^[^一-龥]+/,'').trim();
 }
 heal37.onclick=useFlask452;
@@ -35,6 +36,7 @@ function hudTick37(dt){
  let goal='';try{goal=srGuideTarget21()?.text||''}catch{}
  if(goal!==HUD37.goal){HUD37.goal=goal;goal37.textContent=goal;goal37.hidden=!goal;if(goal&&HUD37.lvl===level){goal37.classList.add('fresh');HUD37.fresh=4}}
  if(HUD37.fresh>0){HUD37.fresh-=.2;if(HUD37.fresh<=0)goal37.classList.remove('fresh')}
+ if(level===1)forestHudBottom60=(side37.getBoundingClientRect().bottom+22)*H/Math.max(1,innerHeight);
  const a=hudAreaName37();
  if(HUD37.lvl!==level){HUD37.lvl=level;HUD37.area=a;return}
  if(a&&a!==HUD37.area){HUD37.area=a;const now=performance.now();HUD37.seen=HUD37.seen||{};if(!(HUD37.seen[a]>now-25000)){HUD37.seen[a]=now;hudArea37(a,(levelName[level]||'').split('：')[1]||'')}}

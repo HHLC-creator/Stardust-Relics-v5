@@ -159,15 +159,6 @@ function srForestExtras21(mob){
  // 弹跳菇只留两处有用的：印台右端直上萤火隐庭的近路；回声横廊右端上到高处的回声台
  bouncePads.push(...[[790,-260,1000],[6020,-2360,960]].map(([x,y,power21])=>({x:x-23,y,w:46,pulse:0,power21,mush21:true})));
 }
-function srMushDraw21(pad){
- const cx=pad.x+pad.w/2,y=pad.y,sq=pad.pulse*18;g.save();
- g.fillStyle='#d9ccb0';g.fillRect(cx-6,y-14+sq*.3,12,16-sq*.3);
- g.shadowColor='#ffb3e1';g.shadowBlur=pad.pulse>0?24:10;
- const cap=g.createLinearGradient(0,y-38,0,y-10);cap.addColorStop(0,'#ff9fcf');cap.addColorStop(1,'#a3407a');g.fillStyle=cap;
- g.beginPath();g.ellipse(cx,y-14+sq*.4,30+sq*.5,20-sq*.6,0,Math.PI,0);g.closePath();g.fill();g.shadowBlur=0;
- g.fillStyle='#ffe8f4';for(const [dx,dy,r] of [[-14,-24,4],[2,-30,3.5],[15,-22,3]]){g.beginPath();g.arc(cx+dx,y+dy+sq*.4,r,0,7);g.fill()}
- g.restore();
-}
 function srSporeDraw21(z){
  g.save();const gr=g.createLinearGradient(0,z.y,0,z.y+z.h);gr.addColorStop(0,'#b7f7c400');gr.addColorStop(.6,'#b7f7c424');gr.addColorStop(1,'#d7ffd055');
  g.fillStyle=gr;g.fillRect(z.x,z.y,z.w,z.h);

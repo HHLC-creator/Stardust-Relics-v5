@@ -19,7 +19,8 @@ const SR_ENGRAVES21=[
  {id:'step',name:'踏光',unlockCost:34,slots:2,line:'空中近战命中敌人时恢复冲刺；朝下攻击命中会把你弹起。',lore:'借着对手的身形，再往上走一步。'},
  {id:'vigil',name:'守候',unlockCost:44,slots:3,line:'受到致命一击时保留一颗心。用过之后，再拾取 8 枚星屑重新点亮。',lore:'为归来的人留一盏灯。这一次，是灯在等你。'},
  {id:'dashstep',name:'星芒步',unlockCost:55,slots:2,line:'冲刺冷却缩短 25%。冲刺后短时间移速 +15%，近战有 20% 概率造成 1.5 倍伤害。',lore:'一道星芒掠过，银针紧随其后。'},
- {id:'corefocus',name:'聚能晶',unlockCost:65,slots:2,line:'近战命中有 35% 概率额外获得 1 格星能，蓄力斩的攻击角度更宽。',lore:'将散开的星光聚在一点，再挥出去。'}
+ {id:'corefocus',name:'聚能晶',unlockCost:65,slots:2,line:'近战命中有 35% 概率额外获得 1 格星能，蓄力斩的攻击角度更宽。',lore:'将散开的星光聚在一点，再挥出去。'},
+ {id:'gale',name:'林风疾行',unlockCost:0,slots:2,exploreOnly:true,line:'移动速度 +14%，冲刺冷却缩短 15%，全章节生效。',lore:'穿过深翠荆渊的林风，从此常驻灯芯。'}
 ];
 let srLamp21;
 const srSlots21=ids=>SR_ENGRAVES21.reduce((n,e)=>n+(ids.includes(e.id)?e.slots:0),0);
@@ -57,7 +58,7 @@ function srEquip21(id){
 }
 function srEngrave21(id){
  const e=SR_ENGRAVES21.find(x=>x.id===id);
- if(!e||srOwn21(id)||G30.stardust<e.unlockCost)return false;
+ if(!e||e.exploreOnly||srOwn21(id)||G30.stardust<e.unlockCost)return false;
  srLamp21.owned.push(id);
  if(srUsedSlots21()+e.slots<=srLamp21.capacity)srLamp21.equipped.push(id);
  g30ChangeDust(-e.unlockCost);
@@ -120,11 +121,11 @@ function srLampRender21(panel){
  const expandBtn=panel.querySelector('#lampExpand21');
  if(expandBtn)expandBtn.onclick=()=>{if(srExpand21()){renderBag459();(document.getElementById('lampExpand21')||panel.querySelector('[aria-selected="true"]'))?.focus({preventScroll:true})}};
  const list=panel.querySelector('.lamp21-list');
- for(const x of SR_ENGRAVES21){const b=document.createElement('button');b.type='button';b.className='lamp21-item'+(srHas21(x.id)?' owned':srOwn21(x.id)||bal>=x.unlockCost?' ready':'');b.dataset.lamp21=x.id;b.setAttribute('role','option');b.setAttribute('aria-selected',String(x.id===srLampSel21));
-  b.innerHTML='<span class="lamp21-glyph">'+x.name[0]+'</span><span><strong>'+x.name+'</strong><small>'+x.slots+' 格 · '+(srHas21(x.id)?'已装备':srOwn21(x.id)?'已解锁':x.unlockCost+' 星屑')+'</small></span>';
+ for(const x of SR_ENGRAVES21){const b=document.createElement('button');b.type='button';b.className='lamp21-item'+(srHas21(x.id)?' owned':srOwn21(x.id)||(!x.exploreOnly&&bal>=x.unlockCost)?' ready':'');b.dataset.lamp21=x.id;b.setAttribute('role','option');b.setAttribute('aria-selected',String(x.id===srLampSel21));
+  b.innerHTML='<span class="lamp21-glyph">'+x.name[0]+'</span><span><strong>'+x.name+'</strong><small>'+x.slots+' 格 · '+(srHas21(x.id)?'已装备':srOwn21(x.id)?'已解锁':x.exploreOnly?'探索习得 · 深翠望台':x.unlockCost+' 星屑')+'</small></span>';
   b.onclick=()=>{srLampSel21=x.id;renderBag459();panel.querySelector('[aria-selected="true"]').focus({preventScroll:true})};list.appendChild(b)}
- const act=document.createElement('button');act.type='button';act.id='lampEngrave21';act.disabled=owned?!equipped&&!fits:bal<e.unlockCost;
- act.innerHTML=(equipped?'卸下':owned?fits?'装备':'槽位不足':'解锁 · '+e.unlockCost+' 星屑')+(act.disabled?'':' <kbd>J / K</kbd>');
+ const act=document.createElement('button');act.type='button';act.id='lampEngrave21';act.disabled=owned?!equipped&&!fits:e.exploreOnly||bal<e.unlockCost;
+ act.innerHTML=(equipped?'卸下':owned?fits?'装备':'槽位不足':e.exploreOnly?'探索习得 · 深翠望台':'解锁 · '+e.unlockCost+' 星屑')+(act.disabled?'':' <kbd>J / K</kbd>');
  act.onclick=srLampConfirm21;panel.querySelector('.lamp21-detail').appendChild(act);
 }
 function srLampConfirm21(){

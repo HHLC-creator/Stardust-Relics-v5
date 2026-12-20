@@ -242,6 +242,7 @@ function go21(intent){closeSheets21({sound:false,restore:false});if(portraitMq21
 const wait21=ms=>new Promise(r=>setTimeout(r,ms));
 function artReady21(ch){
  const pool=ch===0?[art_sky,...['m_mid','m_near','f_sky','f_mid','f_near','m_grass','f_grass'].map(k=>SC23[k])]:ch===1?[SR_ART.forest_cave,...['farwall','trunkA','trunkB','trunkC','leaves0','plat_bark','plat_moss','bark_v'].map(k=>SC22[k])]:ch===2?['wall_brick','wall_panel','wall_tile','wall_rock','grate','railing','gear_big','furnace','tank'].map(k=>SC22[k]):ch===3?['w_sky','w_town','w_cliff','w_cloud_far','w_cloud_mid','w_cloud_near'].map(k=>SC23W[k]):ch===4&&typeof CH5_ART!=='undefined'?Object.values(CH5_ART):[];
+ if(ch===1)return Promise.all([ch2Decoded60,...pool.filter(Boolean).map(im=>im.decode().catch(()=>{}))]);
  const imgs=pool.filter(i=>i&&!(i.complete&&i.naturalWidth));
  if(!imgs.length)return null;
  return Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),wait21(4000)]);

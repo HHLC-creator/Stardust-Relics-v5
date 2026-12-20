@@ -153,17 +153,18 @@ function forestDrawTwig22(b){
  const a=rootLeft?thick:thin,c=rootLeft?thin:thick;
  g.moveTo(x0-6,y0-a*.25);g.quadraticCurveTo(mid,y0-3,x1+6,y0-c*.25);
  g.lineTo(x1+6,y0+c*.75);g.quadraticCurveTo(mid,y0+(a+c)*.5+3,x0-6,y0+a*.75);g.closePath();
- const gr=g.createLinearGradient(0,y0-6,0,y0+14);gr.addColorStop(0,'#3d7a6c');gr.addColorStop(.4,'#1d4a46');gr.addColorStop(1,'#0a2226');g.fillStyle=gr;g.fill();g.strokeStyle='rgba(160,240,215,.55)';g.lineWidth=1.3;g.beginPath();g.moveTo(x0-4,y0-a*.25+.5);g.quadraticCurveTo(mid,y0-2.5,x1+4,y0-c*.25+.5);g.stroke();
+ const gr=g.createLinearGradient(0,y0-6,0,y0+14);gr.addColorStop(0,'#3d7a6c');gr.addColorStop(.4,'#1d4a46');gr.addColorStop(1,'#0a2226');g.fillStyle=gr;g.fill();g.strokeStyle='rgba(144,222,194,.36)';g.lineWidth=1.3;g.beginPath();g.moveTo(x0-4,y0-a*.25+.5);g.quadraticCurveTo(mid,y0-2.5,x1+4,y0-c*.25+.5);g.stroke();
  // 树皮细纹
  g.strokeStyle='rgba(150,235,215,.16)';g.lineWidth=1;g.beginPath();for(let x=x0+12;x<x1-8;x+=26+(seed+x)%13){g.moveTo(x,y0+1);g.lineTo(x+14,y0+3)}g.stroke();
  // 分叉小枝与叶簇
  const twig=(x,dir)=>{g.strokeStyle='#123236';g.lineWidth=3;g.beginPath();g.moveTo(x,y0+4);g.quadraticCurveTo(x+dir*14,y0+12,x+dir*26,y0+22);g.stroke();
   g.fillStyle='#1f5a50';for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+dir*(20+k*5),y0+20+k*4,7,3.2,dir*.6+k*.3,0,7);g.fill()}};
  twig(x0+b.w*.22,-1);twig(x0+b.w*.7,1);
- // 顶面发光芽点：这就是「能从下面跳上来」的统一记号
- const pulse=.65+.35*Math.sin(time*2.2+seed);
- g.globalCompositeOperation='lighter';
- for(let x=x0+10,i=0;x<x1-6;x+=18,i++){const r=1.6+((i+seed)%3)*.5;g.globalAlpha=.7*pulse;g.drawImage(sc22GlowCyan,x-12,y0-15,24,24);g.globalAlpha=1;g.fillStyle='#c9fff0';g.beginPath();g.arc(x,y0-3,r,0,7);g.fill()}
+ // 稀疏的苔芽贴着枝缘生长，位置随枝条固定。
+ for(let x=x0+14+seed%19,i=0;x<x1-8;x+=33+(seed+17*i++)%29){
+  g.fillStyle=i%2?'rgba(127,181,112,.62)':'rgba(92,160,121,.65)';
+  g.beginPath();g.ellipse(x,y0-4,4+seed%3,1.8,i%2?.46:-.48,0,7);g.fill();
+ }
  g.restore();
  // 两端叶簇压住断面
  if(sc22Ok('leaves0')){g.save();g.globalAlpha=.9;sc22Img('leaves0',rootLeft?x1+4:x0-4,y0+2,.16,.5,.6);g.restore()}

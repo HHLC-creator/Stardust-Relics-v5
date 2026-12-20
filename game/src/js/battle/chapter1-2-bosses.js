@@ -1,8 +1,8 @@
 // Every bat position change is integrated over dt, including its return home.
 function forestBatUpdate448(e,p,dt){
  if(!e.flight){e.flight='patrol';e.flightClock=0;e.cool=1.7;e.homeX=(e.l+e.r)/2;e.homeY=e.baseY;e.flyVX=0;e.flyVY=0;}
- e.cool=Math.max(0,e.cool-dt);e.flightClock-=dt;
- const approach=(x,y,speed)=>{const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d>.001){const step=Math.min(d,speed*dt);e.x+=dx/d*step;e.y+=dy/d*step}return d};
+ e.cool=Math.max(0,e.cool-dt/.82);e.flightClock-=dt;
+ const approach=(x,y,speed)=>{const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d>.001){const step=Math.min(d,speed*dt);e.flyVX=dx/d*speed;e.x+=dx/d*step;e.y+=dy/d*step}return d};
  if(e.flight==='patrol'){
   approach(e.homeX+Math.sin(time*1.1+e.homeX*.01)*Math.min(55,(e.r-e.l)/2),e.homeY+Math.sin(time*2+e.homeX)*19,90);
   if(e.cool<=0&&Math.abs(p.x-e.x)<230&&Math.abs(p.y+20-e.y)<210){e.flight='tell';e.flightClock=.5;e.aimX=Math.max(e.homeX-280,Math.min(e.homeX+280,p.x+14));e.aimY=Math.max(e.homeY-260,Math.min(e.homeY+260,p.y+20));}
@@ -78,7 +78,7 @@ function moonBossDamage451(amount,kind){
  const b=boss;if(!b?.alive||!b.engaged451)return false;
  if(b.state451==='intro')return false;
  if(kind==='ranged')amount*=.6;if(b.state451==='recover'&&kind==='melee')amount*=1.5;
- if(b.damage451>0)return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact_boss');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
+ if(b.damage451>0&&kind!=='spear')return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact_boss');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
  if(b.hp<=0){b.alive=false;enemyShots=[];platforms=platforms.filter(p=>!p.moonArena451);moonSay('月甲散去 · 接住落下的月轮星纹',5);b.engaged451=false}return true;
 }
 function moonBossUpdate451(dt){

@@ -6,8 +6,9 @@
 //    高于推荐打得更痛，低于推荐打得更慢——等于给每章敌人做了血量缩放，但不需要逐个改敌人。
 //  · 近战：每一下都一样（不再三段递增）。命中积攒「星能」；按住攻击蓄满再松开 = 蓄力斩（×2.5）。
 var G30_KEY='stardust_growth30';
-var G30=(function(){const d={v:2,shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
+var G30=(function(){const d={v:2,skills:[],shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
+  if(Array.isArray(v.skills))d.skills=[...new Set(v.skills.filter(x=>typeof x==='string'))];
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<5);
   d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
  return d})();
@@ -118,12 +119,12 @@ const G30S={
 const g30Css=document.createElement('style');g30Css.id='growth30css';g30Css.textContent=`
 #g30hud{position:fixed;z-index:4;display:flex;align-items:center;gap:10px;pointer-events:none;font:600 13px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4ead0;text-shadow:0 2px 4px #06101e;transition:opacity .3s}
 #g30hud.hide{opacity:0}
-#mend41{pointer-events:auto;touch-action:manipulation;min-width:58px;min-height:28px;padding:3px 11px;border:1px solid #96e4d244;border-radius:999px;color:#b8d7dd;font:600 12px/1.2 system-ui,"PingFang SC",sans-serif;letter-spacing:.4px;background:rgba(12,28,44,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .25s,color .25s,box-shadow .25s,transform .2s,background .25s;cursor:pointer}
-#mend41.mend-ready{border-color:#9af7dcbb;color:#eafff6;background:linear-gradient(135deg,rgba(24,78,86,.86),rgba(18,52,72,.84));box-shadow:0 0 12px rgba(120,242,208,.28),inset 0 1px 0 rgba(255,255,255,.22);animation:mendPulse58 2s ease-in-out infinite}
-#mend41.mend-casting{border-color:#e9fff6;color:#ffffff;background:linear-gradient(90deg,rgba(88,218,186,.62) var(--mend-progress,0%),rgba(14,38,54,.84) var(--mend-progress,0%));box-shadow:0 0 16px rgba(152,252,222,.46);animation:none}
+:is(#mend41,#spear60){pointer-events:auto;touch-action:manipulation;min-width:58px;min-height:28px;padding:3px 11px;border:1px solid #96e4d244;border-radius:999px;color:#b8d7dd;font:600 12px/1.2 system-ui,"PingFang SC",sans-serif;letter-spacing:.4px;background:rgba(12,28,44,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .25s,color .25s,box-shadow .25s,transform .2s,background .25s;cursor:pointer}
+:is(#mend41,#spear60).mend-ready{border-color:#9af7dcbb;color:#eafff6;background:linear-gradient(135deg,rgba(24,78,86,.86),rgba(18,52,72,.84));box-shadow:0 0 12px rgba(120,242,208,.28),inset 0 1px 0 rgba(255,255,255,.22);animation:mendPulse58 2s ease-in-out infinite}
+:is(#mend41,#spear60).mend-casting{border-color:#e9fff6;color:#ffffff;background:linear-gradient(90deg,rgba(88,218,186,.62) var(--mend-progress,0%),rgba(14,38,54,.84) var(--mend-progress,0%));box-shadow:0 0 16px rgba(152,252,222,.46);animation:none}
 @keyframes mendPulse58{0%,100%{box-shadow:0 0 10px rgba(120,242,208,.22)}50%{box-shadow:0 0 18px rgba(150,255,226,.52)}}
-body.mobile-ui05 #mend41{min-height:40px}
-body:has(#frontEnd:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
+body.mobile-ui05 :is(#mend41,#spear60){min-height:40px}
+body:has(#frontEnd:not(.hide)) :is(#mend41,#spear60),#g30hud.hide :is(#mend41,#spear60){display:none}
 #g30hud .g30en{display:flex;gap:3px;align-items:center}
 #g30hud .g30en i{width:9px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#9ceaff26;transition:background .2s,transform .2s,box-shadow .2s}
 #g30hud .g30en i.on{background:linear-gradient(160deg,#ffffff,#9ceaff 55%,#4fb8d6)}
@@ -309,6 +310,7 @@ function growthNums30(){
  if(!g30Nums.length)return;g.save();g.textAlign='center';g.lineJoin='round';
  for(const n of g30Nums){const k=n.t/.75,rise=22*(1-Math.pow(1-Math.min(1,k*1.4),3)),pop=n.t<.08?1.3-n.t/.08*.3:1,a=k<.6?1:Math.max(0,1-(k-.6)/.4);
   g.globalAlpha=a;g.font=(n.fin?'700 ':'600 ')+Math.round((n.fin?17:13)*pop)+'px system-ui,"PingFang SC",sans-serif';
+  if(level===1&&(n.y-rise-camY)*scale<forestHudBottom60)continue;
   g.lineWidth=n.fin?4:3;g.strokeStyle='#08141d';g.strokeText(n.v,n.x,n.y-rise);g.fillStyle=n.fin?'#ffd892':'#eef8ff';g.fillText(n.v,n.x,n.y-rise)}
  g.restore();
 }

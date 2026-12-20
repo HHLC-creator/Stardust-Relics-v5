@@ -50,7 +50,7 @@ function rootAtmosphere454(){
  for(let i=0;i<45;i++){const x=820+(i*163)%3100+Math.sin(time*.4+i)*14,y=780+(i*71)%740-Math.sin(time*.7+i)*12;g.fillStyle=alive?'#d9efac88':'#8ec7be55';g.beginPath();g.arc(x,y,.8+i%3*.5,0,7);g.fill()}
  if(alive){const glow=g.createRadialGradient(3500,1380,0,3500,1380,650);glow.addColorStop(0,'#b9dc6c30');glow.addColorStop(1,'#a9d66b00');g.fillStyle=glow;g.fillRect(2850,730,1300,1300);for(let i=0;i<20;i++){const x=2830+i*55,y=1548;g.strokeStyle='#6c9b68';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-14,x+2,y-24);g.stroke();g.fillStyle=i%3?'#e9e6a0':'#b6e8c7';for(let j=0;j<5;j++){const a=j*6.28/5;g.beginPath();g.ellipse(x+2+Math.cos(a)*4,y-24+Math.sin(a)*4,3,2,a,0,7);g.fill()}}}g.restore();
 }
-function rootRainJar454(){g.save();g.fillStyle='#628a7b';g.beginPath();g.moveTo(1232,1237);g.bezierCurveTo(1238,1253,1219,1254,1225,1279);g.quadraticCurveTo(1250,1298,1275,1279);g.bezierCurveTo(1281,1254,1262,1253,1268,1237);g.closePath();g.fill();g.strokeStyle='#a1c4ab';g.lineWidth=3;g.beginPath();g.ellipse(1250,1236,19,5,0,0,7);g.stroke();g.beginPath();g.ellipse(1275,1264,12,15,0,Math.PI*1.4,Math.PI*.6);g.stroke();g.strokeStyle='#d0dfb0';g.lineWidth=1.5;g.beginPath();g.moveTo(1237,1255);g.quadraticCurveTo(1265,1260,1239,1279,1261,1282);g.stroke();g.fillStyle='#a69970';g.fillRect(1290,1275,22,14);g.fillStyle='#e4deb5';g.fillRect(1293,1272,16,12);g.fillStyle='#dbecc6';g.font='12px system-ui';g.textAlign='center';g.fillText('封存雨罐 · 园丁的手记',1250,1215);g.restore()}
+function rootRainJar454(){g.save();g.fillStyle='#628a7b';g.beginPath();g.moveTo(1232,1237);g.bezierCurveTo(1238,1253,1219,1254,1225,1279);g.quadraticCurveTo(1250,1298,1275,1279);g.bezierCurveTo(1281,1254,1262,1253,1268,1237);g.closePath();g.fill();g.strokeStyle='#a1c4ab';g.lineWidth=3;g.beginPath();g.ellipse(1250,1236,19,5,0,0,7);g.stroke();g.beginPath();g.ellipse(1275,1264,12,15,0,Math.PI*1.4,Math.PI*.6);g.stroke();g.strokeStyle='#d0dfb0';g.lineWidth=1.5;g.beginPath();g.moveTo(1237,1255);g.quadraticCurveTo(1265,1260,1239,1279,1261,1282);g.stroke();g.fillStyle='#a69970';g.fillRect(1290,1275,22,14);g.fillStyle='#e4deb5';g.fillRect(1293,1272,16,12);g.fillStyle='#dbecc6';g.font='12px system-ui';g.textAlign='center';forestLabel60('封存雨罐 · 园丁的手记',1250,1215);g.restore()}
 function rootTree454(){
  const grown=forestState.rootBloom454?Math.min(1,rootBloomTime454/3.2):0,top=1180-grown*1000;g.save();g.fillStyle='#334a32';g.beginPath();g.moveTo(3440,1550);g.bezierCurveTo(3530,1340,3490,1060,3520,top);g.lineTo(3590,top+16);g.bezierCurveTo(3545,1050,3585,1360,3600,1550);g.closePath();g.fill();
  for(let i=0;i<5;i++){g.strokeStyle=i%2?'#6b7f50':'#213e2d';g.lineWidth=2+i%2;g.beginPath();g.moveTo(3460+i*25,1540);g.bezierCurveTo(3530+i*9,1390,3500+i*15,1100,3530+i*10,top+20);g.stroke()}
@@ -95,7 +95,7 @@ function forestRootSync454(){
  add('root-entry-east',1000,610,60,110);
  if(!forestState.rootDoor454)add('root-hatch',860,610,140,110);
  if(forestState.rootDoor454){for(const [id,x,y,w,h] of ROOT_STONE454)if(id!=='root-gate'||!rootReady454())add(id,x,y,w,h);if(!forestState.rootClog454)add('root-clog',2440,1470,55,80)}
- if(forestState.rootDoor454)for(const e of [{id:'burrow-crawler',x:1600,y:1520,l:1540,r:1710,type:'crawler'},{id:'burrow-archer',x:2470,y:1070,l:2400,r:2580,type:'archer'},{id:'burrow-sluice-guard',x:2310,y:1520,l:2240,r:2360,type:'crawler'}])if(!enemies.some(n=>n.id===e.id))enemies.push({...e,hp:2,alive:true,v:35,baseY:e.y,vel:0,turn:0,flash:0,cool:1.8});
+ if(forestState.rootDoor454)for(const e of [{id:'burrow-crawler',x:1600,y:1520,l:1540,r:1710,type:'crawler'},{id:'burrow-archer',x:2470,y:1070,l:2400,r:2580,type:'archer'},{id:'burrow-sluice-guard',x:2310,y:1520,l:2240,r:2360,type:'crawler'}])if(!enemies.some(n=>n.id===e.id))enemies.push({...e,hp:3,alive:true,v:41,baseY:e.y,vel:0,turn:0,flash:0,cool:1.48});
  if(rootReady454()){add('root-grown-west',1270,300,670,32);add('root-grown-east',2270,300,1670,32)}
  for(const v of ROOT_VINES454)if(!FOREST_VINES45.some(x=>x.id===v.id))FOREST_VINES45.push(v);
  spikes=spikes.filter(s=>!s.root454);if(forestState.rootDoor454)spikes.push({x:1860,y:1688,w:60,root454:true});
@@ -148,10 +148,10 @@ function forestRootDraw454(){
   rootAtmosphere454();drawForestWater19();g.fillStyle='#274846';g.fillRect(1818,1683,195,27);g.strokeStyle='#79b5a877';g.lineWidth=2;g.beginPath();g.moveTo(1820,1685);g.quadraticCurveTo(1910,1675+Math.sin(time*2)*4,2010,1685);g.stroke();
   const water=s.windLift&&s.rootClog454;g.strokeStyle=water?'#9ae9d4aa':'#42615b';g.lineWidth=5;g.beginPath();g.moveTo(1700,690);g.lineTo(1700,1440);g.lineTo(3350,1440);g.lineTo(3460,1520);g.stroke();if(water)for(let i=0;i<16;i++){const x=1740+(i*103+time*100)%1550;g.fillStyle='#c8f9e4';g.fillRect(x,1437,12,3)}
   for(const v of ROOT_VINES454){if(!forestVineActive451(v))continue;g.strokeStyle='#35583c';g.lineWidth=15;g.beginPath();g.moveTo(v.x-90,v.top+18);g.quadraticCurveTo(v.x-45,v.top-50,v.x+25,v.top-22);g.stroke()}
-  if(!s.rootClog454){g.strokeStyle='#926d48';g.lineWidth=9;for(let i=0;i<4;i++){g.beginPath();g.moveTo(2440+i*14,1550);g.lineTo(2454+i*8,1470);g.stroke()}g.fillStyle='#f2d5a0';g.font='12px system-ui';g.textAlign='center';g.fillText('堵住的枯枝 · 可击碎',2467,1452)}
+  if(!s.rootClog454){g.strokeStyle='#926d48';g.lineWidth=9;for(let i=0;i<4;i++){g.beginPath();g.moveTo(2440+i*14,1550);g.lineTo(2454+i*8,1470);g.stroke()}g.fillStyle='#f2d5a0';g.font='12px system-ui';g.textAlign='center';forestLabel60('堵住的枯枝 · 可击碎',2467,1452)}
   rootRainJar454();
-  for(const [x,y,t] of [[1150,835,'落根门廊'],[1810,1020,'根脉交汇 · 上闩根扉 →'],[1620,1490,'潜流蓄水层'],[3150,1490,'枯树庭']]){g.fillStyle='#aac8b4';g.font='13px system-ui';g.textAlign='center';g.fillText(t,x,y)}
-  g.fillStyle='#d9e7b1';g.font='12px system-ui';g.fillText('← 封存雨室       回环根闸 ↑       树庭 →',2160,1510);
+  for(const [x,y,t] of [[1150,835,'落根门廊'],[1810,1020,'根脉交汇 · 上闩根扉 →'],[1620,1490,'潜流蓄水层'],[3150,1490,'枯树庭']]){g.fillStyle='#aac8b4';g.font='13px system-ui';g.textAlign='center';forestLabel60(t,x,y)}
+  g.fillStyle='#d9e7b1';g.font='12px system-ui';forestLabel60('← 封存雨室       回环根闸 ↑       树庭 →',2160,1510);
   if(!s.rootBloom454)rootTree454();
  }
  if(s.rootBloom454&&cam<4200&&cam+W/scale>1100&&camY<1600&&camY+H/scale>100)rootTree454();

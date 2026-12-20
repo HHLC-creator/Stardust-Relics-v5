@@ -13,7 +13,7 @@
    const m=typeof M55!=='undefined'&&M55?M55:null;
    const fs=typeof forestState!=='undefined'&&forestState?forestState:null;
    const curLevel=typeof level!=='undefined'?level:-1;
-   const art=typeof CH5_ART!=='undefined'?Object.fromEntries(
+   const art=curLevel===1?Object.fromEntries(Object.entries(CH2_ART).map(([k,im])=>[k,{ok:!!im.decoded60,w:im.naturalWidth,h:im.naturalHeight}])):typeof CH5_ART!=='undefined'?Object.fromEntries(
     Object.entries(CH5_ART).map(([k,im])=>[k,{ok:!!(im&&im.complete&&im.naturalWidth>0),w:im?.naturalWidth||0,h:im?.naturalHeight||0}])
    ):null;
    const b=m&&m.boss?{alive:!!m.boss.alive,engaged:!!m.boss.engaged,phase:m.boss.phase,hp:m.boss.hp,maxHp:m.boss.maxHp}:null;
@@ -31,7 +31,7 @@
     forest:curLevel===1&&fs?{
      checkpoint:fs.checkpoint,
      vineWallOpened54:!!fs.vineWallOpened54,
-     abyssShrine59:!!fs.abyssShrine59,
+     abyssElite60:!!fs.abyssElite60,
      abyssNest59:!!fs.abyssNest59,
      abyssLoop59:!!fs.abyssLoop59,
      abyssGate59:!!fs.abyssGate59,
