@@ -24,24 +24,44 @@ function windKiteTick23(dt){
  const p=player,cx=p.x+p.w/2,feet=p.y+p.h;
  if(!wind23.kite){if(windFlag23('ride')&&!windFlag23('boss')&&cx>KITE24.x0+20&&cx<KITE24.x1-20&&Math.abs(feet-KITE24.floor)<6&&p.on)windKiteStart24();return}
  const K=wind23.kite;K.T-=dt;K.flash=Math.max(0,K.flash-dt);K.clang=Math.max(0,K.clang-dt);K.wing+=dt*(K.st==='perch'||K.st==='rest'?2:K.st==='swoop'||K.st==='gale'?14:8);
- const B=K.bell,F=KITE24.floor;
+ const B=K.bell,F=KITE24.floor,windup=.8,swoop=1.2,entry=.85,galeLeg=1.2,lane=-730;
+ const edge=(side,pad)=>side>0?KITE24.x1+pad:KITE24.x0-pad;
+ const startFlight=(st,T)=>{K.st=st;K.T=T;K.sx=K.x;K.sy=K.y};
+ const flight=(x,y,duration,arc=0)=>{
+  const u=Math.max(0,Math.min(1,1-K.T/duration)),s=u*u*(3-2*u);
+  K.x=K.sx+(x-K.sx)*s;K.y=K.sy+(y-K.sy)*s+arc*Math.sin(Math.PI*s)**2;
+ };
  const toward=(tx,ty,k)=>{K.x+=(tx-K.x)*Math.min(1,dt*k);K.y+=(ty-K.y)*Math.min(1,dt*k)};
  const feathers=(n,spd)=>{for(let i=0;i<n;i++){const a=Math.atan2(p.y-K.y,cx-K.x)+(i-(n-1)/2)*.28;enemyShots.push({x:K.x,y:K.y+10,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:3.2,r:7,col:'#fff6e8',kind:'feather24'})}tone(880,.1,'triangle',.03)};
  switch(K.st){
   case 'intro':toward(KITE24.mid,-790,1.6);if(K.T<=0){K.st='hover';K.T=1.2}break;
   case 'hover':toward(Math.max(KITE24.x0,Math.min(KITE24.x1,cx)),K.phase===1?-742:-752,1.4);
-   if(K.T<=0){K.cyc++;if(K.phase===1){if(K.cyc%3===0){K.st='feathers';K.T=1.4;K.n=0}else{K.side=Math.random()<.5?-1:1;K.st='windup';K.T=.8;windToll24(K.side)}}
-    else{const r=K.cyc%3;if(r===1){K.st='gale';K.T=2.2;K.side=cx<KITE24.mid?1:-1;K.n=0}else if(r===2){K.st='ringdive';K.T=.7}else{K.st='sidehover';K.side=Math.random()<.5?-1:1;K.T=2.2}}}break;
+   if(K.T<=0){K.cyc++;if(K.phase===1){if(K.cyc%3===0){K.st='feathers';K.T=1.4;K.n=0}else{K.side=Math.random()<.5?-1:1;startFlight('windup',windup);windToll24(K.side)}}
+    else{const r=K.cyc%3;if(r===1){K.side=cx<KITE24.mid?1:-1;startFlight('galeEntry',entry)}else if(r===2){K.st='ringdive';K.T=.7}else{K.st='sidehover';K.side=Math.random()<.5?-1:1;K.T=2.2}}}break;
   case 'feathers':toward(KITE24.mid+Math.sin(time)*120,-752,1.2);if(K.T<1.1-K.n*.35&&K.n<3){K.n++;feathers(K.phase===1?3:5,K.phase===1?210:260)}if(K.T<=0){K.st='hover';K.T=.9}break;
-  case 'windup':toward(K.side>0?KITE24.x1+120:KITE24.x0-120,-718,3);if(K.T<=0){K.st='swoop';K.T=1.2;K.sx=K.x}break;
-  case 'swoop':{const t=1-K.T/1.2;K.x=K.sx+(-K.side)*(KITE24.x1-KITE24.x0+240)*t;K.y=-728+Math.sin(Math.PI*Math.min(1,t))*12;
-   if(K.T<=0){K.st='perch';K.T=2.4;K.px=K.side>0?KITE24.x0+30:KITE24.x1-30;windSay23('它落在栏杆上喘气 —— 现在！',1.6)}}break;
+  case 'windup':
+   flight(edge(K.side,120),-728,windup);
+   if(K.T<=0)startFlight('swoop',swoop);
+   break;
+  case 'swoop':
+   flight(edge(-K.side,120),-728,swoop,12);
+   if(K.T<=0){K.st='perch';K.T=2.4;K.px=K.side>0?KITE24.x0+30:KITE24.x1-30;windSay23('它落在栏杆上喘气 —— 现在！',1.6)}
+   break;
   case 'perch':toward(K.px,F-44,6);if(K.T<=0){K.st='takeoff';K.T=.45;K.gx=Math.sign(cx-K.x)||1}break;
   case 'takeoff':toward(K.x,-760,3);if(Math.abs(cx-K.x)<320&&!p.dash){const nx=p.x+K.gx*320*dt;if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=Math.max(KITE24.x0-60,Math.min(KITE24.x1+40,nx))}if(K.T<=0){K.st='hover';K.T=1.1}break;
   case 'snap':toward(KITE24.mid,-800,2);if(B.state==='hung'){B.state='fall';B.vy=0}if(K.T<=0){K.st='hover';K.T=1.4}break;
-  case 'gale':{const lane=-730;if(K.n===0){K.n=1;K.gx=K.side>0?KITE24.x0-140:KITE24.x1+140;K.y=lane;K.x=K.side>0?KITE24.x1+140:KITE24.x0-140}
-   K.x+=(K.gx>K.x?1:-1)*620*dt;K.y=lane+Math.sin(time*6)*10;if(Math.random()<dt*3)feathers(1,180);
-   if(Math.abs(K.x-K.gx)<20){if(K.T>1){K.gx=K.gx<KITE24.mid?KITE24.x1+140:KITE24.x0-140}else{K.st='hover';K.T=.8}}}break;
+  case 'galeEntry':
+   flight(edge(K.side,140),lane,entry);
+   if(K.T<=0){K.galeReturn=false;K.gx=edge(-K.side,140);startFlight('gale',galeLeg)}
+   break;
+  case 'gale':
+   flight(K.gx,lane,galeLeg,10);
+   if(Math.random()<dt*3)feathers(1,180);
+   if(K.T<=0){
+    if(K.galeReturn){K.st='hover';K.T=.8}
+    else{K.galeReturn=true;K.gx=edge(K.side,140);startFlight('gale',galeLeg)}
+   }
+   break;
   case 'ringdive':toward(B.x,B.y-78,7);if(K.T<=0){K.st='rest';K.T=2.2;windToll24(0);for(const d of [-1,1])windWaves24.push({x:B.x+d*30,y:F,d,life:1.3,boss:1,big:1});shake=Math.max(shake,7)}break;
   case 'rest':toward(B.x,B.y-78,8);if(K.T<=0){K.st='hover';K.T=1}break;
   case 'sidehover':toward(K.side>0?KITE24.x1+70:KITE24.x0-70,-752,2.5);if(K.T<=0){K.st='hover';K.T=.6}break;
@@ -78,7 +98,7 @@ function windKiteDraw23(){
  g.fillStyle='#5a3a1a';g.fillRect(-30,20,60,5);g.fillStyle='#fff0c0';g.fillRect(-14,-14,4,20);g.restore();
  // 鸟
  if(!wVisible(K.x-220,K.x+220,K.y-140,K.y+90))return;
- g.save();g.translate(K.x,K.y);const face=K.st==='perch'||K.st==='rest'?(player.x>K.x?1:-1):K.st==='swoop'?-K.side:K.st==='gale'?(K.gx>K.x?1:-1):(player.x>K.x?1:-1);g.scale(face,1);
+ g.save();g.translate(K.x,K.y);const face=K.st==='perch'||K.st==='rest'?(player.x>K.x?1:-1):K.st==='swoop'?-K.side:K.st==='galeEntry'||K.st==='windup'?K.side:K.st==='gale'?(K.gx>K.x?1:-1):(player.x>K.x?1:-1);g.scale(face,1);
  const f=K.flash>0,flap=Math.sin(K.wing),still=K.st==='perch'||K.st==='rest';
  // 俯冲/疾掠时身体前倾
  g.rotate(K.st==='swoop'?.12:K.st==='gale'?.08:K.st==='takeoff'?-.15:0);
@@ -139,35 +159,41 @@ const WSTATIC24=new Set(['street','tunnel','eave','dock','ledge','wall','bellywa
 
 // ================= 长街大风：整条街都在风里 =================
 // 风场之外也有风：平时一阵微风，每 5～8.5 秒来一阵覆盖整个画面的大风（1.5～2.1 秒）。
-// 来之前 0.9 秒：风声由弱到强、彩旗先甩向下风、画面边缘出现预告风线和「大风」提示。
+// 来之前 1.1 秒：风声由弱到强、彩旗先甩向下风、画面边缘出现预告风线和「大风」提示。
 // 大风里：地面被推 150/s、空中 230/s（冲刺时只剩三成），下落会被托一托；有风羽滑翔时被带得更远。
 // 隧道、崖腹、竞速、怪物房、首领战、坐索道时不刮。
 const GUST24={t:3,st:'calm',dir:-1,k:0,hint:0};
-function windGustOn24(){const p=player;return level===3&&wind23&&!wind23.race&&!wind23.arena&&!wind23.kite&&!wind23.ride&&p.x>640&&p.y+p.h<900}
+function windGustOn24(){const p=player;return level===3&&wind23&&!wind23.race&&!wind23.arena&&!wind23.kite&&!wind23.ride&&wind23.inRoom==null&&!wind23.zip&&p.x>640&&p.y+p.h<900}
+function windHasDirectedField24(x,y){
+ return WIND_FIELDS23.some(f=>f.mode!=='drag'&&(Math.abs(f.vx)>=200||f.vy<=-600)
+  &&windFieldAt23(f,x,y)&&windFieldOn23(f));
+}
 function windWhoosh24(vol,dur,rise){if(!music||muted||music.state!=='running'||document.hidden)return;
  if(!forgeNoise06||forgeNoise06.sampleRate!==music.sampleRate){forgeNoise06=music.createBuffer(1,music.sampleRate,music.sampleRate);const a=forgeNoise06.getChannelData(0);let n=761;for(let i=0;i<a.length;i++){n=(n*16807)%2147483647;a[i]=n/1073741824-1}}
  const t=music.currentTime,src=music.createBufferSource(),bp=music.createBiquadFilter(),gn=music.createGain();src.buffer=forgeNoise06;src.loop=true;bp.type='bandpass';bp.Q.value=.9;
  bp.frequency.setValueAtTime(rise?300:700,t);bp.frequency.linearRampToValueAtTime(rise?900:420,t+dur);gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(vol*.09,t+(rise?dur*.9:.25));gn.gain.linearRampToValueAtTime(.0001,t+dur+(rise?.1:.5));
  src.connect(bp);bp.connect(gn);gn.connect(music.master);src.start(t);src.stop(t+dur+.6);src.onended=()=>{src.disconnect();bp.disconnect();gn.disconnect()}}
 function windGustTick24(dt){
- const G=GUST24;G.hint=Math.max(0,G.hint-dt);
- if(!windGustOn24()){G.k=Math.max(0,G.k-dt*3);if(G.st!=='calm'){G.st='calm';G.t=3}return}
+ const G=GUST24,p=player;G.hint=Math.max(0,G.hint-dt);
+ if(!windGustOn24()||windHasDirectedField24(p.x+p.w/2,p.y+p.h/2)){
+  G.k*=Math.max(0,1-dt*2.5);G.st='calm';G.t=3;G.hint=0;return;
+ }
  G.t-=dt;
- if(G.st==='calm'&&G.t<=0){G.st='warn';G.t=.9;G.dir=Math.random()<.65?-1:1;windWhoosh24(.7,.9,true);G.hint=1.2}
+ if(G.st==='calm'&&G.t<=0){G.st='warn';G.t=1.1;G.dir=Math.random()<.65?-1:1;windWhoosh24(.7,G.t,true);G.hint=G.t}
  else if(G.st==='warn'&&G.t<=0){G.st='gust';G.t=1.5+Math.random()*.6;windWhoosh24(1,G.t,false);if(!wind23.s.gustTold){wind23.s.gustTold=1;windSay23('大风！顺风跳得更远，逆风时贴着墙或者等它过去',3.4)}}
  else if(G.st==='gust'&&G.t<=0){G.st='calm';G.t=5+Math.random()*3.5}
- G.k+=((G.st==='gust'?1:G.st==='warn'?.12:0)-G.k)*Math.min(1,dt*5);
- if(G.k<.02)return;const p=player;
- const v=G.dir*(p.on?150:230)*G.k*(p.dash>0?.3:1)*(windGliding24()?1.5:1),nx=p.x+v*dt;
- if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=Math.max(0,Math.min(WORLD-p.w,nx));
+ G.k+=((G.st==='gust'?1:G.st==='warn'?.12:0)-G.k)*Math.min(1,dt*(G.st==='gust'?2.6:2.2));
+ if(G.k<.02)return;
+ const v=G.dir*(p.on?150:230)*G.k*(p.dash>0?.3:1)*(1+.5*(wind23.glide||0));
+ windPushPlayer23(v*dt);
  if(!p.on&&p.vy>0)p.vy-=260*dt*G.k;
  if(G.st==='gust'){shake=Math.max(shake,.8);if(p.on&&Math.random()<dt*6)burst(p.x+p.w/2-G.dir*10,p.y+p.h-2,'#f4ead8',2)}
 }
-{const wl=windLocalX23;windLocalX23=function(x,y){return wl(x,y)+(level===3?GUST24.dir*320*GUST24.k:0)}}
+{const wl=windLocalX23;windLocalX23=function(x,y){return wl(x,y)+(GUST24.k>=.02&&windGustOn24()&&!windHasDirectedField24(x,y)?GUST24.dir*320*GUST24.k:0)}}
 // 画面层：风线 + 被吹起的花瓣叶片；预告时上风那一侧先出现几道风线
 const GUST24_P=Array.from({length:70},(_,i)=>({x:Math.random(),y:Math.random(),l:.4+Math.random()*.8,s:.7+Math.random()*.6,leaf:i%4===0,c:['#ff9fb2','#ffe36b','#9be36a','#ffffff'][i%4],ph:Math.random()*6}));
 function windGustDraw24(view,h){
- const G=GUST24;if(G.k<.03&&G.st!=='warn')return;const k=Math.max(G.k,G.st==='warn'?.25:0),d=G.dir;
+ const G=GUST24;if(wind23.inRoom!=null||wind23.zip||(G.k<.03&&G.st!=='warn'))return;const k=Math.max(G.k,G.st==='warn'?.25:0),d=G.dir;
  g.save();
  for(const q of GUST24_P){const n=G.st==='warn'?.25:1;if(q.x>n&&!q.leaf&&G.st==='warn')continue;
   q.x+=d*q.s*(G.st==='warn'?.6:1.6)/60;if(q.x>1.1)q.x-=1.2;if(q.x<-.1)q.x+=1.2;

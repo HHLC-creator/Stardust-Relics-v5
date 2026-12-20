@@ -206,5 +206,5 @@ drawSteamColumn19=function(){};
 // ===== 预览24 · 第一章怪物房「守望试炼」战斗曲 =====
 // 原创：由《星屑遗迹》核心主题改编（D 小调 · 138 BPM · 约 63 秒无缝循环）。试炼开始时 1.2 秒交叉淡入，结束/失败后淡回原曲。
 const arenaMusic24=new Audio('assets/audio/moon-trial.mp3');
-arenaMusic24.loop=true;arenaMusic24.preload='none';arenaMusic24.setAttribute('playsinline','');bgms.push(arenaMusic24);forgeMusicGain14.set(arenaMusic24,.36);
+arenaMusic24.loop=true;arenaMusic24.preload='none';arenaMusic24.setAttribute('playsinline','');bgms.push(arenaMusic24);forgeMusicGain14.set(arenaMusic24,.54);
 {const ab24=activeBgm451;activeBgm451=function(){if(level===0&&typeof moonArena22!=='undefined'&&moonArena22.state==='fight'&&!moonDeath)return arenaMusic24;return ab24()}}

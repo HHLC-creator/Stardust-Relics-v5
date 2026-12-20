@@ -1,4 +1,6 @@
-const FORGE_STING35=[null,new Audio('assets/audio/forge-sting-1.mp3'),new Audio('assets/audio/forge-sting-2.mp3'),new Audio('assets/audio/forge-sting-3.mp3')];
+const FORGE_STING35=[null,...['assets/audio/forge-sting-1.mp3','assets/audio/forge-sting-2.mp3','assets/audio/forge-sting-3.mp3'].map(src=>{
+ const a=new Audio();a.preload='none';a.setAttribute('playsinline','');a.src=src;return a;
+})];
 let forgeStingLast35=-1;
 {const t=srTick21;srTick21=function(dt){t(dt);if(level!==2||!playing){forgeStingLast35=-1;return}const st=forgeMusicStage14();if(forgeStingLast35<0){forgeStingLast35=st;return}if(st>forgeStingLast35){const a=FORGE_STING35[Math.min(3,st)];if(a&&!muted){a.currentTime=0;a.volume=.45;a.play().catch(()=>{})}}forgeStingLast35=st}}
 
@@ -79,7 +81,7 @@ function rv33Beckon(x,y,name){const n=rv33News(name);if(!n)return;const p=player
 }
 if(typeof windWorld23==='function'){const ww=windWorld23;windWorld23=function(){ww();if(level!==3||!wind23)return;
  const R=typeof windRoomAt31==='function'?windRoomAt31():null;
- if(R)rv33Beckon(R.x0+640,WIND_FY31,R.npc.name);
+ if(R)rv33Beckon(R.x0+(R.npcX??640),WIND_FY31,R.npc.name);
  else{const N=windNpcs23();rv33Beckon(N.post.x,N.post.y,'邮差');rv33Beckon(N.laundry.x,N.laundry.y,'收衣服的人')}}}
 // 对话时优先说新话
 if(typeof windInteract23==='function'){const wi=windInteract23;windInteract23=function(){

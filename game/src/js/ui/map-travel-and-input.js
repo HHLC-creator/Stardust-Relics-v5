@@ -39,15 +39,19 @@ function map37Open(opts={}){
  m37Sfx('open');m37Save();
  return true;
 }
+function m37FinishClose(){
+ M37.alpha=0;M37.fade=0;m37.hidden=true;document.body.classList.remove('map37-open');
+ for(const c of [m37Fog,m37Ink])c.width=c.height=0;
+}
 function map37Close(instant){
  if(!M37.open)return;M37.open=false;M37.fade=-1;M37.travel=null;m37Sfx('close');m37Save();
  tutorialOpen455=false;keys={};just={};try{resetButtons()}catch(e){}
- if(instant){M37.alpha=0;m37.hidden=true;document.body.classList.remove('map37-open')}
+ if(instant)m37FinishClose();
 }
 // 每帧：相机缓动、按住的方向键平移、淡入淡出
 function m37Tick(dt){
  if(M37.fade>0){M37.alpha=Math.min(1,M37.alpha+dt/.26);if(M37.alpha>=1)M37.fade=0}
- else if(M37.fade<0){M37.alpha=Math.max(0,M37.alpha-dt/.2);if(M37.alpha<=0){M37.fade=0;m37.hidden=true;document.body.classList.remove('map37-open')}}
+ else if(M37.fade<0){M37.alpha=Math.max(0,M37.alpha-dt/.2);if(M37.alpha<=0)m37FinishClose()}
  m37.style.setProperty('--m37a',M37.alpha.toFixed(3));
  if(M37.open&&!M37.travel){let dx=0,dy=0;const K=M37.keys;if(K.has('KeyA')||K.has('ArrowLeft'))dx--;if(K.has('KeyD')||K.has('ArrowRight'))dx++;if(K.has('KeyW')||K.has('ArrowUp'))dy--;if(K.has('KeyS')||K.has('ArrowDown'))dy++;
   if(dx||dy){const sp=620/M37.z*dt;M37.tcx+=dx*sp;M37.tcy+=dy*sp;m37Clamp()}
@@ -198,6 +202,7 @@ addEventListener('resize',()=>{if(!m37.hidden){m37Resize();m37Clamp()}});
 #map37 .m37-travel button[data-m37="go"]:disabled{opacity:.45;cursor:default}
 #veil37{position:fixed;inset:0;z-index:87;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#f4fffb,#bff2e6 45%,#7fd3c6);transition:opacity .28s ease}
 #veil37.on{opacity:.92;transition:opacity .26s ease}
+body.map37-open .hud,body.map37-open #g30hud{visibility:hidden!important}
 body.map37-open #side37,body.map37-open #area37,body.map37-open #menu37,body.map37-open #prompts20,body.map37-open #srToast21{opacity:0!important;transition:opacity .2s}
 @media (max-width:760px),(max-height:460px){#map37 .m37-cart h2{font-size:20px}#map37 .m37-tools{top:auto;bottom:calc(3vmin + 26px);right:50%;transform:translateX(50%)}#map37 .m37-keys{display:none}#map37 .m37-travel{bottom:calc(3vmin + 70px)}#map37 .m37-tools button{padding:6px 8px}}
 body.mobile-ui05 #map37 .m37-tools kbd,body.touch37 #map37 .m37-tools kbd{display:none}

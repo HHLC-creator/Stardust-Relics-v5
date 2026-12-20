@@ -67,10 +67,15 @@ const m37Veil=document.createElement('div');m37Veil.id='veil37';document.body.ap
 function m37Rand(n){n=Math.sin(n*12.9898+78.233)*43758.5453;return n-Math.floor(n)}
 function m37Resize(){
  const d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;
- if(w===m37W&&h===m37H&&d===m37D&&m37Paper)return;m37W=w;m37H=h;m37D=d;
- for(const c of [m37cv,m37Fog,m37Ink]){c.width=Math.round(w*d);c.height=Math.round(h*d)}
- m37cv.style.width=w+'px';m37cv.style.height=h+'px';
- m37BuildPaper();
+ if(w!==m37W||h!==m37H||d!==m37D||!m37Paper){
+  m37W=w;m37H=h;m37D=d;
+  m37cv.width=Math.round(w*d);m37cv.height=Math.round(h*d);
+  m37cv.style.width=w+'px';m37cv.style.height=h+'px';
+  m37BuildPaper();
+ }
+ for(const c of [m37Fog,m37Ink])if(c.width!==m37cv.width||c.height!==m37cv.height){
+  c.width=m37cv.width;c.height=m37cv.height;
+ }
 }
 function m37Sheet(){const m=Math.max(10,Math.min(m37W,m37H)*.03);return {x:m,y:m,w:m37W-2*m,h:m37H-2*m}}
 // 羊皮纸：底色、纤维、斑点、水渍、烧边，生成一次
@@ -155,7 +160,7 @@ function m37Draw(){
  ink.globalCompositeOperation='destination-in';ink.setTransform(1,0,0,1,0,0);ink.drawImage(m37Fog,0,0);ink.globalCompositeOperation='source-over';
  q.drawImage(m37Ink,0,0,W,H);
  // ---- 章与章之间的小路、章名 ----
- m37Links(q,sx,sy);
+ if(M37.world)m37Links(q,sx,sy);
  for(const ch of [0,1,2,3])m37RegionTitle(q,ch,sx,sy);
  // ---- 地名、图钉、玩家 ----
  for(const ch of [0,1,2,3])m37Pins(q,ch,sx,sy);

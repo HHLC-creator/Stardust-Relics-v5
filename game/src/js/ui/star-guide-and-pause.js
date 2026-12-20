@@ -14,9 +14,52 @@ function srForgeTarget21(){
  if(step.edge.vertical){const up=forgeRooms460[Math.min(here,c)];return {x:up.x+forgeShaftOffset460(up)+60,y:c>here?up.f-60:up.f+140,text}}
  return {x:n.c>q.c?n.x+70:q.x-70,y:q.f-70,text};
 }
+function srWindTarget21(){
+ const point=(x,y,text)=>({x,y:y-45,text});
+ const x=player.x+player.w/2,feet=player.y+player.h,flag=windFlag23;
+ if(wind23.ride||wind23.zip)return point(x,feet,wind23.zip?'沿滑索返回对岸塔站':'等索道车到站');
+ if(wind23.arena)return point((WIND_ARENA24.x0+WIND_ARENA24.x1)/2,610,'清空纸鸢之巷，等被单收起');
+ if(wind23.race){
+  const [x,y]=WIND_RACE24.rings[wind23.race.i];
+  return {x,y,text:'追风邮路 · 穿过下一个风环'};
+ }
+ const room=windRoomAt31();
+ if(room){
+  if(room.kind==='mill'&&!flag('millKey'))return point(room.x0+(room.npcX??640),WIND_FY31,'和磨坊工说话，拿到刹车钥匙');
+  return point(room.x0+110,WIND_FY31,'从房门回到长街');
+ }
+ if(feet>1000)return flag('window')
+  ?point(3730,1545,'沿崖腹东侧的楼梯回旧邮亭')
+  :point(2290,1640,'乘旧货梯回到街面');
+ if(flag('boss'))return point(KITE24.mid,KITE24.floor,'钟声已经传到对岸 · 风下长街主线完成');
+ if(flag('ride')){
+  if(x>=8050)return point(WIND_STATION24.far.x,WIND_STATION24.far.y,'从对岸站台乘索道回镇口');
+  if(x<3260||x>3760||feet>180)return point(WIND_STATION24.town.x,WIND_STATION24.town.y,'从旧邮亭的雨棚登上镇口索道站');
+  return point(KITE24.mid,KITE24.floor,'沿钟塔外墙的台阶登顶，迎战负铃风鸢');
+ }
+ if(flag('rope'))return point(WIND_STATION24.far.x,WIND_STATION24.far.y,windCarAt24('far')
+  ?'在对岸站台上车，坐索道回镇口':'登上对岸站台，等索道车来或按 R 呼叫');
+ if(x<900)return point(760,610,'走出断轨隧道，沿背风街去旧邮亭');
+ if(x<3110&&!flag('metPost'))return point(2985,610,'到旧邮亭找邮差 · 从旧货梯横过断街');
+ if(x<4800&&!flag('s1'))return point(WIND_SAILS23.s1.x,WIND_SAILS23.s1.y,'转动街口风帆，借上升气流登上高墙');
+ if(x<8050)return point(WIND_SAILS23.s2.x,WIND_SAILS23.s2.y,flag('s2')
+  ?'从桥头跃入顺风，借残塔落脚，到对岸塔站':'登上桥头高台，转动大风帆');
+ if(!flag('grille'))return point(8520,610,'用星焰冲刺撞开对岸的检修格栅');
+ if(!flag('mill')){
+  if(!flag('millAsked')&&x<9000)return point(8700,610,'查看格栅后的牵引绞盘');
+  if(!flag('millKey')){
+   const dorm=windDoorOf31(WIND_HOUSES23.find(h=>h.room===3));
+   return point(dorm.x,dorm.y,'向东去风车坡的磨坊宿舍，找磨坊工拿钥匙');
+  }
+  return point(WIND_MILL31.x,WIND_MILL31.base,'松开坡顶大风车的刹车，给绞盘送电');
+ }
+ if(x>=16630)return point(18860,220,'去观风台搭滑索，从东边返回对岸塔站');
+ return point(8700,610,'回到对岸的牵引绞盘，接上索道牵引索');
+}
 function srGuideTarget21(){
  if(level===1){const w=forestNextWaypoint447(),goal=forestObjective447();return {x:w.x,y:w.y-30,text:goal.title}}
  if(level===2)return forgeRun09?null:srForgeTarget21();
+ if(level===3)return srWindTarget21();
  if(level===0)return moonGuide22();
  return {x:WORLD-150,y:GROUND-80,text:'向东前进，抵达终点'};
 }

@@ -32,10 +32,11 @@ function windBreak24(){ // 街口风帆脚下的挡风矮墙：躲在后面就�
 // ---------- 风羽：滑翔（追风邮路的奖励） ----------
 // 空中按住跳跃键：下落变慢，风对你的推力加大，上升气流托得更高。
 function windGliding24(){const p=player;return level===3&&windFlag23('feather')&&!p.on&&p.vy>0&&(input('jump'))&&!wind23?.ride}
-function windGlideTick24(dt){const p=player;if(!windGliding24()){wind23.glide=Math.max(0,(wind23.glide||0)-dt*5);return}
- wind23.glide=Math.min(1,(wind23.glide||0)+dt*6);p.vy=Math.min(p.vy,92);
- const cx=p.x+p.w/2,cy=p.y+p.h/2;for(const f of WIND_FIELDS23){if(cx<f.x||cx>f.x+f.w||cy<f.y||cy>f.y+f.h)continue;const s=windStrength23(f);if(s<=0||windSheltered23(f,cx,cy)||f.mode==='drag')continue;
-  if(f.vx){const nx=p.x+f.vx*s*dt*.55;if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=Math.max(0,Math.min(WORLD-p.w,nx))}if(f.vy<0)p.vy=Math.max(-700,p.vy+f.vy*s*dt*.9)}}
+function windGlideTick24(dt){
+ const active=windGliding24(),glide=wind23.glide||0;
+ wind23.glide=active?Math.min(1,glide+dt*6):Math.max(0,glide-dt*5);
+ if(active)player.vy=Math.min(player.vy,92);
+}
 function windGlideDraw24(){const k=wind23?.glide||0;if(k<=0)return;const p=player,x=p.x+p.w/2,y=p.y-8;
  g.save();g.globalAlpha=k;g.translate(x,y);g.rotate(Math.sin(time*6)*.06);
  g.fillStyle='#fff6e8';g.beginPath();g.moveTo(-34,6);g.quadraticCurveTo(0,-26,34,6);g.quadraticCurveTo(0,-6,-34,6);g.fill();
@@ -57,8 +58,13 @@ function windMobsInit24(){
  M('chime',4155,534);M('puff',4470,250,{drift:1,big:1});M('kite',5180,150);M('puff',6100,360,{drift:1,big:1});M('kite',6600,240);
  M('puff',7230,330,{drift:1,big:1});M('kite',7560,200);M('puff',7900,330,{drift:1,big:1});M('chime',8480,514);M('kite',9150,380);
 }
+function windKiteRecover24(m,hit){
+ m.st='recover';m.T=hit?1.3:1.4;
+ m.ox=m.ox??m.hx;m.hx=Math.max(m.ox-260,Math.min(m.ox+260,m.x));
+ m.vx=hit?Math.sign(m.x-player.x)*130:0;m.vy=hit?-72:0;
+}
 function windMobHurt24(m,d){m.hp-=d;m.flash=.25;const b=windMobBox24(m);burst(b.x+b.w/2,b.y+b.h/2,m.t==='kite'?'#ffd6b0':m.t==='puff'?'#ffffff':'#ffe9a4',14);shake=Math.max(shake,3);combatHitstop=Math.max(combatHitstop,.04);sfx('impact');
- if(m.t==='kite'&&m.st==='dive'){m.st='recover';m.T=1.3;m.ox=m.ox??m.hx;m.hx=Math.max(m.ox-260,Math.min(m.ox+260,m.x));m.x+=Math.sign(m.x-player.x)*18;m.y-=10}
+ if(m.t==='kite'&&m.st==='dive')windKiteRecover24(m,true);
  if(m.hp<=0){m.alive=false;burst(b.x+b.w/2,b.y+b.h/2,'#fff6d8',26);if(m.t==='puff')windSeeds24(m.x,m.y,6);tone(m.t==='chime'?988:660,.25,'sine',.04)}}
 function windSeeds24(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.5;enemyShots.push({x,y,vx:Math.cos(a)*150+windLocalX23(x,y)*.2,vy:Math.sin(a)*150,life:2.6,r:6,col:'#fffbe8',kind:'seed24'})}}
 function windMobsTick24(dt){
@@ -66,11 +72,25 @@ function windMobsTick24(dt){
  for(const m of windMobs24){if(!m.alive)continue;m.flash=Math.max(0,m.flash-dt);m.T-=dt;m.ph+=dt;
   const dx=px-m.x,dy=py-m.y,dist=Math.hypot(dx,dy);
   if(m.t==='kite'){
-   const wv=windLocalX23(m.x,m.y);
-   if(m.st==='idle'){m.x=m.hx+Math.sin(m.ph*.8)*40+wv*.12;m.y=m.hy+Math.sin(m.ph*1.7)*16;if(dist<380&&m.T<=0){m.st='aim';m.T=.7;m.ax=px;m.ay=py}}
+   const wx=m.wx||0;
+   m.wx=wx+(windLocalX23(m.hx,m.hy)*.12-wx)*(1-Math.exp(-dt*4));
+   if(m.st==='idle'||m.st==='recover'){
+    const aimX=m.hx+Math.sin(m.ph*.8)*40+m.wx,aimY=m.hy+Math.sin(m.ph*1.7)*16;
+    const a=1-Math.exp(-dt*2.5);
+    m.x+=(aimX-m.x)*a;m.y+=(aimY-m.y)*a;
+    if(m.st==='recover'){
+     const decay=Math.exp(-dt*7);
+     m.x+=m.vx*(1-decay)/7;m.y+=m.vy*(1-decay)/7;
+     m.vx*=decay;m.vy*=decay;
+     if(m.T<=0){m.st='idle';m.T=1.2}
+    }else if(dist<380&&m.T<=0){m.st='aim';m.T=.7;m.ax=px;m.ay=py}
+   }
    else if(m.st==='aim'){m.ax+=(px-m.ax)*Math.min(1,dt*2);m.ay+=(py-m.ay)*Math.min(1,dt*2);if(m.T<=0){m.st='dive';m.T=.62;const a=Math.atan2(m.ay-m.y,m.ax-m.x);m.vx=Math.cos(a)*540;m.vy=Math.sin(a)*540;tone(520,.12,'triangle',.03)}}
-   else if(m.st==='dive'){m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.T<=0||windSolidAt23({x:m.x-6,y:m.y-6,w:12,h:12})){m.st='recover';m.T=1.4;m.ox=m.ox??m.hx;m.hx=Math.max(m.ox-260,Math.min(m.ox+260,m.x))}}
-   else if(m.st==='recover'){m.x+=(m.hx-m.x)*Math.min(1,dt*1.2);m.y+=(m.hy-m.y)*Math.min(1,dt*1.4);if(m.T<=0){m.st='idle';m.T=1.2}}
+   else if(m.st==='dive'){
+    const nx=m.x+m.vx*dt,ny=m.y+m.vy*dt;
+    if(windSolidAt23({x:nx-6,y:ny-6,w:12,h:12}))windKiteRecover24(m,false);
+    else{m.x=nx;m.y=ny;if(m.T<=0)windKiteRecover24(m,false)}
+   }
    if(m.st==='dive'&&p.inv<=0&&overlap(p,windMobBox24(m)))hurt();
   }else if(m.t==='puff'){
    if(m.drift){const wv=windLocalX23(m.x,m.y);m.x+=(wv*.15)*dt;m.x+=(m.hx-m.x)*dt*.4;m.y=m.hy+Math.sin(m.ph*1.3)*12}

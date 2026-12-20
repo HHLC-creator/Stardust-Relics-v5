@@ -119,27 +119,27 @@ body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 #g30banner b{display:block;font-weight:500;font-size:26px;letter-spacing:6px;padding:8px 36px;border-top:1px solid #e3cf9a66;border-bottom:1px solid #e3cf9a66;background:linear-gradient(90deg,#0c1d2200,#0c1d22d8 22%,#0c1d22d8 78%,#0c1d2200)}
 #g30banner span{display:block;margin-top:8px;font-size:13px;color:#d8e6e2;letter-spacing:1px}
 .g30fly{position:fixed;z-index:62;width:26px;height:24px;margin:-12px 0 0 -13px;pointer-events:none;filter:drop-shadow(0 0 8px #ffc2cf)}
-#growth30{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 30% 65%,#252b35f6,#08121bfc 66%);padding:4vh 4vw;box-sizing:border-box;overflow:auto;color:#e9efe6;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;opacity:1;transition:opacity .25s}
+#growth30{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 30% 65%,#252b35f6,#08121bfc 66%);padding:clamp(12px,2.5dvh,24px) 4vw;box-sizing:border-box;overflow:auto;color:#e9efe6;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;opacity:1;transition:opacity .25s}
 #growth30.hide{display:none}
-#growth30 .g30folio{max-width:1180px;margin:auto;min-height:84vh;border:1px solid #c9b98a66;border-radius:3px;box-shadow:0 0 0 5px #0b1a20,0 0 0 6px #7a6f5255;padding:22px 28px;box-sizing:border-box;position:relative}
-#growth30 header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9b98a44;padding-bottom:14px}
+#growth30 .g30folio{max-width:1180px;margin:auto;border:1px solid #c9b98a66;border-radius:3px;box-shadow:0 0 0 5px #0b1a20,0 0 0 6px #7a6f5255;padding:16px 24px;box-sizing:border-box;position:relative}
+#growth30 header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9b98a44;padding-bottom:10px}
 #growth30 header small{letter-spacing:3px;font-size:10px;color:#b5ab8d}
 #growth30 h2{font-size:28px;font-weight:500;letter-spacing:6px;margin:8px 0 0}
 #growth30 button{font:inherit;color:inherit;cursor:pointer}
 #g30close{padding:8px 16px;border-radius:999px;border:1px solid #c9b98a66;background:#14262b}
 #growth30 kbd{font:600 11px/1 system-ui;padding:2px 5px;border:1px solid #ffffff44;border-radius:4px;margin-left:4px;color:#f1dc9c}
-#growth30 .g30body{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;margin-top:22px}
+#growth30 .g30body{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:14px}
 #growth30 section h3{font-weight:500;letter-spacing:3px;font-size:13px;color:#d8cba3;margin:0 0 12px}
-#g30needleCv{width:100%;height:auto;display:block;border-bottom:1px solid #c9b98a33}
-#growth30 .g30title{display:flex;align-items:baseline;gap:14px;margin:14px 0 6px}
+#g30needleCv{width:100%;height:clamp(72px,14dvh,120px);object-fit:contain;display:block;border-bottom:1px solid #c9b98a33}
+#growth30 .g30title{display:flex;align-items:baseline;gap:14px;margin:8px 0 6px}
 #growth30 .g30title b{font-size:30px;font-weight:400;color:#f1dc9c;font-family:Georgia,"Times New Roman",serif}
 #growth30 .g30title span{font-size:22px;letter-spacing:4px}
-#growth30 .g30lore{color:#b8c4bd;font-size:13px;line-height:1.7;margin:0 0 16px;min-height:2.6em}
-#growth30 .g30stats{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin:0 0 18px}
+#growth30 .g30lore{color:#b8c4bd;font-size:13px;line-height:1.7;margin:0 0 10px}
+#growth30 .g30stats{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0 0 12px}
 #growth30 .g30stats dt{color:#a9b6b0}#growth30 .g30stats dd{margin:0;color:#f4ead0}
 #growth30 .g30stats em{font-style:normal;color:#9fe7c6;margin-left:8px}
 #growth30 .g30stats .low{color:#ffb0a0}
-#growth30 .g30cost{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#growth30 .g30cost{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 #growth30 .g30cost span{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #ffffff22;border-radius:999px;font-size:13px;background:#0f1f25}
 #growth30 .g30cost span.ok{border-color:#9fe7c666}#growth30 .g30cost span.no{border-color:#ffb0a055;color:#ffcdbf}
 #growth30 .g30cost i{width:8px;height:11px;display:inline-block;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
@@ -152,7 +152,7 @@ body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 #growth30 .g30pips i{width:26px;height:4px;border-radius:2px;background:#ffffff1f}
 #growth30 .g30pips i.on{background:#e9c97a}
 #growth30 .g30life{border-left:1px solid #c9b98a33;padding-left:30px}
-#growth30 .g30hearts{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+#growth30 .g30hearts{display:flex;align-items:center;gap:16px;margin-bottom:10px}
 #growth30 .g30hearts svg{width:88px;height:80px}
 #growth30 .g30hearts p{margin:0;font-size:14px;color:#d8e6e2;line-height:1.7}
 #growth30 .g30hearts b{font-size:22px;color:#ff9fb1;font-weight:500}
@@ -162,10 +162,10 @@ body:has(#menu:not(.hide)) #mend41,#g30hud.hide #mend41{display:none}
 #growth30 .g30list li.got{color:#f0dfe3}#growth30 .g30list li:not(.got){color:#9aa7a2}
 #growth30 .g30list .dot{width:10px;height:10px;border-radius:50%;border:1px solid #ff9fb188}
 #growth30 .g30list li.got .dot{background:#ff9fb1;border-color:#ff9fb1;box-shadow:0 0 6px #ff9fb188}
-#growth30 .g30cores{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+#growth30 .g30cores{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
 #growth30 .g30cores span{font-size:12px;padding:6px 10px;border-radius:999px;border:1px dashed #ffffff26;color:#8f9b96}
 #growth30 .g30cores span.own{border-style:solid;color:#f4ead0}
-#growth30 footer{margin-top:24px;padding-top:12px;border-top:1px solid #c9b98a33;display:flex;gap:22px;font-size:12px;color:#a9b6b0}
+#growth30 footer{margin-top:14px;padding-top:9px;border-top:1px solid #c9b98a33;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#a9b6b0}
 #growth30 .g30shake{animation:g30shake .18s}
 @keyframes g30shake{0%,100%{transform:none}30%{transform:translate(2px,1px)}60%{transform:translate(-2px,-1px)}}
 @media (max-width:820px){#growth30 .g30body{grid-template-columns:1fr}#growth30 .g30life{border-left:0;padding-left:0}}

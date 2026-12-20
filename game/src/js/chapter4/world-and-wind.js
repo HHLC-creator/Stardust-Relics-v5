@@ -61,7 +61,7 @@ function windSay23(t,d=3.2){if(typeof srToast21==='function')srToast21(t,d*1000)
 function windInit23(){
  WORLD=9600;boss=null;saws=[];lasers=[];meteorites=[];bouncePads=[];windZones=[];spikes=[];bossMarks=[];enemyShots=[];
  const save=windResume23?windLoad23():null;windResume23=false;
- wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},notice:'',hintT:0,swallows:[],dust:[],kite:null};
+ wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},frontWind:0,frontOffset:0,notice:'',hintT:0,swallows:[],dust:[],kite:null};
  platforms=windLayout23();
  if(windFlag23('window')){platforms=platforms.filter(b=>!b.hatch23)}
  if(windFlag23('grille'))platforms=platforms.filter(b=>!b.grille23);
@@ -325,23 +325,36 @@ const WIND_SAILS23={s1:{x:4660,y:610,name:'街口风帆'},s2:{x:6940,y:300,name:
 function windFieldOn23(f){if(f.sailOn)return windFlag23(f.sailOn);if(f.sailOff)return !windFlag23(f.sailOff);if(f.mode==='arena')return !!(wind23.kite&&wind23.kite.phase===2);return true}
 function windStrength23(f){
  if(!windFieldOn23(f))return 0;if(f.mode!=='gust')return 1;
- const T=f.on+f.off,t=((wind23.t+f.ph)%T+T)%T;if(t>f.on)return 0;return Math.min(1,t/.3,(f.on-t)/.3);
+ const T=f.on+f.off,t=((wind23.t+f.ph)%T+T)%T;
+ const u=Math.max(0,Math.min(1,t/.55,(f.on-t)/.55));return u*u*(3-2*u);
 }
 function windWarn23(f){if(f.mode!=='gust'||!windFieldOn23(f))return 0;const T=f.on+f.off,t=((wind23.t+f.ph)%T+T)%T;return t>T-.7?1-(T-t)/.7:0}
+function windFieldAt23(f,x,y){return x>=f.x&&x<=f.x+f.w&&y>=f.y&&y<=f.y+f.h}
 function windSheltered23(f,x,y){return !!f.shelter&&f.shelter.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h)}
 function windLocalX23(x,y){if(!wind23)return 60;let v=60;for(const f of WIND_FIELDS23){if(x<f.x||x>f.x+f.w||y<f.y-40||y>f.y+f.h)continue;const s=Math.max(windStrength23(f),windWarn23(f)*.55);v+=f.vx*s;if(f.vy<-600)v+=Math.sin(time*2+x)*60*s}return v}
 function windSolidAt23(r){return platforms.some(b=>!b.gone&&!b.specialShortcut08&&r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y)}
+function windPushPlayer23(dx){
+ const p=player,nx=Math.max(0,Math.min(WORLD-p.w,p.x+dx));
+ if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=nx;
+}
 function windForces23(dt){
  const p=player;if(wind23.ride)return;
- const cx=p.x+p.w/2,cy=p.y+p.h*.5;
+ const cx=p.x+p.w/2,cy=p.y+p.h*.5,glide=wind23.glide||0,on=p.on;
+ let vx=0,drag=0,front=0;
  for(const f of WIND_FIELDS23){
-  if(cx<f.x||cx>f.x+f.w||cy<f.y||cy>f.y+f.h)continue;
+  if(!windFieldAt23(f,cx,cy))continue;
   const s=windStrength23(f);if(s<=0||windSheltered23(f,cx,cy))continue;
-  if(f.mode==='drag'){if(p.vy>170)p.vy=170;p.x+=f.vx*dt;continue}
-  if(f.vx){const gm=f.mode==='gust',dx=f.vx*(gm?1.2:1)*s*dt*(p.on?(gm?.9:.7):1)*(p.dash>0?.3:1);const nx=p.x+dx;if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=Math.max(0,Math.min(WORLD-p.w,nx))}
-  if(f.vy<0){p.vy=Math.max(-640,p.vy+f.vy*s*dt*2.6);if(p.on&&s>.5&&f.vy<-700){p.on=false;p.vy=Math.min(p.vy,-280)}p.dashReady=true}
+  if(f.mode==='drag'){if(p.vy>170)p.vy=170;drag+=f.vx*s;continue}
+  const gust=f.mode==='gust';
+  vx+=f.vx*s*(gust?1.2:1)*(on?(gust?.9:.7):1);
+  if(f.mode!=='arena')front+=f.vx*s;
+  if(f.vy<0){p.vy=Math.max(-640,p.vy+f.vy*s*dt*(2.6+(on?0:.9*glide)));if(p.on&&s>.5&&f.vy<-700){p.on=false;p.vy=Math.min(p.vy,-280)}p.dashReady=true}
   else if(f.vy>0)p.vy+=f.vy*s*dt;
  }
+ const dx=(drag+vx*(1+.45*glide)*(p.dash>0?.3:1))*dt;
+ if(dx)windPushPlayer23(dx);
+ wind23.frontWind+=(front-wind23.frontWind)*(1-Math.exp(-dt*8));
+ wind23.frontOffset+=wind23.frontWind*dt*1.6;
 }
 // ---------- 风的可视化：飞尘线、碎叶、燕子 ----------
 function windInitFx23(){wind23.dust=[];wind23.swallows=[];for(let i=0;i<7;i++)wind23.swallows.push({cx:600+i*80+(i>3?2600:0),cy:300+i*20,r:60+i*12,ph:i*1.3,sp:1.2+i*.15,x:0,y:0})}
@@ -525,7 +538,15 @@ function windFront23(view,h){
  // 云海：固定在街面下方的世界高度上
  {const im=SC23W.w_cloud_near;if(im&&im.naturalWidth){const R_=SC23W_R.w_cloud_near,step=im.naturalWidth/R_,hU=im.naturalHeight/R_,y=820-camY,off=((cam+time*10)%step+step)%step;if(y<h&&camY<700){g.save();g.globalAlpha=.96;for(let x=-off;x<view;x+=step)g.drawImage(im,x,y,step,hU);if(y+hU<h){g.fillStyle='#e8f2fb';g.fillRect(0,y+hU-1,view,h-y-hU+1)}g.restore()}}}
  // 起风时整屏一层细白流线
- let s=0;const p=player;for(const f of WIND_FIELDS23){if(f.mode==='drag'||f.mode==='arena')continue;const cx=p.x+14,cy=p.y+22;if(cx>f.x&&cx<f.x+f.w&&cy>f.y-60&&cy<f.y+f.h+60)s=Math.max(s,windStrength23(f)*(Math.abs(f.vx)>200?1:.4))}
- if(s>0){g.save();g.globalAlpha=s*.18;g.strokeStyle='#fffaf0';g.lineWidth=1;for(let i=0;i<18;i++){const y=(i*53+time*40)%h,x=((i*137-time*600)%view+view)%view;g.beginPath();g.moveTo(x,y);g.lineTo(x+90,y);g.stroke()}g.restore()}
+ if(wind23.inRoom!=null||wind23.ride||wind23.zip)return;
+ const s=Math.min(1,Math.abs(wind23.frontWind)/340);
+ if(s<=.05)return;
+ const dir=Math.sign(wind23.frontWind);
+ g.save();g.globalAlpha=(s-.05)*.18;g.strokeStyle='#fffaf0';g.lineWidth=1;
+ for(let i=0;i<18;i++){
+  const y=(i*53+time*40)%h,span=view+180,x=((i*137+wind23.frontOffset)%span+span)%span-90;
+  g.beginPath();g.moveTo(x,y);g.lineTo(x-dir*90,y);g.stroke();
+ }
+ g.restore();
 }
 

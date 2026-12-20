@@ -59,7 +59,7 @@ const ROOT_VINES454=[
  {id:'burrow-loop',x:2190,top:1000,bottom:1550,name:'根闸回环藤',exit:{x:2300,y:1100},root454:true,need:'rootLoop454'},
  {id:'burrow-return',x:3980,top:190,bottom:1550,name:'新生天藤',exit:{x:3860,y:300},root454:true,need:'rootBloom454'}
 ];
-let rootBloomTime454=999,rootLanternRest454=0,rootLastSeen454=0;
+let rootBloomTime454=0,rootLanternRest454=0,rootLastSeen454=0;
 function rootReady454(){return forestState.rootBloom454&&rootBloomTime454>=3.2}
 function rootInside454(p=player){return forestState.rootDoor454&&p.x>700&&p.x<4100&&p.y+p.h>730}
 function rootRoom454(){const p=player,y=p.y+p.h;if(!rootInside454())return rootReady454()&&p.x>2270&&p.x<4020&&y>=280&&y<=330?ROOT_ROOMS454[5]:null;if(y<1130)return p.x<1480?ROOT_ROOMS454[0]:ROOT_ROOMS454[1];if(p.x<1550&&y<1370)return ROOT_ROOMS454[3];return p.x>=2600?ROOT_ROOMS454[4]:ROOT_ROOMS454[2]}
@@ -87,7 +87,7 @@ function rootObjective454(){
 function rootBreak454(){if(level!==1||!forestState.rootDoor454||forestState.rootClog454)return;forestState.rootClog454=true;forestRootSync454();forestWrite();burst(2467,1500,'#c8a978',26);shake=Math.max(shake,4);forestToast(forestState.windLift?'枯枝散开，水流奔向了树庭':'水槽已疏通 · 等待上层引流轮送来水',4)}
 function rootStrike454(x,y,angle,reach){if(level===1&&!forestState.rootClog454&&attackArcHits(x,y,angle,2467,1510,33,reach))rootBreak454()}
 function forestRootTick454(dt){
- if(rootBloomTime454<3.2){rootBloomTime454=Math.min(3.2,rootBloomTime454+dt);if(rootBloomTime454===3.2){forestRootSync454();forestToast('新枝越过树壁，回到了最初的枢纽 · 右侧天藤已经长成',5)}}
+ if(forestState.rootBloom454&&rootBloomTime454<3.2){rootBloomTime454=Math.min(3.2,rootBloomTime454+dt);if(rootBloomTime454===3.2){forestRootSync454();forestToast('新枝越过树壁，回到了最初的枢纽 · 右侧天藤已经长成',5)}}
  rootLanternRest454=player.on&&Math.abs(player.vx)<8?rootLanternRest454+dt:0;
  const room=rootRoom454();if(room&&!((forestState.rootSeen454||0)&room.bit)){forestState.rootSeen454=(forestState.rootSeen454||0)|room.bit;forestWrite();forestToast('发现 · '+room.name,2.2)}
  const near=(x,y,range=70)=>Math.abs(player.x+13.5-x)<range&&Math.abs(player.y+player.h-y)<65;

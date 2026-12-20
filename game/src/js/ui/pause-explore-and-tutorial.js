@@ -46,7 +46,7 @@ startBtn.onclick=()=>{
   moonSetJournal(false);moonJournalButton.classList.add('hide');moonInteract.classList.add('hide');
   setup();resize();menu.classList.add('hide');backBtn.classList.remove('hide');document.body.classList.toggle('moon-playing',level===0);if(level===0){moonSay('🌙 月影遗迹 · 跟随星灯探索',3.1);}else moonChapterTag.style.opacity='0';
   padSizeBtn.classList.remove('hide');
-  playing=true;startBgm();last=performance.now();dispatchEvent(new Event('resize'));
+  playing=true;syncTitleBgm43();startBgm();last=performance.now();dispatchEvent(new Event('resize'));
   updatePortraitGuard();
   // v4.4.7: start in the current view; fullscreen is an explicit button choice.
 };
@@ -164,11 +164,11 @@ const oldDrawPlatform456=forestDrawPlatform;forestDrawPlatform=function(b){
 const baseCards456=lessonCards455;lessonCards455=function(){return baseCards456().map((c,i)=>i===5?['看懂工具，再自由探索','地图上的金点是你，菱形是星灯；暗处表示尚未记录。遇到锁住的门，靠近看提示；可以先走别的路。线索放在地图里，不用背教程。','● 你　◆ 星灯　▰ 平台','工具']:c)};
 
 const moonDuelMusic457=new Audio('assets/audio/moon-warden.mp3');moonDuelMusic457.loop=true;moonDuelMusic457.preload='none';moonDuelMusic457.setAttribute('playsinline','');bgms.push(moonDuelMusic457);
-let moonDuelEnabled457=guideRead455('stardust_moonDuel457',true)!==false;
+let moonDuelEnabled457=guideRead455('stardust_moonDuel43',false)===true;
 const originalActive457=activeBgm451;activeBgm451=function(){return level===0&&boss?.alive&&boss.engaged451&&moonDuelEnabled457?moonDuelMusic457:originalActive457()};
 const duelChoice457=document.createElement('button');duelChoice457.id='moonDuelChoice457';duelChoice457.type='button';
-function duelLabel457(){duelChoice457.textContent=moonDuelEnabled457?'♪ 守望者：月轮之誓':'♪ 守望者：沿用原曲';duelChoice457.setAttribute('aria-pressed',String(moonDuelEnabled457))}
-duelLabel457();duelChoice457.onclick=()=>{moonDuelEnabled457=!moonDuelEnabled457;guideStore455('stardust_moonDuel457',moonDuelEnabled457);duelLabel457();stopBgm();musicCurrent451=null;if(playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!moonJournalOpen&&!portraitPaused)startBgm()};
+function duelLabel457(){duelChoice457.textContent=moonDuelEnabled457?'♪ 守望者：月轮之誓':'♪ 守望者：随第一章配乐';duelChoice457.setAttribute('aria-pressed',String(moonDuelEnabled457))}
+duelLabel457();duelChoice457.onclick=()=>{moonDuelEnabled457=!moonDuelEnabled457;guideStore455('stardust_moonDuel43',moonDuelEnabled457);duelLabel457();stopBgm();musicCurrent451=null;if(playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!moonJournalOpen&&!portraitPaused)startBgm()};
 const mountDuel457=()=>document.getElementById('gameSettingsBar')?.appendChild(duelChoice457);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mountDuel457,0),{once:true});else setTimeout(mountDuel457,0);
 
 // Forest event music uses original acoustic recordings; exploration defaults stay intact.
