@@ -399,7 +399,12 @@ function startBgm(){
   battleMusic451.preload='auto';
   battleMusic451.load();
  }
- const a=activeBgm451();musicCurrent451=a;a.currentTime=0;a.muted=muted;a.volume=forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:trackIndex===0?.86:.74);trackBtn.textContent='♪ '+trackNames[trackIndex];playBgm18(a);}
+ if(level===1&&typeof forestExplore53!=='undefined'&&forestMusic458&&forestExplore53.readyState<2&&!forestExplore53.loading458){
+  forestExplore53.loading458=true;
+  forestExplore53.preload='auto';
+  forestExplore53.load();
+ }
+ const a=activeBgm451();musicCurrent451=a;a.currentTime=0;a.muted=muted;a.volume=forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:(typeof forestExplore53!=='undefined'&&a===forestExplore53)?.62:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);trackBtn.textContent='♪ '+trackNames[trackIndex];playBgm18(a);}
 let musicStyle451='new',musicCurrent451=null;
 try{musicStyle451=localStorage.getItem('stardust_music43')==='classic'?'classic':'new'}catch{}
 const exploreMusic451=new Audio('assets/audio/exploration.mp3'),battleMusic451=new Audio('assets/audio/battle.mp3');
@@ -409,7 +414,7 @@ function adaptiveMusicTick451(dt){
  let target=activeBgm451();
  if(fade458&&(forgeMusicGain14.has(target)||forgeMusicGain14.has(musicCurrent451)))target=musicCurrent451;
  if(!musicCurrent451){musicCurrent451=target;return}
- const gain=a=>forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);
+ const gain=a=>forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:(typeof forestExplore53!=='undefined'&&a===forestExplore53)?.62:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);
  if(target!==musicCurrent451){
   // Keep the outgoing recording until incoming audio can actually play.
   if(target.readyState<2){if(!target.loading458){target.loading458=true;target.preload="auto";target.load()}return}

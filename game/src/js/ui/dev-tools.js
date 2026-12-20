@@ -198,6 +198,8 @@ var devTools=(()=>{
     point('forest-mirror','回声横廊 · 回音镜',mirror.x+player.w*3,mirror.y),
     roomPoint('forest-garden',FOREST_AREA_NAMES.garden,forestSurface('moonGarden')),
     roomPoint('forest-secret',FOREST_AREA_NAMES.secret,altar),
+    point('forest-spore53','树冠长桥 · 荆棘花苞主线试炼',3120,-1520),
+    point('forest-gloam53','古树内部 · 深邃萤火树腹主线',1840,-920),
     point('forest-vines',FOREST_AREA_NAMES.leaftrail,altar.x+altar.w*.65,altar.y,()=>{
      forestState.leafTrail451=true;forestSecretSync451();
      return roomPoint('forest-vines',FOREST_AREA_NAMES.leaftrail,platforms.find(p=>p.id==='leaf-reward'));
