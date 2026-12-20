@@ -1,0 +1,281 @@
+/* ---------- 星引（G）：需要时才出现的弱引导 ---------- */
+let srWisp21=null,srStill21=0,srArcs21=[];
+function srForgeTarget21(){
+ const s=forge460,here=forgeRoomAt460(player.x+14,player.y+player.h-4).id;
+ const open=e=>!e.gate||(e.gate==='power'?s.power:e.gate==='archive'?s.archive:true);
+ const bfs=from=>{const prev=new Map([[from,null]]),q=[from];while(q.length){const a=q.shift();for(const e of forgeEdges460){if(!open(e))continue;const n=e.a===a?e.b:e.b===a?e.a:null;if(n===null||prev.has(n))continue;prev.set(n,{from:a,edge:e});q.push(n)}}return prev};
+ const prev=bfs(here);
+ let target=!s.driveClear09?5:!s.coolClear09?21:!s.power?2:!s.guard?23:null;
+ if(target===null){let best=Infinity;for(const [id] of prev){if(forgeSeen460.has(id))continue;let d=0,c=id;while(c!==here&&prev.get(c)){c=prev.get(c).from;d++}if(d&&d<best){best=d;target=id}}}
+ const text=forgeGoal460();
+ if(target===null||target===here||!prev.has(target)){const q=forgeRooms460[target??here];return {x:q.x+900,y:q.f-90,text}}
+ let c=target;while(prev.get(c).from!==here)c=prev.get(c).from;
+ const step=prev.get(c),q=forgeRooms460[here],n=forgeRooms460[c];
+ if(step.edge.vertical){const up=forgeRooms460[Math.min(here,c)];return {x:up.x+forgeShaftOffset460(up)+60,y:c>here?up.f-60:up.f+140,text}}
+ return {x:n.c>q.c?n.x+70:q.x-70,y:q.f-70,text};
+}
+function srGuideTarget21(){
+ if(level===1){const w=forestNextWaypoint447(),goal=forestObjective447();return {x:w.x,y:w.y-30,text:goal.title}}
+ if(level===2)return forgeRun09?null:srForgeTarget21();
+ if(level===0)return moonGuide22();
+ return {x:WORLD-150,y:GROUND-80,text:'向东前进，抵达终点'};
+}
+// 星引分四段：聚光（星屑从四周盘旋汇到头顶）→ 成形（光球亮起、脉动）→ 引路（沿弧线缓缓飞向目标，拖出星尘）→ 抵达（光环绽开、停留后淡去）。
+const SR_GATHER21=1.05,SR_FORM21=.55,SR_ARRIVE21=1.1;
+const srGlow21=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,248,220,1)');gr.addColorStop(.25,'rgba(255,226,160,.75)');gr.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return c})();
+function srGuide21(){
+ if(!playing||srWisp21&&srWisp21.phase!=='arrive')return;
+ const t=srGuideTarget21();if(!t){srToast21('封锁战中 · 星引暂时不会出现');return}
+ const motes=[];for(let i=0;i<18;i++)motes.push({a:i/18*Math.PI*2+Math.random()*.3,r:95+Math.random()*70,delay:Math.random()*.35,spin:(Math.random()<.5?-1:1)*(1.6+Math.random())});
+ srWisp21={phase:'gather',t:0,target:t,motes,trail:[],tx:0,ty:0,sx:0,sy:0,cx:0,cy:0,dur:2,far:false};
+ [523,659,784].forEach((f,i)=>setTimeout(()=>playing&&tone(f,.22,'sine',.028),i*260));
+}
+function srWispAnchor21(){return [player.x+14,player.y-30]}
+function srWispLaunch21(w){
+ const [sx,sy]=srWispAnchor21(),t=w.target,dx=t.x-sx,dy=t.y-sy,d=Math.hypot(dx,dy)||1,k=Math.min(1,1300/d);
+ Object.assign(w,{phase:'travel',t:0,sx,sy,tx:sx+dx*k,ty:sy+dy*k,far:k<1,dur:Math.max(1.6,Math.min(3.2,d*k/400))});
+ w.cx=(w.sx+w.tx)/2+(dx>=0?-1:1)*Math.min(140,d*k*.12);w.cy=Math.min(w.sy,w.ty)-120-Math.min(160,d*k*.18);
+ tone(392,.5,'triangle',.02);
+}
+function srWispPos21(w){
+ if(w.phase==='gather'||w.phase==='form')return srWispAnchor21();
+ if(w.phase==='arrive')return [w.tx,w.ty+Math.sin(w.t*3)*4];
+ const u=Math.min(1,w.t/w.dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,v=1-e;
+ return [v*v*w.sx+2*v*e*w.cx+e*e*w.tx,v*v*w.sy+2*v*e*w.cy+e*e*w.ty+Math.sin(w.t*5)*5];
+}
+function srWispTick21(dt){
+ const w=srWisp21;if(!w)return;w.t+=dt;
+ if(w.phase==='gather'&&w.t>=SR_GATHER21){w.phase='form';w.t=0;tone(1046,.35,'sine',.03);srToast21('星引 · '+w.target.text,4200)}
+ else if(w.phase==='form'&&w.t>=SR_FORM21)srWispLaunch21(w);
+ else if(w.phase==='travel'){const [x,y]=srWispPos21(w);for(let i=0;i<2;i++)w.trail.push({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*18,vy:10+Math.random()*24,life:1,max:.8+Math.random()*.6});if(w.t>=w.dur){w.phase='arrive';w.t=0;tone(880,.4,'sine',.025);setTimeout(()=>playing&&tone(1318,.5,'sine',.018),140)}}
+ else if(w.phase==='arrive'&&w.t>=SR_ARRIVE21){srWisp21=null;return}
+ for(const p of w.trail){p.life-=dt/p.max;p.x+=p.vx*dt;p.y+=p.vy*dt}
+ w.trail=w.trail.filter(p=>p.life>0);
+}
+function srWispDraw21(){
+ const w=srWisp21;if(!w)return;g.save();g.globalCompositeOperation='lighter';
+ const glow=(x,y,r,a)=>{g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(srGlow21,x-r,y-r,r*2,r*2)};
+ const [ax,ay]=srWispAnchor21();
+ if(w.phase==='gather'){
+  for(const m of w.motes){const u=Math.max(0,Math.min(1,(w.t-m.delay)/(SR_GATHER21-m.delay))),e=1-Math.pow(1-u,3),r=m.r*(1-e),a=m.a+m.spin*u*2.2;
+   glow(ax+Math.cos(a)*r,ay+Math.sin(a)*r*.75,7+4*(1-u),Math.min(1,u*3)*.9)}
+  g.globalAlpha=.35*Math.min(1,w.t*2);g.strokeStyle='#ffe2a0';g.lineWidth=1.5;g.beginPath();g.ellipse(ax,ay,110*(1-w.t/SR_GATHER21)+10,80*(1-w.t/SR_GATHER21)+8,0,0,7);g.stroke();
+  glow(ax,ay,14*w.t/SR_GATHER21,.6*w.t/SR_GATHER21);
+ }else{
+  for(const p of w.trail)glow(p.x,p.y,5*p.life+2,p.life*.7);
+  const [x,y]=srWispPos21(w);
+  let s=1,fade=1;
+  if(w.phase==='form'){const u=w.t/SR_FORM21;s=u<.6?(u/.6)*1.25:1.25-.25*((u-.6)/.4);
+   g.globalAlpha=.5*(1-u);g.strokeStyle='#fff0c0';g.lineWidth=2;g.beginPath();g.arc(x,y,12+u*70,0,7);g.stroke()}
+  if(w.phase==='arrive'){fade=1-Math.max(0,(w.t-.6)/(SR_ARRIVE21-.6));for(const k of [0,.35]){const u=Math.max(0,Math.min(1,(w.t-k)/.7));g.globalAlpha=(1-u)*.6;g.strokeStyle='#ffe7b0';g.lineWidth=2.5;g.beginPath();g.arc(x,y,10+u*64,0,7);g.stroke()}}
+  const pulse=1+.12*Math.sin(performance.now()/120);
+  glow(x,y,46*s*pulse,.5*fade);glow(x,y,20*s,.95*fade);
+  g.globalAlpha=.55*fade;g.strokeStyle='#fff4d0';g.lineWidth=1.2;const rot=performance.now()/900;
+  for(let i=0;i<4;i++){const a=rot+i*Math.PI/2;g.beginPath();g.moveTo(x+Math.cos(a)*8*s,y+Math.sin(a)*8*s);g.lineTo(x+Math.cos(a)*24*s,y+Math.sin(a)*24*s);g.stroke()}
+ }
+ g.restore();
+}
+
+/* ---------- 第三章：电弧闸 + 巡逻无人机 ---------- */
+function srForgeExtras21(){
+ srArcs21=[];
+ // 只放在作业区：住宅、档案、工坊休整间（9）、封锁战与逃生井（5/13/21）以及原作刻意清空的房间都不放。
+ for(const id of [3,4,7,17,18,19,20,25]){
+  const q=forgeRooms460[id];
+  const x=[760,560,1450].map(dx=>q.x+dx).find(x=>forgeSolids460.some(b=>!b.emberWall&&b.y>=q.f-4&&b.y<=q.f+30&&b.x<=x-40&&b.x+b.w>=x+40)&&!forgeLava460.some(l=>Math.abs(l.x+l.w/2-x)<320&&Math.abs(l.y-q.f)<160));
+  if(x)srArcs21.push({x,y:q.f,h:150,period:3.4,phase:(id*.77)%3.4,room:id,state:'off'});
+ }
+ for(const id of [3,7,15,17,19,25])enemies.push(forgeNewEnemy09(id,id%2?1180:520,'drone',2,forgeRooms460[id].f-250));
+}
+function srArcTick21(){
+ const p=player;
+ for(const a of srArcs21){
+  const t=(time+a.phase)%a.period,prev=a.state;a.state=t<1.5?'off':t<2.1?'warn':'on';
+  if(a.state==='on'&&prev!=='on'&&Math.abs(a.x-p.x)<900&&Math.abs(a.y-p.y)<500)tone(140,.12,'sawtooth',.018);
+  if(a.state==='on'&&p.inv<=0&&p.x+p.w>a.x-9&&p.x<a.x+9&&p.y+p.h>a.y-a.h&&p.y<a.y)hurt();
+ }
+}
+function srArcDraw21(a){
+ const top=a.y-a.h;g.save();
+ for(const yy of [a.y,top]){g.fillStyle='#2f3a40';g.fillRect(a.x-11,yy-(yy===a.y?16:0),22,16);g.fillStyle=a.state==='off'?'#4d5b5f':a.state==='warn'?'#ffd36a':'#9ff3ff';g.beginPath();g.arc(a.x,yy+(yy===a.y?-16:16),5,0,7);g.fill()}
+ g.strokeStyle='#5a676b';g.lineWidth=3;g.beginPath();g.moveTo(a.x-14,top);g.lineTo(a.x-14,top-34);g.stroke();
+ if(a.state==='off'){g.strokeStyle='#7fe9ff30';g.lineWidth=2;g.setLineDash([3,8]);g.beginPath();g.moveTo(a.x,top+20);g.lineTo(a.x,a.y-20);g.stroke();g.setLineDash([])}
+ if(a.state==='warn'){g.globalAlpha=.35+.3*Math.sin(time*40);g.strokeStyle='#ffd36a';g.setLineDash([5,9]);g.lineWidth=2;g.beginPath();g.moveTo(a.x,top+20);g.lineTo(a.x,a.y-20);g.stroke();g.setLineDash([])}
+ if(a.state==='on'){g.shadowColor='#8ff0ff';g.shadowBlur=18;for(let k=0;k<2;k++){g.strokeStyle=k?'#ffffff':'#7fe9ff';g.lineWidth=k?1.5:4;g.beginPath();g.moveTo(a.x,top+20);for(let yy=top+34;yy<a.y-20;yy+=14)g.lineTo(a.x+(Math.sin(yy*.7+time*55+k)*7),yy);g.lineTo(a.x,a.y-20);g.stroke()}}
+ g.restore();
+}
+
+/* ---------- 第二章：弹跳菇、孢子上升气流、孢子花、更多林中生物 ---------- */
+function srForestExtras21(mob){
+ // 预览22 整理：星灯、星门所在平台保持安全，不再放怪；新增生物只放在通道和横桥上。
+ // 抓台、月庭、冠层东段、回声横廊交给 mobs22.js 的新怪（甲虫/垂丝蛛/回音镜），这里不再重复放
+ const add=[['sr21-east-bat',2060,-70,1900,2250,'bat']];
+ for(const [id,x,y,l,r,type] of add)enemies.push(mob(id,x,y,l,r,type));
+ for(const [id,x,y] of [['sr21-spore-canopy',1900,-350],['sr21-spore-crown2',3470,-1550]])
+  enemies.push({...mob(id,x,y,x-115,x+115,'turret',3),spore21:true,cool:1.6});
+ // 弹跳菇只留两处有用的：印台右端直上萤火隐庭的近路；回声横廊右端上到高处的回声台
+ bouncePads.push(...[[790,-260,1000],[6020,-2360,960]].map(([x,y,power21])=>({x:x-23,y,w:46,pulse:0,power21,mush21:true})));
+}
+function srMushDraw21(pad){
+ const cx=pad.x+pad.w/2,y=pad.y,sq=pad.pulse*18;g.save();
+ g.fillStyle='#d9ccb0';g.fillRect(cx-6,y-14+sq*.3,12,16-sq*.3);
+ g.shadowColor='#ffb3e1';g.shadowBlur=pad.pulse>0?24:10;
+ const cap=g.createLinearGradient(0,y-38,0,y-10);cap.addColorStop(0,'#ff9fcf');cap.addColorStop(1,'#a3407a');g.fillStyle=cap;
+ g.beginPath();g.ellipse(cx,y-14+sq*.4,30+sq*.5,20-sq*.6,0,Math.PI,0);g.closePath();g.fill();g.shadowBlur=0;
+ g.fillStyle='#ffe8f4';for(const [dx,dy,r] of [[-14,-24,4],[2,-30,3.5],[15,-22,3]]){g.beginPath();g.arc(cx+dx,y+dy+sq*.4,r,0,7);g.fill()}
+ g.restore();
+}
+function srSporeDraw21(z){
+ g.save();const gr=g.createLinearGradient(0,z.y,0,z.y+z.h);gr.addColorStop(0,'#b7f7c400');gr.addColorStop(.6,'#b7f7c424');gr.addColorStop(1,'#d7ffd055');
+ g.fillStyle=gr;g.fillRect(z.x,z.y,z.w,z.h);
+ for(let i=0;i<16;i++){const u=((time*.35+i*.137)%1),x=z.x+12+((i*37)%(z.w-24))+Math.sin(time*2+i)*6,y=z.y+z.h-u*z.h;g.globalAlpha=Math.sin(u*Math.PI)*.85;g.fillStyle=i%3?'#d8ffcf':'#ffe9a8';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}
+ g.restore();
+}
+function srSporeFlowerDraw21(e,y){
+ const warn=e.cool<.5,open=warn?1:.6+.1*Math.sin(time*3);g.save();
+ g.strokeStyle='#4f8a5c';g.lineWidth=5;g.beginPath();g.moveTo(e.x,y+28);g.quadraticCurveTo(e.x-6,y+12,e.x,y-2);g.stroke();
+ g.fillStyle='#3f7a52';g.beginPath();g.ellipse(e.x-12,y+20,12,5,-.5,0,7);g.ellipse(e.x+12,y+18,12,5,.5,0,7);g.fill();
+ g.shadowColor=warn?'#ffe28a':'#c8ffb0';g.shadowBlur=warn?22:10;
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2+time*.4;g.fillStyle=e.flash?'#fff':k%2?'#b27fd6':'#d39ef0';g.beginPath();g.ellipse(e.x+Math.cos(a)*11*open,y-8+Math.sin(a)*11*open,9,5,a,0,7);g.fill()}
+ g.fillStyle=warn?'#fff1b0':'#e9ffc8';g.beginPath();g.arc(e.x,y-8,7+(warn?2*Math.sin(time*30):0),0,7);g.fill();g.restore();
+}
+
+/* ---------- 每帧：逻辑与屏幕层 ---------- */
+function srTick21(dt){if(typeof transTick23==='function')transTick23(dt);if(typeof forgeTerrainTick22==='function')forgeTerrainTick22(dt);if(typeof moonTick22==='function')moonTick22(dt);if(typeof mobs22Tick==='function')mobs22Tick(dt);if(typeof srTwigHint22==='function')srTwigHint22();
+ const p=player;srStill21=p.on&&Math.abs(p.vx)<25?srStill21+dt:0;
+ srWispTick21(dt);
+ if(level===2)srArcTick21();
+}
+function srOverlay21(){
+ const view=W/scale,h=H/scale,cy=level===2?forgeCamera460:camY;
+ g.save();g.scale(scale,scale);g.translate(-cam,-cy);
+ if(level===2)for(const a of srArcs21)if(a.x>cam-60&&a.x<cam+view+60)srArcDraw21(a);
+ for(const s of shots)if(s.edge21){g.save();g.translate(s.x,s.y);g.rotate(s.angle21);g.globalAlpha=Math.min(1,s.life*4);g.strokeStyle='#fff3c4';g.shadowColor='#ffd98a';g.shadowBlur=16;g.lineWidth=4;g.beginPath();g.arc(-8,0,18,-1.1,1.1);g.stroke();g.restore()}
+ srWispDraw21();
+ g.restore();
+ if(srHas21('trace')&&srStill21>.6&&playing){
+  let best=null,bd=1400;for(const s of collect){if(s.got)continue;const d=Math.hypot(s.x-player.x,s.y-player.y);if(d<bd){bd=d;best=s}}
+  if(best){const sx=(best.x-cam)*scale,sy=(best.y-cy)*scale,m=46,inside=sx>m&&sx<W-m&&sy>m&&sy<H-m,a=Math.min(1,(srStill21-.6)*3);g.save();g.globalAlpha=a*.85;g.strokeStyle='#ffe7a6';g.shadowColor='#ffd986';g.shadowBlur=14;g.lineWidth=2;
+   if(inside){g.beginPath();g.arc(sx,sy,18+4*Math.sin(time*5),0,7);g.stroke()}
+   else{const cx=W/2,cyy=H/2,ang=Math.atan2(sy-cyy,sx-cx),ex=Math.max(m,Math.min(W-m,sx)),ey=Math.max(m,Math.min(H-m,sy));g.translate(ex,ey);g.rotate(ang);g.fillStyle='#ffe7a6';g.beginPath();g.moveTo(12,0);g.lineTo(-8,-8);g.lineTo(-3,0);g.lineTo(-8,8);g.closePath();g.fill()}
+   g.restore()}
+ }
+}
+
+/* ---------- 暂停（Esc）：全键盘入口，也是设置、全屏、地图这些按钮的键盘通道 ---------- */
+let srPaused21=false,srFsQuiet21=0;
+const pause21=document.createElement('section');pause21.id='pause21';pause21.hidden=true;pause21.setAttribute('role','dialog');pause21.setAttribute('aria-modal','true');pause21.setAttribute('aria-labelledby','pauseTitle21');
+pause21.innerHTML='<div class="pause21-card"><header><h2 id="pauseTitle21">暂停</h2><p id="pauseWhere21"></p></header><p id="pauseGoal21"></p><div id="pauseStats21"></div><nav class="pause21-actions" aria-label="暂停菜单">'
+ +[['resume','继续','Esc'],['guide','召唤星引','G'],['bag','行囊与星灯刻印','Q'],['map','地图','M'],['help','怎么玩','F1'],['options','设置与按键',''],['fullscreen','全屏',''],['exit','保存并返回章节','']].map(([a,t,k])=>'<button type="button" data-pause21="'+a+'"><span>'+t+'</span>'+(k?'<kbd>'+k+'</kbd>':'')+'</button>').join('')
+ +'</nav><footer>↑ ↓ 或 W S 选择 · Enter / J 确认 · Esc 继续</footer></div>';
+document.body.appendChild(pause21);
+function srCanPause21(){return playing&&!won&&!portraitPaused&&!bagOpen459&&!tutorialOpen455&&!moonJournalOpen&&!forestJournalOpen&&!forgeMap460&&dialogue18.hidden&&!window.stardustSettingsPaused&&!forgeRide12&&!mobile05MoreOpen&&!forgeRun09?.failed}
+function srPause21(open){
+ if(open&&!srCanPause21())return;
+ srPaused21=open;pause21.hidden=!open;keys={};just={};srToastEl21.classList.remove('on');
+ if(!open)return;
+ const t=srGuideTarget21();
+ document.getElementById('pauseWhere21').textContent=levelName[level]||'';
+ document.getElementById('pauseGoal21').textContent=t?'下一步 · '+t.text:'';
+ document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>可用于刻印 <b>'+srBalance21()+'</b></span><span>生命 <b>'+player.hp+' / 3</b></span>';
+ pause21.querySelector('[data-pause21="map"]').hidden=level>2;
+ pause21.querySelector('[data-pause21="fullscreen"] span').textContent=document.fullscreenElement?'退出全屏':'全屏';
+ pause21.querySelector('[data-pause21="resume"]').focus();
+}
+function srPauseAct21(act){
+ srPause21(false);
+ const key=code=>document.dispatchEvent(new KeyboardEvent('keydown',{code,key:code.replace('Key','').toLowerCase(),bubbles:true}));
+ if(act==='guide')srGuide21();
+ else if(act==='bag')(level===2?document.getElementById('forgeBag460'):bagButton459).click();
+ else if(act==='map')key('KeyM');
+ else if(act==='help')help455.click();
+ else if(act==='options')document.getElementById('gameOptions448').click();
+ else if(act==='fullscreen'){srFsQuiet21=performance.now()+1500;document.getElementById('gameFullscreen').click()}
+ else if(act==='exit')returnToChapters();
+}
+pause21.addEventListener('click',e=>{const b=e.target.closest('[data-pause21]');if(b)srPauseAct21(b.dataset.pause21);else if(e.target===pause21)srPause21(false)});
+addEventListener('keydown',e=>{
+ if(srPaused21){
+  const bs=[...pause21.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
+  e.preventDefault();e.stopImmediatePropagation();if(e.repeat&&!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;
+  if(['Escape','Backspace','KeyP'].includes(e.code))srPause21(false);
+  else if(['ArrowDown','KeyS'].includes(e.code)||e.code==='Tab'&&!e.shiftKey)bs[(i+1)%bs.length].focus();
+  else if(['ArrowUp','KeyW'].includes(e.code)||e.code==='Tab'&&e.shiftKey)bs[(i-1+bs.length)%bs.length].focus();
+  else if(['Enter','Space','KeyJ','KeyK'].includes(e.code))(bs[i]||bs[0]).click();
+  else if(e.code==='KeyG')srPauseAct21('guide');
+  else if(e.code==='KeyQ')srPauseAct21('bag');
+  else if(e.code==='KeyM')srPauseAct21('map');
+  else if(e.code==='F1')srPauseAct21('help');
+  return;
+ }
+ if(e.code==='KeyG'&&!km.KeyG&&!e.repeat&&srCanPause21()&&!stardustCapture){e.preventDefault();srGuide21()}
+},true);
+// 全屏时 Esc 先被浏览器拿去退出全屏；退出后自动暂停，避免人已经松手、游戏还在跑。
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&playing&&!srPaused21&&performance.now()>srFsQuiet21)setTimeout(()=>srPause21(true),60)});
+const srGuideBtn21=document.createElement('button');srGuideBtn21.type='button';srGuideBtn21.id='srGuideBtn21';srGuideBtn21.textContent='星引 · G';srGuideBtn21.setAttribute('aria-label','召唤星引，飞向下一个目标');srGuideBtn21.onclick=()=>srGuide21();
+// 手机：放进顶部快捷栏（地图、工具旁边），一次点按就能召唤
+const srGuideM21=document.createElement('button');srGuideM21.type='button';srGuideM21.id='srGuideM21';srGuideM21.textContent='星引';srGuideM21.setAttribute('aria-label','召唤星引，飞向下一个目标');srGuideM21.onclick=()=>srGuide21();
+
+// ================= 预览22：全键盘层 =================
+// 主菜单、各弹层、章节结算、游戏内面板：WASD / 方向键按空间位置移动焦点，J / K 确认（与游戏内一致），Enter / 空格照常。
+const KB_PANELS22=['confirmRestart','rotateGate','forgeRetryPanel09','forgeRidePanel12','stardustKeyPanel','more','tutorial455'];
+function kbVisible22(el){
+ if(!el||el.hidden||el.closest('.hide,[hidden]'))return false;
+ const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return false;
+ const r=el.getBoundingClientRect();return r.width>0&&r.height>0;
+}
+function kbScope22(){
+ for(const id of KB_PANELS22){const el=document.getElementById(id);if(kbVisible22(el))return el}
+ if(!playing&&kbVisible22(menu))return [...document.querySelectorAll('.sr-sheet')].find(kbVisible22)||menu;
+ return null;
+}
+function kbFocusables22(scope){return [...scope.querySelectorAll('button,a[href],input:not([type=hidden]),select,[tabindex]:not([tabindex="-1"])')].filter(n=>!n.disabled&&kbVisible22(n))}
+function kbMove22(scope,dir){
+ const list=kbFocusables22(scope);if(!list.length)return;
+ const cur=list.includes(document.activeElement)?document.activeElement:null;
+ if(!cur){list[0].focus();return}
+ const r=cur.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,h=dir==='left'||dir==='right';
+ let best=null,bs=Infinity;
+ for(const n of list){
+  if(n===cur)continue;const q=n.getBoundingClientRect(),dx=q.x+q.width/2-cx,dy=q.y+q.height/2-cy;
+  const along=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,across=h?Math.abs(dy):Math.abs(dx);
+  if(along<=4)continue;const score=along+across*2.4;if(score<bs){bs=score;best=n}
+ }
+ if(!best){const i=list.indexOf(cur);best=list[(i+(dir==='left'||dir==='up'?-1:1)+list.length)%list.length]}
+ best.focus();best.scrollIntoView?.({block:'nearest',inline:'nearest'});
+}
+const KB_DIR22={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{
+ if(stardustCapture)return;
+ const scope=kbScope22();if(!scope)return;
+ const t=e.target;
+ if(t.closest?.('textarea,select')||t.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button])'))return;
+ const dir=KB_DIR22[e.code];
+ if(dir){
+  // 存档条本身用方向键切换并选中，保持原行为；WASD 统一做焦点移动。
+  if(e.code.startsWith('Arrow')&&t.closest?.('#saveList'))return;
+  if(scope.id==='tutorial455'&&(e.code==='KeyA'||e.code==='KeyD'||e.code==='ArrowLeft'||e.code==='ArrowRight'))return;
+  e.preventDefault();e.stopImmediatePropagation();kbMove22(scope,dir);return;
+ }
+ if(e.code==='KeyJ'||e.code==='KeyK'){
+  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  const list=kbFocusables22(scope);
+  if(list.includes(document.activeElement))document.activeElement.click();
+  else if(scope===menu)startBtn.click();
+  else list[0]?.focus();
+ }
+},true);
+
+// 行囊：A / D 在物品之间移动，走到头就换到相邻分类（包括最后的星灯刻印页），左右可以一路走完整个收藏。
+function srBagTab22(dir){
+ const n=groups4510.length+1;tab4510=(tab4510+dir+n)%n;
+ if(tab4510<groups4510.length){const ids=visibleBagIds18();selected4510=dir>0?ids[0]:ids[ids.length-1]}
+ else srLampSel21=dir>0?SR_ENGRAVES21[0].id:SR_ENGRAVES21[SR_ENGRAVES21.length-1].id;
+ renderBag459();
+}
+function srBagEdge22(code){
+ const left=code==='KeyA'||code==='ArrowLeft',right=code==='KeyD'||code==='ArrowRight';if(!left&&!right)return false;
+ const ids=visibleBagIds18(),i=ids.indexOf(selected4510);
+ if(left&&(i<=0)||right&&(i<0||i>=ids.length-1)){srBagTab22(left?-1:1);return true}
+ return false;
+}

@@ -1,0 +1,70 @@
+let menu21=null;const c=document.querySelector('canvas');let g=c.getContext('2d',{alpha:false});const menu=document.querySelector('#menu'),stats=document.querySelector('#stats'),hpEl=document.querySelector('#hp'),status=document.querySelector('#status');let selectedAvatar='classic';
+let W=0,H=0,scale=1,cam=0,camVelocity=0,camY=0,playing=false,last=0,time=0,shake=0,won=false;let WORLD=4700;let saws=[],lasers=[],meteorites=[],combatTexts=[],hitRings=[],combatHitstop=0,bouncePads=[],windZones=[],bossMarks=[];const GROUND=610;let level=0,selectedLevel=0,shots=[],enemyShots=[],boss=null,levelName=["第一章：月影遗迹","第二章：幽蓝深林","第三章：烬星熔城","第四章：风下长街","第五章：镜海回廊","第六章：霜星穹顶","第七章：黎明天阶"],levelTint=[0,1,2,3,4,5,6];let keys={},touch={},just={},jumpBuffer=0,coyote=0,slashParries=0,particles=[],stars=[],collect=[],enemies=[],platforms=[],spikes=[],checkpoint=0,player,score=0,total=0;let music=null,musicTimer=0,musicStep=0,muted=false;const originalBgm=document.querySelector('#realbgm');const bgms=[originalBgm,...document.querySelectorAll('audio[data-track]')];const bossNames=['月痕守望者','苔光巨灵','星核执律者','永夜王冠','潮汐观测者','霜晶守门人','破晓司辰'];const trackNames=['经典 · 星屑旧梦','幽林 · 萤火之歌','星核 · 水晶回声','永夜 · 黎明之前','镜海 · 潮汐回声','霜星 · 冰晶摇篮','天阶 · 破晓之歌'];let trackIndex=0;const trackBtn=document.createElement('button');trackBtn.id='trackBtn';trackBtn.textContent='♪ 经典 · 星屑旧梦';trackBtn.style.cssText='position:fixed;right:12px;top:91px;z-index:7;border:1px solid #9ceaff66;border-radius:15px;background:#142c4eea;color:#d4f6ff;padding:7px 10px;font-size:12px';document.body.appendChild(trackBtn);trackBtn.onclick=()=>{trackIndex=(trackIndex+1)%7;trackBtn.textContent='♪ '+trackNames[trackIndex];if(playing)startBgm()};const muteBtn=document.createElement('button');muteBtn.id='muteBtn';muteBtn.textContent='♫ 音乐开';muteBtn.style.cssText='position:fixed;right:14px;top:48px;z-index:5;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bbd;color:#c9f6ff;padding:7px 12px;font-size:12px';document.body.appendChild(muteBtn);muteBtn.onclick=()=>{muted=!muted;muteBtn.textContent=muted?'♫ 音乐关':'♫ 音乐开';if(music&&music.state==='suspended')music.resume();bgms.forEach(a=>a.muted=muted);if(!muted&&playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!portraitPaused)resumeMusicAtPosition()};
+function initAudio(){if(music)return;music=new (window.AudioContext||window.webkitAudioContext)();const master=music.createGain();master.gain.value=.19;master.connect(music.destination);music.master=master;musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240)}function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.018);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
+// 独立音效：带噪声的剑刃、击中、冲刺与格挡
+function sfx(kind){if(!music||muted||music.state!=='running')return;
+ const now=music.currentTime,ctx=music;let duration=kind==='slash'?.19:kind==='impact'?.15:kind==='dash'?.26:.18;
+ let n=Math.floor(ctx.sampleRate*duration),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<n;i++){let t=i/n,noise=Math.random()*2-1;let envelope=Math.pow(1-t,kind==='slash'?1.8:3);data[i]=(noise*.68+Math.sin(i*(kind==='parry'?.16:.095)+t*24)*.32)*envelope;}
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;
+ filter.type=kind==='impact'?'lowpass':'bandpass';filter.frequency.setValueAtTime(kind==='impact'?720:kind==='slash'?2600:1900,now);
+ filter.Q.value=.75;gain.gain.value=kind==='slash'?.29:kind==='impact'?.32:.22;
+ src.connect(filter);filter.connect(gain);gain.connect(ctx.master);src.start(now);
+ if(kind==='slash'){tone(720,.075,'triangle',.12);tone(260,.15,'sawtooth',.055)}
+ if(kind==='impact'){tone(125,.14,'triangle',.17)}
+ if(kind==='parry'){tone(1050,.18,'sine',.16)}
+ if(kind==='dash'){tone(300,.21,'triangle',.11)}
+}
+// 四套原创程序合成背景曲：各章不同调性、旋律、节奏与配器
+const scores=[
+ {bpm:104,root:220,mode:[0,2,3,5,7,8,10],mel:[0,2,4,7,4,2,3,2,0,-2,0,3,5,4,2,0],chords:[0,5,3,4],wave:'sine'},
+ {bpm:118,root:196,mode:[0,2,4,5,7,9,11],mel:[0,4,2,5,7,5,4,2,3,5,7,9,7,4,2,0],chords:[0,3,5,4],wave:'triangle'},
+ {bpm:134,root:174.61,mode:[0,2,3,5,7,8,11],mel:[0,7,5,3,4,7,9,7,5,3,2,4,7,5,3,0],chords:[0,4,5,3],wave:'sawtooth'},
+ {bpm:90,root:164.81,mode:[0,1,3,5,7,8,10],mel:[0,3,7,8,7,3,1,-2,0,5,8,10,8,7,3,1],chords:[0,5,1,4],wave:'triangle'}
+];
+let bgmLoop=null,bgmIndex=0,bgmStep=0;
+function bgmNote(f,d,vol,wave,at){if(!music||muted||music.state!=='running')return;
+ const osc=music.createOscillator(),env=music.createGain();osc.type=wave;osc.frequency.value=f;
+ env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),at+.025);
+ env.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(env);env.connect(music.master);osc.start(at);osc.stop(at+d+.02);
+}
+function stopBgm(){if(bgmLoop){clearInterval(bgmLoop);bgmLoop=null}for(const a of bgms)a.pause();fade458=null;forgeMusicCue16=null}
+function startBgm(){stopBgm();const a=activeBgm451();musicCurrent451=a;a.currentTime=0;a.muted=muted;a.volume=forgeMusicGain14.get(a)??(a===exploreMusic451?.48:a===battleMusic451?.52:trackIndex===0?.86:.74);trackBtn.textContent='♪ '+trackNames[trackIndex];playBgm18(a);}
+let musicStyle451='classic',musicCurrent451=null;
+try{musicStyle451=localStorage.getItem('stardust_music452')==='new'?'new':'classic'}catch{}
+const exploreMusic451=new Audio('assets/audio/exploration.mp3'),battleMusic451=new Audio('assets/audio/battle.mp3');
+for(const a of [exploreMusic451,battleMusic451]){a.loop=true;a.preload='none';a.setAttribute('playsinline','');bgms.push(a)}
+function activeBgm451(){return level<2&&musicStyle451==='new'?((level===1?forestBattle:boss?.engaged451)&&boss?.alive?battleMusic451:exploreMusic451):bgms[trackIndex]}
+function adaptiveMusicTick451(dt){
+ let target=activeBgm451();
+ if(fade458&&(forgeMusicGain14.has(target)||forgeMusicGain14.has(musicCurrent451)))target=musicCurrent451;
+ if(!musicCurrent451){musicCurrent451=target;return}
+ const gain=a=>forgeMusicGain14.get(a)??(a===exploreMusic451?.48:a===battleMusic451?.52:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);
+ if(target!==musicCurrent451){
+  // Keep the outgoing recording until incoming audio can actually play.
+  if(target.readyState<2){if(!target.loading458){target.loading458=true;target.preload="auto";target.load()}return}
+  const old=musicCurrent451;
+  if(!forgeAtMusicCue16(old,target))return;
+  const aligned=forgeAlignMusic14(old,target);
+  musicCurrent451=target;
+  fade458={old,target,t:0,volume:old.volume,aligned,length:forgeFadeLength16(target,aligned)};
+  target.volume=0;target.muted=muted;
+  for(const a of bgms)if(a!==old&&a!==target)a.pause();
+  target.play().catch(()=>{if(musicCurrent451===target){target.pause();musicCurrent451=old;old.volume=gain(old);fade458=null;playBgm18(old)}});
+ } else forgeMusicCue16=null;
+ if(fade458){
+  const f=fade458;
+  if(f.target!==musicCurrent451){fade458=null;return}
+  if(forgeMusicGain14.has(f.target)&&(f.target.paused || f.target.seeking || f.target.readyState<2))return;
+  f.t=Math.min(1,f.t+dt/f.length);
+  const mix=f.aligned?f.t*f.t*(3-2*f.t):f.t;
+  f.old.volume=f.volume*(f.aligned?1-mix:Math.cos(mix*Math.PI/2));
+  f.target.volume=gain(f.target)*(f.aligned?mix:Math.sin(mix*Math.PI/2));
+  if(f.t===1){f.old.pause();fade458=null}
+ }
+ else target.volume=Math.min(gain(target),target.volume+dt*.5);
+}
+function initMusicChoice451(){const b=document.createElement('button');b.id='musicStyle451';b.type='button';const sync=()=>b.textContent=musicStyle451==='new'?'♪ 试作配乐 · 探索 / 首领':'♪ 原版配乐';b.onclick=()=>{musicStyle451=musicStyle451==='new'?'classic':'new';try{localStorage.setItem('stardust_music452',musicStyle451)}catch{}stopBgm();musicCurrent451=null;sync();if(playing&&!window.stardustSettingsPaused)startBgm()};sync();document.getElementById('gameSettingsBar').appendChild(b)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(initMusicChoice451,0),{once:true});else setTimeout(initMusicChoice451,0);
+
+let seed=9317;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function resize(){W=innerWidth;H=innerHeight;const dpr=Math.min(devicePixelRatio||1,level===0?1.55:1.5,Math.sqrt(3300000/Math.max(1,W*H)));c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';scale=Math.min(W/1080,H/720);if(scale<.26)scale=.26}addEventListener('resize',resize);resize();for(let i=0;i<125;i++)stars.push({x:rand()*WORLD,y:rand()*460,r:rand()*1.8+.5,p:rand()*6.28});

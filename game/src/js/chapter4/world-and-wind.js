@@ -1,0 +1,531 @@
+const SC23W_SRC={"w_sky": "assets/img/sc23w/w_sky.webp", "w_cloud_far": "assets/img/sc23w/w_cloud_far.webp", "w_cloud_mid": "assets/img/sc23w/w_cloud_mid.webp", "w_cloud_near": "assets/img/sc23w/w_cloud_near.webp", "w_cliff": "assets/img/sc23w/w_cliff.webp", "t_tile": "assets/img/sc23w/t_tile.webp", "t_plaster": "assets/img/sc23w/t_plaster.webp", "t_wood": "assets/img/sc23w/t_wood.webp", "t_stone": "assets/img/sc23w/t_stone.webp", "t_rock": "assets/img/sc23w/t_rock.webp", "w_town": "assets/img/sc23w/w_town.webp", "t_tile2": "assets/img/sc23w/t_tile2.webp", "k_up": "assets/img/sc23w/k_up.webp", "k_mid": "assets/img/sc23w/k_mid.webp", "k_down": "assets/img/sc23w/k_down.webp", "k_fold": "assets/img/sc23w/k_fold.webp"};const SC23W_R={"w_sky": 1.0, "w_cloud_far": 1.0, "w_cloud_mid": 1.0, "w_cloud_near": 1.0, "w_cliff": 1.0, "t_tile": 2.0, "t_plaster": 2.0, "t_wood": 2.0, "t_stone": 2.0, "t_rock": 2.0, "w_town": 1.0, "t_tile2": 2.0, "k_up": 2, "k_mid": 2, "k_down": 2, "k_fold": 2};
+// ================= 预览23 · 第四章《风下长街》（level 3）· 地图、绘制、存档 =================
+// 从烬星熔城的余烬眺台沿断轨走出山腹，第一次看见山外的天光。长街贴着山崖，云海就在脚下。
+// 这一章教的是「读风、借风」：布旗、飞尘、燕子告诉你风往哪吹；顺风跨缺口、逆风躲屋檐、上升气流把人托高。
+const SC23W={};
+for(const k in SC23W_SRC){const im=new Image();im.decoding='async';im.src=SC23W_SRC[k];SC23W[k]=im}
+const sc23wOk=k=>{const i=SC23W[k];return !!(i&&i.complete&&i.naturalWidth)};
+const WIND_SAVE23='stardust_wind_v470';
+let wind23=null,windResume23=false,windAction23El=null;
+// ---------- 地图数据 ----------
+// 房屋：x,w,top(屋脊=可站的屋顶面),style(0~3)；屋檐雨棚与屋顶都是可从下方跳上来的单向平台
+const WIND_HOUSES23=[
+ {x:960,w:280,top:380,s:0,lantern:1,banner:1},{x:1300,w:320,top:340,s:1,laundry:1},{x:1700,w:260,top:400,s:2,lantern:1},{x:1990,w:200,top:380,s:3,banner:1},
+ {x:2420,w:240,top:400,s:1},{x:2860,w:200,top:470,s:9,kiosk:1},
+ {x:3780,w:220,top:380,s:2,banner:1},{x:4250,w:270,top:360,s:0,lantern:1},{x:4600,w:300,top:220,s:3,tall:1},
+ {x:5450,w:350,top:260,s:1,banner:1},{x:5850,w:150,top:330,s:2,lantern:1},{x:6260,w:260,top:340,s:0,banner:1},
+ {x:8380,w:520,top:320,s:8,station:1}
+];
+const WIND_AWN23=[[1010,480,140],[1360,470,150],[1740,490,130],[2010,480,120],[2460,490,130],[2880,560,150],[3790,500,110],[3950,500,110],[4100,500,110],[4270,480,120],[5370,480,140],[5520,470,130],[6280,490,130],[6620,330,120],[8420,480,130]];
+function windLayout23(){
+ const P=[];const add=(x,y,w,h,kind,extra={})=>P.push({x,y,w,h,kind,w23:1,...extra});
+ // 隧道与出山口
+ add(0,610,900,140,'tunnel');add(0,180,520,150,'rockceil');add(690,350,120,16,'ledge',{specialShortcut08:true});
+ // 背风街西
+ add(900,610,1300,140,'street');
+ // 断街缺口 2200-2380：旧货梯在缺口里升降（见 wind23b）
+ add(2380,610,320,140,'street');add(2780,610,920,140,'street');add(3700,610,60,34,'hatch',{hatch23:1});add(3760,610,1040,140,'street');
+ // 风帆街高墙（墙顶 350）与下行
+ add(4800,350,500,400,'wall');add(5300,610,700,140,'street');add(5290,460,120,18,'eave',{specialShortcut08:true});
+ add(6250,610,750,140,'street');add(6880,300,120,310,'wall',{bridgehead:1});
+ // 断桥中段：悬着的旧吊箱、残塔
+ add(7380,430,130,22,'cabin');add(7700,330,70,600,'pylon');
+ // 对岸
+ add(8050,610,1550,140,'street');add(8520,400,26,210,'grille',{grille23:1});
+ add(8760,500,110,18,'eave',{specialShortcut08:true});add(8860,400,110,18,'eave',{specialShortcut08:true});add(8760,300,110,18,'eave',{specialShortcut08:true});add(8800,200,220,20,'dock',{specialShortcut08:true,farDock:1});
+ // 邮亭 → 镇口索道站
+ add(3050,360,110,18,'eave',{specialShortcut08:true});add(3160,255,110,18,'eave',{specialShortcut08:true});add(3240,150,240,20,'dock',{specialShortcut08:true,hubDock:1});
+ // 上路：断索塔 P1（立在高墙上）
+ add(5090,120,50,230,'pylon');
+ // 房屋屋顶与雨棚
+ for(const hh of WIND_HOUSES23)add(hh.x+14,hh.top,hh.w-28,18,'roof',{specialShortcut08:true,house:hh});
+ for(const [x,y,w] of WIND_AWN23)add(x,y,w,16,'eave',{specialShortcut08:true});
+ // 崖腹（藏在街面下方）
+ add(1880,1650,1900,140,'belly');add(1840,1100,40,700,'bellywall');add(3780,1100,40,700,'bellywall');
+ add(1880,1100,320,50,'bellyceil');add(2380,1100,320,50,'bellyceil');add(2780,1100,920,50,'bellyceil');
+ add(2950,1460,140,16,'ledge',{specialShortcut08:true});add(2480,1520,130,16,'ledge',{specialShortcut08:true});add(3150,1540,120,16,'ledge',{specialShortcut08:true});
+ return P;
+}
+const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:1180,y:610,name:'背风街'},{id:'l2',x:3110,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
+ {id:'l4',x:6700,y:610,name:'断桥头'},{id:'l5',x:8220,y:610,name:'对岸塔站'},{id:'lh',x:2300,y:1650,name:'崖下灯'}];
+const WIND_STARS23=[[180,560],[420,560],[750,300],[1100,430],[1430,420],[1600,560],[1850,440],[2100,300],[2290,520],[2550,430],[3000,420],[3300,90],
+ [3880,330],[4120,450],[4380,300],[4720,160],[4980,290],[5110,60],[5300,40],[5600,200],[5650,560],[5930,280],[6120,520],[6400,280],[6680,270],[6950,240],
+ [7250,420],[7445,380],[7735,280],[7900,420],[8150,560],[8300,450],[8650,560],[8900,140],[9200,560],[9450,560],
+ [2000,1600],[2480,1470],[2740,1300],[3010,1410],[3200,1490],[3550,1600]];
+function windFresh23(){return {v:1,lamp:'l0',flags:{},stars:[],stamp:Date.now()}}
+function windLoad23(){try{const v=JSON.parse(localStorage.getItem(WIND_SAVE23));if(!v||v.v!==1||!WIND_LAMPS23.some(l=>l.id===v.lamp))return null;v.flags=v.flags&&typeof v.flags==='object'?v.flags:{};v.stars=Array.isArray(v.stars)?v.stars.filter(s=>typeof s==='string'):[];return v}catch{return null}}
+function windWrite23(){if(!wind23)return false;try{wind23.s.stars=collect.filter(c=>c.got).map(c=>c.key);wind23.s.stamp=Date.now();localStorage.setItem(WIND_SAVE23,JSON.stringify(wind23.s));return true}catch{return false}}
+function windFlag23(k){return !!wind23?.s.flags[k]}
+function windSet23(k,v=true){if(!wind23)return;wind23.s.flags[k]=v;windWrite23()}
+function windSay23(t,d=3.2){if(typeof srToast21==='function')srToast21(t,d*1000)}
+function windInit23(){
+ WORLD=9600;boss=null;saws=[];lasers=[];meteorites=[];bouncePads=[];windZones=[];spikes=[];bossMarks=[];enemyShots=[];
+ const save=windResume23?windLoad23():null;windResume23=false;
+ wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},notice:'',hintT:0,swallows:[],dust:[],kite:null};
+ platforms=windLayout23();
+ if(windFlag23('window')){platforms=platforms.filter(b=>!b.hatch23)}
+ if(windFlag23('grille'))platforms=platforms.filter(b=>!b.grille23);
+ platforms.push({x:2205,y:wind23.lift.y,w:170,h:20,kind:'lift',w23:1,lift23:1,specialShortcut08:true});
+ collect=WIND_STARS23.map(([x,y])=>({x,y,key:x+':'+y,got:(wind23.s.stars||[]).includes(x+':'+y)}));
+ score=collect.filter(c=>c.got).length;
+ const mob=(x,type,hp,l,r,y)=>({x,y,l,r,v:type==='wisp'?61:type==='charger'?85:56,vel:0,turn:0,hp,flash:0,alive:true,type,baseY:y,cool:1.2+(x%5)*.2});
+ enemies=[mob(1880,'slime',2,1800,2150,577),mob(2560,'wisp',2,2420,2660,380),mob(4380,'slime',2,4300,4520,577),mob(5150,'wisp',2,5000,5260,200),
+  mob(5600,'slime',2,5450,5760,577),mob(6450,'archer',2,6400,6560,577),mob(5600,'wisp',2,5480,5780,120),mob(9100,'slime',2,8950,9350,577),
+  mob(2050,'slime',2,1950,2150,1617),mob(3400,'slime',2,3300,3600,1617)];
+ for(const L of WIND_LAMPS23)L.on=L.id===wind23.s.lamp||!!wind23.s.flags['lamp_'+L.id];
+ const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];
+ player.x=save?L.x+20:120;player.y=(save?L.y:610)-player.h;player.vx=0;player.vy=0;player.on=true;
+ wind23.safe={x:player.x,y:player.y+player.h};checkpoint=player.x;
+ cam=Math.max(0,Math.min(WORLD-W/scale,player.x-W/scale*.4));camY=windCamTarget23(player);
+ windInitFx23();
+ if(!windAction23El){windAction23El=document.createElement('button');windAction23El.id='windAction23';windAction23El.type='button';windAction23El.className='hide';document.body.appendChild(windAction23El);windAction23El.onclick=()=>windInteract23()}
+ setTimeout(()=>{if(level===3&&playing&&!save)windSay23('第四章 · 风下长街 —— 前面有光',3.4)},900);
+}
+function windCamTarget23(p){
+ const feet=p.y+p.h,h=H/scale;
+ if(wind23?.ride)return Math.max(-700,Math.min(400,feet-h*.42));
+ if(feet>1000)return Math.max(900,Math.min(1250,feet-h*.62));
+ let t=feet-h*.72;
+ if(wind23?.peek>0)t+=wind23.peek*560;
+ return Math.max(-900,Math.min(wind23?.peek>0?700:260,t));
+}
+// ---------- 安全点与云海 ----------
+function windSafeTick23(dt){
+ const p=player;if(!wind23)return;
+ if(p.on){const b=platforms.find(b=>!b.gone&&!b.lift23&&b.kind!=='cabin'&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x+8&&p.x<b.x+b.w-8);if(b&&b.w>=100)wind23.safe={x:Math.max(b.x+20,Math.min(b.x+b.w-40,p.x)),y:b.y}}
+ const inBelly=p.x>1840&&p.x<3820&&p.y>700;
+ if(p.y>1900||(!inBelly&&p.y>950)){
+  const s=wind23.safe;windSay23('云海吞没了脚印 · 回到刚才的落脚处',2.6);
+  p.inv=0;const alive=p.hp>1;hurt();if(alive||level===3){p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;camY=windCamTarget23(p)}
+ }
+}
+function windRespawn23(){const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];const p=player;p.hp=growthMaxHp30();p.x=L.x+20;p.y=L.y-p.h;p.vx=0;p.vy=0;p.inv=1.4;p.on=true;hpEl.textContent=growthHpText30();wind23.safe={x:p.x,y:L.y};camY=windCamTarget23(p);if(wind23.kite)windKiteReset23?.()}
+function windLampTick23(){
+ const p=player,feet=p.y+p.h,cx=p.x+p.w/2;
+ for(const L of WIND_LAMPS23){if(Math.abs(cx-L.x)<34&&Math.abs(feet-L.y)<50&&p.on){
+  if(wind23.s.lamp!==L.id||!L.on){const first=!L.on;L.on=true;wind23.s.lamp=L.id;wind23.s.flags['lamp_'+L.id]=1;p.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
+   windWrite23();if(first){windSay23('檐灯亮了 · '+L.name+' · 进度已保存',2.8);burst(L.x,L.y-70,'#ffe2a8',24);tone(660,.25,'sine',.04)}}}}
+}
+// ---------- 背景 ----------
+function wStrip23(key,ratioX,baseY,ratioY,alpha=1,drift=0){
+ const im=SC23W[key];if(!im||!im.naturalWidth)return;const R=SC23W_R[key],step=im.naturalWidth/R,hU=im.naturalHeight/R,view=W/scale;
+ const off=((cam*ratioX+drift)%step+step)%step,y=baseY-camY*ratioY;
+ g.save();g.globalAlpha*=alpha;for(let x=-off;x<view;x+=step)g.drawImage(im,x,y,step,hU);g.restore();
+}
+function windEnv23(view,h){
+ // 晴空：往上看时补更深的天蓝
+ if(camY<-10){const top=g.createLinearGradient(0,0,0,h);top.addColorStop(0,camY<-200?'#1f6fd0':'#2f86de');top.addColorStop(1,'#a8dcf6');g.fillStyle=top;g.fillRect(0,0,view,h)}
+ wStrip23('w_sky',.02,-20,.06);
+ wStrip23('w_town',.1,330,.14,1);
+ wStrip23('w_cloud_far',.06,500,.16,.95,time*4);
+ // 远处的砂岩台地（绿顶），被云海托着
+ wStrip23('w_cliff',.24,360,.3,.92);
+ wStrip23('w_cloud_mid',.36,640,.46,1,time*8);
+ // 天上的风筝（远处的孩子在放）
+ for(let i=0;i<3;i++){const kx=((i*820+200-cam*.12+time*6)%(view+400)+view+400)%(view+400)-200,ky=150+i*60-camY*.12+Math.sin(time*.9+i)*14;
+  g.save();g.translate(kx,ky);g.rotate(Math.sin(time*1.3+i)*.2);g.fillStyle=['#ff6b5a','#ffc93c','#3ab0a8'][i];g.beginPath();g.moveTo(0,-14);g.lineTo(10,0);g.lineTo(0,16);g.lineTo(-10,0);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();g.moveTo(0,16);g.quadraticCurveTo(-10,40,6,60);g.stroke();g.restore()}
+}
+// ---------- 世界层：隧道、房屋、钟塔、索道、崖腹 ----------
+function wVisible(x0,x1,y0,y1){const v=W/scale,h=H/scale;return x1>cam-60&&x0<cam+v+60&&y1>camY-60&&y0<camY+h+60}
+function windBackdrop23(){
+ if(!wind23)return;
+ // 隧道：从三章熔城的断轨走出来——暗岩、余烬灯、铁轨；洞口外是天光
+ if(wVisible(-50,900,-900,800)){
+  g.save();g.beginPath();g.moveTo(-60,-1200);g.lineTo(560,-1200);g.lineTo(560,180);g.quadraticCurveTo(600,300,540,610);g.lineTo(-60,610);g.closePath();windTexturePath39('t_rock',-60,-1200,660,1810);
+  g.fillStyle='rgba(20,12,16,.55)';g.fill();
+  // 洞内深处
+  const cave=g.createLinearGradient(0,0,560,0);cave.addColorStop(0,'#120a0c');cave.addColorStop(.7,'#2a1a1a');cave.addColorStop(1,'rgba(60,40,40,0)');g.fillStyle=cave;g.fillRect(-60,330,600,280);
+  // 余烬灯
+  for(const x of [80,250,420]){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.15*Math.sin(time*3+x);g.drawImage(sc22GlowEmber,x-60,380,120,120);g.restore();g.fillStyle='#3a2a22';g.fillRect(x-3,400,6,40);g.fillStyle='#ffb070';g.fillRect(x-5,392,10,10)}
+  // 洞口透进来的天光
+  g.save();g.globalCompositeOperation='lighter';const sh=g.createLinearGradient(560,0,300,0);sh.addColorStop(0,'rgba(255,230,190,.35)');sh.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sh;g.beginPath();g.moveTo(560,330);g.lineTo(560,610);g.lineTo(240,610);g.lineTo(360,330);g.closePath();g.fill();g.restore();
+  // 铁轨（三章的断轨延伸出来）
+  g.strokeStyle='#5a4a44';g.lineWidth=3;g.beginPath();g.moveTo(0,604);g.lineTo(640,604);g.stroke();
+  g.fillStyle='#3a2c26';for(let x=10;x<640;x+=34)g.fillRect(x,604,18,5);
+  g.strokeStyle='#7a5a4a';g.beginPath();g.moveTo(640,604);g.lineTo(700,596);g.lineTo(712,612);g.stroke();
+  g.restore();
+ }
+ // 钟塔（背景，修好索道后塔门才开）
+ if(wVisible(3380,3700,-800,620)){
+  g.save();const x=3440,w=160;
+  windTexture39('t_stone',x,-520,w,1130);g.fillStyle='rgba(255,240,220,.12)';g.fillRect(x,-520,w,1130);
+  g.fillStyle='#4a3a30';g.fillRect(x-10,-540,w+20,24);
+  // 钟面
+  g.fillStyle='#f4ecdc';g.beginPath();g.arc(x+w/2,-380,46,0,7);g.fill();g.strokeStyle='#5a4a3a';g.lineWidth=4;g.stroke();
+  const tt=time*.05;g.lineWidth=3;g.beginPath();g.moveTo(x+w/2,-380);g.lineTo(x+w/2+Math.cos(tt)*30,-380+Math.sin(tt)*30);g.moveTo(x+w/2,-380);g.lineTo(x+w/2+Math.cos(tt*12)*38,-380+Math.sin(tt*12)*38);g.stroke();
+  // 塔门
+  g.fillStyle=windFlag23('ride')?'#2a1c14':'#5a3a28';g.fillRect(x+55,520,50,90);g.fillStyle='#d8b070';g.fillRect(x+78,560,4,8);
+  // 塔顶钟架
+  g.strokeStyle='#5a4a3a';g.lineWidth=8;g.beginPath();g.moveTo(3290,-520);g.lineTo(3290,-700);g.lineTo(3730,-700);g.lineTo(3730,-520);g.stroke();
+  g.restore();
+ }
+ // 房屋
+ for(const hh of WIND_HOUSES23)if(wVisible(hh.x-40,hh.x+hh.w+40,hh.top-80,620))windHouse23(hh);
+ // 索道
+ windCable23();
+ // 崖腹
+ if(wVisible(1800,3850,700,1800))windBelly23();
+}
+function windHouse23(hh){
+ const {x,w,top}=hh,eave=top+44,base=hh.base||610,cols=['#efe2cf','#f3e8d6','#e7d6c2','#f6ecdc'];
+ g.save();
+ if(hh.station){ // 对岸塔站：石砌厅
+  windTexture39('t_stone',x,eave,w,base-eave);g.fillStyle='rgba(255,240,220,.1)';g.fillRect(x,eave,w,base-eave);
+  g.fillStyle='#2a2020';g.fillRect(x+180,eave+70,140,base-eave-70);
+ }else{
+  // 白墙 + 木框
+  windTexture39('t_plaster',x,eave,w,base-eave);g.fillStyle=cols[hh.s%4]+'55';g.fillRect(x,eave,w,base-eave);
+  windTexture39('t_wood',x,eave,8,base-eave);windTexture39('t_wood',x+w-8,eave,8,base-eave);windTexture39('t_wood',x,eave+6,w,10);windTexture39('t_wood',x,base-130,w,8);
+  // 窗：暖光窗格
+  const n=Math.max(1,Math.floor(w/110));for(let i=0;i<n;i++){const wx=x+30+i*(w-60)/Math.max(1,n-0)+(n===1?(w-60)/2-30:0),wy=eave+40;
+   g.fillStyle='#7a4a2a';g.fillRect(wx-3,wy-3,50,42);g.fillStyle='#8fd0f0';g.fillRect(wx,wy,44,36);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(wx+3,wy+3,8,14);g.fillStyle='#7a4a2a';g.fillRect(wx-5,wy+36,54,6);for(let f=0;f<5;f++){g.fillStyle=['#ff6b8a','#ffd34d','#ffffff','#ff8f5a','#c58aff'][(f+wx)%5];g.beginPath();g.arc(wx+3+f*10,wy+33,4,0,7);g.fill()}g.fillStyle='#5fae5a';g.fillRect(wx-3,wy+34,50,3);g.strokeStyle='#5a3a26';g.lineWidth=2;g.beginPath();g.moveTo(wx+22,wy);g.lineTo(wx+22,wy+36);g.moveTo(wx,wy+18);g.lineTo(wx+44,wy+18);g.stroke()}
+  // 门
+  if(!hh.kiosk){g.fillStyle='#5a3a28';g.fillRect(x+w/2-22,base-110,44,110);g.fillStyle='#e8c080';g.fillRect(x+w/2+12,base-58,4,6)}
+ }
+ // 屋顶：飞檐 + 筒瓦；屋脊就是可以站的地方
+ g.beginPath();g.moveTo(x-26,eave);g.quadraticCurveTo(x-10,eave-6,x+8,top+6);g.lineTo(x+w-8,top+6);g.quadraticCurveTo(x+w+10,eave-6,x+w+26,eave);g.closePath();windTexturePath39(hh.s%2?'t_tile2':'t_tile',x-26,top+6,w+52,eave-top-6);
+ g.fillStyle='rgba(120,50,30,.18)';g.beginPath();g.moveTo(x-26,eave);g.lineTo(x+w+26,eave);g.lineTo(x+w+10,eave-8);g.lineTo(x-10,eave-8);g.closePath();g.fill();
+ g.fillStyle=hh.s%2?'#1f6e6c':'#9c3a22';g.fillRect(x+8,top,w-16,7);g.fillStyle=hh.s%2?'#9be3d8':'#ffb08a';g.fillRect(x+8,top,w-16,2);
+ g.strokeStyle=hh.s%2?'#1f6e6c':'#9c3a22';g.lineWidth=4;g.beginPath();g.moveTo(x-26,eave);g.quadraticCurveTo(x-34,eave-6,x-30,eave-16);g.moveTo(x+w+26,eave);g.quadraticCurveTo(x+w+34,eave-6,x+w+30,eave-16);g.stroke();
+ // 屋脊上的小灯点：单向平台的统一记号（能从下面跳上来）
+ g.save();g.globalCompositeOperation='lighter';for(let k=x+22;k<x+w-18;k+=28){g.globalAlpha=.5;g.drawImage(sc22GlowGold,k-8,top-10,16,16);g.globalAlpha=1;g.fillStyle='#ffe9b8';g.fillRect(k-1,top-1,2,2)}g.restore();
+ if(hh.kiosk){ // 旧邮亭：绿漆木亭 + 邮筒
+  g.fillStyle='#3e6a5a';g.fillRect(x+10,eave,w-20,base-eave);g.fillStyle='#2a4a40';g.fillRect(x+10,eave,w-20,12);
+  g.fillStyle='#f4ecd8';g.fillRect(x+40,eave+30,w-80,40);g.font='bold 16px system-ui';g.textAlign='center';g.fillStyle='#2a4a40';g.fillText('旧 邮 亭',x+w/2,eave+56);
+  g.fillStyle='#b5403a';g.fillRect(x+w-50,base-70,26,70);g.fillStyle='#e8d6b0';g.fillRect(x+w-46,base-60,18,4);
+ }
+ if(hh.lantern){const lx=x+w-30,ly=eave+14,sw=Math.sin(time*1.8+x)*.12*windLocalX23(lx,ly)/300;g.save();g.translate(lx,ly);g.rotate(sw);g.strokeStyle='#3a2a20';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,14);g.stroke();
+  g.globalCompositeOperation='lighter';g.globalAlpha=.6;g.drawImage(sc22GlowEmber,-30,0,60,60);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#d8483a';g.beginPath();g.ellipse(0,30,12,16,0,0,7);g.fill();g.fillStyle='#ffcf8a';g.fillRect(-12,28,24,3);g.fillStyle='#3a2a20';g.fillRect(-6,12,12,4);g.fillRect(-6,44,12,4);g.restore()}
+ if(hh.banner)windBanner23(x+20,eave+4,hh.s%2?'#3a4a8a':'#b8483e');
+ if(hh.laundry)windLaundry23(x+w,eave+40,1700-(x+w));
+ g.restore();
+}
+function windBanner23(x,y,col){
+ // 布旗：方向和摆幅跟着当地的风走（静音也能读风）
+ const wv=windLocalX23(x,y+30),k=Math.max(-1,Math.min(1,wv/320)),lift=Math.abs(k),fl=Math.sin(time*(4+lift*6)+x)*(.15+lift*.25);
+ g.save();g.strokeStyle='#4a3a2a';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+110);g.stroke();
+ g.fillStyle=col;g.beginPath();g.moveTo(x,y+4);
+ const L=56,dir=k>=0?1:-1,droop=1-lift;
+ for(let i=0;i<=8;i++){const t=i/8,xx=x+dir*L*t*(.35+.65*lift),yy=y+4+t*droop*60+Math.sin(time*7+t*4+x)*6*lift*t+fl*20*t;g.lineTo(xx,yy)}
+ for(let i=8;i>=0;i--){const t=i/8,xx=x+dir*L*t*(.35+.65*lift),yy=y+34+t*droop*60+Math.sin(time*7+t*4+x+.6)*6*lift*t+fl*20*t;g.lineTo(xx,yy)}
+ g.closePath();g.fill();g.fillStyle='rgba(255,240,210,.35)';g.fillRect(x+dir*6-2,y+10,4,18);g.restore();
+}
+function windLaundry23(x0,y,len){
+ if(len<=0)return;const x1=x0+len,wv=windLocalX23(x0+len/2,y);
+ g.save();g.strokeStyle='#6a5a4a';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo((x0+x1)/2,y+26,x1,y);g.stroke();
+ const cols=['#e86a5a','#f2d27a','#7ab0e0','#f4f0e6','#9ad0a0'];
+ for(let i=0;i<6;i++){const t=(i+.5)/6,cx=x0+len*t,cy=y+Math.sin(t*Math.PI)*26,sw=Math.sin(time*3+i)*.1+Math.max(-.6,Math.min(.6,wv/400));
+  g.save();g.translate(cx,cy);g.rotate(-sw*.6);g.fillStyle=cols[i%5];g.fillRect(-12,0,24,30+(i%2)*8);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-12,0,24,4);g.restore()}
+ g.restore();
+}
+function windCablePts23(){return [[3330,120],[5115,95],[7735,300],[8900,180]]}
+function windCableY23(x){const P=windCablePts23();for(let i=0;i<P.length-1;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1];if(x>=x0&&x<=x1){const t=(x-x0)/(x1-x0);return y0+(y1-y0)*t+Math.sin(t*Math.PI)*Math.min(120,(x1-x0)*.05)}}return P[0][1]}
+function windCable23(){
+ const P=windCablePts23(),broken=!windFlag23('rope');
+ g.save();g.strokeStyle='#3a3440';g.lineWidth=3;g.beginPath();let first=true;
+ for(let x=P[0][0];x<=P[P.length-1][0];x+=40){if(broken&&x>7300&&x<8600){first=true;continue}const y=windCableY23(x);if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y)}
+ g.stroke();
+ if(broken){ // 断开的牵引索：两头垂下来随风甩
+  const sw=Math.sin(time*1.4)*24;g.beginPath();g.moveTo(7300,windCableY23(7300));g.quadraticCurveTo(7330+sw,windCableY23(7300)+120,7300+sw*1.5,windCableY23(7300)+260);g.moveTo(8600,windCableY23(8600));g.quadraticCurveTo(8570-sw,windCableY23(8600)+100,8590-sw,windCableY23(8600)+200);g.stroke()}
+ // 支塔顶滑轮
+ for(const [x,y] of P){g.fillStyle='#5a5060';g.beginPath();g.arc(x,y,7,0,7);g.fill()}
+ // 索道车
+ const cx=wind23.ride?wind23.ride.x:wind23.carX,cy=windCableY23(cx);
+ if(wVisible(cx-100,cx+100,cy-40,cy+160)){g.fillStyle='#4a3a30';g.fillRect(cx-3,cy,6,30);g.fillStyle='#b5483e';g.fillRect(cx-54,cy+30,108,64);g.fillStyle='#ffe2b0';g.fillRect(cx-46,cy+40,30,22);g.fillRect(cx-12,cy+40,30,22);g.fillRect(cx+22,cy+40,24,22);
+  g.fillStyle='#7a2a24';g.fillRect(cx-58,cy+90,116,8);g.fillStyle='#f4ecd8';g.fillRect(cx-40,cy+68,80,16);g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#3a5a4a';g.fillText(windFlag23('ride')?'长街 ⇄ 对岸':'长街镇口站',cx,cy+80)}
+ g.restore();
+}
+function windBelly23(){
+ g.save();
+ windTexture39('t_rock',1840,1100,1980,700);g.fillStyle='rgba(40,24,18,.4)';g.fillRect(1840,1100,1980,700);
+ // 崖腹人家：凿在岩里的门窗
+ for(const [x,lit] of [[2050,1],[2650,0],[3450,windFlag23('window')?2:0]]){g.fillStyle='#2a2028';g.fillRect(x-60,1480,120,170);windTexture39('t_wood',x-60,1470,120,14);
+  if(x===3450){ // 关着的窗 / 打开后一直亮着
+   const open=windFlag23('window');g.fillStyle=open?'#ffd99a':'#4a3a30';g.fillRect(x-30,1510,60,46);
+   if(open){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.7;g.drawImage(sc22GlowGold,x-90,1440,180,180);g.restore()}else{g.strokeStyle='#2a1c14';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x-30,1514+k*9);g.lineTo(x+30,1514+k*9);g.stroke()}}
+  }else{g.fillStyle=lit?'#ffcf8a':'#3a3036';g.fillRect(x-24,1520,48,36)}
+  g.fillStyle='#4a3428';g.fillRect(x-20,1580,40,70)}
+ // 旧索道机房：大轮
+ g.strokeStyle='#5a4a40';g.lineWidth=6;g.beginPath();g.arc(2900,1300,90,0,7);g.stroke();for(let k=0;k<6;k++){const a=k*Math.PI/3+time*.1;g.beginPath();g.moveTo(2900,1300);g.lineTo(2900+Math.cos(a)*90,1300+Math.sin(a)*90);g.stroke()}
+ g.restore();
+}
+// ---------- 平台 ----------
+function windDrawPlatform23(b){
+ if(b.kind==='roof')return;
+ const {x,y,w,h}=b;g.save();
+ if(b.kind==='street'||b.kind==='tunnel'){
+  windTexture39(b.kind==='tunnel'?'t_rock':'t_stone',x,y,w,h);
+  const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(255,250,235,.25)');gr.addColorStop(.2,'rgba(0,0,0,0)');gr.addColorStop(1,b.kind==='tunnel'?'rgba(30,20,20,.55)':'rgba(120,90,60,.35)');g.fillStyle=gr;g.fillRect(x,y,w,h);
+  g.fillStyle=b.kind==='tunnel'?'#6a5a52':'#fff6e4';g.fillRect(x,y,w,3);
+  if(b.kind==='street'){g.fillStyle='#7cc46a';for(let k=x+6;k<x+w-6;k+=9){const hh2=3+((k*7)%5);g.fillRect(k,y-hh2+1,2,hh2)}}
+  if(b.kind==='street'){ // 临崖的一侧有栏杆（画在路面下沿）
+   g.fillStyle='#a8743e';for(let k=x+10;k<x+w;k+=60)g.fillRect(k,y+h-40,6,40);g.fillRect(x,y+h-42,w,5);
+  }
+ }else if(b.kind==='eave'||b.kind==='dock'||b.kind==='ledge'){
+  // 单向：木雨棚/站台/岩架，顶面一排暖光点
+  if(b.kind==='ledge'){g.fillStyle='#b8946e';g.fillRect(x,y,w,10)}else windTexture39('t_wood',x,y,w,10);g.fillStyle='rgba(255,230,200,.45)';g.fillRect(x,y,w,2);
+  g.strokeStyle='#3a2a20';g.lineWidth=2;if(b.kind!=='ledge'){g.beginPath();g.moveTo(x+8,y+10);g.lineTo(x+22,y+30);g.moveTo(x+w-8,y+10);g.lineTo(x+w-22,y+30);g.stroke()}
+  if(b.kind==='eave'){g.fillStyle='#b8483e';for(let k=x;k<x+w;k+=20){g.beginPath();g.moveTo(k,y+10);g.lineTo(k+20,y+10);g.lineTo(k+10,y+18);g.closePath();g.fill()}}
+  g.globalCompositeOperation='lighter';for(let k=x+10;k<x+w-6;k+=20){g.globalAlpha=.55;g.drawImage(sc22GlowGold,k-8,y-10,16,16);g.globalAlpha=1;g.fillStyle='#fff0c8';g.fillRect(k-1,y-1,2,2)}
+ }else if(b.kind==='wall'||b.kind==='bellywall'||b.kind==='bellyceil'||b.kind==='rockceil'||b.kind==='belly'){
+  windTexture39(b.kind==='wall'?'t_stone':'t_rock',x,y,w,h);g.fillStyle=b.kind==='wall'?'rgba(255,240,220,.08)':'rgba(40,24,20,.3)';g.fillRect(x,y,w,h);g.fillStyle=b.kind==='wall'?'#fff6e4':'#c8a888';g.fillRect(x,y,w,3);if(b.kind==='wall'){g.fillStyle='#7cc46a';g.fillRect(x,y-2,w,4)}
+ }else if(b.kind==='pylon'){
+  g.strokeStyle='#4a4450';g.lineWidth=4;g.beginPath();for(let yy=y;yy<y+h;yy+=40){g.moveTo(x,yy);g.lineTo(x+w,yy+40);g.moveTo(x+w,yy);g.lineTo(x,yy+40)}g.stroke();
+  g.fillStyle='#5a5262';g.fillRect(x,y,6,h);g.fillRect(x+w-6,y,6,h);g.fillStyle='#7a7282';g.fillRect(x-6,y,w+12,8);
+ }else if(b.kind==='cabin'){
+  g.fillStyle='#8a3a32';g.fillRect(x,y,w,60);g.fillStyle='#d8b890';g.fillRect(x+10,y+12,30,22);g.fillRect(x+50,y+12,30,22);g.fillRect(x+90,y+12,30,22);g.fillStyle='#5a2a24';g.fillRect(x,y,w,6);
+  g.strokeStyle='#3a3440';g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w/2,y-200);g.stroke();
+ }else if(b.kind==='grille'){
+  g.fillStyle='#3a3440';g.fillRect(x,y,w,h);g.strokeStyle='#8a7a6a';g.lineWidth=2;for(let yy=y+6;yy<y+h;yy+=14){g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke()}
+  g.fillStyle='#ffb070';g.globalAlpha=.6+.3*Math.sin(time*4);g.fillRect(x-4,y+h/2-10,4,20);
+ }else if(b.kind==='hatch'){
+  windTexture39('t_wood',x,y,w,12);g.strokeStyle='#2a1c14';g.lineWidth=2;g.strokeRect(x+2,y+2,w-4,8);
+ }else if(b.kind==='lift'){
+  windTexture39('t_wood',x,y,w,14);g.strokeStyle='#4a3a30';g.lineWidth=2;g.beginPath();g.moveTo(x+10,y);g.lineTo(x+10,y-2000);g.moveTo(x+w-10,y);g.lineTo(x+w-10,y-2000);g.stroke();
+  g.globalCompositeOperation='lighter';for(let k=x+10;k<x+w-6;k+=20){g.globalAlpha=.5;g.drawImage(sc22GlowGold,k-8,y-10,16,16)}
+ }
+ g.restore();
+}
+// ---------- 檐灯（存档点）：挂在木杆上的红纸灯笼，点亮后暖光+风铃 ----------
+function windLamps23(){
+ for(const L of WIND_LAMPS23){if(!wVisible(L.x-60,L.x+60,L.y-160,L.y+10))continue;const on=L.on,cur=wind23.s.lamp===L.id,sw=Math.sin(time*1.7+L.x)*.08;
+  g.save();g.fillStyle='#4a3428';g.fillRect(L.x-4,L.y-120,8,120);g.fillRect(L.x-4,L.y-120,34,6);
+  g.translate(L.x+26,L.y-114);g.rotate(sw);
+  if(on){g.globalCompositeOperation='lighter';g.globalAlpha=.7;g.drawImage(sc22GlowEmber,-50,-10,100,100);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  g.strokeStyle='#3a2a20';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,10);g.stroke();
+  g.fillStyle=on?'#e8503e':'#7a5a52';g.beginPath();g.ellipse(0,34,16,22,0,0,7);g.fill();g.fillStyle=on?'#ffd08a':'#9a8070';for(let k=-1;k<=1;k++)g.fillRect(-16,30+k*9,32,1.5);
+  g.fillStyle='#3a2a20';g.fillRect(-8,10,16,5);g.fillRect(-8,54,16,5);
+  // 风铃
+  g.strokeStyle='#c9a86a';g.beginPath();g.moveTo(0,59);g.lineTo(Math.sin(time*3)*4,74);g.stroke();g.fillStyle='#e8d6a0';g.beginPath();g.arc(Math.sin(time*3)*4,76,3,0,7);g.fill();
+  g.restore();
+  if(cur){g.save();g.strokeStyle='rgba(255,210,140,.7)';g.lineWidth=2;g.beginPath();g.ellipse(L.x,L.y-1,34,6,0,0,7);g.stroke();g.restore()}
+ }
+}
+// ================= 第四章 · 风：气流场、布旗/飞尘/燕子、风帆、旧货梯、居民与索道 =================
+// 风场：steady 一直吹；gust 按节拍吹一阵停一阵（旗子先直起来、飞尘先变密，提前 0.6 秒预告）；drag 托住下落。
+// shelter = 屋檐/摊棚下的背风处，人站在里面就不受这阵风。
+const WIND_FIELDS23=[
+ {id:'w1',x:680,y:240,w:150,h:370,vx:0,vy:-980,mode:'steady'},
+ {id:'w2',x:1650,y:470,w:560,h:150,vx:-320,vy:0,mode:'gust',on:2.2,off:1.9,ph:0,shelter:[[1730,480,150,140],[1990,470,200,150]]},
+ {id:'w2t',x:2110,y:300,w:320,h:320,vx:300,vy:-80,mode:'gust',on:1.5,off:2.6,ph:2.3},
+ {id:'w3',x:3900,y:470,w:520,h:150,vx:-380,vy:0,mode:'gust',on:2.2,off:1.6,ph:.5,shelter:[[3940,500,120,120],[4090,500,120,120],[4260,480,130,140]]},
+ {id:'w4',x:4540,y:150,w:260,h:470,vx:-260,vy:0,mode:'steady',sailOff:'s1',shelter:[[4605,480,120,140]]},
+ {id:'w4u',x:4700,y:120,w:96,h:500,vx:30,vy:-1150,mode:'steady',sailOn:'s1'},
+ {id:'w5',x:5850,y:250,w:460,h:370,vx:340,vy:-40,mode:'gust',on:1.7,off:2.2,ph:1},
+ {id:'u1',x:3990,y:120,w:280,h:260,vx:300,vy:-60,mode:'steady'},
+ {id:'u2',x:4535,y:60,w:60,h:300,vx:0,vy:-1050,mode:'steady'},
+ {id:'u3',x:4900,y:-60,w:580,h:300,vx:390,vy:-90,mode:'steady'},
+ {id:'bw',x:7000,y:0,w:1050,h:650,vx:-230,vy:0,mode:'steady',sailOff:'s2'},
+ {id:'bc',x:7000,y:0,w:1050,h:650,vx:370,vy:-300,mode:'steady',sailOn:'s2'},
+ {id:'hb',x:2680,y:760,w:120,h:560,vx:-50,vy:0,mode:'drag'},
+ {id:'ar',x:3180,y:-900,w:120,h:420,vx:0,vy:-1000,mode:'arena'},{id:'ar2',x:3720,y:-900,w:120,h:420,vx:0,vy:-1000,mode:'arena'}
+];
+const WIND_SAILS23={s1:{x:4660,y:610,name:'街口风帆'},s2:{x:6940,y:300,name:'桥头大风帆'}};
+function windFieldOn23(f){if(f.sailOn)return windFlag23(f.sailOn);if(f.sailOff)return !windFlag23(f.sailOff);if(f.mode==='arena')return !!(wind23.kite&&wind23.kite.phase===2);return true}
+function windStrength23(f){
+ if(!windFieldOn23(f))return 0;if(f.mode!=='gust')return 1;
+ const T=f.on+f.off,t=((wind23.t+f.ph)%T+T)%T;if(t>f.on)return 0;return Math.min(1,t/.3,(f.on-t)/.3);
+}
+function windWarn23(f){if(f.mode!=='gust'||!windFieldOn23(f))return 0;const T=f.on+f.off,t=((wind23.t+f.ph)%T+T)%T;return t>T-.7?1-(T-t)/.7:0}
+function windSheltered23(f,x,y){return !!f.shelter&&f.shelter.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h)}
+function windLocalX23(x,y){if(!wind23)return 60;let v=60;for(const f of WIND_FIELDS23){if(x<f.x||x>f.x+f.w||y<f.y-40||y>f.y+f.h)continue;const s=Math.max(windStrength23(f),windWarn23(f)*.55);v+=f.vx*s;if(f.vy<-600)v+=Math.sin(time*2+x)*60*s}return v}
+function windSolidAt23(r){return platforms.some(b=>!b.gone&&!b.specialShortcut08&&r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y)}
+function windForces23(dt){
+ const p=player;if(wind23.ride)return;
+ const cx=p.x+p.w/2,cy=p.y+p.h*.5;
+ for(const f of WIND_FIELDS23){
+  if(cx<f.x||cx>f.x+f.w||cy<f.y||cy>f.y+f.h)continue;
+  const s=windStrength23(f);if(s<=0||windSheltered23(f,cx,cy))continue;
+  if(f.mode==='drag'){if(p.vy>170)p.vy=170;p.x+=f.vx*dt;continue}
+  if(f.vx){const gm=f.mode==='gust',dx=f.vx*(gm?1.2:1)*s*dt*(p.on?(gm?.9:.7):1)*(p.dash>0?.3:1);const nx=p.x+dx;if(!windSolidAt23({x:nx,y:p.y+2,w:p.w,h:p.h-4}))p.x=Math.max(0,Math.min(WORLD-p.w,nx))}
+  if(f.vy<0){p.vy=Math.max(-640,p.vy+f.vy*s*dt*2.6);if(p.on&&s>.5&&f.vy<-700){p.on=false;p.vy=Math.min(p.vy,-280)}p.dashReady=true}
+  else if(f.vy>0)p.vy+=f.vy*s*dt;
+ }
+}
+// ---------- 风的可视化：飞尘线、碎叶、燕子 ----------
+function windInitFx23(){wind23.dust=[];wind23.swallows=[];for(let i=0;i<7;i++)wind23.swallows.push({cx:600+i*80+(i>3?2600:0),cy:300+i*20,r:60+i*12,ph:i*1.3,sp:1.2+i*.15,x:0,y:0})}
+function windFxTick23(dt){
+ const view=W/scale,h=H/scale,D=wind23.dust;
+ for(const f of WIND_FIELDS23){const s=Math.max(windStrength23(f),windWarn23(f)*.6);if(s<=0||f.mode==='drag')continue;
+  if(f.x>cam+view+40||f.x+f.w<cam-40||f.y>camY+h+40||f.y+f.h<camY-40)continue;
+  const rate=(f.w*f.h/40000)*s*(f.vy<-600?6:9);let n=rate*dt;while(n>0){if(Math.random()<n){const sp=Math.hypot(f.vx,f.vy)||1;D.push({x:f.x+Math.random()*f.w,y:f.y+Math.random()*f.h,vx:f.vx*1.6/ (f.vy<-600?2:1)+(f.vy<-600?(Math.random()-.5)*40:0),vy:f.vy<-600?-260-Math.random()*200:(Math.random()-.5)*20,life:.9+Math.random()*.6,max:1.4,leaf:Math.random()<.18})}n-=1}}
+ for(const d of D){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt}
+ wind23.dust=D.filter(d=>d.life>0).slice(-260);
+ for(const s of wind23.swallows){const up=s.cx<1000;s.ph+=dt*s.sp;const r=s.r;s.x=s.cx+Math.cos(s.ph)*r*1.6;s.y=s.cy+Math.sin(s.ph*2)*r*.4-(up?((time*30+s.cx)%220):0)}
+}
+function windFxDraw23(){
+ g.save();g.lineCap='round';
+ for(const d of wind23.dust){const a=Math.min(1,d.life/.3)*Math.min(1,(d.max-d.life)/.2+.2);
+  if(d.leaf){g.fillStyle='rgba(150,190,110,'+a*.9+')';g.save();g.translate(d.x,d.y);g.rotate(time*6+d.x);g.fillRect(-3,-1.5,6,3);g.restore()}
+  else{g.strokeStyle='rgba(255,252,245,'+a*.55+')';g.lineWidth=1.6;g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x-d.vx*.06,d.y-d.vy*.06);g.stroke()}}
+ g.strokeStyle='#24324a';g.lineWidth=2;
+ for(const s of wind23.swallows){const f=Math.sin(time*14+s.ph)*5;g.beginPath();g.moveTo(s.x-9,s.y-2+f*.3);g.quadraticCurveTo(s.x-4,s.y-4-f,s.x,s.y);g.quadraticCurveTo(s.x+4,s.y-4-f,s.x+9,s.y-2+f*.3);g.stroke()}
+ g.restore();
+}
+// ---------- 风帆 ----------
+function windSailDraw23(k){
+ const S=WIND_SAILS23[k],on=windFlag23(k),a=(wind23.sails[k]??(on?1:0));if(!wVisible(S.x-120,S.x+120,S.y-220,S.y+10))return;
+ g.save();g.fillStyle='#4a3428';g.fillRect(S.x-5,S.y-190,10,190);g.fillRect(S.x-30,S.y-12,60,12);
+ const ang=-.6+a*1.2,w=k==='s2'?130:90,hgt=k==='s2'?150:110;
+ g.translate(S.x,S.y-180);g.scale(Math.cos(ang),1);
+ g.fillStyle=k==='s2'?'#f0e2c4':'#e8d6b8';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(w*.7,hgt*.3+Math.sin(time*3)*6,w,hgt*.1);g.lineTo(w*.9,hgt);g.quadraticCurveTo(w*.5,hgt*.8,0,hgt);g.closePath();g.fill();
+ g.strokeStyle='#8a6a4a';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,hgt*i/4);g.lineTo(w*.95,hgt*.1+hgt*.9*i/4);g.stroke()}
+ g.restore();
+ g.save();g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='rgba(30,30,40,.75)';g.fillRect(S.x-48,S.y-232,96,20);g.fillStyle='#fff0d8';g.fillText(on?'风已转向':'可以转动',S.x,S.y-217);g.restore();
+}
+// ---------- 旧货梯（断街缺口里升降，连通崖腹） ----------
+function windLiftTick23(dt){
+ const L=wind23.lift,b=platforms.find(b=>b.lift23);if(!b)return;const p=player;
+ const riding=p.on&&Math.abs(p.y+p.h-b.y)<4&&p.x+p.w>b.x&&p.x<b.x+b.w;
+ if(L.wait>0){L.wait-=dt;if(L.wait<=0){L.dir=b.y>1000?-1:1}}
+ else{const ny=b.y+L.dir*400*dt;const to=L.dir<0?610:1640;const done=L.dir<0?ny<=to:ny>=to;const y2=done?to:ny;if(riding)p.y+=y2-b.y;b.y=y2;if(done){L.wait=b.y<700?4:2.5;L.dir=0}}
+}
+// ---------- 居民 ----------
+function windNpcs23(){
+ const after=windFlag23('ride');
+ const lw=after?{x:3300,y:150}:{x:windStrength23(WIND_FIELDS23[1])>0||windWarn23(WIND_FIELDS23[1])>0?1790:1690,y:610};
+ wind23.npcL=wind23.npcL??lw.x;wind23.npcL+=(lw.x-wind23.npcL)*.08;
+ return {laundry:{x:wind23.npcL,y:lw.y,name:'收衣服的人'},post:{x:2985,y:610,name:'邮差'}};
+}
+function windNpcDraw23(n,kind){
+ if(!wVisible(n.x-40,n.x+40,n.y-90,n.y+5))return;
+ const bob=Math.sin(time*2+n.x)*1.5,x=n.x,y=n.y;g.save();
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y,18,4,0,0,7);g.fill();
+ if(kind==='laundry'){
+  const gust=windStrength23(WIND_FIELDS23[1])>0;
+  g.fillStyle='#8a4a3a';g.beginPath();g.moveTo(x-14,y);g.lineTo(x-11,y-34+bob);g.lineTo(x+11,y-34+bob);g.lineTo(x+14,y);g.closePath();g.fill();
+  g.fillStyle='#e9e0cc';g.fillRect(x-10,y-30+bob,20,22);
+  g.fillStyle='#f6e6d6';g.beginPath();g.arc(x,y-44+bob,11,0,7);g.fill();g.fillStyle='#2a2028';g.beginPath();g.arc(x,y-48+bob,11,Math.PI,0);g.fill();g.beginPath();g.arc(x+8,y-54+bob,5,0,7);g.fill();
+  g.fillStyle='#2a2028';g.fillRect(x-4,y-45+bob,2,2);g.fillRect(x+3,y-45+bob,2,2);
+  // 篮子 + 衣物：起风时抱紧
+  g.fillStyle='#b08a5a';g.fillRect(x+(gust?-12:8),y-26+bob,18,12);g.fillStyle='#f2d27a';g.fillRect(x+(gust?-10:10),y-30+bob,14,5);
+ }else{
+  g.fillStyle='#3e6a5a';g.beginPath();g.moveTo(x-13,y);g.lineTo(x-11,y-34+bob);g.lineTo(x+11,y-34+bob);g.lineTo(x+13,y);g.closePath();g.fill();
+  g.fillStyle='#f6e6d6';g.beginPath();g.arc(x,y-44+bob,11,0,7);g.fill();
+  g.fillStyle='#2e5a4a';g.fillRect(x-12,y-56+bob,24,7);g.fillRect(x-4,y-50+bob,16,3);
+  g.fillStyle='#2a2028';g.fillRect(x+2,y-45+bob,2,2);g.fillRect(x+7,y-45+bob,2,2);
+  g.fillStyle='#8a5a3a';g.fillRect(x-16,y-30+bob,12,16);g.strokeStyle='#5a3a26';g.lineWidth=2;g.beginPath();g.moveTo(x-10,y-30+bob);g.lineTo(x+8,y-34+bob);g.stroke();
+ }
+ g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='rgba(255,248,235,.9)';g.fillText(n.name,x,y-66+bob);
+ g.restore();
+}
+// ---------- 互动 ----------
+const WIND_TALK23={
+ laundry:['风一来就往檐下躲。看见旗子直了没？那就是要来了。','等它停一停再走。这条街的人，都是这么过的。'],
+ laundryAfter:['索道又能坐了！','我得赶早班车，把晒好的被单送去对岸。'],
+ post1:['从山里出来的？那就是炉城的火又着了。','（他往对岸望了一眼）那根牵引索断了好些年，风一大就往塔上敲，当、当的。','信都送不过去。你要是往那边去，替我看看塔站。'],
+ post2:['过桥有两条走法。','下面的背风街慢，但处处能躲风；屋脊上快，就是摔下来疼。','两条路最后都到断桥头。桥头塔上有面大风帆，转过来，风就往对岸吹。'],
+ postAfter:['车来了！今天的信总算寄得出去。','……还有一封，地址写的是「崖下第三户」，每回都退回来。','我把它放进篮子，顺着绳子吊下去好几回了。'],
+ postWindow:['崖下那扇窗亮了？','那封信……总算送到了。']
+};
+function windTargets23(){
+ const p=player,cx=p.x+p.w/2,feet=p.y+p.h,T=[],N=windNpcs23(),near=(x,y,r=60)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<60;
+ if(near(N.laundry.x,N.laundry.y))T.push({k:'laundry',label:'和收衣服的人说话'});
+ if(near(N.post.x,N.post.y))T.push({k:'post',label:'和邮差说话'});
+ for(const k in WIND_SAILS23){const S=WIND_SAILS23[k];if(near(S.x,S.y,70)&&!windFlag23(k))T.push({k:'sail',id:k,label:'转动'+S.name})}
+ if(!windFlag23('rope')&&windFlag23('grille')&&near(8700,610,70))T.push({k:'winch',label:'接上牵引索'});
+ if(windFlag23('rope')&&!wind23.ride&&!windFlag23('rideDone')&&Math.abs(wind23.carX-8900)<5&&near(8900,200,90))T.push({k:'board',label:'上车 · 回镇口'});
+ if(near(2740,1650,60)&&!windFlag23('letter'))T.push({k:'basket',label:'看看卡住的篮子'});
+ if(near(3450,1650,70)&&!windFlag23('window'))T.push({k:'window',label:windFlag23('letter')?'把信递进窗口':'敲敲紧闭的窗'});
+ if(near(3520,610,50)&&!windFlag23('ride'))T.push({k:'door',label:'钟塔的门'});
+ return T;
+}
+function windInteract23(){
+ if(!playing||level!==3||!wind23||tutorialOpen455)return;
+ const t=windTargets23()[0];if(!t)return;
+ if(t.k==='laundry')openDialogue18('收衣服的人',windFlag23('ride')?WIND_TALK23.laundryAfter:WIND_TALK23.laundry);
+ if(t.k==='post'){const met=windFlag23('metPost');
+  openDialogue18('邮差',windFlag23('window')?WIND_TALK23.postWindow:windFlag23('ride')?WIND_TALK23.postAfter:met?WIND_TALK23.post2:WIND_TALK23.post1);if(!met)windSet23('metPost')}
+ if(t.k==='sail'){windSet23(t.id);wind23.sails[t.id]=0;burst(WIND_SAILS23[t.id].x,WIND_SAILS23[t.id].y-120,'#fff0d8',24);tone(392,.4,'triangle',.04);
+  windSay23(t.id==='s1'?'风帆兜住了逆风 · 气流改成往上吹，借它上墙':'桥头大风帆转向了 · 风朝对岸吹，跳进去',3.6)}
+ if(t.k==='winch'){windSet23('rope');burst(8700,560,'#ffe2a8',30);tone(330,.5,'triangle',.05);setTimeout(()=>tone(494,.5,'sine',.04),300);windSay23('牵引索接上了 · 索道车从镇口开过来了',4);wind23.carGo=1}
+ if(t.k==='board'){wind23.ride={x:8900,v:0};windSay23('坐稳了 —— 回镇口',3);tone(523,.3,'sine',.04)}
+ if(t.k==='basket'){windSet23('letter');openDialogue18('卡住的篮子',['篮子卡在崖下的乱石里，绳子一直通到上面的邮亭。','里面有一封信，信封磨得发白：寄往 崖下第三户。','你把信收好。'])}
+ if(t.k==='window'){
+  if(!windFlag23('letter')){openDialogue18('紧闭的窗',['窗板钉得很牢。里面好像有人，但没有应声。']);return}
+  openDialogue18('窗后的人',['（窗后有人轻轻敲了两下）谁？……这是，他的字。','我以为这条路早就没人走了。谢谢你。','从那边的楼梯上去，就是邮亭。以后这扇窗，我每晚都点着灯。']);
+  windSet23('window');platforms=platforms.filter(b=>!b.hatch23);windStairs23();burst(3450,1540,'#ffd99a',40);tone(587,.6,'sine',.04);
+  for(const s of collect)if(!s.got&&s.x===3550&&s.y===1600){}
+ }
+ if(t.k==='door')openDialogue18('钟塔',['塔门锁着。门缝里传来很低的钟声。','守塔的人说过：索道修好那天，才敲这口钟。']);
+ windUi23();
+}
+function windStairs23(){if(platforms.some(b=>b.stair23))return;for(let i=0;i<9;i++)platforms.push({x:3702,y:1545-i*105,w:56,h:14,kind:'eave',w23:1,stair23:1,specialShortcut08:true})}
+function windTowerStairs23(){if(platforms.some(b=>b.tower23))return;
+ [[3300,40],[3420,-70],[3300,-180],[3420,-290],[3300,-400]].forEach(([x,y])=>platforms.push({x,y,w:110,h:16,kind:'eave',w23:1,tower23:1,specialShortcut08:true}));
+ platforms.push({x:3260,y:-520,w:500,h:24,kind:'dock',w23:1,tower23:1,arena23:1,specialShortcut08:true},{x:3160,y:-650,w:90,h:16,kind:'eave',w23:1,tower23:1,specialShortcut08:true},{x:3770,y:-650,w:90,h:16,kind:'eave',w23:1,tower23:1,specialShortcut08:true});
+}
+function windUi23(){
+ if(!windAction23El)return;const t=level===3&&playing&&!tutorialOpen455&&!wind23?.ride?windTargets23()[0]:null;
+ windAction23El.classList.toggle('hide',!t);if(t)windAction23El.textContent=t.label+' · R';
+}
+addEventListener('keydown',e=>{if(level!==3||!playing||e.repeat||window.stardustSettingsPaused||tutorialOpen455)return;if(e.code==='KeyR'){e.preventDefault();windInteract23()}},true);
+// ---------- 索道：车开过来、坐车回程 ----------
+function windRopeTick23(dt){
+ const p=player;
+ if(wind23.carGo&&!wind23.ride){wind23.carX=Math.min(8900,wind23.carX+dt*900);if(wind23.carX>=8900){wind23.carGo=0;windSay23('索道车到站了 · 上车回镇口',3)}}
+ const R=wind23.ride;if(!R)return;
+ R.v=Math.min(430,R.v+dt*160);R.x-=R.v*dt;
+ if(R.x<5200&&!R.hint){R.hint=1;windSay23('从这么高往下看，整条长街都在脚下。',3.4)}
+ if(R.x<3900&&!R.hint2){R.hint2=1;windSay23('邮亭边那根篮子绳一直垂进云里……云下面，好像有一盏灯。',4.2)}
+ if(R.x<=3330){R.x=3330;wind23.ride=null;wind23.carX=3330;windSet23('ride');windSet23('rideDone');windTowerStairs23();
+  p.x=3300;p.y=150-p.h;p.vx=0;p.vy=0;p.on=true;
+  setTimeout(()=>{windSay23('钟塔里的钟响了 · 塔顶有什么东西被惊醒了',4);tone(196,1.2,'sine',.06);setTimeout(()=>tone(196,1.2,'sine',.05),900)},800);return}
+ const cy=windCableY23(R.x);p.x=R.x-14;p.y=cy+94-p.h;p.vx=0;p.vy=0;p.on=true;p.inv=Math.max(p.inv,.2);
+}
+// 修好之后：信袋沿索道往对岸滑
+function windMailDraw23(){if(!windFlag23('ride'))return;for(let i=0;i<3;i++){const t=((time*.04+i/3)%1),x=3330+(8900-3330)*t,y=windCableY23(x);if(!wVisible(x-20,x+20,y-10,y+40))continue;g.fillStyle='#8a6a4a';g.fillRect(x-1,y,2,12);g.fillStyle='#e8d6a8';g.fillRect(x-9,y+12,18,14);g.fillStyle='#b5403a';g.fillRect(x-2,y+16,4,4)}}
+// ---------- 格栅：冲刺撞开 ----------
+function windGrilleTick23(){
+ const b=platforms.find(b=>b.grille23);if(!b)return;const p=player;
+ const near=p.x+p.w>b.x-30&&p.x<b.x+b.w+30&&p.y+p.h>b.y&&p.y<b.y+b.h;
+ if(near&&p.dash>0){platforms=platforms.filter(q=>q!==b);windSet23('grille');burst(b.x+13,b.y+100,'#ffb070',40);shake=Math.max(shake,8);tone(160,.4,'sawtooth',.05);windSay23('星焰冲刺撞开了检修格栅 · 里面是牵引绞盘',3.4)}
+ else if(near&&!wind23.grilleHint){wind23.grilleHint=1;windSay23('检修格栅锈死了 · 用星焰冲刺（冲刺键）撞开它',3.6)}
+}
+// ---------- 低头看：站在篮子绳的缺口边，镜头往下探，看见崖下的灯 ----------
+function windPeekTick23(dt){
+ const p=player,cx=p.x+p.w/2,at=p.on&&Math.abs(p.y+p.h-610)<4&&((cx>2650&&cx<2705)||(cx>2775&&cx<2830))&&!windFlag23('window');
+ wind23.peekT=at?(wind23.peekT||0)+dt:0;
+ const want=wind23.peekT>.8?1:0;wind23.peek+=(want-wind23.peek)*Math.min(1,dt*2);
+ if(wind23.peekT>.8&&!wind23.peekHint){wind23.peekHint=1;windSay23('篮子的绳子一直垂到崖下……那儿有一盏灯。跳下去，回风会接住你。',4.6)}
+}
+// ---------- 每帧 ----------
+function windTick23(dt){
+ if(level!==3||!wind23)return;
+ wind23.t+=dt;
+ for(const k in WIND_SAILS23){const tgt=windFlag23(k)?1:0;wind23.sails[k]=(wind23.sails[k]??tgt)+(tgt-(wind23.sails[k]??tgt))*Math.min(1,dt*2.5)}
+ windForces23(dt);windLiftTick23(dt);windRopeTick23(dt);windGrilleTick23();windPeekTick23(dt);windFxTick23(dt);
+ windSafeTick23(dt);windLampTick23();
+ if(windFlag23('ride'))windTowerStairs23();
+ if(windFlag23('window'))windStairs23();
+ if(typeof windKiteTick23==='function')windKiteTick23(dt);
+ // 换区提示
+ const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':feet>1000?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'背风街':x<3700?'旧邮亭':x<7000?(feet<420?'屋脊 · 断索道':'背风街 · 风帆街'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
+ if(row!==wind23.row){const first=!wind23.row;wind23.row=row;if(!first)windSay23('☁ '+row,2.2)}
+ if(moonDeathCheck23())return;
+ windUi23();
+}
+function moonDeathCheck23(){if(player.hp<=0){windRespawn23();return true}return false}
+function windWorld23(){
+ if(level!==3||!wind23)return;
+ windLamps23();for(const k in WIND_SAILS23)windSailDraw23(k);
+ const N=windNpcs23();windNpcDraw23(N.laundry,'laundry');windNpcDraw23(N.post,'post');
+ // 崖下篮子 + 绳
+ if(wVisible(2700,2790,560,1700)){g.save();g.strokeStyle='#8a7a5a';g.lineWidth=2;g.beginPath();g.moveTo(2740,600);g.lineTo(2742+Math.sin(time*1.3)*6,windFlag23('letter')?1600:1640);g.stroke();
+  if(!windFlag23('letter')){g.fillStyle='#b08a5a';g.fillRect(2726,1632,30,18);g.fillStyle='#f4ecd8';g.fillRect(2732,1628,14,6)}
+  g.fillStyle='#b08a5a';g.fillRect(2728,596,24,10);g.restore()}
+ // 崖下灯的光（从上面看下去也能看到）
+ if(wVisible(2200,2400,1500,1700)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4+.2*Math.sin(time*2);g.drawImage(sc22GlowGold,2240,1480,140,140);g.restore()}
+ windMailDraw23();windFxDraw23();
+ if(typeof windKiteDraw23==='function')windKiteDraw23();
+}
+function windFront23(view,h){
+ if(level!==3||!wind23)return;
+ // 云海：固定在街面下方的世界高度上
+ {const im=SC23W.w_cloud_near;if(im&&im.naturalWidth){const R_=SC23W_R.w_cloud_near,step=im.naturalWidth/R_,hU=im.naturalHeight/R_,y=820-camY,off=((cam+time*10)%step+step)%step;if(y<h&&camY<700){g.save();g.globalAlpha=.96;for(let x=-off;x<view;x+=step)g.drawImage(im,x,y,step,hU);if(y+hU<h){g.fillStyle='#e8f2fb';g.fillRect(0,y+hU-1,view,h-y-hU+1)}g.restore()}}}
+ // 起风时整屏一层细白流线
+ let s=0;const p=player;for(const f of WIND_FIELDS23){if(f.mode==='drag'||f.mode==='arena')continue;const cx=p.x+14,cy=p.y+22;if(cx>f.x&&cx<f.x+f.w&&cy>f.y-60&&cy<f.y+f.h+60)s=Math.max(s,windStrength23(f)*(Math.abs(f.vx)>200?1:.4))}
+ if(s>0){g.save();g.globalAlpha=s*.18;g.strokeStyle='#fffaf0';g.lineWidth=1;for(let i=0;i<18;i++){const y=(i*53+time*40)%h,x=((i*137-time*600)%view+view)%view;g.beginPath();g.moveTo(x,y);g.lineTo(x+90,y);g.stroke()}g.restore()}
+}
+

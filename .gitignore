@@ -1,0 +1,18 @@
+# Build artifacts (100% rebuildable via `python game/build.py --mode all`)
+dist/
+game/dist/
+*.zip
+*.mp4
+*.mov
+*.mkv
+*.wav
+
+# Local QA / temp / editor caches
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.pem
+*.key

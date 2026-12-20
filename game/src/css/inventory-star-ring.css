@@ -1,0 +1,599 @@
+
+/* ===== 预览42：星环圆形槽位 · 收藏界面重塑 · 镶嵌动效 ===== */
+#bag459{
+  background:radial-gradient(ellipse at 32% 45%,rgba(22,48,54,.92),rgba(6,15,21,.96) 72%)!important;
+  backdrop-filter:blur(5px);
+  padding:2vh 2.8vw!important;
+  display:grid!important;
+  place-items:center;
+  overflow-y:auto;
+  overflow-x:hidden!important;
+}
+#bag459.hide{display:none!important}
+#bag459 .folio4510{
+  width:min(1220px,94.5vw);
+  min-height:0!important;
+  max-height:94vh;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(160deg,#0c2026f7 0%,#08161cf9 58%,#0b1d23f8 100%)!important;
+  border:1px solid #c9b98a66!important;
+  border-radius:6px!important;
+  box-shadow:0 0 0 5px #071318,0 0 0 6px #9eb99e33,0 26px 70px #000b!important;
+  padding:15px 24px 12px!important;
+  position:relative;
+  overflow:hidden;
+}
+#bag459 .folio4510::before,
+#bag459 .folio4510::after{
+  content:'';
+  position:absolute;
+  inset:7px;
+  pointer-events:none;
+  border:1px solid #e3cf9a1c;
+  border-radius:3px;
+}
+#bag459 .folio4510::after{
+  inset:0;
+  border:none;
+  background:
+    radial-gradient(circle at 0 0,#e3cf9a44 0 2px,transparent 3px),
+    radial-gradient(circle at 100% 0,#e3cf9a44 0 2px,transparent 3px),
+    radial-gradient(circle at 0 100%,#e3cf9a44 0 2px,transparent 3px),
+    radial-gradient(circle at 100% 100%,#e3cf9a44 0 2px,transparent 3px);
+}
+#v42FxCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:25;
+}
+#bag459 .folio4510>header{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #9eb99e38!important;
+  padding-bottom:9px!important;
+  position:relative;
+  z-index:2;
+}
+#bag459 .folio4510>header small{
+  letter-spacing:3.5px;
+  font-size:10px;
+  color:#8fb0a5;
+}
+#bag459 .folio4510 h2{
+  font-family:var(--sr-serif,"Songti SC","Noto Serif CJK SC",serif);
+  font-size:24px!important;
+  font-weight:500;
+  letter-spacing:6px!important;
+  color:#f4ead0;
+  margin:2px 0 0!important;
+  text-shadow:0 0 18px #e3cf9a22;
+}
+#bag459 #bagClose459{
+  padding:6px 14px!important;
+  border-radius:999px!important;
+  border:1px solid #9eb99e55!important;
+  background:#11262c!important;
+  color:#dfead9!important;
+  font-size:13px;
+  cursor:pointer;
+  transition:border-color .16s,background .16s;
+}
+#bag459 #bagClose459:hover{border-color:#e3cf9a!important;background:#1a353c!important}
+
+/* 顶部分类栏 */
+#bag459 #bagTabs4510{
+  flex:none;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px!important;
+  margin:10px 0 12px!important;
+  position:relative;
+  z-index:2;
+}
+#bag459 #bagTabs4510 button{
+  padding:6px 16px!important;
+  border-radius:999px!important;
+  border:1px solid #9eb99e44!important;
+  background:#0f2329!important;
+  color:#c5d6c7!important;
+  font-size:13px;
+  letter-spacing:1.2px;
+  cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s,box-shadow .18s;
+}
+#bag459 #bagTabs4510 button:hover{background:#18323a!important;border-color:#c9b98a88!important;color:#f3ead0!important}
+#bag459 #bagTabs4510 button[aria-selected="true"]{
+  background:linear-gradient(180deg,#26403c,#1a3030)!important;
+  border-color:#e3cf9a!important;
+  color:#f7e9c4!important;
+  box-shadow:0 0 0 1px #e3cf9a44,0 6px 18px -6px #e3cf9a55!important;
+}
+#bag459 #bagTabs4510 .lampTab21{border-color:#e3cf9a66!important;color:#f4e6bd!important}
+
+/* 三栏主体（星灯刻印页必须隐藏） */
+#bag459 .folioBody4510{
+  flex:1 1 auto;
+  min-height:0!important;
+  overflow-y:auto;
+  overflow-x:hidden!important;
+  scrollbar-width:thin;
+  scrollbar-color:#3a5c5b #0a1a20;
+  display:grid!important;
+  grid-template-columns:286px minmax(240px,1fr) 296px!important;
+  gap:22px!important;
+  align-items:start;
+  padding:2px 2px 4px;
+  position:relative;
+  z-index:2;
+}
+#bag459[data-lamp21] .folioBody4510{display:none!important}
+#bag459 .folioBody4510::-webkit-scrollbar,
+#lampPanel21::-webkit-scrollbar{width:6px;height:6px}
+#bag459 .folioBody4510::-webkit-scrollbar-track,
+#lampPanel21::-webkit-scrollbar-track{background:#09181e;border-radius:3px}
+#bag459 .folioBody4510::-webkit-scrollbar-thumb,
+#lampPanel21::-webkit-scrollbar-thumb{background:#345456;border-radius:3px}
+#bag459 .folioBody4510>aside{
+  border-right:1px solid #9eb99e2e!important;
+  padding-right:18px!important;
+  text-align:center;
+  color:#aec0b5;
+  overflow:visible;
+}
+
+/* 丝之歌式圆形星环纹章容器 */
+.crest42-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:4px;
+  padding:0 2px;
+}
+.crest42-head small{
+  font-size:11px;
+  letter-spacing:1.8px;
+  color:#9cb5ab;
+}
+.crest42-badge{
+  font-size:10.5px;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid #e3cf9a55;
+  background:#152c31;
+  color:#f1dc9c;
+}
+.crest42-stage{
+  position:relative;
+  width:258px;
+  height:282px;
+  margin:4px auto 12px;
+  user-select:none;
+}
+.crest42-svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:visible;
+}
+.crest42-ring-spin{
+  transform-origin:129px 141px;
+  animation:crest42Spin 48s linear infinite;
+}
+.crest42-ring-spin.rev{
+  animation:crest42SpinRev 64s linear infinite;
+}
+@keyframes crest42Spin{to{transform:rotate(360deg)}}
+@keyframes crest42SpinRev{to{transform:rotate(-360deg)}}
+
+/* 中心大圆核（星针） */
+.crest42-core{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:82px;
+  height:82px;
+  margin:-41px 0 0 -41px!important;
+  border-radius:50%!important;
+  padding:0!important;
+  border:2px solid #e3cf9a!important;
+  background:radial-gradient(circle at 38% 32%,#234248 0%,#10252c 62%,#0a191f 100%)!important;
+  box-shadow:0 0 0 4px #0b1c22,0 0 0 5px #e3cf9a44,0 0 24px #e3cf9a33,inset 0 0 16px #f1dc9c22;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,border-color .22s;
+  z-index:4;
+}
+.crest42-core:hover{transform:scale(1.05);box-shadow:0 0 0 4px #0b1c22,0 0 0 5px #f1dc9c88,0 0 30px #f1dc9c44}
+.crest42-core.pulse{animation:crest42CorePulse .55s cubic-bezier(.22,1,.36,1)}
+@keyframes crest42CorePulse{
+  0%{transform:scale(1)}
+  38%{transform:scale(1.12);box-shadow:0 0 0 4px #0b1c22,0 0 0 6px #fff0c2,0 0 40px #ffe49c99}
+  100%{transform:scale(1)}
+}
+.crest42-core svg{width:40px;height:40px;filter:drop-shadow(0 0 8px #f1dc9c66)}
+.crest42-core-lv{
+  position:absolute;
+  bottom:-7px;
+  padding:1px 7px;
+  border-radius:999px;
+  background:#142a30;
+  border:1px solid #e3cf9a99;
+  color:#f5e4b2;
+  font:600 10px/1.3 var(--sr-serif,serif);
+  letter-spacing:1px;
+}
+
+/* 环绕圆形槽位（6 个标准圆槽） */
+.crest42-node{
+  position:absolute;
+  width:52px;
+  height:52px;
+  margin:-26px 0 0 -26px!important;
+  border-radius:50%!important;
+  padding:0!important;
+  border:1.5px solid #7f9d9566!important;
+  background:radial-gradient(circle at 38% 30%,#173138,#0c1d23 76%)!important;
+  box-shadow:0 0 0 3px #0a191f,0 4px 12px #0006;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s,background .2s;
+  z-index:5;
+}
+.crest42-node:hover{transform:scale(1.08);border-color:#e3cf9a!important}
+.crest42-node svg{width:34px;height:34px;transition:transform .25s}
+.crest42-node .crest42-empty-dot{
+  width:9px;height:9px;border-radius:50%;
+  border:1.5px solid #86a89e88;
+  background:#0e242a;
+}
+.crest42-node .crest42-lock{
+  width:20px;height:20px;opacity:.45;color:#89a59d;
+}
+/* 12 点位：远射星纹主槽 */
+.crest42-node.ranged{
+  width:62px;height:62px;margin:-31px 0 0 -31px!important;
+  border-width:2px!important;
+  border-color:#9ceaff88!important;
+  box-shadow:0 0 0 4px #0a1a20,0 0 0 5px #9ceaff33,0 0 20px #9ceaff22;
+}
+.crest42-node.ranged svg{width:42px;height:42px}
+.crest42-node.ranged.filled{
+  border-color:var(--slot-col,#b9d9ff)!important;
+  background:radial-gradient(circle at 35% 28%,#21444e,#0e2229 74%)!important;
+  box-shadow:0 0 0 4px #0a1a20,0 0 0 5px color-mix(in srgb,var(--slot-col,#b9d9ff) 55%,transparent),0 0 24px color-mix(in srgb,var(--slot-col,#b9d9ff) 40%,transparent);
+}
+/* 6 点位：凝息常驻核 */
+.crest42-node.mend{
+  border-color:#8fe3c888!important;
+  background:radial-gradient(circle at 38% 30%,#183d39,#0d2224 76%)!important;
+  box-shadow:0 0 0 3px #0a191f,0 0 18px #7fe0c333;
+}
+/* 8 / 4 点位：探索馈赠节点 */
+.crest42-node.gift.lit{
+  border-color:#c9e0a699!important;
+  background:radial-gradient(circle at 38% 30%,#1e3a32,#0e2224 76%)!important;
+  box-shadow:0 0 0 3px #0a191f,0 0 16px #b9dca433;
+}
+.crest42-node.gift:not(.lit){opacity:.55}
+/* 10 / 2 点位：预留星技槽 */
+.crest42-node.art-locked{
+  border-style:dashed!important;
+  border-color:#78989455!important;
+  background:radial-gradient(circle at 40% 35%,#11242a,#09171c 80%)!important;
+}
+.crest42-node.active-inspect{
+  outline:2px solid #f1dc9c;
+  outline-offset:3px;
+}
+.crest42-tag{
+  position:absolute;
+  left:50%;
+  bottom:-16px;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font-size:10px;
+  letter-spacing:.5px;
+  color:#9bb3aa;
+  pointer-events:none;
+  text-shadow:0 1px 4px #040d12;
+}
+.crest42-node.ranged .crest42-tag{top:-17px;bottom:auto;color:#bfeaff;font-weight:500}
+.crest42-node.filled .crest42-tag{color:#f4e6bd}
+.crest42-node.mend .crest42-tag{color:#9cead2}
+
+.crest42-node.socket-slam{
+  animation:crest42Slam .52s cubic-bezier(.16,1,.3,1);
+}
+@keyframes crest42Slam{
+  0%{transform:scale(.68) rotate(-28deg);filter:brightness(1.8)}
+  45%{transform:scale(1.18) rotate(8deg);filter:brightness(1.45)}
+  72%{transform:scale(.96) rotate(-2deg);filter:brightness(1.15)}
+  100%{transform:scale(1) rotate(0deg);filter:brightness(1)}
+}
+.crest42-node.socket-out{
+  animation:crest42Out .34s ease-out;
+}
+@keyframes crest42Out{
+  0%{transform:scale(1.1);opacity:.65}
+  100%{transform:scale(1);opacity:1}
+}
+.crest42-conduit{
+  stroke:#9eb99e30;
+  stroke-width:1.4;
+  fill:none;
+  transition:stroke .25s,stroke-width .25s;
+}
+.crest42-conduit.lit{stroke:#e3cf9a77;stroke-width:1.8}
+.crest42-conduit.ranged-lit{stroke:#9ceaffaa;stroke-width:2}
+.crest42-conduit.pulse{
+  stroke:#fff1c4!important;
+  stroke-width:3!important;
+  stroke-dasharray:120;
+  stroke-dashoffset:120;
+  animation:crest42Flow .48s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes crest42Flow{
+  0%{stroke-dashoffset:120;opacity:1}
+  75%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:0;opacity:.65}
+}
+
+.crest42-caption{
+  margin:14px 0 0;
+  font-size:13px;
+  color:#f0e4c2;
+  letter-spacing:1px;
+}
+.crest42-sub{
+  display:block;
+  margin-top:14px;
+  font-size:11px;
+  line-height:1.45;
+  color:#8da69c;
+}
+
+/* 中栏：陈列盘与圆形徽章卡片 */
+#bag459 .tray4510{min-width:0}
+#bag459 #trayTitle4510{
+  margin:2px 0 10px!important;
+  padding-bottom:7px;
+  border-bottom:1px solid #9eb99e28;
+  color:#a8bfb5!important;
+  font-size:12px!important;
+  letter-spacing:1.8px!important;
+}
+#bag459 #orbSlots459{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;
+  gap:12px!important;
+  margin:12px 0 6px!important;
+}
+#bag459 .relic4510{
+  width:100%!important;
+  height:auto!important;
+  min-height:108px;
+  padding:10px 6px 8px!important;
+  border:1px solid #9eb99e26!important;
+  border-radius:12px!important;
+  background:linear-gradient(180deg,#11262d,#0c1c22)!important;
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  position:relative;
+  cursor:pointer;
+  transition:transform .16s,border-color .16s,box-shadow .16s,background .16s!important;
+}
+#bag459 .relic4510:hover{
+  transform:translateY(-2px);
+  border-color:#c9b98a88!important;
+  background:linear-gradient(180deg,#17323a,#10232a)!important;
+}
+#bag459 .relic4510[aria-selected="true"]{
+  border-color:#e3cf9a!important;
+  background:linear-gradient(180deg,#1d383c,#12262b)!important;
+  box-shadow:0 0 0 1px #e3cf9a55,0 8px 22px -8px #e3cf9a44!important;
+}
+#bag459 .relic4510.is-equipped::after{
+  content:'✦';
+  position:absolute;
+  top:6px;
+  right:8px;
+  font-size:11px;
+  color:#f6e3a8;
+  text-shadow:0 0 8px #f1dc9c;
+}
+#bag459 .relic4510 .relic42-orb{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 36% 30%,#1a363e,#0c1c22 76%);
+  border:1.5px solid #9eb99e44;
+  box-shadow:inset 0 0 12px #0006;
+  transition:border-color .18s,box-shadow .18s;
+}
+#bag459 .relic4510[aria-selected="true"] .relic42-orb{
+  border-color:#e3cf9a99;
+  box-shadow:0 0 16px #e3cf9a28,inset 0 0 12px #0004;
+}
+#bag459 .relic4510.is-equipped .relic42-orb{
+  border-color:#9ceaffaa;
+  box-shadow:0 0 18px #9ceaff33;
+}
+#bag459 .relic4510 svg{
+  width:44px!important;
+  height:44px!important;
+  filter:drop-shadow(0 0 6px #b3d2be44);
+}
+#bag459 .relic4510 small{
+  font-size:11px!important;
+  color:#d6e4d9!important;
+  letter-spacing:.5px;
+  line-height:1.25;
+}
+#bag459 .relic4510.is-equipped small{color:#f5e4b2!important}
+#bag459[data-bag-category="2"] #orbSlots459{
+  grid-template-columns:repeat(auto-fill,minmax(86px,1fr))!important;
+  gap:9px!important;
+}
+#bag459[data-bag-category="2"] .relic4510{min-height:90px;padding:7px 5px!important}
+#bag459[data-bag-category="2"] .relic4510 .relic42-orb{width:46px;height:46px}
+#bag459[data-bag-category="2"] .relic4510 svg{width:32px!important;height:32px!important}
+
+/* 右栏：详情与操作 */
+#bag459 #detail4510{
+  border-left:1px solid #9eb99e2e!important;
+  padding-left:20px!important;
+  min-width:0;
+}
+#bag459 #detail4510 .det42-emblem{
+  width:78px;
+  height:78px;
+  margin:2px auto 10px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 38% 30%,#1d3b43,#0c1c22 76%);
+  border:1.5px solid #e3cf9a66;
+  box-shadow:0 0 0 4px #0a1a20,0 0 22px #e3cf9a22;
+}
+#bag459 #detail4510 .det42-emblem svg{width:54px;height:54px;margin:0!important}
+#bag459 #detail4510>small{
+  display:block;
+  color:#8fb0a5;
+  font-size:11px;
+  letter-spacing:1.2px;
+}
+#bag459 #detail4510 h3{
+  font-family:var(--sr-serif,"Songti SC","Noto Serif CJK SC",serif);
+  font-size:21px!important;
+  font-weight:500;
+  letter-spacing:4px!important;
+  color:#f5ebd0;
+  margin:4px 0 6px!important;
+}
+#bag459 #detail4510 p{
+  font-size:13px!important;
+  line-height:1.68!important;
+  margin:6px 0!important;
+  color:#c9d9ce;
+}
+#bag459 #detail4510 .effect4510{
+  border-top:1px solid #9eb99e33!important;
+  padding-top:9px!important;
+  color:#eaf2d8!important;
+}
+#bag459 #detail4510 .trade4510{
+  color:#9eb5ab!important;
+  font-size:12px!important;
+}
+#bag459 #equip4510{
+  margin-top:10px!important;
+  width:100%;
+  padding:10px 14px!important;
+  border-radius:10px!important;
+  border:1px solid #e3cf9a!important;
+  background:linear-gradient(180deg,#edd9a2,#d6bc7c)!important;
+  color:#17251f!important;
+  font-weight:600;
+  font-size:13.5px;
+  letter-spacing:1.2px;
+  cursor:pointer;
+  transition:transform .14s,box-shadow .18s,filter .18s;
+}
+#bag459 #equip4510:hover:not(:disabled){
+  filter:brightness(1.06);
+  box-shadow:0 0 20px #e3cf9a44;
+}
+#bag459 #equip4510:active:not(:disabled){transform:scale(.98)}
+#bag459 #equip4510.is-unequip{
+  background:linear-gradient(180deg,#1a3339,#112429)!important;
+  color:#e8dfc4!important;
+  border-color:#c9b98a88!important;
+}
+#bag459 #equip4510 kbd{
+  border-color:currentColor!important;
+  opacity:.75;
+  margin-left:6px;
+}
+
+/* 底部快捷键栏 */
+#bag459 .folio4510>footer{
+  flex:none;
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  justify-content:center;
+  border-top:1px solid #9eb99e2e!important;
+  padding-top:9px!important;
+  margin-top:8px!important;
+  color:#94aca3!important;
+  font-size:11px!important;
+  position:relative;
+  z-index:2;
+}
+
+/* 星灯刻印分页 */
+#lampPanel21{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden!important;
+  scrollbar-width:thin;
+  scrollbar-color:#3a5c5b #0a1a20;
+  position:relative;
+  z-index:2;
+}
+#lampPanel21 .facet21.just-lit circle{
+  animation:crest42Slam .55s cubic-bezier(.16,1,.3,1);
+}
+
+/* 响应式适配 */
+@media (max-width:1040px){
+  #bag459 .folioBody4510{grid-template-columns:238px 1fr 246px!important;gap:14px!important}
+  .crest42-stage{transform:scale(.86);transform-origin:top center;margin-bottom:-34px}
+}
+@media (max-width:780px){
+  #bag459 .folioBody4510{grid-template-columns:1fr 1fr!important}
+  #bag459 .folioBody4510>aside{grid-column:1/-1;border-right:0!important;border-bottom:1px solid #9eb99e2e;padding-right:0!important;padding-bottom:10px}
+  .crest42-stage{transform:scale(.82);margin:-4px auto -42px}
+}
+@media (max-height:520px){
+  #bag459{padding:1vh 2vw!important}
+  #bag459 .folio4510{padding:8px 14px!important;max-height:96vh}
+  #bag459 .folio4510>header{padding-bottom:5px!important}
+  #bag459 .folio4510>header small{display:none}
+  #bag459 .folio4510 h2{font-size:18px!important;letter-spacing:3px!important}
+  #bag459 #bagTabs4510{margin:6px 0 8px!important;gap:6px!important}
+  #bag459 #bagTabs4510 button{padding:4px 11px!important;font-size:11.5px}
+  #bag459 .folioBody4510{grid-template-columns:206px 1fr 224px!important;gap:12px!important}
+  .crest42-head{display:none}
+  .crest42-stage{transform:scale(.70);transform-origin:top center;margin:-4px auto -82px}
+  .crest42-caption{margin-top:6px;font-size:12px}
+  .crest42-sub{display:none}
+  #bag459 #detail4510 .det42-emblem{width:54px;height:54px;margin:0 auto 6px}
+  #bag459 #detail4510 .det42-emblem svg{width:38px;height:38px}
+  #bag459 #detail4510 h3{font-size:17px!important}
+  #bag459 #detail4510 p{font-size:12px!important;line-height:1.5!important}
+  #bag459 #equip4510{padding:7px 10px!important;margin-top:6px!important;font-size:12px}
+  #bag459 .folio4510>footer{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .crest42-ring-spin,.crest42-ring-spin.rev,.crest42-node.socket-slam,.crest42-node.socket-out,.crest42-core.pulse,.crest42-conduit.pulse{animation:none!important}
+}
