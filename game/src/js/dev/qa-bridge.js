@@ -11,6 +11,8 @@
   snapshot(){
    const p=typeof player!=='undefined'&&player?player:null;
    const m=typeof M55!=='undefined'&&M55?M55:null;
+   const fs=typeof forestState!=='undefined'&&forestState?forestState:null;
+   const curLevel=typeof level!=='undefined'?level:-1;
    const art=typeof CH5_ART!=='undefined'?Object.fromEntries(
     Object.entries(CH5_ART).map(([k,im])=>[k,{ok:!!(im&&im.complete&&im.naturalWidth>0),w:im?.naturalWidth||0,h:im?.naturalHeight||0}])
    ):null;
@@ -24,8 +26,17 @@
     level:typeof level!=='undefined'?level:-1,
     selectedLevel:typeof selectedLevel!=='undefined'?selectedLevel:-1,
     playing:typeof playing!=='undefined'?!!playing:false,
-    zone:m?m.zoneId:'',
-    realm:m?m.realm||((p&&p.y+p.h>550)?'under':'surface'):'',
+    zone:curLevel===1?(typeof forestCurrentArea==='function'?forestCurrentArea():''):(m?m.zoneId:''),
+    realm:curLevel===1?'forest':(m?m.realm||((p&&p.y+p.h>550)?'under':'surface'):''),
+    forest:curLevel===1&&fs?{
+     checkpoint:fs.checkpoint,
+     vineWallOpened54:!!fs.vineWallOpened54,
+     abyssShrine59:!!fs.abyssShrine59,
+     abyssNest59:!!fs.abyssNest59,
+     abyssLoop59:!!fs.abyssLoop59,
+     abyssGate59:!!fs.abyssGate59,
+     gates22:[...(fs.gates22||[])]
+    }:null,
     score:typeof score!=='undefined'?score:0,
     total:typeof total!=='undefined'?total:0,
     player:p?{
@@ -52,6 +63,14 @@
   },
   devWarp(x,y){
    // 仅在开发者专项测试模式 (--mode dev) 下调用；正常玩家模式严禁调用
+   if(typeof level!=='undefined'&&level===1&&typeof forestPlace==='function'){
+    if(typeof forestState!=='undefined'&&forestState){
+     forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;
+     if(typeof forestApplySeal==='function')forestApplySeal();
+    }
+    forestPlace({x,y});
+    return true;
+   }
    if(typeof mirrorPlace55==='function'){
     if(typeof M55!=='undefined'&&M55)M55.realm=y>550?'under':'surface';
     mirrorPlace55(x,y);

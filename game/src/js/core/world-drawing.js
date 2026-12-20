@@ -263,6 +263,7 @@ if(e.type==='knight'||e.type==='charger'){g.fillStyle=e.flash?'#fff':e.type==='k
  g.fillRect(e.x-17,y-14,34,43);g.fillStyle=e.type==='knight'?'#abd7e8':'#ffe0ca';
  poly([[e.x-18,y-12],[e.x,y-30],[e.x+19,y-12]],g.fillStyle);
  g.fillStyle='#203249';g.fillRect(e.x-11,y,22,8);g.fillStyle='#d8f3ff';g.fillRect(e.x-7,y+2,5,3);g.fillRect(e.x+4,y+2,5,3);continue;}
+if(e.type==='beetle59'){if(e.y>camY-50&&e.y<camY+h+50)ea59Beetle(e);continue}
 if(e.spore21){srSporeFlowerDraw21(e,y);continue}if(e.type==='turret'){g.fillStyle=e.flash?'#fff':'#9e81ba';poly([[e.x-24,y+26],[e.x-17,y-12],[e.x,y-31],[e.x+17,y-12],[e.x+24,y+26]],g.fillStyle);
  g.fillStyle='#ecbaff';g.beginPath();g.arc(e.x,y-10,9,0,7);g.fill();continue;}
 if(e.type==='crawler'){g.fillStyle=e.flash?'#fff':'#76c8ba';g.beginPath();g.ellipse(e.x,y+19,22,12,0,0,7);g.fill();g.fillStyle='#e6fff0';g.fillRect(e.x-10,y+15,6,4);g.fillRect(e.x+5,y+15,6,4);continue;}
@@ -274,7 +275,7 @@ for(const pad of bouncePads){if(pad.x+pad.w<cam-30||pad.x>cam+view+30)continue;i
  g.ellipse(pad.x+pad.w/2,pad.y+7,31,8+pad.pulse*16,0,0,7);g.fill();g.restore();
  g.fillStyle='#d9ffec';g.font='bold 15px system-ui';g.fillText('↑',pad.x+23,pad.y-14);
 }
-for(const z of windZones){if(z.x+z.w<cam-30||z.x>cam+view+30)continue;if(z.spore21){srSporeDraw21(z);continue}
+for(const z of windZones){if(z.x+z.w<cam-30||z.x>cam+view+30)continue;if(z.spore21){if(z.y+z.h>camY-30&&z.y<camY+h+30)srSporeDraw21(z);continue}
  g.save();g.fillStyle='#9bdcfb15';g.fillRect(z.x,z.y,z.w,z.h);
  g.strokeStyle='#7beaff69';g.lineWidth=3;g.setLineDash([6,10]);
  g.strokeRect(z.x,z.y,z.w,z.h);g.setLineDash([]);

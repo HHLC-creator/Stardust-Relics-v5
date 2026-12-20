@@ -444,6 +444,159 @@ class QARunner {
 
   async runSuite(suite) {
     const results = {};
+    if (suite === 'ch2-emerald-abyss') {
+      await this.enterChapter(1);
+      await sleep(500);
+      // 站 1：现有立体孢子林深翠绿荆棘换装与帧率稳定性
+      await this.devWarp(3180, -1520, '孢子林中层·绿荆棘前庭');
+      await sleep(350);
+      await this.startProbe();
+      await this.holdKeys(['KeyD'], 550);
+      await this.tapKey('KeyK', 160);
+      await this.holdKeys(['KeyD'], 350);
+      const sporeProbe = await this.stopProbe();
+      const s1Shot = await this.screenshot('qa_ch2_01_spore_green_thorns');
+      results.sporeFront = { probe: sporeProbe, shot: s1Shot };
+
+      // 站 2：深翠荆渊第一幕「翠棘斜廊」→ 荆渊初灯
+      await this.devWarp(4780, -1400, '深翠荆渊·翠棘斜廊入口');
+      await sleep(300);
+      const s2aShot = await this.screenshot('qa_ch2_02a_abyss_entry');
+      await this.devWarp(5390, -1080, '深翠荆渊·荆渊初灯');
+      await sleep(450);
+      const campSnap = await this.snapshot();
+      const s2bShot = await this.screenshot('qa_ch2_02b_abyss_camp');
+      if (campSnap.forest?.checkpoint !== 'abyss') {
+        this.addIssue({
+          code: 'ABYSS_CP_FAIL', severity: 'high', zone: 'emeraldabyss',
+          pos: campSnap.player, title: '抵达荆渊初灯未能自动记录 abyss 重生点',
+          repro: '站立于 (5390, -1080) 0.45s', screenshot: s2bShot
+        });
+      }
+      results.slopeAndCamp = { checkpoint: campSnap.forest?.checkpoint, zone: campSnap.zone, s2aShot, s2bShot };
+
+      // 站 3：第二幕「悬苞飞渡」观景石台 -> 按 R 循萤火下探进入「萤苔隐巢」-> 开启深翠秘匣
+      await this.devWarp(6020, -1040, '悬苞飞渡·古藤观景石台');
+      await sleep(350);
+      const midShot = await this.screenshot('qa_ch2_03a_mid_overlook');
+      await this.tapKey('KeyR', 100);
+      await sleep(650);
+      const nestDropSnap = await this.snapshot();
+      if (!nestDropSnap.player || nestDropSnap.player.feetY < -820) {
+        this.addIssue({
+          code: 'NEST_DROP_FAIL', severity: 'high', zone: 'emeraldabyss',
+          pos: nestDropSnap.player, title: '古藤观景石台中央按 R 未能下探进入萤苔隐巢',
+          repro: '站立于 (6020, -1040) 按 R', screenshot: midShot
+        });
+      }
+      await this.devWarp(6150, -620, '萤苔隐巢·深翠秘匣');
+      await sleep(300);
+      await this.tapKey('KeyR', 100);
+      await sleep(450);
+      const nestSnap = await this.snapshot();
+      const nestShot = await this.screenshot('qa_ch2_03b_moss_nest');
+      if (!nestSnap.forest?.abyssNest59) {
+        this.addIssue({
+          code: 'NEST_CACHE_FAIL', severity: 'high', zone: 'mossnest',
+          pos: nestSnap.player, title: '萤苔隐巢深翠秘匣按 R 未成功开启',
+          repro: '站立于 (6150, -620) 按 R', screenshot: nestShot
+        });
+      }
+      // 测萤巢归风柱按住 K 升空不顶头
+      await this.devWarp(6390, -620, '萤巢归风柱底');
+      await sleep(120);
+      await this.startProbe();
+      await this.holdKeys(['KeyK'], 950);
+      const windProbe = await this.stopProbe();
+      const afterWind = await this.snapshot();
+      if (!afterWind.player || afterWind.player.feetY > -860) {
+        this.addIssue({
+          code: 'NEST_WIND_BLOCKED', severity: 'high', zone: 'mossnest',
+          pos: afterWind.player, title: `萤巢归风柱按住 K 上升受阻（当前 feetY=${afterWind.player?.feetY}）`,
+          repro: '在 (6435, -620) 按住 K 950ms', metrics: windProbe
+        });
+      }
+      results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, windEndY: afterWind.player?.feetY, midShot, nestShot };
+
+      // 站 4：第三幕登顶「深翠望台」-> 自动唤醒新林间星门 abyss + 按 R 唤醒深翠古碑
+      await this.devWarp(6760, -1760, '深翠望台·新林间星门');
+      await sleep(450);
+      await this.devWarp(7020, -1760, '深翠望台·深翠古碑');
+      await sleep(300);
+      await this.tapKey('KeyR', 100);
+      await sleep(450);
+      const overlookSnap = await this.snapshot();
+      const overlookShot = await this.screenshot('qa_ch2_04_overlook_gate');
+      if (!overlookSnap.forest?.abyssGate59 || !overlookSnap.forest?.abyssShrine59) {
+        this.addIssue({
+          code: 'OVERLOOK_FAIL', severity: 'high', zone: 'emeraldabyss',
+          pos: overlookSnap.player, title: '深翠望台新星门或深翠古碑唤醒异常',
+          repro: '经过 (6760,-1760) 并在 (7020,-1760) 按 R', screenshot: overlookShot
+        });
+      }
+      results.overlook = { gate: overlookSnap.forest?.abyssGate59, shrine: overlookSnap.forest?.abyssShrine59, gates22: overlookSnap.forest?.gates22, overlookShot };
+
+      // 站 5：第四幕「翠冠归藤」锁扣台按 J 斩开锁扣 + 羊皮纸地图 M 键验收
+      await this.devWarp(5320, -1720, '翠冠归藤·翠棘锁扣台');
+      await sleep(300);
+      await this.tapKey('KeyJ', 100);
+      await sleep(450);
+      let latchSnap = await this.snapshot();
+      if (!latchSnap.forest?.abyssLoop59) {
+        await this.tapKey('KeyR', 100);
+        await sleep(350);
+        latchSnap = await this.snapshot();
+      }
+      const latchShot = await this.screenshot('qa_ch2_05a_return_bridge');
+      if (!latchSnap.forest?.abyssLoop59) {
+        this.addIssue({
+          code: 'LOOP_LATCH_FAIL', severity: 'high', zone: 'emeraldabyss',
+          pos: latchSnap.player, title: '翠棘锁扣挥剑或按 R 未能解锁翠冠归藤',
+          repro: '站在 (5320, -1720) 挥剑 J / 按 R', screenshot: latchShot
+        });
+      }
+      await this.tapKey('KeyG', 90);
+      await sleep(200);
+      await this.tapKey('KeyM', 90);
+      await sleep(500);
+      const mapShot = await this.screenshot('qa_ch2_05b_parchment_map');
+      await this.tapKey('KeyM', 90);
+      await sleep(250);
+      results.returnAndMap = { loopOpened: latchSnap.forest?.abyssLoop59, latchShot, mapShot };
+
+      // 站 6：苔光庭院 Boss 战开场与帧率/绿荆棘检查
+      await this.cdp.eval(`(() => {
+        if (typeof forestState !== 'undefined') Object.assign(forestState, { sigil:true, windLift:true, vineWallOpened54:true, crownBell:true, echo:true, cleared:false });
+        if (typeof forestApplySeal === 'function') forestApplySeal();
+        window.__STARDUST_QA__.devWarp(6520, -2720);
+      })()`);
+      await sleep(600);
+      await this.startProbe();
+      await this.holdKeys(['KeyD'], 450);
+      await this.tapKey('KeyK', 160);
+      await this.tapKey('KeyJ', 90);
+      await sleep(600);
+      const bossProbe = await this.stopProbe();
+      const bossShot = await this.screenshot('qa_ch2_06_boss_green');
+      results.boss = { probe: bossProbe, bossShot };
+
+      if (this.consoleErrors.length) {
+        this.addIssue({
+          code: 'CONSOLE_ERROR', severity: 'high', zone: 'global',
+          title: `检测到 ${this.consoleErrors.length} 条浏览器 console.error`,
+          repro: `运行 suite=${suite}`, cause: this.consoleErrors.slice(0, 3).join(' | ')
+        });
+      }
+      if (this.pageErrors.length) {
+        this.addIssue({
+          code: 'PAGE_ERROR', severity: 'critical', zone: 'global',
+          title: `检测到 ${this.pageErrors.length} 条未捕获 JS 异常`,
+          repro: `运行 suite=${suite}`, cause: this.pageErrors.slice(0, 3).join(' | ')
+        });
+      }
+      return results;
+    }
+
     const init = await this.enterChapter(4);
     results.art = init.art;
     if (init.art) {

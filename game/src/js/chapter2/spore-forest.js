@@ -18,7 +18,7 @@ const SF54_BUDS_DEF=[
 ];
 
 // 有机荆棘危险区：
-// - kind:'pit'：断木桥底凹槽内缠绕的紫苔荆棘床（紧连两端断木）
+// - kind:'pit'：断木桥底凹槽内缠绕的深苔翠绿荆棘床（紧连两端断木）
 // - kind:'hurdle'：矮拱形地面荆棘路障（高仅 28px，明快跨栏跳越，绝不挡头！）
 const SF54_THORNS=[
  {id:'pit1',kind:'pit',x:3345,y:-1454,w:385,h:32,respawn:[3260,-1570]},
@@ -144,14 +144,24 @@ function sf54CheckPogoHit(p,box){
 }
 
 function sf54HitThorn(p,th){
- if(SF54.thornCool>0||p.inv>0)return;
+ if(SF54.thornCool>0||p.inv>0){
+  if(th.ea59&&th.kind==='pit')ea59Reset(p,th.respawn);
+  return;
+ }
  SF54.thornCool=.9;
  p.inv=1.1;
  p.hp=Math.max(1,p.hp-1);
  if(typeof sfx==='function')sfx('hurt');
  if(typeof shake!=='undefined')shake=Math.max(shake,6);
- burst(p.x+p.w/2,p.y+p.h/2,'#a87cff',18);
- if(th.kind==='pit'){
+ burst(p.x+p.w/2,p.y+p.h/2,'#7ef5b4',18);
+ hpEl.textContent=growthHpText30();
+ if(th.ea59&&th.kind==='pit'){
+  ea59Reset(p,th.respawn);
+  forestToast('已回到本段落脚点 · 下劈花苞可再次冲刺',2);
+ }else if(th.kind==='wall'){
+  p.dash=0;p.vx=th.left?-270:270;p.vy=-360;p.on=false;p.dashReady=true;
+  forestToast('贴近嫩枝，避开侧壁的翠棘。',2);
+ }else if(th.kind==='pit'){
   p.x=th.respawn[0];p.y=th.respawn[1];
   p.vx=0;p.vy=0;p.on=false;p.dash=0;
   SF54.chain=0;
@@ -277,6 +287,8 @@ function sf54HitThorn(p,th){
   const dashActive=p.dash>0;
   for(const th of SF54_THORNS){
    if(th.kind==='hurdle'&&dashActive)continue;
+   // 隐巢内的玩家处在上层棘床背面；回风柱出口位于两床之外。
+   if(th.ea59&&ea59Nest&&th.kind==='pit'&&th.y<=-865)continue;
    if(p.x+p.w-4>th.x&&p.x+4<th.x+th.w&&p.y+p.h-3>th.y&&p.y+4<th.y+th.h){
     sf54HitThorn(p,th);
     break;
@@ -426,6 +438,78 @@ function sf54DrawArchitecture(){
  }
 }
 
+// 以刺尖为局部 y=0。侧壁旋转整株，包围盒与尖端保持一致。
+function sf54DrawThorn(th){
+ const wall=th.kind==='wall',arch=th.kind==='hurdle';
+ const w=wall?th.h:th.w,h=wall?th.w:th.h,n=Math.ceil(w/(arch?11:17));
+ g.save();
+ if(wall){
+  if(th.left){g.translate(th.x,th.y+th.h);g.rotate(-Math.PI/2)}
+  else{g.translate(th.x+th.w,th.y);g.rotate(Math.PI/2)}
+ }else g.translate(th.x,th.y);
+ if(!arch){
+  // 垂须和木质根带在碰撞面下方，顶缘完全留给尖刺。
+  g.fillStyle='#102e29';g.beginPath();g.moveTo(0,h-7);
+  g.quadraticCurveTo(w*.5,h+26,w,h-7);g.closePath();g.fill();
+  g.strokeStyle='#1e5242';g.lineWidth=4;
+  g.beginPath();g.moveTo(0,h-6);g.quadraticCurveTo(w*.5,h+18,w,h-6);g.stroke();
+  for(let k=13;k<w;k+=36){
+   const v=8+Math.sin(k)*6;
+   g.fillStyle=k%5?'#285f46':'#438365';g.beginPath();g.ellipse(k,h+3,v,3,.8*Math.sin(k*.1),0,7);g.fill();
+  }
+ }
+ const mist=g.createLinearGradient(0,-10,0,h);
+ mist.addColorStop(0,'rgba(42,148,104,0)');mist.addColorStop(1,'rgba(42,148,104,.24)');
+ g.fillStyle=mist;g.fillRect(0,-10,w,h+12);
+ const bed=t=>arch?h-3-10*Math.sin(t*Math.PI):h-8;
+ g.lineCap='round';
+ for(const sign of [-1,1]){
+  g.beginPath();
+  for(let i=0;i<=n*4;i++){
+   const t=i/(n*4);
+   g.lineTo(w*t,bed(t)+sign*3*Math.sin(t*n*Math.PI));
+  }
+  g.strokeStyle=sign<0?'#0e2c26':'#1e5242';g.lineWidth=sign<0?9:5;g.stroke();
+ }
+ // 后排错落暗翠副刺（打破机械等距感，增加荆棘丛纵深层次）
+ for(let i=0;i<n;i++){
+  const seed=(i*37+Math.round(w))%19;
+  const t=(i+.28+(seed%5)*.08)/n;
+  if(t<=.02||t>=.98)continue;
+  const x=t*w,b=bed(t),r=(w/n)*(.36+(seed%4)*.05);
+  const lean=(seed%7-3)*2.6;
+  const ty=(arch?9*(1-Math.sin(Math.PI*t)):3)+(seed%5)*1.5;
+  g.beginPath();g.moveTo(x-r,b+2);g.quadraticCurveTo(x+lean*.4,b*.52,x+lean,ty);
+  g.quadraticCurveTo(x+r*.6,b*.62,x+r,b+2);g.closePath();
+  g.fillStyle='#0d2922';g.fill();
+  g.strokeStyle='rgba(72,166,118,.55)';g.lineWidth=.9;g.stroke();
+ }
+ // 前排有机微弯主刺（高低错落、带自然钩尖与清脆亮翠叶脉边，高辨识又不发荧光）
+ for(let i=0;i<n;i++){
+  const seed=(i*53+Math.round(w*3))%23;
+  const t=(i+.5+(seed%5-2)*.05)/n,x=t*w,b=bed(t);
+  const r=(w/n)*(.38+(seed%3)*.06);
+  const hook=(arch?(t-.5)*9:((seed%9)-4)*1.9);
+  const ty=arch?6*(1-Math.sin(Math.PI*t))+(seed%3):((seed%6)*.95);
+  g.beginPath();g.moveTo(x-r,b+1);g.quadraticCurveTo(x-hook*.25,b*.48,x+hook,ty);
+  g.quadraticCurveTo(x+r*.45+hook*.35,b*.58,x+r,b+1);g.closePath();
+  g.fillStyle='#143c30';g.fill();
+  g.strokeStyle='#6ad898';g.lineWidth=1.15;g.stroke();
+  g.fillStyle='#cef8a4';g.beginPath();g.arc(x+hook,ty+1.2,1.35,0,7);g.fill();
+  if(seed%5===0&&!arch){
+   g.fillStyle='#245c43';
+   g.beginPath();g.ellipse(x+r*.7,b-2,4.5,2.1,.45*(seed%2?1:-1),0,7);g.fill();
+  }
+  if(i%6===2){
+   const u=(time*.48+i*.31)%1;
+   g.globalAlpha=.72*Math.sin(Math.PI*u);g.fillStyle='#f7f0a6';
+   g.fillRect(x+4*Math.sin(time+i),-u*26,2,2);g.globalAlpha=1;
+  }
+ }
+ g.restore();
+}
+
+
 function sf54DrawWorld(visible){
  g.save();
 
@@ -443,48 +527,7 @@ function sf54DrawWorld(visible){
  // 2) 有机断沟荆棘与矮荆棘跨栏路障
  for(const th of SF54_THORNS){
   if(!visible(th.x+th.w/2,th.y+th.h/2,Math.max(th.w,th.h)+100))continue;
-  if(th.kind==='pit'){
-   if(typeof sc22Limb==='function'){
-    sc22Limb(()=>{g.moveTo(th.x-18,th.y-42);g.bezierCurveTo(th.x+32,th.y+28,th.x+th.w-32,th.y+28,th.x+th.w+18,th.y-42)},18);
-    sc22Limb(()=>{g.moveTo(th.x+10,th.y+12);g.quadraticCurveTo(th.x+th.w*.5,th.y+26,th.x+th.w-10,th.y+12)},14);
-   }
-   g.strokeStyle='#192a36';g.lineWidth=7;g.lineCap='round';
-   g.beginPath();
-   for(let xx=th.x;xx<=th.x+th.w;xx+=22){
-    const yy=th.y+16+Math.sin(xx*.045)*5;
-    if(xx===th.x)g.moveTo(xx,yy);else g.lineTo(xx,yy);
-   }
-   g.stroke();
-   g.strokeStyle='#433368';g.lineWidth=3.2;
-   g.beginPath();
-   for(let xx=th.x+4;xx<=th.x+th.w-4;xx+=18){
-    const yy=th.y+12+Math.cos(xx*.06)*5;
-    if(xx===th.x+4)g.moveTo(xx,yy);else g.lineTo(xx,yy);
-   }
-   g.stroke();
-   for(let xx=th.x+8;xx<th.x+th.w-8;xx+=16){
-    const h=13+((xx*13)%9),lean=((xx%32)-16)*.18,by=th.y+18+Math.sin(xx*.05)*4;
-    g.fillStyle='#2a2048';g.strokeStyle='#b492f5';g.lineWidth=1.1;
-    g.beginPath();g.moveTo(xx-5,by);g.quadraticCurveTo(xx+lean,by-h*.6,xx+lean*1.5,by-h);g.quadraticCurveTo(xx+3,by-h*.5,xx+5,by);g.closePath();g.fill();g.stroke();
-   }
-   const gr=g.createLinearGradient(0,th.y-16,0,th.y+28);
-   gr.addColorStop(0,'rgba(155,112,235,0)');gr.addColorStop(1,'rgba(128,84,210,.26)');
-   g.fillStyle=gr;g.fillRect(th.x-8,th.y-16,th.w+16,44);
-  }else{
-   // 矮拱形地面荆棘路障：扎根平台表面，弧形藤弓 + 清晰紫光尖刺（一看就懂要跳过去！）
-   const x0=th.x,x1=th.x+th.w,yb=th.y+th.h,xm=(x0+x1)*.5;
-   g.fillStyle='#172434';
-   g.beginPath();g.ellipse(xm,yb,th.w*.58,6,0,0,7);g.fill();
-   g.strokeStyle='#2f254f';g.lineWidth=6;g.lineCap='round';
-   g.beginPath();g.moveTo(x0+2,yb);g.quadraticCurveTo(xm,th.y+4,x1-2,yb);g.stroke();
-   g.strokeStyle='#6d52a8';g.lineWidth=2.5;g.stroke();
-   for(let i=0;i<4;i++){
-    const t=(i+.5)/4,sx=x0+th.w*t,sy=yb-Math.sin(t*Math.PI)*(th.h-6);
-    const lean=(t-.5)*10;
-    g.fillStyle='#2e2252';g.strokeStyle='#d0b2ff';g.lineWidth=1.1;
-    g.beginPath();g.moveTo(sx-4,sy+4);g.lineTo(sx+lean,sy-10);g.lineTo(sx+4,sy+4);g.closePath();g.fill();g.stroke();
-   }
-  }
+  sf54DrawThorn(th);
  }
 
  // 3) 孢林树心台木质生态路标（无文字喧宾夺主，走近清晰指明三层岔路！）
@@ -501,7 +544,7 @@ function sf54DrawWorld(visible){
   }
  }
 
- // 4) 6 朵扎根生长的《丝之歌》风荧光下劈花苞
+ // 4) 多朵扎根生长的《丝之歌》风荧光下劈花苞
  for(const b of SF54.buds){
   if(!visible(b.x,b.y,170))continue;
   const breath=.5+.5*Math.sin(time*2.6+b.phase);

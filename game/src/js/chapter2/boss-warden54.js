@@ -287,7 +287,7 @@
   for(let i=3;i<points.length;i+=3){
    const {x,y}=points[i],side=i%6?1:-1;
    oval(x,y-side*6,7.5,3.2,'#7cf0cf',-dir*side*.5);
-   g.fillStyle='#4a3678';g.strokeStyle='#d4bcff';g.lineWidth=1;
+   g.fillStyle='#153e31';g.strokeStyle='#8ef0b2';g.lineWidth=1;
    g.beginPath();g.moveTo(x-3,y);g.lineTo(x+dir*3,y+side*10);g.lineTo(x+3,y);g.closePath();g.fill();g.stroke();
   }
   const tip=points[points.length-1];
@@ -305,7 +305,7 @@
   for(let i=1;i<=4;i++){
    const y=-i*32,d=i%2?1:-1;
    oval(-d*10,y,10,4,'#60cfa8',d*.65);
-   g.fillStyle='#392b64';g.strokeStyle='#cbb2ff';g.lineWidth=1;
+   g.fillStyle='#153e31';g.strokeStyle='#d4ffa8';g.lineWidth=1;
    g.beginPath();g.moveTo(d*5,y+7);g.lineTo(d*15,y-3);g.lineTo(d*5,y-9);g.closePath();g.fill();g.stroke();
   }
   g.restore();
@@ -318,9 +318,9 @@
   for(const x of c.roots){
    if(c.height>0)spire(x,c.height,color);
    else{
-    oval(x,F-3,30+7*pulse,7,'rgba(164,132,240,.35)');
+    oval(x,F-3,30+7*pulse,7,'rgba(58,186,128,.30)');
     g.beginPath();g.moveTo(x-28,F-2);g.lineTo(x-7,F-5);g.lineTo(x+6,F-2);g.lineTo(x+26,F-6);
-    stroke('#d8c6ff',2.2);
+    stroke('#d4ffa8',2.2);
     for(const d of [-1,1]){g.fillStyle='rgba(168,255,232,.65)';g.fillRect(x+d*14,F-14-pulse*12,2,12+pulse*12)}
    }
   }
@@ -338,7 +338,7 @@
    }
    if(tell){
     const gw=g.createLinearGradient(0,F-98,0,F);
-    gw.addColorStop(0,'rgba(155,248,225,0)');gw.addColorStop(1,'rgba(148,118,230,.34)');
+    gw.addColorStop(0,'rgba(155,248,225,0)');gw.addColorStop(1,'rgba(58,186,128,.30)');
     g.fillStyle=gw;g.fillRect(L,F-98,R-L,98);
     g.fillStyle='#d8fff2';g.fillRect(L,F-3,R-L,3);
     g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#e8fff8';
@@ -346,7 +346,7 @@
    }else if(c.seaH>4){
     const h=c.seaH;
     const sg=g.createLinearGradient(0,F-h,0,F);
-    sg.addColorStop(0,'rgba(164,132,240,.22)');sg.addColorStop(.45,'rgba(36,88,84,.72)');sg.addColorStop(1,'rgba(16,44,48,.94)');
+    sg.addColorStop(0,'rgba(58,186,128,.30)');sg.addColorStop(.45,'rgba(36,88,84,.72)');sg.addColorStop(1,'rgba(16,44,48,.94)');
     g.fillStyle=sg;g.fillRect(L,F-h*.86,R-L,h*.86);
     for(let x=L+26;x<R-20;x+=54){
      const wave=Math.sin(time*8+x*.04)*11;

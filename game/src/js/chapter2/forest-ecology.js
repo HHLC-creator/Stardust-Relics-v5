@@ -141,6 +141,8 @@ function eco54DrawLanterns(visible){
   if(rootRoom454())return 'rootmaze';
   if(player){
    const x=player.x+player.w/2,y=player.y+player.h;
+   if(x>=5760&&x<6480&&y>=-820&&y<=-510)return 'mossnest';
+   if(x>=4680&&x<=7300&&y>=-2010&&y<=-510)return 'emeraldabyss';
    if(x>=120&&x<=1210&&y>=-2420&&y<=-1865)return 'westtree';
    if(x>=2770&&x<=4590&&y>=-1955&&y<=-1700)return 'sporehigh';
    if(x>=2770&&x<=4590&&y>=-1360&&y<=-1080)return 'sporelow';
@@ -156,6 +158,8 @@ function eco54DrawLanterns(visible){
  forestObjective447=function(){
   if(player){
    const s=forestState,cx=player.x+player.w/2,feet=player.y+player.h;
+   const area=forestCurrentArea();
+   if(area==='mossnest'||area==='emeraldabyss')return ea59Goal(area,cx,feet);
    // 在西腹根琴厅中（不剧透旋律数字！）
    if(typeof gt54InWest==='function'&&gt54InWest(cx,feet)&&!s.westHarp54){
     return {
@@ -230,6 +234,8 @@ function eco54DrawLanterns(visible){
   origJournal54();
   const txt=document.getElementById('forestJournalText');
   if(txt){
+   const s=forestState;
+   txt.textContent+=' 深翠荆渊 · '+[['星门',srGateAwake22('abyss')],['深翠古碑',s.abyssShrine59],['萤苔隐巢秘匣',s.abyssNest59],['翠冠归藤',s.abyssLoop59]].map(([name,on])=>name+(on?'✓':'○')).join(' / ')+' · 星屑 '+collect.filter(a=>a.got&&a.saveKey452?.startsWith('ea59_s')).length+'/9。';
    const lit=typeof gt54LampCount==='function'?gt54LampCount():0;
    txt.textContent+=` 巨树与孢林探索：树腹幽灯 ${lit}/3 · 西腹根琴 ${forestState.westHarp54?'✓':'待共鸣'} · 藤蔓封印墙 ${forestState.vineWallOpened54?'已揭幕':'待拨开'} · 孢林三层（中碑 ${forestState.sporeTrial53?'✓':'○'} / 下泉 ${forestState.lowSpring54?'✓':'○'} / 上露 ${forestState.canopyShrine54?'✓':'○'}）。`;
   }

@@ -3,7 +3,9 @@
 const FOREST_GATES22=FOREST_GATES22_DATA;
 let srFreeze22=false;
 function srGateAwake22(id){
- const s=forestState,cp=s.checkpoint;if(Array.isArray(s.gates22)&&s.gates22.includes(id))return true;
+ const s=forestState,cp=s.checkpoint;
+ if(id==='abyss')return !!(s.abyssGate59||s.abyssShrine59||s.gates22?.includes('abyss'));
+ if(Array.isArray(s.gates22)&&s.gates22.includes(id))return true;
  // 旧存档没有星门记录：按已有进度推断
  return id==='root'?s.sigil||cp!=='entry':id==='heart'?s.heartLit:id==='hollow'?s.windLift||s.vineWallOpened54||cp==='hollow':id==='valve'?s.windLift:id==='crown'?s.crownBell:id==='court'?s.courtLit:id==='grove'?s.rootBloom454:false;
 }
@@ -17,6 +19,7 @@ function srGateTravel22(x,y,name){
 }
 let srGateFlash22=0;
 function srGateUse22(gate){
+ if(gate.id==='abyss'&&!forestState.abyssGate59)ea59WakeGate();
  if(!srGateAwake22(gate.id)){
   forestState.gates22=[...new Set([...(forestState.gates22||[]),gate.id])];forestWrite();
   burst(gate.x,gate.y-60,'#bff7e4',26);tone(523,.25,'sine',.03);setTimeout(()=>tone(784,.4,'sine',.03),160);
