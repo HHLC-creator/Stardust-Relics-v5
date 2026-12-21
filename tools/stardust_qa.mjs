@@ -530,10 +530,10 @@ class QARunner {
           repro: '站立于 (6875, -1130) 按 R', screenshot: midShot
         });
       }
-      await this.devWarp(6745, -620, '萤苔隐巢·古林星矛圣座');
+      await this.devWarp(6500, -620, '萤苔古殿·古林星矛圣座');
       await sleep(320);
       const altarShot = await this.screenshot('qa_ch2_03b_spear_altar');
-      // 触发方案 B 封门试炼：第 1 波（新 Q 版萌蛾/苔甲虫/林灵小射手）
+      // 触发方案 B 封门试炼：第 1 波（宽敞 880px 大殿 + 手绘古藤封门石柱）
       await this.tapKey('KeyR', 100);
       await sleep(450);
       const w1Snap = await this.snapshot();
@@ -542,7 +542,7 @@ class QARunner {
         this.addIssue({
           code: 'NEST_TRIAL_START_FAIL', severity: 'high', zone: 'mossnest',
           pos: w1Snap.player, title: '古林星矛圣座按 R 未能启动封门试炼',
-          repro: '站立于 (6745, -620) 按 R', screenshot: w1Shot
+          repro: '站立于 (6500, -620) 按 R', screenshot: w1Shot
         });
       }
       // 击破第 1 波 -> 等第 2 波「古林遗矛残影」现身
@@ -557,12 +557,15 @@ class QARunner {
           repro: '清空第 1 波等待 1s', screenshot: w2Shot
         });
       }
-      // 击破第 2 波 -> 自动进入 3.85s 全屏沉浸古矛传承仪式 -> 高潮帧 2.1s 抓拍
+      // 击破第 2 波 -> 自动进入 3.85s 水彩星雾古矛传承仪式 -> 高潮帧抓拍
       await this.cdp.eval(`window.__STARDUST_QA__.devClearNestWave62()`);
       await sleep(2750);
       const ritualShot = await this.screenshot('qa_ch2_03e_spear_ritual');
       await sleep(2200);
       const nestSnap = await this.snapshot();
+      // 移近东侧拍一张手绘巨型「试锋枯藤巨网」+ 明亮翠光风带同框！
+      await this.devWarp(6760, -620, '萤苔古殿东侧·试锋枯藤巨网与翠风');
+      await sleep(260);
       const nestShot = await this.screenshot('qa_ch2_03f_post_ritual_web');
       if (!nestSnap.forest?.abyssNest59) {
         this.addIssue({
@@ -574,11 +577,11 @@ class QARunner {
       if (!nestSnap.forest?.nestWebAlive) {
         this.addIssue({
           code: 'NEST_WEB_MISSING', severity: 'high', zone: 'mossnest',
-          pos: nestSnap.player, title: '传承仪式落地后未在归风口升起试锋枯藤网',
+          pos: nestSnap.player, title: '传承仪式落地后未在归风口升起试锋枯藤巨网',
           repro: '检查 nestWebAlive', screenshot: nestShot
         });
       }
-      // 站 3b：面向右侧按 I 释放丝之歌级 5 层特效「穿刺星矛」一炮劈碎试锋藤网 + 抓拍爆发帧！
+      // 站 3b：面向右侧按 I 释放 5 层星辉翠金「穿刺星矛」一炮劈碎试锋枯藤巨网！
       await this.holdKeys(['KeyD'], 90);
       await this.tapKey('KeyI', 80);
       await sleep(215);
@@ -588,12 +591,12 @@ class QARunner {
       if (afterSpearSnap.forest?.nestWebAlive) {
         this.addIssue({
           code: 'NEST_WEB_NOT_BROKEN', severity: 'high', zone: 'mossnest',
-          pos: afterSpearSnap.player, title: '按 I 释放穿刺星矛未能劈开试锋枯藤网',
-          repro: '在萤苔隐巢面向右侧按 I', screenshot: spearShot
+          pos: afterSpearSnap.player, title: '按 I 释放穿刺星矛未能劈开试锋枯藤巨网',
+          repro: '在萤苔古殿面向右侧按 I', screenshot: spearShot
         });
       }
-      // 测萤巢归风柱 (x=6935..7025) 按住 K 升空不顶头
-      await this.devWarp(6980, -620, '萤巢归风柱底');
+      // 测萤巢东侧 120px 宽翠风柱 (x=6955..7075) 按住 K 升空不顶头
+      await this.devWarp(7015, -620, '萤巢东侧翠风柱底');
       await sleep(120);
       await this.startProbe();
       await this.holdKeys(['KeyK'], 950);
@@ -603,12 +606,10 @@ class QARunner {
         this.addIssue({
           code: 'NEST_WIND_BLOCKED', severity: 'high', zone: 'mossnest',
           pos: afterWind.player, title: `萤巢归风柱按住 K 上升受阻（当前 feetY=${afterWind.player?.feetY}）`,
-          repro: '在 (6980, -620) 按住 K 950ms', metrics: windProbe
+          repro: '在 (7015, -620) 按住 K 950ms', metrics: windProbe
         });
       }
-      results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, webBroken: !afterSpearSnap.forest?.nestWebAlive, windEndY: afterWind.player?.feetY, midShot, altarShot, w1Shot, w2Shot, ritualShot, nestShot };
-
-      // 校验全局主动星技 spear 已入账 + 隐主线星引未被支线劫持
+      // 校验全局主动星技 spear 已入账 + 隐主线星引未被支线劫持（在敲响林光钟之前校验）
       const spearCheck = await this.cdp.eval(`(() => {
         const g30 = JSON.parse(localStorage.getItem('stardust_growth30') || '{}');
         const guideEl = document.querySelector('#forestGuide447 strong') || document.querySelector('#goal37');
@@ -617,6 +618,16 @@ class QARunner {
           guideTitle: (guideEl?.textContent || '').trim()
         };
       })()`);
+      // 顺手抓拍新水彩林光大钟与回声古石实机图！
+      await this.devWarp(4330, -2000, '树冠钟台·水彩林光大钟');
+      await sleep(220);
+      await this.tapKey('KeyR', 80);
+      await sleep(320);
+      const bellShot = await this.screenshot('qa_ch2_03h_crown_bell');
+      await this.devWarp(5230, -2240, '风枝守望·水彩回声古石');
+      await sleep(260);
+      const echoShot = await this.screenshot('qa_ch2_03i_echo_stone');
+      results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, webBroken: !afterSpearSnap.forest?.nestWebAlive, windEndY: afterWind.player?.feetY, midShot, altarShot, w1Shot, w2Shot, ritualShot, nestShot, bellShot, echoShot };
       if (!spearCheck.hasSpear) {
         this.addIssue({
           code: 'SPEAR_UNLOCK_FAIL', severity: 'high', zone: 'mossnest',

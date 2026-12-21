@@ -156,8 +156,8 @@ const sfxPent48=[0,2,4,7,9];
 const sfxBuffers50=new Map();
 const sfxVariantIndex50=Object.create(null);
 const sfxVariants50={slash:3,power_slash:2,power_hit:1,impact:3,impact_boss:2,impact_armor:2,parry:2,pogo:2,hurt:2,death:1,
- enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1,vine_open:1,harp_awaken:1,mirror_dive:1,prism_turn:1,glass_shatter:1,mend_charge:1,mend_bloom:1,mend_cancel:1,spear_cast:1,spear_ritual:1};
-const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480],vine_open:[.70,1750],harp_awaken:[.24,9800],mirror_dive:[.62,1500],mend_bloom:[.68,950],spear_cast:[.64,460],spear_ritual:[.22,4400]};
+ enemy_die:2,jump:2,double_jump:1,dash:2,ranged:2,bounce:1,heal:1,lamp:1,boss_roar:1,vine_open:1,harp_awaken:1,mirror_dive:1,prism_turn:1,glass_shatter:1,mend_charge:1,mend_bloom:1,mend_cancel:1,spear_cast:1,spear_ritual:1,crown_bell:1,echo_stone:1,seed_bloom:1,flask_get:1};
+const sfxDucks50={hurt:[.42,260],death:[.22,820],boss_roar:[.55,480],vine_open:[.70,1750],harp_awaken:[.24,9800],mirror_dive:[.62,1500],mend_bloom:[.68,950],spear_cast:[.64,460],spear_ritual:[.22,4400],crown_bell:[.20,5600],echo_stone:[.30,3300],seed_bloom:[.28,3400],flask_get:[.62,1600]};
 // Each cue defines its vibration, weak and strong rumble, duration, and optional shake floor.
 const sfxHaptics50={
  parry:[18,.35,.55,45,4.2],
@@ -170,7 +170,11 @@ const sfxHaptics50={
  harp_awaken:[[25,50,35,70,60],.25,.45,320,2.8],
  mend_bloom:[[16,28,22],.18,.32,120],
  spear_cast:[[22,18,48],.45,.82,160,5.0],
- spear_ritual:[[24,45,32,65,48],.26,.48,340,2.5]
+ spear_ritual:[[24,45,32,65,48],.26,.48,340,2.5],
+ crown_bell:[[40,55,45,80,55],.35,.68,420,4.5],
+ echo_stone:[[22,35,28],.24,.42,240,2.2],
+ seed_bloom:[[20,30,26],.20,.38,240,2.0],
+ flask_get:[[14,22,18],.15,.26,110]
 };
 function preloadSfx50(ctx){
  const fetchFiles=/^https?:$/.test(location.protocol)&&document.getElementById('sfx-data50')?.hasAttribute('data-split');
@@ -192,7 +196,7 @@ async function decodeSfx50(ctx,name,uri,fetchFiles){
 }
 function nextSfxSample50(kind,at){
  if(kind==='land')return level===1?'land_moss':level===2?'land_metal':level===3?'land_wood':'land_stone';
- if(kind==='vine_open'||kind==='harp_awaken'||kind==='mirror_dive'||kind==='prism_turn'||kind==='glass_shatter'||kind==='mend_charge'||kind==='mend_bloom'||kind==='mend_cancel'||kind==='spear_cast'||kind==='spear_ritual')return kind;
+ if(kind==='vine_open'||kind==='harp_awaken'||kind==='mirror_dive'||kind==='prism_turn'||kind==='glass_shatter'||kind==='mend_charge'||kind==='mend_bloom'||kind==='mend_cancel'||kind==='spear_cast'||kind==='spear_ritual'||kind==='crown_bell'||kind==='echo_stone'||kind==='seed_bloom'||kind==='flask_get')return kind;
  if(kind==='collect'){
   sfxState48.collectCombo=at-sfxState48.collectAt<1250?Math.min(sfxPent48.length-1,sfxState48.collectCombo+1):0;
   sfxState48.collectAt=at;
@@ -282,7 +286,7 @@ function sfx(kind,opts){
  if(buffer){
   const source=music.createBufferSource();
   source.buffer=buffer;
-  if(kind!=='collect'&&kind!=='vine_open'&&kind!=='harp_awaken'&&kind!=='spear_ritual'){
+  if(kind!=='collect'&&kind!=='vine_open'&&kind!=='harp_awaken'&&kind!=='spear_ritual'&&kind!=='crown_bell'&&kind!=='echo_stone'&&kind!=='seed_bloom'&&kind!=='flask_get'){
    const comboBoost=kind==='slash'&&opts?.combo ? .05 : 0;
    source.playbackRate.value=1+(Math.random()*2-1)*.04+comboBoost;
   }

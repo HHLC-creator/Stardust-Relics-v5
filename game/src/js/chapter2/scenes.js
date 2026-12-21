@@ -260,13 +260,10 @@ function forestDrawArchitecture447(){
  }
  forestHollow452();
  if(visible(2450,-1880,350,400)){sc22Limb(()=>{g.moveTo(2470,-2260);g.bezierCurveTo(2400,-2130,2530,-2060,2430,-1960)},24);for(const d of [-1,1])sc22Limb(()=>{g.moveTo(2430,-1970);g.bezierCurveTo(2430+d*70,-2070,2430+d*130,-2000,2430+d*160,-2150)},18,d);sc22Img('leaves1',2430,-2150,.7,.5,.7)}
- // 林光钟亭：树皮柱 + 叶顶 + 金色钟光
+ // 林光钟亭：远景叶顶与金色钟光（钟体已升级为手绘水彩 crown_bell.webp）
  if(visible(4300,-2100)){
-  for(const px of [4253,4408])sc22Limb(()=>{g.moveTo(px,-2000);g.lineTo(px,-2255)},26);
-  g.save();g.fillStyle='#0c2a2b';g.beginPath();g.moveTo(4170,-2245);g.quadraticCurveTo(4330,-2420,4490,-2245);g.closePath();g.fill();g.restore();
-  sc22Img('leaves2',4330,-2240,.85,.5,.9);
-  g.save();g.strokeStyle=forestState.crownBell?'rgba(255,230,150,.85)':'rgba(150,200,190,.5)';g.lineWidth=4;g.beginPath();g.arc(4330,-2250,90,Math.PI,0);g.stroke();
-  if(forestState.crownBell){g.globalCompositeOperation='lighter';g.globalAlpha=.5+.2*Math.sin(time*2);g.drawImage(sc22GlowGold,4330-120,-2250-120,240,240)}g.restore();
+  sc22Img('leaves2',4330,-2255,.85,.5,.9);
+  if(forestState.crownBell){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42+.18*Math.sin(time*2);g.drawImage(sc22GlowGold,4330-150,-2120-150,300,300);g.restore()}
  }
  // 永夜星庭的根环
  if(visible(6740,-2800,700,600)){

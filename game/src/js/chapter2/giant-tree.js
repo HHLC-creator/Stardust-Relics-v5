@@ -545,6 +545,12 @@ function gt54DrawWorld(visible){
  // 1. 根琴回音厅 4 根可拨奏发光古树根弦（灵动多段正弦波振动 + 声波涟漪 + 零数字剧透！）
  if(visible(625,-2160,520)){
   const solved=Boolean(forestState.westHarp54);
+  // 手绘水彩古树根琴主体圣座（居中衬托四根可挥剑拨奏的星弦）
+  if(CH2_ART.harp?.decoded60){
+   g.save();g.globalAlpha=solved?.96:.86;
+   forestGroundArt61(CH2_ART.harp,625,-2010,164);
+   g.restore();
+  }
   // 震撼共鸣全厅光浪（解开后持续 9 秒的流光星潮）
   if(GT54.awakenWave>0){
    const k=1-GT54.awakenWave/9.0;

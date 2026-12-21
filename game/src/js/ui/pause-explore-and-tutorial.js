@@ -120,13 +120,80 @@ function stopMilestone456(){for(const n of milestoneVoices456){try{n.stop()}catc
 function milestoneNote456(freq,offset,duration,gain,ratio=1){
  const at=music.currentTime+offset,o=music.createOscillator(),v=music.createGain();o.type='sine';o.frequency.setValueAtTime(freq*ratio,at);v.gain.setValueAtTime(.00001,at);v.gain.exponentialRampToValueAtTime(Math.max(.00002,gain),at+.006);v.gain.exponentialRampToValueAtTime(.00001,at+duration);o.connect(v);v.connect(music.master);milestoneVoices456.add(o);o.onended=()=>{milestoneVoices456.delete(o);o.disconnect();v.disconnect()};o.start(at);o.stop(at+duration+.04);
 }
+// v5.9.0 预览63：全套主线道具开启宏大真乐器音效 + 柔和漫射光浪与飘叶演出
+const milestoneFx63=[];
+function triggerMilestoneFx63(kind,wx,wy){
+ const cfg={
+  bell:{dur:5.6,col1:'rgba(255,244,186,',col2:'rgba(255,212,118,',waves:4,shake:7.5,petals:34},
+  echo:{dur:3.5,col1:'rgba(182,248,255,',col2:'rgba(148,255,222,',waves:3,shake:4.8,petals:24},
+  seed:{dur:3.6,col1:'rgba(165,255,204,',col2:'rgba(255,242,175,',waves:3,shake:4.2,petals:28},
+  sigil:{dur:3.2,col1:'rgba(155,255,218,',col2:'rgba(255,238,162,',waves:2,shake:4.0,petals:22},
+  flask:{dur:2.0,col1:'rgba(185,252,255,',col2:'rgba(255,246,192,',waves:2,shake:2.4,petals:16}
+ }[kind]||{dur:2.8,col1:'rgba(255,242,185,',col2:'rgba(155,255,220,',waves:2,shake:3.5,petals:20};
+ const ps=[];
+ for(let i=0;i<cfg.petals;i++){
+  const a=Math.random()*Math.PI*2,sp=45+Math.random()*165;
+  ps.push({x:wx,y:wy-45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-45,r:2+Math.random()*3.5,gold:i%2===0,ph:Math.random()*6.28});
+ }
+ milestoneFx63.push({kind,wx,wy:wy-52,t:0,dur:cfg.dur,cfg,ps});
+ shake=Math.max(shake,cfg.shake);
+}
+function drawMilestoneFx63(){
+ if(!milestoneFx63.length)return;
+ g.save();g.globalCompositeOperation='lighter';
+ for(let i=milestoneFx63.length-1;i>=0;i--){
+  const f=milestoneFx63[i];f.t+=.016;
+  if(f.t>=f.dur){milestoneFx63.splice(i,1);continue}
+  const u=f.t/f.dur,env=Math.min(1,f.t/.22)*Math.pow(1-u,1.35);
+  const sx=(f.wx-cam)*scale,sy=(f.wy-camY)*scale;
+  // 柔和无硬边全屏光漫射（与水彩手绘古林完美融合）
+  const rad=Math.max(W,H)*(.38+.52*Math.sin(Math.min(1,u*1.8)*Math.PI*.5));
+  const rg=g.createRadialGradient(sx,sy,10,sx,sy,rad);
+  rg.addColorStop(0,f.cfg.col1+(env*.42).toFixed(3)+')');
+  rg.addColorStop(.45,f.cfg.col2+(env*.18).toFixed(3)+')');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.fillRect(0,0,W,H);
+  // 错峰扩散的柔和羽化声浪光带（非生硬几何细线）
+  for(let w=0;w<f.cfg.waves;w++){
+   const wt=f.t-w*.48;if(wt<=0||wt>2.2)continue;
+   const wk=wt/2.2,wr=45+wk*Math.max(W,H)*.78,wa=Math.sin(wk*Math.PI)*(1-wk)*.34;
+   const band=g.createRadialGradient(sx,sy,Math.max(1,wr-42),sx,sy,wr+26);
+   band.addColorStop(0,'rgba(0,0,0,0)');
+   band.addColorStop(.55,f.cfg.col1+wa.toFixed(3)+')');
+   band.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=band;g.beginPath();g.arc(sx,sy,wr+26,0,7);g.fill();
+  }
+  // 飘舞暖金/翠绿发光林叶与星芒
+  for(const p of f.ps){
+   p.x+=p.vx*.016;p.y+=p.vy*.016;p.vx*=.985;p.vy=p.vy*.985+18*.016;
+   const px=(p.x-cam)*scale,py=(p.y-camY)*scale;
+   g.globalAlpha=env*(.65+.35*Math.sin(time*8+p.ph));
+   g.fillStyle=p.gold?'#fff0a8':'#a2ffde';
+   g.save();g.translate(px,py);g.rotate(time*2.6+p.ph);
+   g.beginPath();g.ellipse(0,0,p.r*1.8,p.r*.75,0,0,7);g.fill();
+   g.restore();
+  }
+  g.globalAlpha=1;
+ }
+ g.restore();
+}
+{const prevM63=typeof srOverlay21==='function'?srOverlay21:null;if(prevM63)srOverlay21=function(){prevM63();drawMilestoneFx63()}}
 function playMilestone456(kind){
  if(!milestoneSound456||muted||!music||music.state!=='running'||tutorialOpen455||window.stardustSettingsPaused)return false;
  if(music.currentTime-lastMilestone456<.45)return false;lastMilestone456=music.currentTime;
  if(kind==='bell'){
-  // Inharmonic partials with independent decays give a struck bell rather than a beep.
+  triggerMilestoneFx63('bell',4330,-2000);
+  if(typeof sfx==='function'&&sfxBuffers50.has('crown_bell')){sfx('crown_bell');return true}
+ }else if(kind==='echo'){
+  triggerMilestoneFx63('echo',5230,-2240);
+  if(typeof sfx==='function'&&sfxBuffers50.has('echo_stone')){sfx('echo_stone');return true}
+ }else if(kind==='sigil'){
+  triggerMilestoneFx63('sigil',560,-260);
+  if(typeof sfx==='function'&&sfxBuffers50.has('seed_bloom')){sfx('seed_bloom');return true}
+ }
+ if(kind==='bell'){
   for(const [ratio,gain,duration] of [[1,.35,3.8],[2.76,.17,2.8],[5.4,.065,1.8],[8.93,.022,.8]])milestoneNote456(392,0,duration,gain,ratio);
-  milestoneNote456(196,.025,2.8,.16);for(const [delay,gain] of [[.32,.12],[.67,.065],[1.05,.032]])for(const ratio of [1,2.76,5.4])milestoneNote456(392,delay,2.8,gain/(ratio**.75),ratio);
+  milestoneNote456(196,.025,2.8,.16);
  }else if(kind==='valve'){
   for(let i=0;i<6;i++){milestoneNote456(120+i*9,i*.11,.12,.12);milestoneNote456(900-i*55,.18+i*.13,.25,.035)}
   for(const [i,f] of [293.66,440,587.33].entries())milestoneNote456(f,.7+i*.13,.8,.09);

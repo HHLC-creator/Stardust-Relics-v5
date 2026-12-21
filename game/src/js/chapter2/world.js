@@ -3,7 +3,11 @@ const CH2_ART=window.CH2_ART={};
 const ch2Decoded60=Promise.all(Object.entries({
  chest_closed:'assets/img/ch2/chest_closed.webp',chest_open:'assets/img/ch2/chest_open.webp',
  stele:'assets/img/ch2/stele.webp',
- mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp'
+ mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp',
+ altar:'assets/img/ch2/altar.webp',vine_wall:'assets/img/ch2/vine_wall.webp',
+ crown_bell:'assets/img/ch2/crown_bell.webp',echo_stone:'assets/img/ch2/echo_stone.webp',
+ flask:'assets/img/ch2/flask.webp',seed:'assets/img/ch2/seed.webp',
+ gate_pillar:'assets/img/ch2/gate_pillar.webp',harp:'assets/img/ch2/harp.webp'
 }).map(async ([key,url])=>{
  const im=CH2_ART[key]=new Image();
  im.src=url;
@@ -398,13 +402,13 @@ function forestRenderJournal(){
 function forestTick(dt){
  forestPortalCooldown=Math.max(0,forestPortalCooldown-dt);if(time>forestToastUntil)forestNotice.classList.remove('shown');
  const p=player,cx=p.x+p.w/2,feet=p.y+p.h,area=forestCurrentArea();
- if(area!==forestArea){forestArea=area;if(!forestState.visited.includes(area)){forestState.visited.push(area);forestWrite();forestToast(FOREST_AREA_NAMES[area]+' · '+({emeraldabyss:'依次下劈亮起的花苞，解开对岸藤结',mossnest:'循萤火向东，按住跳跃乘风返回观景台',root:forestState.sigil?'根印已唤醒 · 东侧树干通往心室':'先去西侧左上方寻找根印',inner:forestState.windLift?'水脉已通 · 回中庭亲手拨开藤蔓墙，或左探西腹根琴厅':'绕树腔点亮幽灯并攀上引流轮，西侧另藏水脉暗室',westtree:'四根发光古树根弦在此静候 · 读古碑后挥剑拨奏',sporeforest:'中层花苞连跳、下层幽苔溪谷、上层穹冠密枝三层连通',sporelow:'西端粉菇可回桥头，东端通向深翠荆渊',sporehigh:'上层树冠秘境 · 中段穹冠捷藤直登钟台',crown:'钟台在上方；钟台左侧有星门',bough:forestState.echo?'回声已接通 · 继续向右上抵达庭院':'清除守卫后，触碰右侧回声石',court:'先点亮星灯，再向右挑战守卫',secret:'可选支线 · 寻找幽蓝林种',garden:'可选支线 · 发现月纹残片',sporetrail:'空中下劈荧光巨菇与孢子囊，连跳抵达东端',gloamwood:'随萤火微光前行，点亮三盏古林灯花驱散暗雾'}[area]||'金色光环提示主线下一落脚点'),4)}}
+ if(area!==forestArea){forestArea=area;if(!forestState.visited.includes(area)){forestState.visited.push(area);forestWrite();forestToast(FOREST_AREA_NAMES[area]+' · '+({emeraldabyss:'借花苞下劈、二段跳或冲刺自由飞渡开阔深谷',mossnest:'宽敞古树根殿 · 东侧乘翠风可直返上层',root:forestState.sigil?'根印已唤醒 · 东侧树干通往心室':'先去西侧左上方寻找根印',inner:forestState.windLift?'水脉已通 · 回中庭亲手拨开藤蔓墙，或左探西腹根琴厅':'绕树腔点亮幽灯并攀上引流轮，西侧另藏水脉暗室',westtree:'四根发光古树根弦在此静候 · 读古碑后挥剑拨奏',sporeforest:'中层花苞连跳、下层幽苔溪谷、上层穹冠密枝三层连通',sporelow:'西端粉菇可回桥头，东端通向深翠荆渊',sporehigh:'上层树冠秘境 · 中段穹冠捷藤直登钟台',crown:'钟台在上方；钟台左侧有星门',bough:forestState.echo?'回声已接通 · 继续向右上抵达庭院':'清除守卫后，触碰右侧回声石',court:'先点亮星灯，再向右挑战守卫',secret:'可选支线 · 寻找幽蓝林种',garden:'可选支线 · 发现月纹残片',sporetrail:'空中下劈荧光巨菇与孢子囊，连跳抵达东端',gloamwood:'随萤火微光前行，点亮三盏古林灯花驱散暗雾'}[area]||'金色光环提示主线下一落脚点'),4)}}
  if(cx<800&&feet<260&&feet>-360){forestGuideTime+=dt;if(forestGuideTime>3&&!forestState.clue){forestState.clue=true;forestWrite();forestToast('萤火飞向沼泽上方隐庭 · 可继续攀登，也可从树干的金色门户抵达',4)}}
  if(boss&&!boss.alive&&!forestState.cleared){forestState.cleared=true;forestState.bossReward18=false;forestState.rewardX18=rewardX18(1,boss.x);forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);enemyShots=[];bossMarks=[];forestWrite();forestToast('苔光巨灵安息了 · 接住落下的苔光星纹',6)}
  if(!forestBattle&&boss?.alive&&forestState.sigil&&forestState.windLift&&forestState.crownBell&&forestState.echo&&player.x>FOREST_ARENA.left+50&&cx<FOREST_ARENA.right&&player.on&&Math.abs(feet-FOREST_FLOOR)<8){forestBattle=true;boss.state='intro';boss.clock=1.1;boss.announcedPhase=1;boss.damageCooldown=0;platforms.push({x:FOREST_ARENA.left,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true},{x:FOREST_ARENA.right,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true});forestToast('苔光巨灵 · 蓄力时躲避，光芒散开后反击',5)}
  for(const f of FOREST_FLASKS452){
   if(forestState.flasks452.includes(f.id)||Math.hypot(cx-f.x,feet-24-f.y)>=36||!refillFlask452())continue;
-  forestState.flasks452.push(f.id);forestWrite();burst(f.x,f.y,'#b2f4fb',18);tone(880,.25,'sine',.06);
+  forestState.flasks452.push(f.id);forestWrite();burst(f.x,f.y,'#b2f4fb',28);hitRings.push({x:f.x,y:f.y,life:.45,max:.45,r:14,color:'#b8fbff'});if(typeof sfx==='function')sfx('flask_get');if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('flask',f.x,f.y);
  }
  forestTarget=null;const near=(x,y,r=54)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<28&&p.on;
  for(const cp of forestCheckpoints)if(near(cp.x,cp.y))forestTarget={kind:'lamp',point:cp,label:'在'+FOREST_CP_NAMES[cp.id]+'星灯休息 / 保存'};
@@ -430,7 +434,7 @@ function forestInteract(){
   else{forestPlace({x:t.gate.to[0],y:t.gate.to[1]});forestToast('已抵达：'+t.gate.name,3.5)}
  }else if(t.kind==='leaf-reward'){if(!forestState.leafRelic451){forestState.leafRelic451=true;changed=true;forestToast('发现晨叶徽记 · 亮叶藤攀爬速度提升 20%，回声已写入手记',5)}else{forestPlace({x:500,y:-650});forestToast('回到萤火隐庭',3)}}else if(t.kind==='lamp'){forestState.checkpoint=t.point.id;if(t.point.id==='heart')forestState.heartLit=true;if(t.point.id==='court')forestState.courtLit=true;heal();changed=true}
  else if(t.kind==='sigil'){forestState.sigil=true;heal();changed=true;forestToast('根印醒来 · 从右侧跳下回到枢纽，再沿东侧树干上行',5)}
- else if(t.kind==='seed'){const first=!forestState.seed;forestState.seed=true;if(forestState.heartLit&&!forestState.leafTrail451){forestState.leafTrail451=true;forestSecretSync451();forestToast('叶钟共鸣 · 左侧晨叶藤海已开放',5)}else forestToast(forestState.leafTrail451?'藤海已开放 · 从左侧亮叶藤进入':first?'获得幽蓝林种 · 点亮心室星灯后，回来敲响叶钟':'叶钟尚未苏醒 · 先点亮心室星灯',5);heal();changed=true}
+ else if(t.kind==='seed'){const first=!forestState.seed;forestState.seed=true;if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('seed',500,-650);if(typeof sfx==='function')sfx('seed_bloom');if(forestState.heartLit&&!forestState.leafTrail451){forestState.leafTrail451=true;forestSecretSync451();forestToast('叶钟共鸣 · 左侧晨叶藤海已开放',5)}else forestToast(forestState.leafTrail451?'藤海已开放 · 从左侧亮叶藤进入':first?'获得幽蓝林种 · 点亮心室星灯后，回来敲响叶钟':'叶钟尚未苏醒 · 先点亮心室星灯',5);heal();changed=true}
  else if(t.kind==='fragment'){forestState.fragment=true;heal();changed=true;forestToast('获得月纹残片 · 倒悬古树记住了你的来访；往下落就是树干中庭',5)}
  else if(t.kind==='valve'){if(!forestState.sigil){forestToast('需要沼泽根印 · 用星门回到根系枢纽，再走西侧',5);return}forestState.windLift=true;heal();changed=true;forestToast('古树水脉已通！回到树干中庭东侧，亲手拨开松动的藤蔓封印墙（也可先向左上探索巨树西腹）',6)}
  else if(t.kind==='bell'){if(!forestState.windLift){forestToast('先打开古树内部的引流轮');return}forestState.crownBell=true;heal();changed=true;forestToast('林光钟响起 · 继续向右上，前往风枝守望',5)}

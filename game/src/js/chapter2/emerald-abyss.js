@@ -1,16 +1,16 @@
 // 翠径流风。坐标均为台面，返回藤与树冠悬藤之间保留通向桥尾的落口。
 const EA59_PLATFORMS=[
  ['entry',4720,-1280,220],['camp',5400,-1040,300],
- ['midRest',6720,-1130,320],['nestRoom',6620,-620,570],
+ ['midRest',6720,-1130,320],['nestRoom',5960,-620,1240],
  ['restL',6810,-1480,110],['restR',7230,-1645,120],
  ['overlook',6380,-1800,540],
  ['skyEast',6130,-1810,185],['skyWest',5340,-1760,240],['latchPlat',5030,-1700,220]
 ];
 const EA59_BRIDGE=[['returnEast',4685,-1700,345]];
 m37RegisterAbyss(EA59_PLATFORMS,EA59_BRIDGE);
-const EA59_WINDS=[['nest',6935,-1160,90,-605]];
+const EA59_WINDS=[['nest',6955,-1180,120,-605]];
 const EA59_SAFE={
- entry:[4810,-1280],camp:[5550,-1040],mid:[7000,-1130],nest:[6780,-620],
+ entry:[4810,-1280],camp:[5550,-1040],mid:[7000,-1130],nest:[6400,-620],
  sky:[6200,-1810],top:[6660,-1800]
 };
 // 每组的花苞按运动顺序点亮对岸藤结。区间之外不限制二段跳、冲刺或横向速度。
@@ -58,8 +58,8 @@ function ea59Bridge(){
  if(forestState.abyssLoop59&&!platforms.some(p=>p.id==='ea59_returnEast'))EA59_BRIDGE.forEach(ea59Platform);
 }
 const EA59_OBJECTS=[
- ['cache',6745,-620,'古林星矛圣座','abyssNest59'],
- ['memory',6865,-620,'古林残响碑'],
+ ['cache',6500,-620,'古林星矛圣座','abyssNest59'],
+ ['memory',6240,-620,'古林残响碑'],
  ['latch',5140,-1700,'翠棘锁扣','abyssLoop59']
 ];
 let ea59LastSwing=-1,ea59Nest=false,ea59LeafStart=-10;
@@ -75,17 +75,18 @@ function cancelNestTrial62(){
 function spawnNestWave62(wave){
  if(wave===1){
   enemies.push(
-   {id:'nest62_moth1',type:'bat',nestTrial62:true,x:6825,y:-735,baseY:-735,l:6655,r:6900,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.2},
-   {id:'nest62_beetle',type:'beetle59',nestTrial62:true,x:6870,y:-650,baseY:-650,l:6645,r:6900,hp:4,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'patrol',timer:0},
-   {id:'nest62_archer',type:'archer',nestTrial62:true,x:6675,y:-650,baseY:-650,l:6645,r:6760,hp:3,alive:true,v:36,vel:0,turn:0,flash:0,cool:1.45}
+   {id:'nest62_moth1',type:'bat',nestTrial62:true,x:6720,y:-755,baseY:-755,l:6120,r:6880,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.2},
+   {id:'nest62_beetle',type:'beetle59',nestTrial62:true,x:6830,y:-650,baseY:-650,l:6100,r:6890,hp:4,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'patrol',timer:0},
+   {id:'nest62_archer',type:'archer',nestTrial62:true,x:6160,y:-650,baseY:-650,l:6080,r:6320,hp:3,alive:true,v:36,vel:0,turn:0,flash:0,cool:1.55}
   );
-  burst(6825,-735,'#9dffcf',16);burst(6870,-650,'#ffe496',16);burst(6675,-650,'#9dffcf',16);
+  burst(6720,-755,'#9dffcf',16);burst(6830,-650,'#ffe496',16);burst(6160,-650,'#9dffcf',16);
  }else{
   enemies.push(
-   {id:'nest62_shade',type:'spearShade62',nestTrial62:true,x:6865,y:-650,baseY:-650,l:6645,r:6900,hp:8,maxHp:8,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'stalk',timer:.65,nextArc:false},
-   {id:'nest62_moth2',type:'bat',nestTrial62:true,x:6715,y:-742,baseY:-742,l:6655,r:6900,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.3}
+   {id:'nest62_shade',type:'spearShade62',nestTrial62:true,x:6820,y:-650,baseY:-650,l:6090,r:6895,hp:8,maxHp:8,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'stalk',timer:.65,nextArc:false},
+   {id:'nest62_moth2',type:'bat',nestTrial62:true,x:6220,y:-765,baseY:-765,l:6100,r:6880,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.3},
+   {id:'nest62_moth3',type:'bat',nestTrial62:true,x:6760,y:-755,baseY:-755,l:6100,r:6880,hp:3,alive:true,v:-48,vel:0,turn:0,flash:0,cool:1.5}
   );
-  burst(6865,-665,'#fff2b2',26);burst(6715,-742,'#a4ffde',16);
+  burst(6820,-665,'#fff2b2',26);burst(6220,-765,'#a4ffde',16);burst(6760,-755,'#a4ffde',16);
   sfx('lamp');
  }
 }
@@ -104,17 +105,17 @@ function startSpearRitual62(){
  spearRitual62={t:0,dur:3.85,baseY:player.y,bloomed:false};
  player.vx=0;player.vy=0;player.dash=0;
  sfx('spear_ritual');
- burst(6745,-650,'#a6ffe0',28);
+ burst(6500,-655,'#a6ffe0',32);
 }
 function nestWebHit62(sx,sy,dir,len){
  if(!nestWeb62.alive)return;
- const wx=6915;
+ const wx=6920;
  const dist=(wx-sx)*dir;
- if(dist>=-24&&dist<=len+24&&sy>=-790&&sy<=-600){
-  nestWeb62.alive=false;nestWeb62.shatterT=.95;
-  sfx('vine_open');shake=Math.max(shake,8.5);
-  for(let y=-750;y<=-630;y+=24){burst(wx,y,'#ffe999',10);burst(wx,y,'#8cffcf',10)}
-  forestToast('✦ 试锋枯藤网应声而裂 · 乘右侧归风升空！',4.5);
+ if(dist>=-40&&dist<=len+40&&sy>=-860&&sy<=-595){
+  nestWeb62.alive=false;nestWeb62.shatterT=1.1;
+  sfx('vine_open');shake=Math.max(shake,9);
+  for(let y=-820;y<=-625;y+=24){burst(wx,y,'#ffe999',12);burst(wx,y,'#8cffcf',12)}
+  forestToast('✦ 试锋枯藤巨网轰然裂开 · 东行乘翠风直返上层！',4.5);
  }
 }
 {
@@ -168,29 +169,15 @@ function ea59Use(obj){
  sf54SpawnSpores(x,y-42,32,true);burst(x,y-42,'#9bf7a8',20);
  forestWrite();forestGuideUpdate447();
 }
-const ea61Progress=[0,0,0,0];
-function ea61Open(run){return ea61Progress[run]===EA61_RUNS[run].buds.length}
+const ea61Progress=[2,4,4,2];
+// 彻底拆除强制逐朵敲开藤墙：高手自由用下劈/二段跳/冲刺飞渡即可！
+function ea61Open(){return true}
 function ea61Strike(b,p){
  const i=b.run;
- if(b.step===ea61Progress[i]){
-  ea61Progress[i]++;
-  if(ea61Open(i)){
-   const lip=EA61_LIPS[i];
-   sf54SpawnSpores(lip.x,lip.y+lip.h-40,12,true);
-  }
- }
- // 约一秒一拍，松开跳跃仍能走完整弧。手动二跳和冲刺可随时接管。
  p.vy=-(b.step===EA61_RUNS[i].buds.length-1?690:i===2?875:770);
  p.arc61=true;
 }
-// 只拦本段正向穿越，不阻挡上层回程、秘室、原主路或撤回。藤面在末次命中当帧消散。
-function ea61CrossLip(p,oldX){
- for(const [i,a] of EA61_LIPS.entries()){
-  if(ea61Open(i)||p.y+p.h<=a.y||p.y>=a.y+a.h)continue;
-  if(a.dir>0&&oldX+p.w<=a.x&&p.x+p.w>a.x){p.x=a.x-p.w;p.vx=0}
-  if(a.dir<0&&oldX>=a.x+a.w&&p.x<a.x+a.w){p.x=a.x+a.w;p.vx=0}
- }
-}
+function ea61CrossLip(){}
 function ea61VisibleBuds(p){
  const x=p.x+p.w/2,y=p.y+p.h;
  // 前方两拍和身边一拍同时开花，宽屏也不叠出另一层的整串花序。
@@ -223,7 +210,7 @@ function ea59Tick(dt=0){
   spearRitual62.t+=dt;
   const rt=spearRitual62.t,dur=spearRitual62.dur;
   const lift=rt<1.8?Math.sin(Math.min(1,rt/1.8)*Math.PI*.5)*52:Math.cos(Math.min(1,(rt-1.8)/(dur-1.8))*Math.PI*.5)*52;
-  p.x+=(6745-p.w/2-p.x)*Math.min(1,dt*4.5);
+  p.x+=(6500-p.w/2-p.x)*Math.min(1,dt*4.5);
   p.y=spearRitual62.baseY-lift;p.vx=0;p.vy=0;p.on=false;
   if(!spearRitual62.bloomed&&rt>=1.8){
    spearRitual62.bloomed=true;
@@ -232,22 +219,22 @@ function ea59Tick(dt=0){
    if(typeof g30EnGain==='function')g30EnGain(8);
    nestWeb62={alive:true,shatterT:0};
    shake=Math.max(shake,7);
-   burst(6745,-665,'#fff4be',42);burst(6745,-665,'#9affdf',32);
-   sf54SpawnSpores(6745,-665,36,true);
+   burst(6500,-665,'#fff4be',42);burst(6500,-665,'#9affdf',32);
+   sf54SpawnSpores(6500,-665,36,true);
    forestWrite();forestGuideUpdate447();
   }
   if(rt>=dur){
    p.y=spearRitual62.baseY;p.on=true;spearRitual62=null;
    if(typeof startBgm==='function'){musicCurrent451=null;startBgm()}
-   forestToast('✦ 穿刺星矛已铭入星环 · 面向右侧按 I 斩开试锋藤网！',5.5);
+   forestToast('✦ 穿刺星矛已铭入星环 · 向东按 I 一矛斩碎试锋枯藤巨网！',5.5);
   }
   return;
  }
  if(nestTrialActive62()){
   if(p.hp<=0||!ea59Nest){cancelNestTrial62();return}
-  // 封门边界：锁在隐巢主室 6624..6912 内专注迎战
-  if(p.x<6624){p.x=6624;p.vx=Math.max(0,p.vx)}
-  if(p.x+p.w>6912){p.x=6912-p.w;p.vx=Math.min(0,p.vx)}
+  // 宽敞 880px 封门大殿边界（6040..6920）
+  if(p.x<6040){p.x=6040;p.vx=Math.max(0,p.vx)}
+  if(p.x+p.w>6920){p.x=6920-p.w;p.vx=Math.min(0,p.vx)}
   const alive=enemies.filter(e=>e.nestTrial62&&e.alive);
   if(alive.length===0){
    if(nestTrial62.phase==='wave1'){
@@ -268,17 +255,14 @@ function ea59Tick(dt=0){
   return;
  }
  if(nestWeb62.alive){
-  // 试锋枯藤网挡在归风柱前；若星能不足2格则古矛圣座自动回能防软锁！
-  if(ea59Nest&&x>6620&&x<6920&&typeof g30En==='number'&&g30En<2&&typeof g30EnGain==='function')g30EnGain(2-g30En);
-  if(p.x+p.w>6910&&p.y+p.h>-780&&p.y<-610){p.x=6910-p.w;p.vx=Math.min(0,p.vx)}
+  // 宏大试锋枯藤巨网挡在东侧归风口（x=6920）；站于殿内自动补足2格星能绝不软锁！
+  if(ea59Nest&&x>5960&&x<6930&&typeof g30En==='number'&&g30En<2&&typeof g30EnGain==='function')g30EnGain(2-g30En);
+  if(p.x+p.w>6875&&p.y+p.h>-850&&p.y<-610){p.x=6875-p.w;p.vx=Math.min(0,p.vx)}
  }
  if(x<4660||y<-2210||forestBattle||!s.vineWallOpened54){ea59Nest=false;return}
- if(p.on&&x>=6620&&x<7190&&y===-620)ea59Nest=true;
- // 跳失时不从竖井侧缝意外落入隐藏房。
- if(!ea59Nest&&!p.on&&x>=6620&&x<7190&&y>-850&&y<-620){
-  ea59Reset(p,x<6720?EA59_SAFE.camp:EA59_SAFE.mid);return;
- }
- if(x>=7200||x<6610||y<-1160||(p.on&&y<=-1130))ea59Nest=false;
+ // 允许玩家从上方任意平台直接跳下稳稳落入 1240px 萤苔古殿，不再强行拦回！
+ if(x>=5960&&x<=7200&&y>=-1020&&y<=-560)ea59Nest=true;
+ if(x>7220||x<5940||y<-1160||(p.on&&y<=-1130))ea59Nest=false;
  if(y>-510&&y<0&&x>=4680){
   ea59Reset(p,ea59Nest?EA59_SAFE.nest:x<5400?EA59_SAFE.entry:x<6720?EA59_SAFE.camp:EA59_SAFE.mid);
   return;
@@ -332,23 +316,24 @@ function beetleStep61(e,p,dt){
  const clamp=x=>Math.max(e.l,Math.min(e.r,x));
  if(e.mode==='patrol'){
   if(Math.abs(dx)<=340&&Math.abs(dy)<52&&p.x+p.w>e.l-25&&p.x<e.r+25){
-   e.mode='tell';e.timer=.45;e.v=Math.sign(dx)||e.v;e.vel=0;
+   e.mode='tell';e.timer=.58;e.v=Math.sign(dx)||e.v;e.vel=0;
    burst(e.x,e.y+29,'#d6bc84',6);
   }else{
-   e.x=clamp(e.x+e.v*58*dt);
+   e.x=clamp(e.x+e.v*62*dt);
    if(e.x===e.l||e.x===e.r)e.v=e.x===e.l?1:-1;
   }
   return;
  }
  const t=Math.min(dt,e.timer);
  e.timer-=dt;
- if(e.mode==='rush')e.x=clamp(e.x+e.v*760*t);
+ // 公平可读的 345px/s 蓄力冲刺，告别瞬移撞脸！
+ if(e.mode==='rush')e.x=clamp(e.x+e.v*345*t);
  if(e.mode==='tired'){e.x=clamp(e.x+e.vel*t);e.vel*=Math.exp(-10*t)}
  if(e.timer>1e-8)return;
  if(e.mode==='tell'){
-  e.mode='rush';e.timer=.36;e.vel=0;burst(e.x-16*e.v,e.y+26,'#ffe7a8',9);
+  e.mode='rush';e.timer=.48;e.vel=0;burst(e.x-16*e.v,e.y+26,'#ffe7a8',9);
  }else if(e.mode==='rush'){
-  e.mode='tired';e.timer=.75;e.vel=0;burst(e.x,e.y+28,'#a7d9ad',7);
+  e.mode='tired';e.timer=.85;e.vel=0;burst(e.x,e.y+28,'#a7d9ad',7);
  }else{e.mode='patrol';e.v=e.x>(e.l+e.r)/2?-1:1}
 }
 function ea59Beetle(e){
@@ -356,7 +341,7 @@ function ea59Beetle(e){
  if(e.elite60)drawElite60(e);g.scale(e.v>0?1:-1,1);
  const charging=!e.elite60&&e.mode==='tell',spent=e.mode==='tired';
  if(charging){
-  const k=1-e.timer/.45;
+  const k=1-e.timer/.58;
   ea59Glow(-3,-16,37,'rgba(255,204,83,'+(.25+k*.55)+')');
   for(let j=0;j<7;j++){
    const t=(k*2+j*.37)%1;
@@ -465,8 +450,8 @@ function ea59Background(){
   }
   sc22Limb(()=>{g.moveTo(x+3,y+24);g.quadraticCurveTo(x+w*.5,y+39,x+w-3,y+24)},19);
  }
- for(const args of [[5550,-1040,126,143],[6650,-1800,249,184],[6890,-620,228,124]]){
-  if(ea59Visible(args[0],args[1],args[2]+45,230))ea59Arch(...args);
+ for(const args of [[5550,-1040,126,143],[6650,-1800,249,184],[6220,-620,235,175],[6580,-620,305,235],[6960,-620,225,175]]){
+  if(ea59Visible(args[0],args[1],args[2]+60,260))ea59Arch(...args);
  }
  if(ea59Visible(6880,-950,150,230)){
   for(let i=0;i<8;i++){
@@ -479,26 +464,7 @@ function ea59Background(){
  }
  g.restore();
 }
-function ea61Knots(){
- for(const [i,{x,y,w,h}] of EA61_LIPS.entries()){
-  if(ea61Open(i)||!ea59Visible(x,y+h*.5,60,h*.5+30))continue;
-  g.save();g.translate(x+w/2,y+h);g.lineCap='round';
-  for(const d of [-1,1]){
-   const tint=g.createLinearGradient(0,0,0,-h);
-   tint.addColorStop(0,d<0?'#419478':'#79c59b');tint.addColorStop(.85,'#80ce9991');tint.addColorStop(1,'#b4ffce00');
-   g.strokeStyle=tint;g.lineWidth=3.4;g.beginPath();
-   for(let j=0;j<=h;j+=4)g.lineTo(d*6*Math.sin(j*.078),-j);
-   g.stroke();
-  }
-  EA61_RUNS[i].buds.forEach((_,j)=>{
-   const lit=j<ea61Progress[i],v=-40-j*40;
-   ea59Glow(0,v,20,lit?'#fff188bf':'#76e3af66');
-   g.fillStyle=lit?'#ffed97':'#163b36';g.strokeStyle='#beebba';g.lineWidth=1.4;
-   g.beginPath();g.ellipse(0,v,5,8,.55,0,7);g.fill();g.stroke();
-  });
-  g.restore();
- }
-}
+function ea61Knots(){}
 function ea59Details(){
  if(!ea59Visible(5720,-1230,1650,920))return;
  g.save();
@@ -544,7 +510,7 @@ function ea59Details(){
   }
   g.textAlign='center';g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#0a2229';g.fillStyle='#fff4c0';
   const label=done?(id==='latch'?'翠冠归藤 · 已通':id==='cache'?'古林星矛圣座 · 已承继':name+' ✓'):(id==='cache'&&nestTrialActive62()?'试炼进行中':name);
-  const dy=id==='memory'?-96:id==='cache'?-108:-73;
+  const dy=id==='memory'?-112:id==='cache'?-178:-73;
   if(!(spearRitual62&&id==='cache'))forestLabel60(label,0,dy,x,y,y+dy);
   g.restore();
  }
@@ -558,7 +524,13 @@ function ea59Details(){
 }
 
 function learnSpear60(){
- if(!G30.skills.includes('spear')){G30.skills.push('spear');g30Save()}
+ let changed=false;
+ if(!G30.skills.includes('spear')){G30.skills.push('spear');changed=true}
+ if(changed){
+  if(!Array.isArray(G30.equippedSkills))G30.equippedSkills=[];
+  if(!G30.equippedSkills.includes('spear'))G30.equippedSkills.push('spear');
+  g30Save();
+ }
 }
 function unlockGale60(){
  if(!srOwn21('gale')){srLamp21.owned.push('gale');srLampSave21()}
@@ -616,95 +588,52 @@ function drawElite60(e){
  g.restore();g.scale(1.38,1.38);
 }
 
-// ===== v5.8.3 预览62：古林星矛圣座 · 封门试炼 · 古林遗矛残影 · 3.85s传承仪式 · 试锋藤网 =====
+// ===== v5.9.0 预览63：全套手绘水彩圣座/封门石柱/宏大试锋藤网 & 柔和星尘传承仪式 =====
 function drawSpearAltar62(ox,oy,done){
  g.save();g.translate(ox,oy);
- const pulse=.5+.5*Math.sin(time*2.6);
- // 1) 柔和垂直星辉光柱（远观就能一眼认出绝非普通木箱！）
+ const pulse=.5+.5*Math.sin(time*2.4);
+ // 柔和漫射圣光幕（与水彩石座融为一体，无硬边框）
  g.save();g.globalCompositeOperation='lighter';
- const beam=g.createLinearGradient(0,-140,0,0);
- beam.addColorStop(0,'rgba(130,255,214,0)');
- beam.addColorStop(.55,done?'rgba(128,255,214,.09)':'rgba(148,255,218,'+(.14+pulse*.08)+')');
- beam.addColorStop(1,done?'rgba(255,235,160,.16)':'rgba(255,236,162,'+(.28+pulse*.12)+')');
- g.fillStyle=beam;g.fillRect(-34,-140,68,140);
+ const halo=g.createRadialGradient(0,-85,8,0,-85,done?92:128+pulse*18);
+ halo.addColorStop(0,done?'rgba(148,255,222,.16)':'rgba(255,244,185,'+(.28+pulse*.10)+')');
+ halo.addColorStop(.55,done?'rgba(110,220,200,.06)':'rgba(130,255,214,'+(.12+pulse*.06)+')');
+ halo.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=halo;g.beginPath();g.arc(0,-85,146,0,7);g.fill();
  g.restore();
-
- // 2) 零浮空嵌入式古树苔石底座（y=+2 稳稳扎入地草）
- g.fillStyle='rgba(5,18,22,.46)';g.beginPath();g.ellipse(0,2,42,7,0,0,7);g.fill();
- g.fillStyle='#133538';g.strokeStyle='#7cc89c';g.lineWidth=1.8;
- g.beginPath();g.moveTo(-34,2);g.quadraticCurveTo(-30,-16,-16,-19);g.lineTo(16,-19);g.quadraticCurveTo(30,-16,34,2);g.closePath();g.fill();g.stroke();
- // 缠绕底座的翡翠根须与金色铭纹
- g.strokeStyle='#4c9c7d';g.lineWidth=2.6;
- g.beginPath();g.moveTo(-36,2);g.quadraticCurveTo(-18,-10,0,-14);g.quadraticCurveTo(18,-10,36,2);g.stroke();
- g.fillStyle=done?'#8ef2c5':'#ffe89a';
- for(const dx of [-14,0,14]){g.beginPath();g.arc(dx,-9,2.2,0,7);g.fill()}
-
- // 3) 圣座核心：斜插于古树根心的发光星矛虚影（试炼中剧烈共鸣，承继后化作温和铭光）
- if(!done){
-  g.save();g.translate(0,-16);
-  const floatY=Math.sin(time*2.2)*3.5;
-  // 缓转古林星环符文
-  g.strokeStyle='rgba(255,236,160,'+(.32+pulse*.24)+')';g.lineWidth=1.4;
-  g.beginPath();g.ellipse(0,-38+floatY,24,7,Math.sin(time*.8)*.15,0,7);g.stroke();
-  // 古林星矛斜插（右下指向左上苍穹）
-  g.save();g.translate(0,-34+floatY);g.rotate(-.24);
-  g.save();g.globalCompositeOperation='lighter';
-  ea59Glow(0,-24,38,'rgba(170,255,226,'+(.28+pulse*.18)+')');
+ if(CH2_ART.altar?.decoded60){
+  g.save();
+  if(done)g.globalAlpha=.86;
+  forestGroundArt61(CH2_ART.altar,0,0,128);
   g.restore();
-  g.strokeStyle='#d6fff0';g.lineWidth=3.4;g.lineCap='round';
-  g.beginPath();g.moveTo(0,28);g.lineTo(0,-36);g.stroke();
-  g.fillStyle='#fff4be';
-  g.beginPath();g.moveTo(0,-58);g.lineTo(9,-30);g.lineTo(0,-22);g.lineTo(-9,-30);g.closePath();g.fill();
-  g.fillStyle='#ffffff';
-  g.beginPath();g.moveTo(0,-54);g.lineTo(4.5,-32);g.lineTo(0,-26);g.lineTo(-4.5,-32);g.closePath();g.fill();
-  // 矛柄翡翠丝带微飘
-  g.strokeStyle='#8effcf';g.lineWidth=1.8;
-  g.beginPath();g.moveTo(0,-22);g.quadraticCurveTo(14+Math.sin(time*5)*5,-12,18+Math.sin(time*4)*7,4);g.stroke();
-  g.restore();
-  g.restore();
- }else{
-  // 承继后留下一枚柔和悬停的纪念星纹
-  ea59Glow(0,-42,30,'rgba(130,255,214,.22)');
-  g.strokeStyle='rgba(170,255,226,.72)';g.lineWidth=1.6;
-  g.beginPath();g.moveTo(0,-54);g.lineTo(6,-42);g.lineTo(0,-30);g.lineTo(-6,-42);g.closePath();g.stroke();
  }
  g.restore();
 }
 
 function drawNestBarriers62(){
- // 1) 试炼封门翡翠根栅（试炼进行中封住归风口 x=6916 与左边界 x=6622）
+ // 1) 试炼封门：两座宏伟手绘水彩「古藤封门石柱」（x=6015 & x=6935，高 284px！）
  if(nestTrialActive62()){
-  for(const bx of [6622,6916]){
+  for(const bx of [6015,6935]){
    g.save();g.translate(bx,-620);
-   ea59Glow(0,-75,46,'rgba(130,255,208,.26)');
-   g.strokeStyle='#6be0a8';g.lineWidth=4;g.lineCap='round';
-   for(const d of [-4,4]){
-    g.beginPath();
-    for(let j=0;j<=160;j+=10)g.lineTo(d+Math.sin(j*.09+time*4)*3,-j);
-    g.stroke();
+   g.save();g.globalCompositeOperation='lighter';
+   ea59Glow(0,-130,96,'rgba(135,255,212,.22)');g.restore();
+   if(CH2_ART.gate_pillar?.decoded60){
+    forestGroundArt61(CH2_ART.gate_pillar,0,0,112);
    }
-   g.fillStyle='#ffe896';
-   for(let j=24;j<=140;j+=34){g.beginPath();g.arc(0,-j,3.2,0,7);g.fill()}
    g.restore();
   }
  }
- // 2) 承继后挡在归风柱前的「试锋枯藤星网」（x=6915，用第一发穿刺星矛一炮斩碎！）
+ // 2) 承继后挡在东侧归风通道前的宏大手绘水彩「试锋枯藤巨网」（x=6920，152×235px！）
  if(nestWeb62.alive){
-  g.save();g.translate(6915,-620);
-  const pulse=.5+.5*Math.sin(time*4.5);
-  ea59Glow(0,-72,58,'rgba(255,232,140,'+(.22+pulse*.18)+')');
-  g.lineCap='round';
-  for(let i=-1;i<=1;i++){
-   g.strokeStyle=i===0?'#ffeaa0':'#7be8b8';g.lineWidth=i===0?3.4:2.4;
-   g.beginPath();g.moveTo(i*7,0);g.quadraticCurveTo(i*14+Math.sin(time*3+i)*4,-75,i*6,-155);g.stroke();
+  g.save();g.translate(6920,-620);
+  const pulse=.5+.5*Math.sin(time*3.2);
+  g.save();g.globalCompositeOperation='lighter';
+  ea59Glow(0,-116,112,'rgba(255,232,148,'+(.18+pulse*.14)+')');g.restore();
+  if(CH2_ART.vine_wall?.decoded60){
+   forestGroundArt61(CH2_ART.vine_wall,0,0,152);
   }
-  // 斜向交织藤丝网
-  g.strokeStyle='rgba(230,255,220,.78)';g.lineWidth=1.6;
-  for(let j=18;j<=138;j+=24){
-   g.beginPath();g.moveTo(-16,-j);g.lineTo(16,-j-18);g.moveTo(16,-j);g.lineTo(-16,-j-18);g.stroke();
-  }
-  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#092026';g.fillStyle='#fff3b8';
-  forestLabel60('试锋枯藤网 · 按 I 释放穿刺星矛斩开',-18,-168,6897,-620,-788);
+  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#071b22';g.fillStyle='#fff4bc';
+  g.strokeText('试锋枯藤巨网 · 按 I 释放穿刺星矛劈碎',-28,-246);
+  forestLabel60('试锋枯藤巨网 · 按 I 释放穿刺星矛劈碎',-28,-246,6892,-620,-866);
   g.restore();
  }
 }
@@ -804,51 +733,66 @@ function drawSpearShade62(e){
  g.restore();
 }
 
-// 3.85 秒全屏沉浸式古矛传承仪式画面层（与 spear_ritual.mp3 1.80s 管弦高潮精准咬合！）
+// 3.85 秒全屏沉浸式水彩星雾传承仪式（彻底去除生硬几何白细圈，改为柔光星尘与流萤飘叶！）
 function drawSpearRitualOverlay62(){
  if(!spearRitual62||level!==1)return;
  const rt=spearRitual62.t,dur=spearRitual62.dur;
  const fadeIn=Math.min(1,rt/.45),fadeOut=rt>dur-.65?Math.max(0,(dur-rt)/.65):1;
  const alpha=fadeIn*fadeOut;
  g.save();
- // 1) 幽邃古林氛围暗幕
- g.fillStyle='rgba(4,16,22,'+(.52*alpha)+')';
+ // 1) 柔和幽林暗幕与暖金天光
+ g.fillStyle='rgba(5,18,24,'+(.48*alpha)+')';
  g.fillRect(0,0,W,H);
- // 主角当前屏幕坐标
  const sx=(player.x+player.w/2-cam)*scale,sy=(player.y+player.h*.5-camY)*scale;
- // 2) 0~1.8s 漫天翠银星丝螺旋汇聚主角；1.8s 后绽放全屏翡翠暖金星环冲击波
  g.save();g.globalCompositeOperation='lighter';
  if(rt<1.85){
   const k=rt/1.85;
-  for(let i=0;i<6;i++){
-   const ang=time*3.2+i*1.047,rad=(1-k*.75)*175+18;
-   const px=sx+Math.cos(ang)*rad,py=sy+Math.sin(ang)*rad*.62;
-   const gr=g.createRadialGradient(px,py,1,px,py,22);
-   gr.addColorStop(0,'rgba(255,250,210,'+(.75*alpha)+')');
-   gr.addColorStop(.5,'rgba(130,255,214,'+(.38*alpha)+')');
+  // 柔和汇聚的翠金星尘云团与螺旋萤火（无生硬硬线）
+  for(let i=0;i<24;i++){
+   const ang=time*2.4+i*.52,rad=(1-k*.72)*(80+(i%5)*48)+16;
+   const px=sx+Math.cos(ang)*rad,py=sy+Math.sin(ang)*rad*.58-k*14;
+   const gr=g.createRadialGradient(px,py,0,px,py,14+(i%3)*6);
+   gr.addColorStop(0,i%2?'rgba(255,248,200,'+(.72*alpha)+')':'rgba(148,255,222,'+(.68*alpha)+')');
    gr.addColorStop(1,'rgba(0,0,0,0)');
    g.fillStyle=gr;g.beginPath();g.arc(px,py,22,0,7);g.fill();
   }
-  const core=g.createRadialGradient(sx,sy,4,sx,sy,42+k*95);
-  core.addColorStop(0,'rgba(255,252,230,'+(.35+.55*k)+')');
-  core.addColorStop(.5,'rgba(138,255,218,'+(.15+.3*k)+')');
+  const core=g.createRadialGradient(sx,sy,6,sx,sy,60+k*150);
+  core.addColorStop(0,'rgba(255,252,226,'+(.38+.52*k)+')');
+  core.addColorStop(.45,'rgba(142,255,218,'+(.18+.30*k)+')');
   core.addColorStop(1,'rgba(0,0,0,0)');
-  g.fillStyle=core;g.beginPath();g.arc(sx,sy,42+k*95,0,7);g.fill();
+  g.fillStyle=core;g.beginPath();g.arc(sx,sy,60+k*150,0,7);g.fill();
  }else{
-  const bk=Math.min(1,(rt-1.8)/1.4);
-  const flash=Math.max(0,1-(rt-1.8)/.55);
-  if(flash>0){
-   g.fillStyle='rgba(240,255,244,'+(.55*flash)+')';
-   g.fillRect(0,0,W,H);
+  const bk=Math.min(1,(rt-1.8)/1.6);
+  const flash=Math.max(0,1-(rt-1.8)/.65);
+  // 柔和径向羽化全屏星雾漫射（取代硬圈！）
+  const bloom=g.createRadialGradient(sx,sy,10,sx,sy,140+bk*Math.max(W,H)*.72);
+  bloom.addColorStop(0,'rgba(255,252,226,'+(.52*flash+.14*(1-bk))+')');
+  bloom.addColorStop(.4,'rgba(148,255,222,'+(.28*flash+.10*(1-bk))+')');
+  bloom.addColorStop(.78,'rgba(255,232,148,'+(.12*(1-bk))+')');
+  bloom.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=bloom;g.fillRect(0,0,W,H);
+  // 两道柔和无硬边的羽化水彩光浪带 + 32 片向外飞舞的发光林叶星尘
+  for(let w=0;w<2;w++){
+   const wr=70+bk*(460-w*130),wa=(1-bk)*(.34-w*.08);
+   const band=g.createRadialGradient(sx,sy,Math.max(1,wr-56),sx,sy,wr+36);
+   band.addColorStop(0,'rgba(0,0,0,0)');
+   band.addColorStop(.55,w?'rgba(148,255,222,'+wa.toFixed(3)+')':'rgba(255,244,186,'+wa.toFixed(3)+')');
+   band.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=band;g.beginPath();g.arc(sx,sy,wr+36,0,7);g.fill();
   }
-  // 双层扩散星辉冲击环
-  g.strokeStyle='rgba(255,244,185,'+(.82*(1-bk))+')';g.lineWidth=4*(1-bk*.6);
-  g.beginPath();g.arc(sx,sy,24+bk*420,0,7);g.stroke();
-  g.strokeStyle='rgba(145,255,222,'+(.72*(1-bk))+')';g.lineWidth=2.5*(1-bk*.5);
-  g.beginPath();g.arc(sx,sy,12+bk*290,0,7);g.stroke();
+  for(let i=0;i<32;i++){
+   const ang=i*.39+bk*.9,dist=40+bk*(180+(i%5)*75);
+   const px=sx+Math.cos(ang)*dist,py=sy+Math.sin(ang)*dist*.66-bk*28;
+   g.globalAlpha=(1-bk)*.85;
+   g.fillStyle=i%2?'#fff0a8':'#9effda';
+   g.save();g.translate(px,py);g.rotate(ang+time*2);
+   g.beginPath();g.ellipse(0,0,5.5,2.3,0,0,7);g.fill();
+   g.restore();
+  }
+  g.globalAlpha=1;
  }
  g.restore();
- // 3) 1.8s 高潮之后浮现象牙金衬线碑文（去 AI 味、零弹窗框！）
+ // 3) 1.8s 高潮后浮现象牙金衬线碑文
  if(rt>=1.78){
   const ta=Math.min(1,(rt-1.78)/.42)*fadeOut;
   g.save();g.globalAlpha=ta;g.textAlign='center';
@@ -861,7 +805,7 @@ function drawSpearRitualOverlay62(){
   g.fillText('古林遗矛 · 承继',W/2,H*.24);
   g.font='14px system-ui,"PingFang SC",sans-serif';
   g.fillStyle='#c8ffe9';
-  g.fillText('穿刺星矛已铭入星环  ·  按 I 释放贯屏星辉（耗 2 格星能）',W/2,H*.295);
+  g.fillText('穿刺星矛已铭入星环  ·  按 I 释放贯屏星辉（耗 2 格星能，行囊可自由装卸）',W/2,H*.295);
   g.restore();
  }
  g.restore();

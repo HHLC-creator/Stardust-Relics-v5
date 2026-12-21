@@ -443,18 +443,10 @@ function sf54DrawWorld(visible){
   }
  }
 
- // 4) 近处绽放的花苞，下一拍以暖金萤光提示。
- const open61=ea61VisibleBuds(player);
+ // 4) 全部可见花苞自然绽放（彻底拆除强制逐朵敲开限制，自由飞渡！）
  for(const b of SF54.buds){
   if(!visible(b.x,b.y,170))continue;
-  if(b.run!==undefined&&!open61.includes(b))continue;
-  // 东口宽屏边缘不再同时露出主桥整串旧花。靠近桥头时仍然完整显示。
-  if(b.run===undefined&&player.x>=4680&&open61.length>=2&&Math.abs(b.x-player.x)>350)continue;
   g.save();
-  if(b.run!==undefined){
-   if(b.step>ea61Progress[b.run])g.globalAlpha=.59;
-   else if(b.step===ea61Progress[b.run])ea59Glow(b.x,b.y,54,'#ffe68e88');
-  }
   const breath=.5+.5*Math.sin(time*2.6+b.phase);
   const sq=b.squash>0?Math.sin(b.squash*Math.PI*2.5)*b.squash*.30:0;
   const sx=1+sq,sy=1-sq;

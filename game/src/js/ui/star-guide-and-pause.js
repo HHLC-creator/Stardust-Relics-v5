@@ -161,32 +161,61 @@ function srForestExtras21(mob){
 }
 function srSporeDraw21(z){
  const {x,y,w,h}=z;
- const fade=t=>{const k=Math.max(0,Math.min(1,t*4,(1-t)*4));return k*k*(3-2*k)};
- const path=(u,i)=>x+w*(.5+i*.146+.066*Math.sin(u*7+time*1.45+i));
+ const fade=t=>{const k=Math.max(0,Math.min(1,t*4.5,(1-t)*4.5));return k*k*(3-2*k)};
+ const path=(u,i)=>x+w*(.5+i*.115+.075*Math.sin(u*8-time*2.6+i*1.1));
  g.save();g.lineCap='round';
- const mist=g.createLinearGradient(0,y,0,y+h);
- for(let i=0;i<=24;i++)mist.addColorStop(i/24,'rgba(138,255,222,'+fade(i/24)*.026+')');
- g.strokeStyle=mist;
- for(let j=0;j<7;j++){
-  g.beginPath();g.lineWidth=w*(.18+.115*j);
-  for(let i=0;i<=30;i++)g.lineTo(path(i/30,0),y+h*i/30);
-  g.stroke();
+ // 1) 无硬框柔边翠青气柱（水平与上下四端全渐变消隐，1080p 一眼看清且自然融合！）
+ g.save();g.globalCompositeOperation='lighter';
+ const hGrad=g.createLinearGradient(x,0,x+w,0);
+ hGrad.addColorStop(0,'rgba(120,255,216,0)');
+ hGrad.addColorStop(.26,'rgba(128,255,220,.085)');
+ hGrad.addColorStop(.5,'rgba(180,255,234,.155)');
+ hGrad.addColorStop(.74,'rgba(128,255,220,.085)');
+ hGrad.addColorStop(1,'rgba(120,255,216,0)');
+ g.fillStyle=hGrad;
+ for(let j=0;j<16;j++){
+  const u=j/16;
+  g.globalAlpha=fade(u+.03);
+  g.fillRect(x,y+h*u,w,h/16+2);
  }
- for(let i=-2;i<=2;i++){
-  const head=1-((time*.41+(i+2)*.21)%1)*1.32;
-  for(let j=0;j<22;j++){
-   const u=head+j*.014,v=u+.014;
+ g.restore();
+ // 2) 底部起风气旋光环（标明乘风起点）
+ const cy=y+h-12;
+ g.save();g.globalCompositeOperation='lighter';
+ for(let k=0;k<2;k++){
+  const p=(time*.9+k*.5)%1;
+  g.globalAlpha=(1-p)*.52;
+  g.strokeStyle=k?'#ffeaa8':'#a2ffdf';g.lineWidth=2.2*(1-p*.4);
+  g.beginPath();g.ellipse(x+w*.5,cy-p*36,w*(.26+.20*p),7+p*4,0,0,7);g.stroke();
+ }
+ g.restore();
+ // 3) 7 缕明亮盘旋上升风带（粗细渐变 + 翠白流光）
+ for(let i=-3;i<=3;i++){
+  const head=1-((time*(.58+Math.abs(i)*.04)+(i+3)*.17)%1)*1.38;
+  g.strokeStyle=i%2===0?'#eafff8':'#98ffd8';
+  g.lineWidth=i===0?2.8:2.1;
+  for(let j=0;j<20;j++){
+   const u=head+j*.016,v=u+.016;
    if(u<0||v>1)continue;
-   g.globalAlpha=.52*fade(u)*Math.sin(Math.PI*(j+1)/23);
-   g.strokeStyle='#d5fff0';g.lineWidth=1.3;
+   g.globalAlpha=.82*fade(u)*Math.sin(Math.PI*(j+1)/21);
    g.beginPath();g.moveTo(path(u,i),y+h*u);g.lineTo(path(v,i),y+h*v);g.stroke();
   }
  }
- for(let i=0;i<20;i++){
-  const u=1-(time*(.16+i%4*.021)+i*.38197)%1;
-  g.globalAlpha=fade(u)*(.55+.3*Math.sin(time*2+i));
-  g.fillStyle=i%3?'#fff0b0':'#dcffe0';g.beginPath();
-  g.arc(path(u,i%5-2)+7*Math.sin(time+i),y+u*h,1+i%3*.42,0,7);g.fill();
+ // 4) 14 片上升翠叶 + 26 粒暖金/碧翠发光孢尘
+ for(let i=0;i<14;i++){
+  const u=1-(time*(.34+(i%4)*.05)+i*.193)%1;
+  const lx=path(u,(i%5)-2)+Math.sin(time*3.2+i)*8,ly=y+u*h;
+  g.globalAlpha=fade(u)*.82;
+  g.fillStyle=i%3===0?'#ffea98':'#94f7be';
+  g.save();g.translate(lx,ly);g.rotate(time*2.8+i*1.7);
+  g.beginPath();g.ellipse(0,0,5.2,2.2,0,0,7);g.fill();
+  g.restore();
+ }
+ for(let i=0;i<24;i++){
+  const u=1-(time*(.24+i%4*.035)+i*.38197)%1;
+  g.globalAlpha=fade(u)*(.65+.3*Math.sin(time*3+i));
+  g.fillStyle=i%3?'#fff2b2':'#dcfff2';g.beginPath();
+  g.arc(path(u,i%5-2)+7*Math.sin(time+i),y+u*h,1.5+i%3*.55,0,7);g.fill();
  }
  g.restore();
 }

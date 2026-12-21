@@ -6,13 +6,23 @@
 //    高于推荐打得更痛，低于推荐打得更慢——等于给每章敌人做了血量缩放，但不需要逐个改敌人。
 //  · 近战：每一下都一样（不再三段递增）。命中积攒「星能」；按住攻击蓄满再松开 = 蓄力斩（×2.5）。
 var G30_KEY='stardust_growth30';
-var G30=(function(){const d={v:2,skills:[],shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
+var G30=(function(){const d={v:2,skills:[],equippedSkills:null,shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
   if(Array.isArray(v.skills))d.skills=[...new Set(v.skills.filter(x=>typeof x==='string'))];
+  if(Array.isArray(v.equippedSkills))d.equippedSkills=[...new Set(v.equippedSkills.filter(x=>typeof x==='string'&&d.skills.includes(x)))];
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<5);
   d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
+ if(!Array.isArray(d.equippedSkills))d.equippedSkills=[...d.skills];
  return d})();
 function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e){}}
+function g30SkillEquipped(id){return G30.skills.includes(id)&&Array.isArray(G30.equippedSkills)&&G30.equippedSkills.includes(id)}
+function g30ToggleSkill(id){
+ if(!G30.skills.includes(id))return false;
+ if(!Array.isArray(G30.equippedSkills))G30.equippedSkills=[...G30.skills];
+ const i=G30.equippedSkills.indexOf(id);
+ if(i>=0){G30.equippedSkills.splice(i,1);g30Save();return false}
+ G30.equippedSkills.push(id);g30Save();return true;
+}
 function g30ChangeDust(amount){
  const before=G30.stardust;G30.stardust=Math.max(0,before+amount);
  G30.stardustTotal+=Math.max(0,G30.stardust-before);

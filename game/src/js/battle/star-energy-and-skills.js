@@ -450,7 +450,7 @@ spearButton60.hidden=true;mendButton41.after(spearButton60);
 let spear60=null;
 const SPEAR_WINDUP62=.18,SPEAR_ACTIVE62=.22,SPEAR_AFTER62=.32,SPEAR_MAX62=780;
 function castSpear60(){
- if(window.stardustKeyOpen||!G30.skills.includes('spear')||!mobile05CanAct()||srPaused21||srFreeze22||mendCast41||spear60||!player)return;
+ if(window.stardustKeyOpen||!g30SkillEquipped('spear')||!mobile05CanAct()||srPaused21||srFreeze22||mendCast41||spear60||!player)return;
  if(typeof spearRitualActive62==='function'&&spearRitualActive62())return;
  if(g30En<2){srToast21('穿刺星矛需要 2 格星能');return}
  g30EnSpend(2);
@@ -483,7 +483,7 @@ addEventListener('keydown',e=>{
     !e.target.closest?.('input,textarea,select,[contenteditable="true"]'))castSpear60();
 });
 function tickSpear60(dt){
- const known=G30.skills.includes('spear');
+ const known=g30SkillEquipped('spear');
  if(spearButton60.hidden!==!known)spearButton60.hidden=!known;
  spearButton60.classList.toggle('mend-ready',known&&g30En>=2&&!spear60);
  spearButton60.classList.toggle('mend-casting',!!spear60);
