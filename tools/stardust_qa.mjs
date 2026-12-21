@@ -448,9 +448,23 @@ class QARunner {
     if (suite === 'ch2-emerald-abyss') {
       await this.enterChapter(1);
       await sleep(500);
-      // 站 0：粉蘑菇贴地检验（零浮空）+ Q版萌蛾近景验图
+      // 站 0：Q版荧光露珠灵(slime) + 粉蘑菇贴地 + Q版萌蛾近景验图 + 零星能免费小豆豆验测
+      await this.devWarp(380, 610, '幽林入口·Q版露珠灵与免费小豆豆');
+      await sleep(250);
+      await this.cdp.eval(`window.__STARDUST_QA__.devTestFreeBean62()`);
+      await this.tapKey('KeyU', 60);
+      await sleep(45);
+      const shotCountAfterU = await this.cdp.eval(`window.__STARDUST_QA__.devShotCount62()`);
+      if (shotCountAfterU < 1) {
+        this.addIssue({
+          code: 'FREE_BEAN_FAIL', severity: 'high', zone: 'entry',
+          title: '0 星能下按 U 未能发射免费基础星豆豆',
+          repro: '星能归零后按 U'
+        });
+      }
+      const s0SlimeShot = await this.screenshot('qa_ch2_00a_chibi_slime_bean');
       await this.devWarp(740, -260, '孢子林西阶·粉蘑菇贴地');
-      await sleep(300);
+      await sleep(260);
       const s0Shot = await this.screenshot('qa_ch2_00_pink_mush');
       await this.devWarp(2100, -1150, '巨树之腹·Q版荧光萌蛾近景');
       await sleep(250);
@@ -516,17 +530,66 @@ class QARunner {
           repro: '站立于 (6875, -1130) 按 R', screenshot: midShot
         });
       }
-      await this.devWarp(6730, -620, '萤苔隐巢·深翠秘匣');
-      await sleep(300);
+      await this.devWarp(6745, -620, '萤苔隐巢·古林星矛圣座');
+      await sleep(320);
+      const altarShot = await this.screenshot('qa_ch2_03b_spear_altar');
+      // 触发方案 B 封门试炼：第 1 波（新 Q 版萌蛾/苔甲虫/林灵小射手）
       await this.tapKey('KeyR', 100);
       await sleep(450);
+      const w1Snap = await this.snapshot();
+      const w1Shot = await this.screenshot('qa_ch2_03c_nest_trial_w1');
+      if (!w1Snap.forest?.nestTrial) {
+        this.addIssue({
+          code: 'NEST_TRIAL_START_FAIL', severity: 'high', zone: 'mossnest',
+          pos: w1Snap.player, title: '古林星矛圣座按 R 未能启动封门试炼',
+          repro: '站立于 (6745, -620) 按 R', screenshot: w1Shot
+        });
+      }
+      // 击破第 1 波 -> 等第 2 波「古林遗矛残影」现身
+      await this.cdp.eval(`window.__STARDUST_QA__.devClearNestWave62()`);
+      await sleep(1050);
+      const w2Snap = await this.snapshot();
+      const w2Shot = await this.screenshot('qa_ch2_03d_nest_trial_shade');
+      if (w2Snap.forest?.nestPhase !== 'wave2') {
+        this.addIssue({
+          code: 'NEST_TRIAL_W2_FAIL', severity: 'high', zone: 'mossnest',
+          pos: w2Snap.player, title: '击破第 1 波后未能召唤第 2 波古林遗矛残影',
+          repro: '清空第 1 波等待 1s', screenshot: w2Shot
+        });
+      }
+      // 击破第 2 波 -> 自动进入 3.85s 全屏沉浸古矛传承仪式 -> 高潮帧 2.1s 抓拍
+      await this.cdp.eval(`window.__STARDUST_QA__.devClearNestWave62()`);
+      await sleep(2750);
+      const ritualShot = await this.screenshot('qa_ch2_03e_spear_ritual');
+      await sleep(2200);
       const nestSnap = await this.snapshot();
-      const nestShot = await this.screenshot('qa_ch2_03b_moss_nest');
+      const nestShot = await this.screenshot('qa_ch2_03f_post_ritual_web');
       if (!nestSnap.forest?.abyssNest59) {
         this.addIssue({
           code: 'NEST_CACHE_FAIL', severity: 'high', zone: 'mossnest',
-          pos: nestSnap.player, title: '萤苔隐巢深翠秘匣按 R 未成功开启',
-          repro: '站立于 (6730, -620) 按 R', screenshot: nestShot
+          pos: nestSnap.player, title: '古矛传承仪式完成后未写入 abyssNest59',
+          repro: '通关试炼并等待 3.85s 传承仪式结束', screenshot: nestShot
+        });
+      }
+      if (!nestSnap.forest?.nestWebAlive) {
+        this.addIssue({
+          code: 'NEST_WEB_MISSING', severity: 'high', zone: 'mossnest',
+          pos: nestSnap.player, title: '传承仪式落地后未在归风口升起试锋枯藤网',
+          repro: '检查 nestWebAlive', screenshot: nestShot
+        });
+      }
+      // 站 3b：面向右侧按 I 释放丝之歌级 5 层特效「穿刺星矛」一炮劈碎试锋藤网 + 抓拍爆发帧！
+      await this.holdKeys(['KeyD'], 90);
+      await this.tapKey('KeyI', 80);
+      await sleep(215);
+      const spearShot = await this.screenshot('qa_ch2_03g_star_spear_burst');
+      await sleep(360);
+      const afterSpearSnap = await this.snapshot();
+      if (afterSpearSnap.forest?.nestWebAlive) {
+        this.addIssue({
+          code: 'NEST_WEB_NOT_BROKEN', severity: 'high', zone: 'mossnest',
+          pos: afterSpearSnap.player, title: '按 I 释放穿刺星矛未能劈开试锋枯藤网',
+          repro: '在萤苔隐巢面向右侧按 I', screenshot: spearShot
         });
       }
       // 测萤巢归风柱 (x=6935..7025) 按住 K 升空不顶头
@@ -543,14 +606,9 @@ class QARunner {
           repro: '在 (6980, -620) 按住 K 950ms', metrics: windProbe
         });
       }
-      results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, windEndY: afterWind.player?.feetY, midShot, nestShot };
+      results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, webBroken: !afterSpearSnap.forest?.nestWebAlive, windEndY: afterWind.player?.feetY, midShot, altarShot, w1Shot, w2Shot, ritualShot, nestShot };
 
-      // 站 3b：验证萤苔隐巢秘匣解锁「穿刺星矛」并实测按 I 键释放 + 校验隐主线星引未被支线劫持
-      await this.cdp.eval(`window.__STARDUST_QA__.devPrepMend()`);
-      await sleep(120);
-      await this.tapKey('KeyI', 90);
-      await sleep(110);
-      const spearShot = await this.screenshot('qa_ch2_03c_star_spear');
+      // 校验全局主动星技 spear 已入账 + 隐主线星引未被支线劫持
       const spearCheck = await this.cdp.eval(`(() => {
         const g30 = JSON.parse(localStorage.getItem('stardust_growth30') || '{}');
         const guideEl = document.querySelector('#forestGuide447 strong') || document.querySelector('#goal37');
@@ -562,8 +620,8 @@ class QARunner {
       if (!spearCheck.hasSpear) {
         this.addIssue({
           code: 'SPEAR_UNLOCK_FAIL', severity: 'high', zone: 'mossnest',
-          title: '开启深翠秘匣后未解锁全局主动星技 spear',
-          repro: '在萤苔隐巢 (6730,-620) 按 R 开启深翠秘匣', screenshot: nestShot
+          title: '古矛传承后未解锁全局主动星技 spear',
+          repro: '完成古矛传承仪式检查 G30.skills', screenshot: nestShot
         });
       }
       if (spearCheck.guideTitle && !spearCheck.guideTitle.includes('钟') && !spearCheck.guideTitle.includes('树冠')) {

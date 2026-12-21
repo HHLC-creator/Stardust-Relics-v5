@@ -172,13 +172,13 @@ const mountDuel457=()=>document.getElementById('gameSettingsBar')?.appendChild(d
 
 // Forest music uses original acoustic recordings (exploration, warden, root hymn).
 let fade458=null,rootCueEnd458=0;
-const forestExplore53=new Audio('assets/audio/forest-exploration.mp3'),forestBoss458=new Audio('assets/audio/forest-warden.mp3'),rootHymn458=new Audio('assets/audio/root-hymn.mp3');
-forestExplore53.loop=true;forestBoss458.loop=true;
-for(const a of [forestExplore53,forestBoss458,rootHymn458]){a.preload='none';a.setAttribute('playsinline','');bgms.push(a)}
+const forestExplore53=new Audio('assets/audio/forest-exploration.mp3'),forestBoss458=new Audio('assets/audio/forest-warden.mp3'),rootHymn458=new Audio('assets/audio/root-hymn.mp3'),nestTrialBgm62=new Audio('assets/audio/nest-trial.mp3');
+forestExplore53.loop=true;forestBoss458.loop=true;nestTrialBgm62.loop=true;
+for(const a of [forestExplore53,forestBoss458,rootHymn458,nestTrialBgm62]){a.preload='none';a.setAttribute('playsinline','');bgms.push(a)}
 let forestMusic458=true;
 try{forestMusic458=localStorage.getItem('stardust_forest_music458')!=='off'}catch{}
 const priorMusic458=activeBgm451;
-activeBgm451=function(){if(level===1&&forestMusic458){if(forestBattle&&boss?.alive)return forestBoss458;if(time<rootCueEnd458)return rootHymn458;return forestExplore53}return priorMusic458()};
+activeBgm451=function(){if(level===1&&forestMusic458){if(forestBattle&&boss?.alive)return forestBoss458;if(typeof nestTrialActive62==='function'&&nestTrialActive62())return nestTrialBgm62;if(time<rootCueEnd458)return rootHymn458;return forestExplore53}return priorMusic458()};
 const priorRootInteract458=forestRootInteract454;
 forestRootInteract454=function(...args){const before=forestState.rootBloom454;const result=priorRootInteract458(...args);if(!before&&forestState.rootBloom454){rootHymn458.currentTime=0;rootCueEnd458=time+13}return result};
 function initForestMusic458(){const b=document.createElement('button');b.type='button';b.id='forestMusic458';const sync=()=>b.textContent=forestMusic458?'♪ 森林配乐 · 新曲':'♪ 森林配乐 · 原曲';b.onclick=()=>{forestMusic458=!forestMusic458;try{localStorage.setItem('stardust_forest_music458',forestMusic458?'on':'off')}catch{}sync();if(level===1&&playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!forestJournalOpen&&!portraitPaused){stopBgm();musicCurrent451=null;startBgm()}};sync();document.getElementById('gameSettingsBar').appendChild(b)}

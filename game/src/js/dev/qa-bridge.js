@@ -37,6 +37,10 @@
      abyssNest59:!!fs.abyssNest59,
      abyssLoop59:!!fs.abyssLoop59,
      abyssGate59:!!fs.abyssGate59,
+     nestTrial:typeof nestTrialActive62==='function'?nestTrialActive62():false,
+     nestPhase:typeof nestTrial62!=='undefined'&&nestTrial62?nestTrial62.phase:'',
+     ritualActive:typeof spearRitualActive62==='function'?spearRitualActive62():false,
+     nestWebAlive:typeof nestWeb62!=='undefined'?!!nestWeb62.alive:false,
      gates22:[...(fs.gates22||[])]
     }:null,
     score:typeof score!=='undefined'?score:0,
@@ -89,6 +93,20 @@
     return {hp:player.hp,en:typeof g30En!=='undefined'?g30En:0};
    }
    return null;
+  },
+  devClearNestWave62(){
+   if(typeof enemies==='undefined')return 0;
+   let n=0;
+   for(const e of enemies)if(e.nestTrial62&&e.alive){e.hp=0;e.alive=false;n++}
+   return n;
+  },
+  devTestFreeBean62(){
+   if(typeof g30En!=='undefined'&&typeof g30EnSpend==='function'&&g30En>0)g30EnSpend(g30En);
+   const before=typeof shots!=='undefined'?shots.length:0;
+   return {en:typeof g30En!=='undefined'?g30En:-1,shotsBefore:before};
+  },
+  devShotCount62(){
+   return typeof shots!=='undefined'?shots.length:0;
   },
   startProbe(){
    qa.frames=[];

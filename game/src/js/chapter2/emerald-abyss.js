@@ -58,11 +58,65 @@ function ea59Bridge(){
  if(forestState.abyssLoop59&&!platforms.some(p=>p.id==='ea59_returnEast'))EA59_BRIDGE.forEach(ea59Platform);
 }
 const EA59_OBJECTS=[
- ['cache',6730,-620,'深翠秘匣','abyssNest59'],
- ['memory',6870,-620,'古林残响碑'],
+ ['cache',6745,-620,'古林星矛圣座','abyssNest59'],
+ ['memory',6865,-620,'古林残响碑'],
  ['latch',5140,-1700,'翠棘锁扣','abyssLoop59']
 ];
 let ea59LastSwing=-1,ea59Nest=false,ea59LeafStart=-10;
+let nestTrial62=null,spearRitual62=null,nestWeb62={alive:false,shatterT:0};
+function nestTrialActive62(){return !!(nestTrial62&&nestTrial62.phase!=='done')}
+function spearRitualActive62(){return !!spearRitual62}
+function cancelNestTrial62(){
+ const wasActive=nestTrialActive62();
+ nestTrial62=null;spearRitual62=null;
+ enemies=enemies.filter(e=>!e.nestTrial62);
+ if(wasActive&&typeof stopBgm==='function'){stopBgm();musicCurrent451=null;if(playing&&!portraitPaused&&!forestJournalOpen&&!window.stardustSettingsPaused)startBgm()}
+}
+function spawnNestWave62(wave){
+ if(wave===1){
+  enemies.push(
+   {id:'nest62_moth1',type:'bat',nestTrial62:true,x:6825,y:-735,baseY:-735,l:6655,r:6900,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.2},
+   {id:'nest62_beetle',type:'beetle59',nestTrial62:true,x:6870,y:-650,baseY:-650,l:6645,r:6900,hp:4,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'patrol',timer:0},
+   {id:'nest62_archer',type:'archer',nestTrial62:true,x:6675,y:-650,baseY:-650,l:6645,r:6760,hp:3,alive:true,v:36,vel:0,turn:0,flash:0,cool:1.45}
+  );
+  burst(6825,-735,'#9dffcf',16);burst(6870,-650,'#ffe496',16);burst(6675,-650,'#9dffcf',16);
+ }else{
+  enemies.push(
+   {id:'nest62_shade',type:'spearShade62',nestTrial62:true,x:6865,y:-650,baseY:-650,l:6645,r:6900,hp:8,maxHp:8,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'stalk',timer:.65,nextArc:false},
+   {id:'nest62_moth2',type:'bat',nestTrial62:true,x:6715,y:-742,baseY:-742,l:6655,r:6900,hp:3,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.3}
+  );
+  burst(6865,-665,'#fff2b2',26);burst(6715,-742,'#a4ffde',16);
+  sfx('lamp');
+ }
+}
+function startNestTrial62(){
+ if(nestTrial62||spearRitual62||forestState.abyssNest59)return;
+ nestTrial62={phase:'wave1',delay:0};
+ ea59Nest=true;
+ sfx('vine_open');shake=Math.max(shake,5);
+ forestToast('✦ 古林遗矛试炼开启 · 击败守林残影以承继古兵',4.5);
+ spawnNestWave62(1);
+ if(typeof stopBgm==='function'){stopBgm();musicCurrent451=null;startBgm()}
+}
+function startSpearRitual62(){
+ nestTrial62=null;
+ if(typeof stopBgm==='function'){stopBgm();musicCurrent451=null}
+ spearRitual62={t:0,dur:3.85,baseY:player.y,bloomed:false};
+ player.vx=0;player.vy=0;player.dash=0;
+ sfx('spear_ritual');
+ burst(6745,-650,'#a6ffe0',28);
+}
+function nestWebHit62(sx,sy,dir,len){
+ if(!nestWeb62.alive)return;
+ const wx=6915;
+ const dist=(wx-sx)*dir;
+ if(dist>=-24&&dist<=len+24&&sy>=-790&&sy<=-600){
+  nestWeb62.alive=false;nestWeb62.shatterT=.95;
+  sfx('vine_open');shake=Math.max(shake,8.5);
+  for(let y=-750;y<=-630;y+=24){burst(wx,y,'#ffe999',10);burst(wx,y,'#8cffcf',10)}
+  forestToast('✦ 试锋枯藤网应声而裂 · 乘右侧归风升空！',4.5);
+ }
+}
 {
  const init=forestInit;
  forestInit=function(){
@@ -71,6 +125,7 @@ let ea59LastSwing=-1,ea59Nest=false,ea59LeafStart=-10;
   if(forestState.westHarp54&&!srLamp21.harp60)forestToast('根琴共鸣 · '+harpReward60(),5);
   if(forestState.abyssElite60)unlockGale60();
   ea59LastSwing=-1;ea59Nest=false;ea59LeafStart=-10;
+  nestTrial62=null;spearRitual62=null;nestWeb62={alive:false,shatterT:0};
   EA59_PLATFORMS.forEach(ea59Platform);
   EA59_WINDS.forEach(ea59Wind);
   ea59Bridge();
@@ -100,14 +155,15 @@ function ea59Use(obj){
   return;
  }
  if(forestState[key])return;
+ if(id==='cache'){
+  startNestTrial62();
+  return;
+ }
  forestState[key]=true;
  if(id==='latch'){
   ea59Bridge();ea59LeafStart=time;sfx('bounce');tone(523,.32,'sine',.035);
   for(const dx of [-96,-44,0,44])burst(x+dx,y-34,'#78ce87',10);
   forestToast('翠冠归藤舒展开了！沿藤桥西行，落回孢林桥尾。',5);
- }else{
-  learnSpear60();burst(x,y-40,'#ffde86',36);player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
-  sfx('lamp');forestToast('穿刺星矛 · I 释放，消耗 2 格星能 · 生命已回满',5);
  }
  sf54SpawnSpores(x,y-42,32,true);burst(x,y-42,'#9bf7a8',20);
  forestWrite();forestGuideUpdate447();
@@ -149,6 +205,7 @@ function ea59Reset(p,[x,y]){
  SF54.chain=SF54.chainT=0;ea59Nest=y===-620;p.arc61=false;
  jumpBuffer=coyote=POGO24.t=0;
  for(const [i,run] of EA61_RUNS.entries())if(EA59_SAFE[run.from][1]===y&&!ea61Open(i))ea61Progress[i]=0;
+ if(nestTrialActive62())cancelNestTrial62();
 }
 function ea59AtOpening(p){
  const x=p.x+p.w/2;
@@ -159,8 +216,62 @@ function ea59Drop(p){
  p.x=6880-p.w/2;p.y+=12;p.on=false;p.vy=70;p.vx=0;
  p.dash=jumpBuffer=coyote=0;ea59Nest=true;
 }
-function ea59Tick(){
+function ea59Tick(dt=0){
  const p=player,x=p.x+p.w/2,y=p.y+p.h,s=forestState;
+ if(nestWeb62.shatterT>0)nestWeb62.shatterT=Math.max(0,nestWeb62.shatterT-dt);
+ if(spearRitual62){
+  spearRitual62.t+=dt;
+  const rt=spearRitual62.t,dur=spearRitual62.dur;
+  const lift=rt<1.8?Math.sin(Math.min(1,rt/1.8)*Math.PI*.5)*52:Math.cos(Math.min(1,(rt-1.8)/(dur-1.8))*Math.PI*.5)*52;
+  p.x+=(6745-p.w/2-p.x)*Math.min(1,dt*4.5);
+  p.y=spearRitual62.baseY-lift;p.vx=0;p.vy=0;p.on=false;
+  if(!spearRitual62.bloomed&&rt>=1.8){
+   spearRitual62.bloomed=true;
+   s.abyssNest59=true;learnSpear60();
+   p.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
+   if(typeof g30EnGain==='function')g30EnGain(8);
+   nestWeb62={alive:true,shatterT:0};
+   shake=Math.max(shake,7);
+   burst(6745,-665,'#fff4be',42);burst(6745,-665,'#9affdf',32);
+   sf54SpawnSpores(6745,-665,36,true);
+   forestWrite();forestGuideUpdate447();
+  }
+  if(rt>=dur){
+   p.y=spearRitual62.baseY;p.on=true;spearRitual62=null;
+   if(typeof startBgm==='function'){musicCurrent451=null;startBgm()}
+   forestToast('✦ 穿刺星矛已铭入星环 · 面向右侧按 I 斩开试锋藤网！',5.5);
+  }
+  return;
+ }
+ if(nestTrialActive62()){
+  if(p.hp<=0||!ea59Nest){cancelNestTrial62();return}
+  // 封门边界：锁在隐巢主室 6624..6912 内专注迎战
+  if(p.x<6624){p.x=6624;p.vx=Math.max(0,p.vx)}
+  if(p.x+p.w>6912){p.x=6912-p.w;p.vx=Math.min(0,p.vx)}
+  const alive=enemies.filter(e=>e.nestTrial62&&e.alive);
+  if(alive.length===0){
+   if(nestTrial62.phase==='wave1'){
+    nestTrial62.delay+=dt;
+    if(nestTrial62.delay>=.75){
+     nestTrial62.phase='wave2';nestTrial62.delay=0;
+     forestToast('✦ 古林遗矛残影现身 · 迎接最终试锋！',4);
+     spawnNestWave62(2);
+    }
+   }else if(nestTrial62.phase==='wave2'){
+    nestTrial62.delay+=dt;
+    if(nestTrial62.delay>=.55){
+     enemies=enemies.filter(e=>!e.nestTrial62);
+     startSpearRitual62();
+    }
+   }
+  }
+  return;
+ }
+ if(nestWeb62.alive){
+  // 试锋枯藤网挡在归风柱前；若星能不足2格则古矛圣座自动回能防软锁！
+  if(ea59Nest&&x>6620&&x<6920&&typeof g30En==='number'&&g30En<2&&typeof g30EnGain==='function')g30EnGain(2-g30En);
+  if(p.x+p.w>6910&&p.y+p.h>-780&&p.y<-610){p.x=6910-p.w;p.vx=Math.min(0,p.vx)}
+ }
  if(x<4660||y<-2210||forestBattle||!s.vineWallOpened54){ea59Nest=false;return}
  if(p.on&&x>=6620&&x<7190&&y===-620)ea59Nest=true;
  // 跳失时不从竖井侧缝意外落入隐藏房。
@@ -196,7 +307,7 @@ function ea59Tick(){
  const tick=forestTick,interact=forestInteract;
  forestTick=function(dt){
   tick(dt);
-  if(level===1&&player){overlook60();ea59Tick()}
+  if(level===1&&player){overlook60();ea59Tick(dt)}
  };
  forestInteract=function(){
   if(level===1&&playing&&!portraitPaused&&!forestJournalOpen&&!window.stardustSettingsPaused&&!forestBattle&&player.x>4600){
@@ -418,7 +529,7 @@ function ea59Details(){
   ea59Glow(0,-28,62,done?'rgba(89,221,161,.19)':'rgba(247,216,116,.29)');
   g.strokeStyle=done?'#70be9e':'#e6d590';g.lineWidth=2;g.fillStyle='#193f3b';
   if(id==='cache'){
-   forestChest60(0,0,done);
+   drawSpearAltar62(0,0,done);
   }else if(id==='latch'){
    for(const d of [-1,1]){
     g.beginPath();g.moveTo(d*36,0);g.quadraticCurveTo(d*2,-5,d*(done?38:2),-33);g.stroke();
@@ -432,10 +543,12 @@ function ea59Details(){
    g.fillStyle=done?'#7ec3a6':'#fff0ad';g.fillRect(-4,-4,8,8);g.restore();
   }
   g.textAlign='center';g.font='bold 12px system-ui';g.lineWidth=3;g.strokeStyle='#0a2229';g.fillStyle='#fff4c0';
-  const label=done?(id==='latch'?'翠冠归藤 · 已通':name+' ✓'):name;
-  const dy=id==='memory'?-96:-73;forestLabel60(label,0,dy,x,y,y+dy);
+  const label=done?(id==='latch'?'翠冠归藤 · 已通':id==='cache'?'古林星矛圣座 · 已承继':name+' ✓'):(id==='cache'&&nestTrialActive62()?'试炼进行中':name);
+  const dy=id==='memory'?-96:id==='cache'?-108:-73;
+  if(!(spearRitual62&&id==='cache'))forestLabel60(label,0,dy,x,y,y+dy);
   g.restore();
  }
+ drawNestBarriers62();
  g.restore();
 }
 {
@@ -501,4 +614,259 @@ function drawElite60(e){
   g.fillText('深翠守林甲虫（精英）',0,-67);
  }
  g.restore();g.scale(1.38,1.38);
+}
+
+// ===== v5.8.3 预览62：古林星矛圣座 · 封门试炼 · 古林遗矛残影 · 3.85s传承仪式 · 试锋藤网 =====
+function drawSpearAltar62(ox,oy,done){
+ g.save();g.translate(ox,oy);
+ const pulse=.5+.5*Math.sin(time*2.6);
+ // 1) 柔和垂直星辉光柱（远观就能一眼认出绝非普通木箱！）
+ g.save();g.globalCompositeOperation='lighter';
+ const beam=g.createLinearGradient(0,-140,0,0);
+ beam.addColorStop(0,'rgba(130,255,214,0)');
+ beam.addColorStop(.55,done?'rgba(128,255,214,.09)':'rgba(148,255,218,'+(.14+pulse*.08)+')');
+ beam.addColorStop(1,done?'rgba(255,235,160,.16)':'rgba(255,236,162,'+(.28+pulse*.12)+')');
+ g.fillStyle=beam;g.fillRect(-34,-140,68,140);
+ g.restore();
+
+ // 2) 零浮空嵌入式古树苔石底座（y=+2 稳稳扎入地草）
+ g.fillStyle='rgba(5,18,22,.46)';g.beginPath();g.ellipse(0,2,42,7,0,0,7);g.fill();
+ g.fillStyle='#133538';g.strokeStyle='#7cc89c';g.lineWidth=1.8;
+ g.beginPath();g.moveTo(-34,2);g.quadraticCurveTo(-30,-16,-16,-19);g.lineTo(16,-19);g.quadraticCurveTo(30,-16,34,2);g.closePath();g.fill();g.stroke();
+ // 缠绕底座的翡翠根须与金色铭纹
+ g.strokeStyle='#4c9c7d';g.lineWidth=2.6;
+ g.beginPath();g.moveTo(-36,2);g.quadraticCurveTo(-18,-10,0,-14);g.quadraticCurveTo(18,-10,36,2);g.stroke();
+ g.fillStyle=done?'#8ef2c5':'#ffe89a';
+ for(const dx of [-14,0,14]){g.beginPath();g.arc(dx,-9,2.2,0,7);g.fill()}
+
+ // 3) 圣座核心：斜插于古树根心的发光星矛虚影（试炼中剧烈共鸣，承继后化作温和铭光）
+ if(!done){
+  g.save();g.translate(0,-16);
+  const floatY=Math.sin(time*2.2)*3.5;
+  // 缓转古林星环符文
+  g.strokeStyle='rgba(255,236,160,'+(.32+pulse*.24)+')';g.lineWidth=1.4;
+  g.beginPath();g.ellipse(0,-38+floatY,24,7,Math.sin(time*.8)*.15,0,7);g.stroke();
+  // 古林星矛斜插（右下指向左上苍穹）
+  g.save();g.translate(0,-34+floatY);g.rotate(-.24);
+  g.save();g.globalCompositeOperation='lighter';
+  ea59Glow(0,-24,38,'rgba(170,255,226,'+(.28+pulse*.18)+')');
+  g.restore();
+  g.strokeStyle='#d6fff0';g.lineWidth=3.4;g.lineCap='round';
+  g.beginPath();g.moveTo(0,28);g.lineTo(0,-36);g.stroke();
+  g.fillStyle='#fff4be';
+  g.beginPath();g.moveTo(0,-58);g.lineTo(9,-30);g.lineTo(0,-22);g.lineTo(-9,-30);g.closePath();g.fill();
+  g.fillStyle='#ffffff';
+  g.beginPath();g.moveTo(0,-54);g.lineTo(4.5,-32);g.lineTo(0,-26);g.lineTo(-4.5,-32);g.closePath();g.fill();
+  // 矛柄翡翠丝带微飘
+  g.strokeStyle='#8effcf';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(0,-22);g.quadraticCurveTo(14+Math.sin(time*5)*5,-12,18+Math.sin(time*4)*7,4);g.stroke();
+  g.restore();
+  g.restore();
+ }else{
+  // 承继后留下一枚柔和悬停的纪念星纹
+  ea59Glow(0,-42,30,'rgba(130,255,214,.22)');
+  g.strokeStyle='rgba(170,255,226,.72)';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(0,-54);g.lineTo(6,-42);g.lineTo(0,-30);g.lineTo(-6,-42);g.closePath();g.stroke();
+ }
+ g.restore();
+}
+
+function drawNestBarriers62(){
+ // 1) 试炼封门翡翠根栅（试炼进行中封住归风口 x=6916 与左边界 x=6622）
+ if(nestTrialActive62()){
+  for(const bx of [6622,6916]){
+   g.save();g.translate(bx,-620);
+   ea59Glow(0,-75,46,'rgba(130,255,208,.26)');
+   g.strokeStyle='#6be0a8';g.lineWidth=4;g.lineCap='round';
+   for(const d of [-4,4]){
+    g.beginPath();
+    for(let j=0;j<=160;j+=10)g.lineTo(d+Math.sin(j*.09+time*4)*3,-j);
+    g.stroke();
+   }
+   g.fillStyle='#ffe896';
+   for(let j=24;j<=140;j+=34){g.beginPath();g.arc(0,-j,3.2,0,7);g.fill()}
+   g.restore();
+  }
+ }
+ // 2) 承继后挡在归风柱前的「试锋枯藤星网」（x=6915，用第一发穿刺星矛一炮斩碎！）
+ if(nestWeb62.alive){
+  g.save();g.translate(6915,-620);
+  const pulse=.5+.5*Math.sin(time*4.5);
+  ea59Glow(0,-72,58,'rgba(255,232,140,'+(.22+pulse*.18)+')');
+  g.lineCap='round';
+  for(let i=-1;i<=1;i++){
+   g.strokeStyle=i===0?'#ffeaa0':'#7be8b8';g.lineWidth=i===0?3.4:2.4;
+   g.beginPath();g.moveTo(i*7,0);g.quadraticCurveTo(i*14+Math.sin(time*3+i)*4,-75,i*6,-155);g.stroke();
+  }
+  // 斜向交织藤丝网
+  g.strokeStyle='rgba(230,255,220,.78)';g.lineWidth=1.6;
+  for(let j=18;j<=138;j+=24){
+   g.beginPath();g.moveTo(-16,-j);g.lineTo(16,-j-18);g.moveTo(16,-j);g.lineTo(-16,-j-18);g.stroke();
+  }
+  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#092026';g.fillStyle='#fff3b8';
+  forestLabel60('试锋枯藤网 · 按 I 释放穿刺星矛斩开',-18,-168,6897,-620,-788);
+  g.restore();
+ }
+}
+
+// 萤苔隐巢专属迷你精英：「古林遗矛残影」AI（巡步→蓄势星矛突刺→跃空斜斩→破绽窗口）
+function spearShadeStep62(e,p,dt){
+ e.timer-=dt;e.flash=Math.max(0,e.flash-dt);
+ const clamp=x=>Math.max(e.l,Math.min(e.r,x));
+ const dx=p.x+14-e.x;
+ if(e.mode==='stalk'){
+  e.v=dx<0?-1:1;
+  const dist=Math.abs(dx);
+  if(dist>155)e.x=clamp(e.x+e.v*118*dt);
+  else if(dist<85)e.x=clamp(e.x-e.v*72*dt);
+  if(e.timer<=0){
+   e.mode=e.nextArc?'arcTell':'thrustTell';
+   e.timer=e.nextArc?.42:.52;
+   e.from=e.x;e.target=clamp(p.x+14);
+   burst(e.x,e.y+10,'#a6ffe0',8);
+  }
+ }else if(e.mode==='thrustTell'){
+  e.v=dx<0?-1:1;
+  if(e.timer<=0){
+   e.mode='thrust';e.timer=.26;e.nextArc=true;
+   sfx('dash');burst(e.x-e.v*14,e.y+14,'#fff2b2',12);
+  }
+ }else if(e.mode==='thrust'){
+  e.x=clamp(e.x+e.v*690*dt);
+  if(Math.random()<.55)burst(e.x-e.v*16,e.y+14,'#9affdf',2);
+  if(e.timer<=0){e.mode='recover';e.timer=.72;burst(e.x,e.y+26,'#c6ffdd',7)}
+ }else if(e.mode==='arcTell'){
+  if(e.timer<=0){e.mode='arcLeap';e.timer=.58;e.nextArc=false;e.from=e.x;e.target=clamp(p.x+14);sfx('jump')}
+ }else if(e.mode==='arcLeap'){
+  const t=Math.min(1,1-e.timer/.58);
+  e.x=e.from+(e.target-e.from)*t;
+  e.y=e.baseY-Math.sin(t*Math.PI)*115;
+  if(e.timer<=0){
+   e.y=e.baseY;e.mode='recover';e.timer=.78;
+   burst(e.x,e.y+26,'#ffe898',14);
+   for(const vx of [-145,145])enemyShots.push({x:e.x,y:e.y+12,vx,vy:-45,life:1.3,r:5,col:'#a6ffe0'});
+  }
+ }else{
+  e.x=clamp(e.x+e.vel*dt);e.vel*=Math.exp(-8*dt);
+  if(e.timer<=0){e.mode='stalk';e.timer=.55;e.vel=0}
+ }
+}
+function spearShadeParry62(e,dir){
+ e.mode='recover';e.timer=.95;e.vel=dir*210;e.y=e.baseY;
+ burst(e.x,e.y,'#ffeb9c',18);sfx('parry');
+}
+function drawSpearShade62(e){
+ g.save();g.translate(e.x,e.y+29);
+ // 头顶简洁迷你血条
+ g.fillStyle='#082026';g.fillRect(-44,-60,88,5);
+ g.fillStyle='#98ffd2';g.fillRect(-43,-59,86*Math.max(0,e.hp/(e.maxHp||8)),3);
+ g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#eafff4';
+ g.fillText('古林遗矛残影',0,-66);
+
+ // 蓄势星矛突刺预警激光线（让玩家一眼看懂并期待学会这招！）
+ if(e.mode==='thrustTell'){
+  const k=1-e.timer/.52;
+  g.save();g.globalCompositeOperation='lighter';
+  g.strokeStyle='rgba(255,244,185,'+(.35+k*.6)+')';g.lineWidth=2+k*2;
+  g.beginPath();g.moveTo(0,-16);g.lineTo(e.v*195,-16);g.stroke();
+  ea59Glow(-e.v*10,-16,28,'rgba(148,255,220,'+(.3+k*.45)+')');
+  g.restore();
+ }
+ g.fillStyle='rgba(5,18,22,.36)';g.beginPath();g.ellipse(0,1,18,4,0,0,7);g.fill();
+ g.scale(e.v>0?1:-1,1);
+ const bob=e.mode==='recover'?Math.sin(time*14)*1.4:Math.sin(time*6)*2.2;
+ g.translate(0,bob);
+ // 翡翠残斗篷绘本小剑灵剪影（可爱又带一丝古林剑客英气）
+ ea59Glow(0,-18,36,'rgba(130,255,214,.25)');
+ g.fillStyle=e.flash>0?'#fff':'#10343a';
+ g.beginPath();g.moveTo(-16,-2);g.quadraticCurveTo(-17,-26,0,-34);g.quadraticCurveTo(17,-26,15,-2);g.lineTo(6,-5);g.lineTo(0,-1);g.lineTo(-7,-5);g.closePath();g.fill();
+ g.fillStyle=e.flash>0?'#fff':'#2b7b6c';
+ g.beginPath();g.moveTo(-14,-3);g.quadraticCurveTo(-15,-24,0,-31);g.quadraticCurveTo(15,-24,13,-3);g.closePath();g.fill();
+ // 围巾与帽檐金边
+ g.strokeStyle='#ffe79e';g.lineWidth=1.8;g.beginPath();g.moveTo(-10,-15);g.quadraticCurveTo(0,-11,10,-15);g.stroke();
+ // 灵动小脸与发光翡翠双眸
+ g.fillStyle='#f8fff5';g.beginPath();g.ellipse(2,-21,9,7.5,0,0,7);g.fill();
+ g.fillStyle='#132b36';g.beginPath();g.ellipse(5,-21,2.6,3.4,0,0,7);g.ellipse(-1.5,-21,2.2,3.1,0,0,7);g.fill();
+ g.fillStyle='#9effde';g.beginPath();g.arc(4.6,-22,1.2,0,7);g.arc(-1.9,-22,1.1,0,7);g.fill();
+ // 手持翡翠银辉古矛（突刺时伸展成耀眼光刃！）
+ const lunge=e.mode==='thrust'?26:e.mode==='thrustTell'?-12:0;
+ g.strokeStyle='#e8fff6';g.lineWidth=2.6;g.lineCap='round';
+ g.beginPath();g.moveTo(-18+lunge,-14);g.lineTo(24+lunge,-14);g.stroke();
+ g.fillStyle='#fff4be';
+ g.beginPath();g.moveTo(40+lunge,-14);g.lineTo(22+lunge,-20);g.lineTo(26+lunge,-14);g.lineTo(22+lunge,-8);g.closePath();g.fill();
+ if(e.mode==='thrust'){
+  g.save();g.globalCompositeOperation='lighter';
+  g.fillStyle='rgba(155,255,224,.45)';
+  g.beginPath();g.moveTo(-26,-14);g.lineTo(54,-14);g.lineTo(18,-26);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-26,-14);g.lineTo(54,-14);g.lineTo(18,-2);g.closePath();g.fill();
+  g.restore();
+ }
+ g.restore();
+}
+
+// 3.85 秒全屏沉浸式古矛传承仪式画面层（与 spear_ritual.mp3 1.80s 管弦高潮精准咬合！）
+function drawSpearRitualOverlay62(){
+ if(!spearRitual62||level!==1)return;
+ const rt=spearRitual62.t,dur=spearRitual62.dur;
+ const fadeIn=Math.min(1,rt/.45),fadeOut=rt>dur-.65?Math.max(0,(dur-rt)/.65):1;
+ const alpha=fadeIn*fadeOut;
+ g.save();
+ // 1) 幽邃古林氛围暗幕
+ g.fillStyle='rgba(4,16,22,'+(.52*alpha)+')';
+ g.fillRect(0,0,W,H);
+ // 主角当前屏幕坐标
+ const sx=(player.x+player.w/2-cam)*scale,sy=(player.y+player.h*.5-camY)*scale;
+ // 2) 0~1.8s 漫天翠银星丝螺旋汇聚主角；1.8s 后绽放全屏翡翠暖金星环冲击波
+ g.save();g.globalCompositeOperation='lighter';
+ if(rt<1.85){
+  const k=rt/1.85;
+  for(let i=0;i<6;i++){
+   const ang=time*3.2+i*1.047,rad=(1-k*.75)*175+18;
+   const px=sx+Math.cos(ang)*rad,py=sy+Math.sin(ang)*rad*.62;
+   const gr=g.createRadialGradient(px,py,1,px,py,22);
+   gr.addColorStop(0,'rgba(255,250,210,'+(.75*alpha)+')');
+   gr.addColorStop(.5,'rgba(130,255,214,'+(.38*alpha)+')');
+   gr.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=gr;g.beginPath();g.arc(px,py,22,0,7);g.fill();
+  }
+  const core=g.createRadialGradient(sx,sy,4,sx,sy,42+k*95);
+  core.addColorStop(0,'rgba(255,252,230,'+(.35+.55*k)+')');
+  core.addColorStop(.5,'rgba(138,255,218,'+(.15+.3*k)+')');
+  core.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=core;g.beginPath();g.arc(sx,sy,42+k*95,0,7);g.fill();
+ }else{
+  const bk=Math.min(1,(rt-1.8)/1.4);
+  const flash=Math.max(0,1-(rt-1.8)/.55);
+  if(flash>0){
+   g.fillStyle='rgba(240,255,244,'+(.55*flash)+')';
+   g.fillRect(0,0,W,H);
+  }
+  // 双层扩散星辉冲击环
+  g.strokeStyle='rgba(255,244,185,'+(.82*(1-bk))+')';g.lineWidth=4*(1-bk*.6);
+  g.beginPath();g.arc(sx,sy,24+bk*420,0,7);g.stroke();
+  g.strokeStyle='rgba(145,255,222,'+(.72*(1-bk))+')';g.lineWidth=2.5*(1-bk*.5);
+  g.beginPath();g.arc(sx,sy,12+bk*290,0,7);g.stroke();
+ }
+ g.restore();
+ // 3) 1.8s 高潮之后浮现象牙金衬线碑文（去 AI 味、零弹窗框！）
+ if(rt>=1.78){
+  const ta=Math.min(1,(rt-1.78)/.42)*fadeOut;
+  g.save();g.globalAlpha=ta;g.textAlign='center';
+  g.strokeStyle='rgba(244,224,162,.65)';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(W/2-185,H*.17);g.lineTo(W/2-76,H*.17);g.moveTo(W/2+76,H*.17);g.lineTo(W/2+185,H*.17);g.stroke();
+  g.fillStyle='#fff2c4';g.font='600 13px Georgia,"Noto Serif SC",serif';
+  g.fillText('✦   古 树 遗 珍   ✦',W/2,H*.17+4);
+  g.font='600 32px Georgia,"Noto Serif SC",serif';
+  g.fillStyle='#ffffff';
+  g.fillText('古林遗矛 · 承继',W/2,H*.24);
+  g.font='14px system-ui,"PingFang SC",sans-serif';
+  g.fillStyle='#c8ffe9';
+  g.fillText('穿刺星矛已铭入星环  ·  按 I 释放贯屏星辉（耗 2 格星能）',W/2,H*.295);
+  g.restore();
+ }
+ g.restore();
+}
+{
+ const prevOv62=typeof srOverlay21==='function'?srOverlay21:null;
+ if(prevOv62)srOverlay21=function(){prevOv62();drawSpearRitualOverlay62()};
 }

@@ -264,15 +264,32 @@ if(e.type==='knight'||e.type==='charger'){g.fillStyle=e.flash?'#fff':e.type==='k
  poly([[e.x-18,y-12],[e.x,y-30],[e.x+19,y-12]],g.fillStyle);
  g.fillStyle='#203249';g.fillRect(e.x-11,y,22,8);g.fillStyle='#d8f3ff';g.fillRect(e.x-7,y+2,5,3);g.fillRect(e.x+4,y+2,5,3);continue;}
 if(e.type==='beetle59'){if(e.y>camY-50&&e.y<camY+h+50)ea59Beetle(e);continue}
+if(e.type==='spearShade62'){if(e.y>camY-90&&e.y<camY+h+90&&typeof drawSpearShade62==='function')drawSpearShade62(e);continue}
 if(e.spore21){srSporeFlowerDraw21(e,y);continue}if(e.type==='turret'){g.fillStyle=e.flash?'#fff':'#9e81ba';poly([[e.x-24,y+26],[e.x-17,y-12],[e.x,y-31],[e.x+17,y-12],[e.x+24,y+26]],g.fillStyle);
  g.fillStyle='#ecbaff';g.beginPath();g.arc(e.x,y-10,9,0,7);g.fill();continue;}
-if(e.type==='crawler'){g.fillStyle=e.flash?'#fff':'#76c8ba';g.beginPath();g.ellipse(e.x,y+19,22,12,0,0,7);g.fill();g.fillStyle='#e6fff0';g.fillRect(e.x-10,y+15,6,4);g.fillRect(e.x+5,y+15,6,4);continue;}
+if(e.type==='crawler'){drawChibiCrawler62(e,y);continue;}
 if(level===1&&e.type==='bat'){
  if(ea59Visible(e.x,y,62))forestMoth61(e,y);
  continue;
 }
 if(e.type==='bat'){g.shadowColor='#ab9bff';g.shadowBlur=13;g.fillStyle=e.flash?'#fff':'#9d83d9';poly([[e.x-3,y+12],[e.x-31,y-2],[e.x-24,y+20],[e.x-8,y+17],[e.x,y+24],[e.x+8,y+17],[e.x+24,y+20],[e.x+31,y-2],[e.x+3,y+12]],e.flash?'#fff':'#9d83d9');g.shadowBlur=0;g.fillStyle='#fff2b0';g.fillRect(e.x-6,y+10,4,3);g.fillRect(e.x+3,y+10,4,3);continue}
-if(e.type==='archer'){g.fillStyle=e.flash?'#fff':'#a7d3b5';g.shadowColor='#8cffbb';g.shadowBlur=9;g.fillRect(e.x-13,y-8,26,35);g.shadowBlur=0;g.fillStyle='#223b4e';g.fillRect(e.x-9,y+3,18,8);g.fillStyle='#c4fff1';g.fillRect(e.x-6,y+5,4,3);g.fillRect(e.x+4,y+5,4,3);g.strokeStyle='#e4c7ff';g.lineWidth=3;g.beginPath();g.arc(e.x+12,y+12,16,-1.3,1.3);g.stroke();continue} g.fillStyle=e.flash>0?'#ffffff':'#ae91df';g.shadowBlur=12;g.shadowColor='#8d78ff';g.beginPath();g.ellipse(e.x,y+18,18,13,0,Math.PI,0);g.lineTo(e.x+18,y+25);g.lineTo(e.x-18,y+25);g.fill();g.shadowBlur=0;g.fillStyle='#ffefff';g.fillRect(e.x-9,y+14,5,4);g.fillRect(e.x+5,y+14,5,4);g.fillStyle='#594579';g.fillRect(e.x-14,y+27,7,3);g.fillRect(e.x+7,y+27,7,3)}for(const s of shots){if(s.x<cam-30||s.x>cam+view+30)continue;g.shadowColor='#89f9ff';g.shadowBlur=18;g.fillStyle='#b7ffff';g.beginPath();g.arc(s.x,s.y,s.r,0,Math.PI*2);g.fill();g.shadowBlur=0;drawShotTrail19(s,'#7cddff',22)}
+if(e.type==='archer'){drawChibiArcher62(e,y);continue;}
+drawChibiSlime62(e,y)}for(const s of shots){if(s.x<cam-30||s.x>cam+view+30)continue;
+ if(s.empowered62){
+  const col=s.empowered62==='fan'?'#c8e2ff':'#b6ffda';
+  const trail=s.empowered62==='fan'?'#8ec5ff':'#76f2bd';
+  g.save();g.globalCompositeOperation='lighter';
+  const rg=g.createRadialGradient(s.x,s.y,1,s.x,s.y,s.r*3.4);
+  rg.addColorStop(0,'rgba(255,255,255,.92)');rg.addColorStop(.45,s.empowered62==='fan'?'rgba(155,208,255,.45)':'rgba(130,255,205,.45)');rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(s.x,s.y,s.r*3.4,0,7);g.fill();g.restore();
+  g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,s.r*.85,0,7);g.fill();
+  g.strokeStyle=col;g.lineWidth=1.8;g.beginPath();g.arc(s.x,s.y,s.r*1.35,0,7);g.stroke();
+  drawShotTrail19(s,trail,28);
+ }else{
+  g.fillStyle='#d9fbff';g.beginPath();g.arc(s.x,s.y,s.r,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffffff';g.beginPath();g.arc(s.x-1,s.y-1,s.r*.48,0,Math.PI*2);g.fill();
+  drawShotTrail19(s,'#7cddff',14);
+ }}
 for(const pad of bouncePads){if(pad.x+pad.w<cam-30||pad.x>cam+view+30)continue;if(level===1&&pad.mush21){
  const t=pad.pulse/.34,sq=t*Math.sin(t*7.85)*.38;
  if(CH2_ART.mush.decoded60&&ea59Visible(pad.x,pad.y,70)){
@@ -414,6 +431,97 @@ function forestMoth61(e,y){
   oval(d*5.6+1,-1,3.2,4,'#192f40');
   oval(d*5.6,-2.5,1.23,1.23,'#fff');
   oval(d*6,11,3,2.3,'#e2fff5');
+ }
+ g.restore();
+}
+
+// Q版绘本风重塑第1~3章老怪：荧光露珠灵(slime)、苔壳萌虫(crawler)、林灵小射手(archer)
+function drawChibiSlime62(e,y){
+ const ph=time*5.8+e.x*.04,sq=Math.sin(ph)*.11,dir=Math.sign(e.vel||e.v||1);
+ const pal=level===1?['#184a48','#7ee8cb','#d5fff1','#ffcfbd']:level===2?['#5c2c24','#f7b07c','#fff0d4','#ffb3a0']:['#3a2f66','#b9a2f5','#efe6ff','#ffc7d6'];
+ g.save();g.translate(e.x,e.y+29);
+ g.fillStyle='rgba(7,22,28,.34)';g.beginPath();g.ellipse(0,1,18,4,0,0,7);g.fill();
+ g.scale((1+sq)*dir,1-sq);
+ if(typeof ea59Glow==='function')ea59Glow(0,-14,32,level===1?'rgba(128,255,214,.22)':'rgba(190,170,255,.22)');
+ // 水滴果冻体
+ g.fillStyle=e.flash>0?'#fff':pal[0];
+ g.beginPath();g.moveTo(-18,-3);g.bezierCurveTo(-20,-18,-10,-28,0,-30);g.bezierCurveTo(10,-28,20,-18,18,-3);g.quadraticCurveTo(0,3,-18,-3);g.fill();
+ g.fillStyle=e.flash>0?'#fff':pal[1];
+ g.beginPath();g.moveTo(-16,-4);g.bezierCurveTo(-18,-17,-9,-26,0,-28);g.bezierCurveTo(9,-26,18,-17,16,-4);g.quadraticCurveTo(0,1,-16,-4);g.fill();
+ // 顶部晶莹高光 + 小星珠芽
+ g.fillStyle=pal[2];g.globalAlpha=.72;g.beginPath();g.ellipse(-5,-19,6,3.5,-.42,0,7);g.fill();g.globalAlpha=1;
+ g.strokeStyle=pal[2];g.lineWidth=1.8;g.beginPath();g.moveTo(0,-28);g.quadraticCurveTo(3,-35,6,-33);g.stroke();
+ g.fillStyle='#fff2b2';g.beginPath();g.arc(6,-33,2.5,0,7);g.fill();
+ // 呆萌大眼与桃粉腮红
+ g.fillStyle=pal[3];g.beginPath();g.ellipse(-7,-9,2.6,1.5,0,0,7);g.ellipse(10,-9,2.6,1.5,0,0,7);g.fill();
+ g.fillStyle='#192a3c';g.beginPath();g.ellipse(-3,-12,2.7,3.6,0,0,7);g.ellipse(6.5,-12,2.7,3.6,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(-3.6,-13.4,1.1,0,7);g.arc(5.9,-13.4,1.1,0,7);g.fill();
+ // 小果冻脚
+ const step=Math.sin(ph*1.4)*2;
+ g.fillStyle=pal[0];g.beginPath();g.ellipse(-8+step,-1,4,2.4,0,0,7);g.ellipse(7-step,-1,4,2.4,0,0,7);g.fill();
+ g.restore();
+}
+function drawChibiCrawler62(e,y){
+ const ph=time*8.5+e.x*.05,dir=Math.sign(e.vel||e.v||1),inch=Math.sin(ph)*.09;
+ const shell=level===2?'#9e6c54':'#2f7a6d',hi=level===2?'#f2ba8c':'#86e6c3',belly='#fff7e4';
+ g.save();g.translate(e.x,y+29);
+ g.fillStyle='rgba(7,22,28,.36)';g.beginPath();g.ellipse(0,1,20,4,0,0,7);g.fill();
+ g.scale((1+inch)*dir,1-inch*.8);
+ // 4只小短腿交替迈步
+ g.strokeStyle='#15333a';g.lineWidth=2.6;g.lineCap='round';
+ for(let i=-1;i<=1;i++){
+  const s=Math.sin(ph+i*1.8)*2.5;
+  g.beginPath();g.moveTo(i*8,-5);g.lineTo(i*9+s,0);g.stroke();
+ }
+ // 圆润苔壳身躯与奶油肚
+ g.fillStyle=e.flash>0?'#fff':'#15393e';g.beginPath();g.ellipse(-1,-11,20,12,0,0,7);g.fill();
+ g.fillStyle=e.flash>0?'#fff':shell;g.beginPath();g.ellipse(-2,-12,18,10.5,0,0,7);g.fill();
+ g.fillStyle=e.flash>0?'#fff':hi;g.beginPath();g.ellipse(-5,-16,13,5.5,-.14,0,7);g.fill();
+ g.fillStyle=belly;g.beginPath();g.ellipse(10,-9,8.5,7.5,0,0,7);g.fill();
+ // 头顶随步伐轻晃的小嫩叶芽
+ const leafSway=Math.sin(time*4+e.x*.03)*.22;
+ g.save();g.translate(6,-19);g.rotate(leafSway);
+ g.strokeStyle='#a8f5c8';g.lineWidth=1.8;g.beginPath();g.moveTo(0,2);g.quadraticCurveTo(2,-7,6,-10);g.stroke();
+ g.fillStyle='#9cf5ae';g.beginPath();g.ellipse(8,-10,5.5,2.8,-.35,0,7);g.fill();
+ g.restore();
+ // 软萌圆眼 + 腮红
+ g.fillStyle='#ffcbba';g.beginPath();g.ellipse(15,-6.5,2.4,1.3,0,0,7);g.fill();
+ g.fillStyle='#192d3d';g.beginPath();g.ellipse(12,-10,2.5,3.3,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(11.3,-11.2,1.05,0,7);g.fill();
+ g.restore();
+}
+function drawChibiArcher62(e,y){
+ const dir=(typeof player!=='undefined'&&player)?(player.x+14>=e.x?1:-1):Math.sign(e.v||1);
+ const drawProg=Math.max(0,Math.min(1,(.55-(e.cool||1))/.55));
+ const bob=Math.sin(time*4.5+e.x*.04)*1.6;
+ const cloak=level===1?'#2a6e60':level===2?'#754b58':'#42577c';
+ const trim=level===1?'#9df5c8':level===2?'#ffd5a3':'#c8dfff';
+ g.save();g.translate(e.x,e.y+29+bob);
+ g.fillStyle='rgba(7,22,28,.34)';g.beginPath();g.ellipse(0,1-bob,15,3.8,0,0,7);g.fill();
+ g.scale(dir,1);
+ // 圆滚绘本身体与尖尖叶帽斗篷
+ g.fillStyle=e.flash>0?'#fff':'#132f37';
+ g.beginPath();g.moveTo(-14,-2);g.quadraticCurveTo(-15,-22,0,-28);g.quadraticCurveTo(15,-22,13,-2);g.closePath();g.fill();
+ g.fillStyle=e.flash>0?'#fff':cloak;
+ g.beginPath();g.moveTo(-12,-3);g.quadraticCurveTo(-13,-20,0,-26);g.quadraticCurveTo(13,-20,11,-3);g.closePath();g.fill();
+ // 尖叶小帽梢
+ g.fillStyle=e.flash>0?'#fff':trim;
+ g.beginPath();g.moveTo(-6,-23);g.quadraticCurveTo(-13,-34,-18,-31);g.quadraticCurveTo(-10,-25,-2,-25);g.fill();
+ // 奶油小脸 + 大眼腮红
+ g.fillStyle='#fff8e8';g.beginPath();g.ellipse(2,-14,9,7.5,0,0,7);g.fill();
+ g.fillStyle='#ffc6b8';g.beginPath();g.ellipse(8,-11,2.2,1.3,0,0,7);g.fill();
+ g.fillStyle='#192d3e';g.beginPath();g.ellipse(5,-14,2.4,3.2,0,0,7);g.ellipse(-1.5,-14,2.1,2.9,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(4.4,-15.2,1,0,7);g.arc(-2,-15.1,.9,0,7);g.fill();
+ // 发光弯星弓（拉弓蓄力时亮起暖金光点提示！）
+ g.strokeStyle=drawProg>.15?'#ffe699':'#d8f7e6';g.lineWidth=2.3;g.lineCap='round';
+ g.beginPath();g.arc(11,-13,12,-1.15,1.15);g.stroke();
+ const pull=drawProg*6;
+ g.strokeStyle='rgba(255,244,195,.75)';g.lineWidth=1.2;
+ g.beginPath();g.moveTo(15,-23);g.lineTo(14-pull,-13);g.lineTo(15,-3);g.stroke();
+ if(drawProg>.15){
+  if(typeof ea59Glow==='function')ea59Glow(19-pull*.3,-13,16+drawProg*12,'rgba(255,228,130,'+(0.28+drawProg*.5)+')');
+  g.strokeStyle='#fff4b8';g.lineWidth=2;
+  g.beginPath();g.moveTo(13-pull,-13);g.lineTo(24-pull*.2,-13);g.stroke();
  }
  g.restore();
 }

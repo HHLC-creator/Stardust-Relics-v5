@@ -442,21 +442,40 @@ function g30ChargeDraw(){
 {const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60()}}
 
 
-// 星矛按前锋扫过的范围判定。一次施放对每个实体只结算一次。
+// 星屑遗迹 · 穿刺星矛 v5.8.3（0.18s 滞空蓄势 → 780px 贯屏星辉翠金5层复合特效 + 4层重低音真音效）
 const spearButton60=document.createElement('button');
 spearButton60.type='button';spearButton60.id='spear60';
 spearButton60.textContent='✦ 星矛 I';spearButton60.title='穿刺星矛 · 2 格星能';
 spearButton60.hidden=true;mendButton41.after(spearButton60);
 let spear60=null;
+const SPEAR_WINDUP62=.18,SPEAR_ACTIVE62=.22,SPEAR_AFTER62=.32,SPEAR_MAX62=780;
 function castSpear60(){
  if(window.stardustKeyOpen||!G30.skills.includes('spear')||!mobile05CanAct()||srPaused21||srFreeze22||mendCast41||spear60||!player)return;
+ if(typeof spearRitualActive62==='function'&&spearRitualActive62())return;
  if(g30En<2){srToast21('穿刺星矛需要 2 格星能');return}
  g30EnSpend(2);
- const p=player;
- spear60={owner:p,ch:level,x:p.x+p.w/2,y:p.y+19,dir:p.face||1,t:0,length:0,hit:new Set(),damage:2.2*growthNeedleK30()};
- shake=Math.max(3,shake);
- tone(988,.095,'triangle',.04);tone(1480,.17,'sine',.035);
- burst(spear60.x,spear60.y,'#99ffcf',12);
+ const p=player,dir=p.face||1;
+ const motes=[];
+ for(let i=0;i<30;i++){
+  motes.push({
+   u:Math.random(),off:(Math.random()*2-1)*32,r:1.4+Math.random()*2.8,
+   vx:(Math.random()*2-1)*24,vy:-12-Math.random()*26,
+   star:i%3===0,gold:i%4===0,ph:Math.random()*6.28
+  });
+ }
+ const wisps=[];
+ for(let i=0;i<8;i++){
+  wisps.push({u:.08+i*.11,off:(i%2?1:-1)*(10+Math.random()*22),len:18+Math.random()*24,ang:(Math.random()*2-1)*.38});
+ }
+ spear60={owner:p,ch:level,x:p.x+p.w/2,y:p.y+19,dir,t:0,fired:false,length:0,hit:new Set(),
+  damage:3.2*growthNeedleK30(),motes,wisps,seed:Math.random()*100};
+ // 精确在 t=0 启动 4 层离线真音效（前 0.18s 为蓄丝吸气，0.18s 整零误差爆发重低音+破空！）
+ if(typeof sfx==='function')sfx('spear_cast');
+ // 蓄势吸星微粒
+ for(let i=0;i<8;i++){
+  const a=i*.785;
+  burst(p.x+p.w/2+Math.cos(a)*28,p.y+19+Math.sin(a)*20,'#c9ffea',2);
+ }
 }
 spearButton60.onclick=castSpear60;
 addEventListener('keydown',e=>{
@@ -466,35 +485,70 @@ addEventListener('keydown',e=>{
 function tickSpear60(dt){
  const known=G30.skills.includes('spear');
  if(spearButton60.hidden!==!known)spearButton60.hidden=!known;
+ spearButton60.classList.toggle('mend-ready',known&&g30En>=2&&!spear60);
+ spearButton60.classList.toggle('mend-casting',!!spear60);
  const s=spear60;
  if(!s)return;
- if(player!==s.owner||level!==s.ch||(s.t+=dt)>=.45-1e-8){spear60=null;return}
- if(s.length>=340)return;
+ const p=player;
+ const totalDur=SPEAR_WINDUP62+SPEAR_ACTIVE62+SPEAR_AFTER62;
+ if(p!==s.owner||level!==s.ch||(s.t+=dt)>=totalDur-1e-8){spear60=null;return}
+ // 阶段 1：0~0.18s 滞空定格压势，锚点紧随主角手心
+ if(s.t<SPEAR_WINDUP62){
+  if(!p.on)p.vy*=Math.pow(.04,dt*10);
+  p.vx*=Math.pow(.12,dt*10);
+  s.x=p.x+p.w/2+s.dir*8;s.y=p.y+19;
+  return;
+ }
+ // 爆发首帧：强后坐力 + 震屏 + 星能条闪烁
+ if(!s.fired){
+  s.fired=true;
+  s.x=p.x+p.w/2+s.dir*10;s.y=p.y+19;
+  p.vx=-s.dir*168;
+  if(!p.on)p.vy=Math.min(p.vy,-45);
+  shake=Math.max(shake,7.5);
+  burst(s.x,s.y,'#fff3be',18);
+  hitRings.push({x:s.x,y:s.y,life:.24,max:.24,r:16,color:'#eafff4'});
+ }
+ const bt=s.t-SPEAR_WINDUP62;
+ if(bt>SPEAR_ACTIVE62)return;
  const start=s.length;
- s.length=Math.min(340,s.t*3200);
+ s.length=Math.min(SPEAR_MAX62,bt*11500);
  const d=s.damage;
- function hits(e,x,y,w=20,h=20){
+ let hitAny=false;
+ function hits(e,x,y,w=22,h=24){
   const dist=(x-s.x)*s.dir;
-  if(dist+w<start||dist-w>s.length||Math.abs(y-s.y)>h+10||s.hit.has(e))return false;
-  s.hit.add(e);burst(x,y,'#ffde88',9);return true;
+  if(dist+w<start-24||dist-w>s.length||Math.abs(y-s.y)>h+16||s.hit.has(e))return false;
+  s.hit.add(e);hitAny=true;
+  burst(x,y,'#ffea9e',16);burst(x,y,'#b5ffea',10);
+  hitRings.push({x,y,life:.24,max:.24,r:18,color:'#fff4c4'});
+  return true;
  }
  function boxHit(e,b){return hits(e,b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2)}
+ // 劈碎路径上全部敌方弹幕！
+ for(const eb of enemyShots){
+  if(eb.life>0&&hits(eb,eb.x,eb.y,eb.r+10,eb.r+10)){
+   eb.life=0;burst(eb.x,eb.y,'#fff6c8',10);
+  }
+ }
+ // 萤苔隐巢试锋枯藤网检测
+ if(level===1&&typeof nestWebHit62==='function')nestWebHit62(s.x,s.y,s.dir,s.length);
  for(const e of enemies){
   if(!e.alive||e.arrival12>0||!hits(e,e.x,e.y+13))continue;
-  e.hp-=d;e.flash=.21;e.vel=s.dir*205;e.turn=.2;
+  e.hp-=d;e.flash=.26;e.vel=s.dir*245;e.turn=.24;
   if(e.elite60)eliteParry60(e,s.dir);
+  if(e.type==='spearShade62'&&typeof spearShadeParry62==='function')spearShadeParry62(e,s.dir);
   if(e.hp<=0){e.alive=false;sfx('enemy_die')}
  }
  for(const m of mobs22)if(m.alive&&boxHit(m,mobs22Box(m))){
-  if(m.t==='shell'){m.st='tired';m.stT=1}
+  if(m.t==='shell'){m.st='tired';m.stT=1.2}
   mobs22Hurt24(m,d);
  }
- if(boss?.alive&&hits(boss,boss.x,boss.y+45,46,52)){
+ if(boss?.alive&&hits(boss,boss.x,boss.y+45,48,54)){
   if(level===0)moonBossDamage451(d,'spear');
   else if(level===1)forestBossDamage448(d,'spear');
-  else{boss.hp=Math.max(0,boss.hp-d);boss.flash=.2;if(!boss.hp)boss.alive=false}
+  else{boss.hp=Math.max(0,boss.hp-d);boss.flash=.24;if(!boss.hp)boss.alive=false}
  }
- if(level===2&&forgeWarden17&&hits(forgeWarden17,forgeWarden17.x,forgeWarden17.floor-80,54,78))
+ if(level===2&&forgeWarden17&&hits(forgeWarden17,forgeWarden17.x,forgeWarden17.floor-80,56,80))
   forgeWardenDamage17(d,'spear');
  if(level===3){
   for(const m of windMobs24)if(m.alive&&boxHit(m,windMobBox24(m)))windMobHurt24(m,d);
@@ -507,22 +561,140 @@ function tickSpear60(dt){
    mirrorDamage55(e,-s.dir,{damage459:d});
   }
   const b=M55.boss;
-  if(b?.alive&&b.engaged&&hits(b,b.x,b.y-45,48,50))mirrorTideHit55(b,d);
+  if(b?.alive&&b.engaged&&hits(b,b.x,b.y-45,50,52))mirrorTideHit55(b,d);
  }
- burst(s.x+s.dir*s.length,s.y,'#fce49a',3);
+ if(hitAny){
+  combatHitstop=Math.max(combatHitstop,.052);
+  shake=Math.max(shake,8.5);
+  if(typeof sfx==='function')sfx('impact_boss');
+ }
 }
 function drawSpear60(){
  const s=spear60;
- if(!s||s.t>.3||s.owner!==player)return;
- const n=s.length;
- g.save();g.translate(s.x,s.y);g.scale(s.dir,1);
- g.globalAlpha=Math.min(1,(.3-s.t)/.18);
- const beam=g.createLinearGradient(0,0,340,0);
- beam.addColorStop(0,'#57ffc400');beam.addColorStop(.75,'#76ffd6');beam.addColorStop(1,'#ffdd83');
- for(const [width,color] of [[24,'#3bffab26'],[12,'#7efdd977'],[6,beam],[2,'#fff9cc']]){
-  g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(0,0);g.lineTo(n,0);g.stroke();
+ if(!s||s.owner!==player)return;
+ g.save();
+ // 阶段 1：0~0.18s 压势聚星环（翠金双星弧向掌心收缩）
+ if(s.t<SPEAR_WINDUP62){
+  const k=s.t/SPEAR_WINDUP62,inv=1-k;
+  g.translate(s.x,s.y);g.scale(s.dir,1);
+  g.globalCompositeOperation='lighter';
+  const rg=g.createRadialGradient(-8,0,1,-8,0,36+18*inv);
+  rg.addColorStop(0,'rgba(255,250,220,'+(.35+.55*k)+')');
+  rg.addColorStop(.5,'rgba(128,255,212,'+(.22+.3*k)+')');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(-8,0,36+18*inv,0,7);g.fill();
+  g.strokeStyle='rgba(235,255,244,'+(.45+.5*k)+')';g.lineWidth=2.2;
+  for(const sign of [-1,1]){
+   g.beginPath();g.arc(-8,0,10+34*inv,sign*.35+k*1.8,sign*.35+k*1.8+1.9);g.stroke();
+  }
+  // 后拉星矛虚影预览
+  g.strokeStyle='rgba(255,243,190,'+(.4+.5*k)+')';g.lineWidth=3;
+  g.beginPath();g.moveTo(-34-14*k,0);g.lineTo(18-10*k,0);g.stroke();
+  g.restore();return;
  }
- poly([[n,0],[n-32,-11],[n-50,0],[n-32,11]],'#ffe288');
- poly([[n,0],[n-32,-6],[n-46,0],[n-32,6]],'#e4ffef');
+ const bt=s.t-SPEAR_WINDUP62,n=s.length;
+ g.translate(s.x,s.y);g.scale(s.dir,1);
+ // 阶段 2：爆发 5 层《星屑遗迹》专属星辉翠金复合特效
+ if(bt<=SPEAR_ACTIVE62){
+  const u=bt/SPEAR_ACTIVE62,fade=u<.35?1:Math.max(0,1-(u-.35)/.65);
+  // 第 1 层：半屏星辉环境打光（借明暗极致反差照亮深邃古林！）
+  g.save();g.globalCompositeOperation='lighter';
+  const amb=g.createRadialGradient(n*.46,0,12,n*.46,0,Math.max(260,n*.82));
+  amb.addColorStop(0,'rgba(255,252,235,'+(.44*fade)+')');
+  amb.addColorStop(.38,'rgba(148,255,224,'+(.22*fade)+')');
+  amb.addColorStop(.75,'rgba(110,196,255,'+(.08*fade)+')');
+  amb.addColorStop(1,'rgba(0,0,0,0)');
+  g.save();g.scale(1,.36);
+  g.fillStyle=amb;g.beginPath();g.arc(n*.46,0,Math.max(260,n*.82),0,7);g.fill();
+  g.restore();
+
+  // 第 2 层：倾斜压缩音爆星环（发射口爆发瞬间张开）
+  const rGrow=Math.min(1,bt/.14);
+  g.globalAlpha=.88*(1-rGrow*.85);
+  g.strokeStyle='#fff7d6';g.lineWidth=3.2*(1-rGrow*.6);
+  g.beginPath();g.ellipse(16+rGrow*22,0,12+rGrow*46,28+rGrow*76,0,0,7);g.stroke();
+  g.strokeStyle='#9affdf';g.lineWidth=1.8;
+  g.beginPath();g.ellipse(6+rGrow*14,0,8+rGrow*28,20+rGrow*54,0,0,7);g.stroke();
+
+  // 第 3 层：宽幅翠蓝金不规则锯齿星辉撕裂浪（每 33ms 重扰动模拟手绘逐帧张力）
+  const tickStep=Math.floor(bt/.033);
+  const waveFade=bt<.04?bt/.04:fade;
+  const drawRibbon=(maxW,col,alpha,seedOff)=>{
+   const segs=22;
+   g.globalAlpha=alpha*waveFade;g.fillStyle=col;
+   g.beginPath();g.moveTo(-14,0);
+   for(let i=1;i<=segs;i++){
+    const f=i/segs,env=Math.sin(Math.pow(f,.75)*Math.PI);
+    const j=Math.sin(i*13.7+tickStep*4.3+s.seed+seedOff)*.5+.5;
+    g.lineTo(n*f,-maxW*env*(.42+j*.72));
+   }
+   g.lineTo(n+14,0);
+   for(let i=segs;i>=1;i--){
+    const f=i/segs,env=Math.sin(Math.pow(f,.75)*Math.PI);
+    const j=Math.sin(i*17.3+tickStep*5.1+s.seed+seedOff+2.1)*.5+.5;
+    g.lineTo(n*f,maxW*env*(.42+j*.72));
+   }
+   g.closePath();g.fill();
+  };
+  drawRibbon(44,'#6ee6ff',.38,0);
+  drawRibbon(31,'#96ffd8',.55,3.1);
+  drawRibbon(16,'#fff4c4',.82,6.4);
+
+  // 第 4 层：非均匀纯白尖锥硬核 + 尾端扭结星辉双丝圈
+  const coreH=(u<.28?18:18*(1-(u-.28)/.72*.78));
+  g.globalAlpha=Math.min(1,fade*1.15);
+  g.fillStyle='#ffffff';
+  g.beginPath();
+  g.moveTo(-18,0);g.quadraticCurveTo(20,-coreH,n*.35,-coreH*.86);
+  g.lineTo(n+16,0);
+  g.lineTo(n*.35,coreH*.86);g.quadraticCurveTo(20,coreH,-18,0);
+  g.closePath();g.fill();
+  // 尾端手绘扭结星丝圈 + 双股缠绕星丝
+  g.strokeStyle='rgba(255,248,210,'+(.85*fade)+')';g.lineWidth=2.2;
+  g.beginPath();g.ellipse(-10,-3,26,9,-.18+Math.sin(tickStep)*.08,0,7);g.stroke();
+  g.strokeStyle='rgba(170,255,232,'+(.75*fade)+')';g.lineWidth=1.7;
+  g.beginPath();
+  for(let i=0;i<=24;i++){
+   const f=i/24,yy=Math.sin(f*15-bt*38)*(14*(1-f*.55));
+   if(i===0)g.moveTo(0,yy);else g.lineTo(n*f,yy);
+  }
+  g.stroke();
+  g.restore();
+ }
+ // 第 5 层：余韵星屑碎点 + 四角星芒(✦) + 断丝微粒沿全弹道缓缓消散
+ const aft=Math.max(0,bt-SPEAR_ACTIVE62*.55);
+ const aProg=Math.min(1,aft/(SPEAR_AFTER62+SPEAR_ACTIVE62*.45));
+ const aFade=Math.max(0,1-aProg);
+ if(aFade>.01){
+  g.save();g.globalCompositeOperation='lighter';
+  // 收束极细残影银丝
+  if(bt>SPEAR_ACTIVE62&&bt<SPEAR_ACTIVE62+.13){
+   g.globalAlpha=(1-(bt-SPEAR_ACTIVE62)/.13)*.75;
+   g.strokeStyle='#e8fff8';g.lineWidth=1.8;
+   g.beginPath();g.moveTo(0,0);g.lineTo(n,0);g.stroke();
+  }
+  // 漂浮星点与四角星芒 ✦
+  for(const m of s.motes){
+   const mx=m.u*n+m.vx*aft,my=m.off+m.vy*aft;
+   const tw=.65+.35*Math.sin(time*14+m.ph);
+   g.globalAlpha=aFade*tw;
+   g.fillStyle=m.gold?'#ffea96':'#f2fffb';
+   if(m.star){
+    const r=m.r*1.9;
+    g.beginPath();g.moveTo(mx,my-r);g.lineTo(mx+r*.32,my-r*.32);g.lineTo(mx+r,my);g.lineTo(mx+r*.32,my+r*.32);
+    g.lineTo(mx,my+r);g.lineTo(mx-r*.32,my+r*.32);g.lineTo(mx-r,my);g.lineTo(mx-r*.32,my-r*.32);g.closePath();g.fill();
+   }else{
+    g.beginPath();g.arc(mx,my,m.r,0,7);g.fill();
+   }
+  }
+  // 极短斜向断丝
+  g.strokeStyle='#c9ffee';g.lineWidth=1.3;
+  for(const w of s.wisps){
+   const wx=w.u*n,wy=w.off-aft*18;
+   g.globalAlpha=aFade*.58;
+   g.beginPath();g.moveTo(wx,wy);g.lineTo(wx+Math.cos(w.ang)*w.len,wy+Math.sin(w.ang)*w.len);g.stroke();
+  }
+  g.restore();
+ }
  g.restore();
 }

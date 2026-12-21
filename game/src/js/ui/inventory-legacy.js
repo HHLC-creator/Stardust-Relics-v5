@@ -5,7 +5,27 @@ try{const s=JSON.parse(localStorage.getItem('stardust_relics459')||'{}');relics4
 function saveRelics459(){try{localStorage.setItem('stardust_relics459',JSON.stringify(relics459))}catch{}}
 function own459(id){if(relics459.owned.includes(id))return;relics459.owned.push(id);saveRelics459();if(id==='double'||id==='fan'){const text='获得'+(id==='fan'?'月轮星纹 · 扇射':'苔光星纹 · 二连发')+' · 打开「收藏 / 能力」装备';if(level===0)moonSay(text,6);else forestToast(text,6)}}
 let volley459=0;
-function fireOrb459(p,a){const kind=relics459.equip,volley=++volley459;const emit=(angle,damage)=>shots.push({x:p.x+14+Math.cos(angle)*20,y:p.y+18,vx:Math.cos(angle)*560,vy:Math.sin(angle)*560,life:1.6,r:kind==='none'?7:5,volley459:volley,damage459:damage});if(kind==='fan'){for(const d of [-.22,0,.22])emit(a+d,.30)}else if(kind==='double'){emit(a,.45);pending4510.push({owner:p,level,angle:a,volley,remaining:.12})}else emit(a,1)}
+function fireOrb459(p,a){
+ const kind=relics459.equip,volley=++volley459;
+ const canEmp=(kind==='fan'||kind==='double')&&typeof g30En==='number'&&g30En>=1;
+ const baseBeanDmg=.36+.08*Math.max(0,((typeof G30!=='undefined'&&G30.needle)||1)-1);
+ const k30=typeof growthNeedleK30==='function'?growthNeedleK30():1;
+ const emit=(angle,damage,emp=false)=>shots.push({
+  x:p.x+14+Math.cos(angle)*20,y:p.y+18,
+  vx:Math.cos(angle)*(emp?610:535),vy:Math.sin(angle)*(emp?610:535),
+  life:emp?1.75:1.35,r:emp?6.5:4.5,volley459:volley,damage459:damage,empowered62:emp||false
+ });
+ if(canEmp){
+  g30EnSpend(1);
+  if(kind==='fan'){for(const d of [-.21,0,.21])emit(a+d,.58*k30,'fan')}
+  else{emit(a,.78*k30,'double');pending4510.push({owner:p,level,angle:a,volley,remaining:.11,damage62:.78*k30})}
+  burst(p.x+14+Math.cos(a)*24,p.y+18,kind==='fan'?'#bfe0ff':'#a9ffd8',14);
+  return true;
+ }
+ // 免费基础「小豆豆」：0 星能随时可用，轻巧补刀/拉怪，不与星能星技抢位
+ emit(a,baseBeanDmg,false);
+ return false;
+}
 function orbBossDamage459(shot){const b=boss,amount=growthShot30(shot),key=level===0?'damage451':'damageCooldown';if(shot.volley459&&b.lastVolley459===shot.volley459)b[key]=0;const old=b.hp;if(level===0)moonBossDamage451(amount,'ranged');else forestBossDamage448(amount,'ranged');if(b.hp<old)b.lastVolley459=shot.volley459}
 const relicInfo459=[
  ['double','☾ 月轮球','击败月痕守望者','把守望者的追射刻进武器。每次发射两枚近轴月弹，每枚60%伤害；射击间隔不变。'],
@@ -37,12 +57,12 @@ const oldVineDraw459=forestDrawVines45;
 forestDrawVines45=function(){oldVineDraw459();if(player.climb45&&forestState.leafRelic451){g.save();g.fillStyle='#e7ffc8';g.font='11px system-ui';g.textAlign='center';g.fillText('晨叶徽记 · 攀爬 +20%',player.x+14,player.y-35);g.restore()}};
 
 let pending4510=[];
-function tickVolley4510(dt){pending4510=pending4510.filter(s=>{if(s.owner!==player||s.level!==level||!playing||player.hp<=0)return false;s.remaining-=dt;if(s.remaining>0)return true;shots.push({x:player.x+14+Math.cos(s.angle)*20,y:player.y+18,vx:Math.cos(s.angle)*560,vy:Math.sin(s.angle)*560,life:1.6,r:5,damage459:.45,volley459:s.volley});return false})}
+function tickVolley4510(dt){pending4510=pending4510.filter(s=>{if(s.owner!==player||s.level!==level||!playing||player.hp<=0)return false;s.remaining-=dt;if(s.remaining>0)return true;shots.push({x:player.x+14+Math.cos(s.angle)*20,y:player.y+18,vx:Math.cos(s.angle)*610,vy:Math.sin(s.angle)*610,life:1.75,r:6.5,damage459:s.damage62||.78,volley459:s.volley,empowered62:'double'});return false})}
 // Migrate ownership by defeated guardian, not by the earlier mistaken firing label.
 try{if(localStorage.getItem('stardust_relics459')&&!localStorage.getItem('stardust_orb_migration4510')){const swap=x=>x==='fan'?'double':x==='double'?'fan':x;relics459.owned=relics459.owned.map(swap);relics459.equip=swap(relics459.equip);saveRelics459();localStorage.setItem('stardust_orb_migration4510','true')}}catch{}
 const lore4510={
- fan:{name:'月轮星纹',source:'月痕守望者',kind:'武器星纹',color:'#b9d9ff',story:'守望者散开的月辉，凝在一枚微凉的星核里。',effect:'一次发射三枚扇形月弹，每枚30%基础伤害。',trade:'覆盖较宽；三枚全中合计90%，远处单体容易漏弹。',shape:'fan'},
- double:{name:'苔光星纹',source:'苔光巨灵',kind:'武器星纹',color:'#c1dd99',story:'根潮的第二次回响，仍留在这枚林间星核中。',effect:'同一瞄准方向发射两弹，间隔0.12秒，每弹45%基础伤害。',trade:'较易连续命中；两弹全中合计90%，需要多一次命中。',shape:'double'},
+ fan:{name:'月轮星纹',source:'月痕守望者',kind:'强化远射 · 1星能',color:'#b9d9ff',story:'守望者散开的月辉，凝在一枚微凉的星核里。',effect:'消耗 1 格星能，发射三枚强力扇形月刃；星能不足时无缝退回免费基础星豆。',trade:'与主动星技、凝息共享星能池；贴近连发可打出可观爆发。',shape:'fan'},
+ double:{name:'苔光星纹',source:'苔光巨灵',kind:'强化远射 · 1星能',color:'#c1dd99',story:'根潮的第二次回响，仍留在这枚林间星核中。',effect:'消耗 1 格星能，沿瞄准方向连发两枚高亮苔光弹；星能不足时无缝退回免费基础星豆。',trade:'精准双连高伤，与近战攒星能形成节奏循环。',shape:'double'},
  moonfragment:{name:'月纹残片',source:'月纹小庭',kind:'旅途纪念',color:'#dfd5b5',story:'「旧桥熄灭之后，我们仍为归来的人，留了一盏灯。」',effect:'收藏铭文；月纹小庭可休息回血。',trade:'不占装备位，不提供战斗属性。',shape:'moon'},
  seed:{name:'幽蓝林种',source:'萤火隐庭',kind:'旅途纪念',color:'#9cdbbe',story:'园丁把最后一粒春天，留给了愿意倾听水声的人。',effect:'用于唤醒枯树庭；取得后保留收藏记录。',trade:'引流轮左侧的园丁支路可接续探索。',shape:'seed'},
  fragment:{name:'倒悬月片',source:'倒悬月庭',kind:'旅途纪念',color:'#e7ce8e',story:'「树根记得星空，即使森林已经忘记抬头。」',effect:'收录月庭铭文与旅途纪念。',trade:'故事收藏，不增加伤害或生命。',shape:'moon'},

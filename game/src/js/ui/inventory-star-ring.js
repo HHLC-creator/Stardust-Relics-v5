@@ -314,8 +314,10 @@
         '<p class="effect4510">落地站定 0.9 秒，消耗 4 格星能恢复 2 颗心（按 F 或点击星能旁的凝息键）。</p>' +
         '<p class="trade4510">与主动星技共享星能池，不占用星环上的任何装备槽位；移动或受击会中断。</p>';
     } else if (kind === 'art1' && G30.skills.includes('spear')) {
-      detail.innerHTML = '<div class="det42-emblem">'+V42_ICONS.spear+'</div><small>主动星技 · I</small><h3>穿刺星矛</h3>'+
-        '<p class="effect4510">消耗 2 格星能，按 I 键或点星矛按钮，向前贯出穿透敌阵的翠金星矛。全 1～7 章生效。</p>';
+      detail.innerHTML = '<div class="det42-emblem">'+V42_ICONS.spear+'</div><small>古林遗矛 · 主动星技 I</small><h3>穿刺星矛</h3>'+
+        '<p>「守林人埋于古树根心的最后一柄星矛，借星辉贯空破甲。」</p>'+
+        '<p class="effect4510">消耗 2 格星能，按 I 键或点星矛按钮，短暂蓄势后贯出长达全屏的翡翠金星矛：穿透沿途全部敌人、击破护盾并劈碎敌弹。全 1～7 章生效。</p>'+
+        '<p class="trade4510">基础远程（U 键小豆豆）零消耗随时可用；月轮/苔光等进阶远程与穿刺星矛共享星能池。</p>';
     } else if (kind === 'art1' || kind === 'art2') {
       const label = kind === 'art1' ? '自由星技槽 · I' : '自由星技槽 · II';
       detail.innerHTML =
