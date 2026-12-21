@@ -1,8 +1,10 @@
 // ===== v5.6.0 开发预览54《巨树与孢林》· 模块 4：森林生态、怪物重整与星引手记联动 =====
-// 1) 彻底修复原版浮空孢子花（sr21-spore-crown2）与乱放蝙蝠（crown-bat），让所有第二章敌人都扎实扎根地形并配合关卡节奏。
+// 1) 彻底清除窄台与带刺台上的普通地面敌人，让战斗与连跳分开。
 // 2) 新增可交互「摇曳孢灯花」物理摆锤植物：经过或挥剑掠过时摆动、撒落发光孢粉并轻响微音，赋予古树与孢林呼吸感。
 // 3) 完整联动区域识别、星引目标（明确引导转动引流轮后回中庭手动按 R 拨开藤蔓墙）与森林路线手记。
 
+// 垂丝蛛由独立的生态表生成，旧东冠点就在悬藤桥尾正上方。
+MOBS22_DATA[1]=MOBS22_DATA[1].filter(m=>!(m.t==='spinner'&&m.x===4420));
 const ECO54_LANTERN_DEFS=[
  // 巨树之腹与根琴厅
  {x:1350,y:-1255,len:34,warm:true},
@@ -30,34 +32,15 @@ const ECO54={
  forestInit=function(){
   origInitECO54();
 
-  // 修复浮空孢子花与挡路蝙蝠（注意 turret 逻辑每帧强制 e.x = e.l + 115，必须同步设 e.l！）
-  for(const e of enemies){
-   if(e.id==='sr21-spore-crown2'){
-    // 牢牢扎根于下层 sf54_lowCreek2 (3695..4045, y=-1180) 右段
-    e.l=3840;e.r=4070;e.x=3955;e.y=-1210;e.baseY=-1210;
-   }
-   if(e.id==='crown-bat'){
-    // 移至上层穹冠密枝高空，不再堵住中层安全休整台 sporeHub
-    e.l=3440;e.r=3710;e.x=3570;e.y=-1875;e.baseY=-1875;
-   }
-   if(e.id==='crown-left'){
-    // 移至下层 sf54_lowCreek1 (3280..3610, y=-1180) 左半安全巡逻段（hurdle_low1 在 3425）
-    e.l=3305;e.r=3400;e.x=3350;e.y=-1210;e.baseY=-1210;
-   }
-   if(e.id==='crown-right'){
-    // 移至下层 sf54_lowCreek1 右半段（hurdle_low1 之后）
-    e.l=3485;e.r=3585;e.x=3530;e.y=-1210;e.baseY=-1210;
-   }
-  }
-
-  // 新增扎实生态敌人：西侧水脉暗室守卫 + 上层东冠喷孢幽花（其发光孢球可弹反也可下劈弹跳！）
-  const addMob=(id,x,y,l,r,type,hp,extra={})=>{
-   if(!enemies.some(e=>e.id===id)){
-    enemies.push({id,x,y,l,r,type,hp,alive:true,baseY:y,v:type==='bat'?48:36,vel:0,turn:0,flash:0,cool:1.31,...extra});
-   }
-  };
-  addMob('gt54-sap-crawler',1285,-1285,1215,1370,'crawler',3);
-  addMob('sf54-canopy-bloom',4095,-1815,3980,4210,'turret',3,{spore21:true});
+  // 保留风枝试炼与七步主线。窄台、带刺台和花苞上空不再安排杂兵。
+  enemies=enemies.filter(e=>e.trial||e.type==='bat'||platforms.some(b=>
+   b.w>=300&&!b.specialShortcut08&&b.y===e.baseY+30&&e.x>=b.x+20&&e.x<=b.x+b.w-20&&
+   !spikes.some(t=>t.x<b.x+b.w&&t.x+t.w>b.x&&Math.abs(t.y-b.y)<35)&&
+   !SF54_THORNS.some(t=>t.x<b.x+b.w&&t.x+t.w>b.x&&Math.abs(t.y-b.y)<35)));
+  const moth=enemies.find(e=>e.id==='crown-bat');
+  if(moth)Object.assign(moth,{l:2950,r:3100,x:3030,y:-1950,baseY:-1950});
+  enemies.push({id:'gt54-sap-crawler',x:1285,y:-1285,l:1215,r:1370,type:'crawler',
+   hp:3,alive:true,baseY:-1285,v:36,vel:0,turn:0,flash:0,cool:1.31});
 
   ECO54.lanterns=ECO54_LANTERN_DEFS.map((d,i)=>({...d,ang:0,vel:0,glow:0,ph:i*1.3}));
   ECO54.lastAttackId=-1;
@@ -141,8 +124,8 @@ function eco54DrawLanterns(visible){
   if(rootRoom454())return 'rootmaze';
   if(player){
    const x=player.x+player.w/2,y=player.y+player.h;
-   if(x>=5760&&x<6480&&y>=-820&&y<=-510)return 'mossnest';
-   if(x>=4680&&x<=7300&&y>=-2010&&y<=-510)return 'emeraldabyss';
+   if(x>=6620&&x<7190&&y>=-820&&y<=-510)return 'mossnest';
+   if(x>=4680&&x<=7350&&y>=-2060&&y<=-510)return 'emeraldabyss';
    if(x>=120&&x<=1210&&y>=-2420&&y<=-1865)return 'westtree';
    if(x>=2770&&x<=4590&&y>=-1955&&y<=-1700)return 'sporehigh';
    if(x>=2770&&x<=4590&&y>=-1360&&y<=-1080)return 'sporelow';

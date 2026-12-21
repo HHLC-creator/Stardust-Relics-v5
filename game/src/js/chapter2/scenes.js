@@ -188,6 +188,10 @@ function forestDrawCrumble22(b){
  g.restore();
 }
 function forestDrawPlatform(b){
+ if(b.ea61){
+  ea61Base(b);
+  if(b.ea61==='returnEast')return;
+ }
  if(b.twig22&&!b.moving&&!b.crumble){forestDrawTwig22(b);return}
  if(b.crumble&&!b.forestSeal){if(b.gone>0)return;forestDrawCrumble22(b);return}
  if(b.moving)forestDrawVineLog22(b);

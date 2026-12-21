@@ -176,7 +176,7 @@ var devTools=(()=>{
  function forestTargets(){
   const abyssPrep=()=>{
    if(forestBattle)forestRespawn(false);
-   forestState.vineWallOpened54=true;forestApplySeal();
+   forestState.vineWallOpened54=true;ea59Nest=false;player.arc61=false;forestApplySeal();
   };
   const rootEntries=['root-vestibule','root-cross-west','root-cistern-west','root-rain','root-cistern-east'];
   const rootPrep=()=>{forestState.rootDoor454=true;forestRootSync454()};
@@ -203,10 +203,10 @@ var devTools=(()=>{
      forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=false;
      forestApplySeal();
     }),
-    point('ea59-entry','深翠荆渊 · 翠棘斜廊入口',4760,-1400,abyssPrep),
-    point('ea59-mid','深翠荆渊 · 悬苞飞渡中段',5950,-1040,abyssPrep),
-    point('ea59-nest','深翠荆渊 · 萤苔隐巢（隐藏秘室）',6160,-620,abyssPrep),
-    point('ea59-top','深翠荆渊 · 深翠望台 · 守林甲虫 / 星门',6760,-1760,abyssPrep),
+    point('ea59-entry','深翠荆渊 · 斜降入谷',...EA59_SAFE.entry,abyssPrep),
+    point('ea59-mid','深翠荆渊 · 古藤观景石台',...EA59_SAFE.mid,abyssPrep),
+    point('ea59-nest','深翠荆渊 · 萤苔隐巢（隐藏秘室）',...EA59_SAFE.nest,abyssPrep),
+    point('ea59-top','深翠荆渊 · 深翠望台 · 守林甲虫 / 星门',...EA59_SAFE.top,abyssPrep),
     point('forest-spore-mid54','立体孢子林 · 中层孢林主径',3080,-1520,()=>{
      forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;forestApplySeal();
     }),

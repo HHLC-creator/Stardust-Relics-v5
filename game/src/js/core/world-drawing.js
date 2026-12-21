@@ -268,12 +268,7 @@ if(e.spore21){srSporeFlowerDraw21(e,y);continue}if(e.type==='turret'){g.fillStyl
  g.fillStyle='#ecbaff';g.beginPath();g.arc(e.x,y-10,9,0,7);g.fill();continue;}
 if(e.type==='crawler'){g.fillStyle=e.flash?'#fff':'#76c8ba';g.beginPath();g.ellipse(e.x,y+19,22,12,0,0,7);g.fill();g.fillStyle='#e6fff0';g.fillRect(e.x-10,y+15,6,4);g.fillRect(e.x+5,y+15,6,4);continue;}
 if(level===1&&e.type==='bat'){
- if(CH2_ART.moth.decoded60&&ea59Visible(e.x,y,70)){
-  g.save();g.translate(e.x,y+12+3*Math.sin(time*4+e.x*.02));
-  g.scale(Math.sign(e.flyVX||e.vel||e.v||1),.94+.12*Math.sin(time*19+(e.homeX||0)));
-  if(e.flash>0)g.globalAlpha=.7;
-  g.drawImage(CH2_ART.moth,-36,-31,72,62);g.restore();
- }
+ if(ea59Visible(e.x,y,62))forestMoth61(e,y);
  continue;
 }
 if(e.type==='bat'){g.shadowColor='#ab9bff';g.shadowBlur=13;g.fillStyle=e.flash?'#fff':'#9d83d9';poly([[e.x-3,y+12],[e.x-31,y-2],[e.x-24,y+20],[e.x-8,y+17],[e.x,y+24],[e.x+8,y+17],[e.x+24,y+20],[e.x+31,y-2],[e.x+3,y+12]],e.flash?'#fff':'#9d83d9');g.shadowBlur=0;g.fillStyle='#fff2b0';g.fillRect(e.x-6,y+10,4,3);g.fillRect(e.x+3,y+10,4,3);continue}
@@ -282,7 +277,8 @@ for(const pad of bouncePads){if(pad.x+pad.w<cam-30||pad.x>cam+view+30)continue;i
  const t=pad.pulse/.34,sq=t*Math.sin(t*7.85)*.38;
  if(CH2_ART.mush.decoded60&&ea59Visible(pad.x,pad.y,70)){
   g.save();g.translate(pad.x+pad.w/2,pad.y+3);g.scale(1+sq,1-sq);
-  g.drawImage(CH2_ART.mush,-32,-55,64,55);g.restore();
+  ea59Glow(0,-24,48+5*Math.sin(time*2.3)+t*10,'rgba(255,152,210,.43)');
+  g.drawImage(CH2_ART.mush,-25,-50,50,50);g.restore();
  }
  continue;
 }
@@ -385,3 +381,39 @@ g.restore();if(level===1){sc22ForestFront(view,h);emberHud23(view,h)}if(level===
  }g.restore();
  moonDrawDeath(view,h);
 }g.restore()}let fpsEnabled=false,fpsCount=0,fpsTime=0,fpsNow=60;stats.addEventListener('click',()=>{fpsEnabled=!fpsEnabled});stats.style.pointerEvents='auto';function frame(t){let dt=Math.max(0,Math.min(.033,(t-last)/1000||.016));const elapsed=Math.max(0,(t-last)||16);last=t;fpsCount++;fpsTime+=elapsed;if(fpsTime>850){fpsNow=Math.round(fpsCount*1000/fpsTime);fpsCount=0;fpsTime=0;}supplyHud452();if(playing&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused&&!srPaused21&&!srFreeze22){if(devTools?.fly)devTools.flightStep(dt);else{update(dt);srTick21(dt)}if(level===0&&time>moonIntroUntil)moonChapterTag.style.opacity='0';draw();srOverlay21();if(fpsEnabled){g.save();g.font='bold 13px system-ui';g.fillStyle='#c6f8ff';g.fillText('FPS '+fpsNow,18,145);g.restore()}}else{if(mendCast41)endMend41();if(window.stardustLayoutEditing449&&playing&&player)draw()}requestAnimationFrame(frame)}requestAnimationFrame(frame);const km={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyK:'jump',KeyL:'dash',KeyJ:'attack',KeyU:'ranged',KeyH:'heal',KeyW:'aimUp',ArrowUp:'aimUp',KeyS:'aimDown',ArrowDown:'aimDown'};
+
+// 轻翅跟随飞行方向摆动，眼睛与身体保持圆润。
+function forestMoth61(e,y){
+ const phase=time*13+e.x*.016,flap=Math.sin(phase);
+ const oval=(x,y,w,h,c,a=0)=>{
+  g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,a,0,7);g.fill();
+ };
+ g.save();g.translate(e.x,y+14+1.4*Math.sin(phase*.5));
+ g.scale(Math.sign(e.flyVX||e.vel||e.v||1),1);
+ ea59Glow(0,3,40,'rgba(182,255,221,.29)');
+ for(let i=0;i<7;i++){
+  const t=(time*.72+i/7)%1;
+  g.globalAlpha=Math.sin(t*Math.PI)*.78;
+  oval(-10-t*36,4+17*t+6*Math.sin(i*23+time*2),1.2,1.2,'#ffe799');
+ }
+ g.globalAlpha=1;g.lineCap='round';
+ for(const d of [-1,1]){
+  g.save();g.scale(d,1);g.translate(7,-1);g.rotate(-.46+.52*flap);
+  oval(13,0,16,10,'#89e3d9c7');g.strokeStyle='#d5fff4da';g.lineWidth=1.5;g.stroke();
+  oval(14,-3,9,4,'#cffff560');oval(22,-2,2.6,2.6,'#ffe697');oval(17,4,1.6,1.6,'#fff7bc');
+  g.restore();
+  const tip=9+flap;
+  g.strokeStyle='#ffdc88';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(d*4,-9);g.quadraticCurveTo(d*5,-18,d*tip,-18);g.stroke();
+  oval(d*tip,-18,2.2,2.2,'#ffe594');
+ }
+ oval(0,0,15,14,'#215056');oval(0,0,13.6,12.6,e.flash?'#fff':'#c8f2ea');
+ oval(1,-1.6,12.8,10.9,'#fffbed');
+ for(const d of [-1,1]){
+  oval(d*9+1,3,2.5,1.4,'#ffcfbd');
+  oval(d*5.6+1,-1,3.2,4,'#192f40');
+  oval(d*5.6,-2.5,1.23,1.23,'#fff');
+  oval(d*6,11,3,2.3,'#e2fff5');
+ }
+ g.restore();
+}

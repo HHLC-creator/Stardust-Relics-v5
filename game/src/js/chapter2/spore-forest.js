@@ -1,5 +1,5 @@
 // ===== v5.6.0 开发预览54《巨树与孢林》· 模块 3：立体三层孢子林 =====
-// 中层花苞连跳，敲钟后长桥。封印解除时同步开放上下层升流。
+// 中层花苞连跳，敲钟后长桥。封印解除时开放西侧升流。
 
 const SF54_BUDS_DEF=[
  // 中层断沟 1（扎根于断沟弯木 y=-1434）
@@ -68,16 +68,8 @@ function sf54SyncDynamicWorld(){
   bouncePads.push({id:'sf54_lowReturnMush',x:2900,y:-1240,w:46,pulse:0,power21:890,mush21:true});
  }
 
- // 封印解除后两股气流常驻，按住跳跃升空。
- const springOn=Boolean(forestState?.vineWallOpened54);
+ // 东口保留为无风落井，回桥可走西端粉菇或入口石台。
  bouncePads=bouncePads.filter(p=>p.id!=='sf54_springMush'&&p.id!=='sf54_canopyMush');
- const zIdx=windZones.findIndex(z=>z.id==='sf54_springWind');
- if(springOn&&zIdx<0){
-  windZones.push({id:'sf54_springWind',x:4550,y:-1635,w:122,h:400,spore21:true,jumpLift54:true});
- }else if(!springOn&&zIdx>=0){
-  windZones.splice(zIdx,1);
- }
-
  const canopyOn=Boolean(forestState?.vineWallOpened54);
  const ocp=platforms.find(b=>b.id==='oldCrownPerch');
  if(ocp){ocp.x=2600;ocp.w=185;ocp.specialShortcut08=true;ocp.twig22=true;}
@@ -107,7 +99,7 @@ function sf54BounceBud(b,p,isPogo){
  sf54SpawnSpores(b.x,b.y-b.ry*.3,isPogo?18:7,isPogo);
  if(isPogo){
   pogoBounce24(p,b.x,b.y-b.ry*.35);
-  p.vy=-620;
+  if(b.run===undefined)p.vy=-620;else ea61Strike(b,p);
   SF54.chain=SF54.chainT>0?SF54.chain+1:1;
   SF54.chainT=2.5;
   SF54.chainX=b.x;
@@ -125,6 +117,7 @@ function sf54CheckPogoHit(p,box){
  if(level!==1||!p||p.on)return false;
  for(const b of SF54.buds){
   if(b.cool>0)continue;
+  if(b.run!==undefined&&(b.step>ea61Progress[b.run]||p.vy<0))continue;
   const padX=b.rx+16,padY=b.ry+16;
   if(b.x+padX>box.x&&b.x-padX<box.x+box.w&&b.y+padY>box.y&&b.y-padY<box.y+box.h){
    return sf54BounceBud(b,p,true);
@@ -178,14 +171,14 @@ function sf54HitThorn(p,th){
   // 中层 · 孢林主径
   addP('crown2_mid',3740,-1520,215,32,false);     // 孢林树心休整台（3740..3955）
   addP('sf54_midPerch',4130,-1625,115,24,true);   // 中层高枝踏板（4130..4245）
-  addP('crown2_end',4380,-1520,165,32,false);     // 桥尾（4380..4545，东侧 x>=4550 留出畅通无顶盖上升气流井！）
+  addP('crown2_end',4380,-1520,165,32,false);     // 桥尾（4380..4545，东侧为树冠悬藤留空）
 
   // 下层 · 幽苔溪谷（y=-1180..-1350）
   addP('sf54_lowEntry',2860,-1240,350,32,false);  // 溪谷西入口（含回跳苔菇）
   addP('sf54_lowCreek1',3280,-1180,330,32,false); // 幽苔溪段 1（矮荆棘 + 巡逻甲虫）
   addP('sf54_lowDropStep',3690,-1350,130,24,true);// 树心台 ↔ 溪谷双向枝阶
   addP('sf54_lowCreek2',3695,-1180,350,32,false); // 幽苔溪段 2（矮荆棘 + 扎实地面孢子花）
-  addP('sf54_lowSanctum',4130,-1240,550,32,false);// 溪谷东台（延展至 4680 托住东侧露天弹跳菇与上升气流！）
+  addP('sf54_lowSanctum',4130,-1240,550,32,false);// 溪谷东台（向东接荆渊入口）
 
   // 上层 · 穹冠密枝（y=-1760..-1835）
   addP('sf54_canopyWest',3410,-1760,270,28,false); // 西冠主枝（右侧 x=3742 接穹冠捷藤直登钟台）
@@ -259,10 +252,10 @@ function sf54HitThorn(p,th){
 
   if(forestState.crownBell&&!platforms.some(b=>b.id==='crownBridge1_53'))sf54SyncDynamicWorld();
 
-  // 预览54 两道孢子上升气流：仅在玩家「按住跳跃（K）」或跳入风柱时才优雅乘风上升，平时路过绝不强行吸起！
+  // 孢林与隐巢的上升气流：仅在玩家「按住跳跃（K）」或跳入风柱时才优雅乘风上升，平时路过绝不强行吸起！
   if(p.dash<=0&&typeof input==='function'&&input('jump')){
    for(const z of windZones){
-    if(z.jumpLift54&&p.x+p.w>z.x&&p.x<z.x+z.w&&p.y+p.h>z.y&&p.y<z.y+z.h){
+    if(z.jumpLift54&&(z.id!=='ea59_nest'||ea59Nest)&&p.x+p.w>z.x&&p.x<z.x+z.w&&p.y+p.h>z.y&&p.y<z.y+z.h){
      p.on=false;
      p.vy=Math.max(-520,p.vy-1150*dt);
     }
@@ -273,8 +266,9 @@ function sf54HitThorn(p,th){
   const dashActive=p.dash>0;
   for(const th of SF54_THORNS){
    if(th.kind==='hurdle'&&dashActive)continue;
-   // 隐巢内的玩家处在上层棘床背面；回风柱出口位于两床之外。
-   if(th.ea59&&ea59Nest&&th.kind==='pit'&&th.y<=-865)continue;
+   // 井中侧生的棘蕊只在从上方落向尖端时伤人，背面的托根可向上穿越。
+   if(th.run===2&&th.step>0&&(p.vy<0||feet>th.y+Math.max(12,p.vy*dt+5)))continue;
+   if(th.run===2&&ea59Nest)continue;
    if(p.x+p.w-4>th.x&&p.x+4<th.x+th.w&&p.y+p.h-3>th.y&&p.y+4<th.y+th.h){
     sf54HitThorn(p,th);
     break;
@@ -288,6 +282,7 @@ function sf54HitThorn(p,th){
    if(b.cool>0)b.cool=Math.max(0,b.cool-dt);
    if(b.squash>0)b.squash=Math.max(0,b.squash-dt*2.8);
    if(b.glow>0)b.glow=Math.max(0,b.glow-dt*2.0);
+   if(b.run!==undefined&&b.step>ea61Progress[b.run])continue;
    if(!p.on&&p.vy>60&&Math.abs(cx-b.x)<b.rx+4&&feet>=b.y-b.ry-4&&feet<=b.y+6){
     sf54BounceBud(b,p,false);
    }
@@ -448,9 +443,18 @@ function sf54DrawWorld(visible){
   }
  }
 
- // 4) 多朵扎根生长的《丝之歌》风荧光下劈花苞
+ // 4) 近处绽放的花苞，下一拍以暖金萤光提示。
+ const open61=ea61VisibleBuds(player);
  for(const b of SF54.buds){
   if(!visible(b.x,b.y,170))continue;
+  if(b.run!==undefined&&!open61.includes(b))continue;
+  // 东口宽屏边缘不再同时露出主桥整串旧花。靠近桥头时仍然完整显示。
+  if(b.run===undefined&&player.x>=4680&&open61.length>=2&&Math.abs(b.x-player.x)>350)continue;
+  g.save();
+  if(b.run!==undefined){
+   if(b.step>ea61Progress[b.run])g.globalAlpha=.59;
+   else if(b.step===ea61Progress[b.run])ea59Glow(b.x,b.y,54,'#ffe68e88');
+  }
   const breath=.5+.5*Math.sin(time*2.6+b.phase);
   const sq=b.squash>0?Math.sin(b.squash*Math.PI*2.5)*b.squash*.30:0;
   const sx=1+sq,sy=1-sq;
@@ -468,8 +472,8 @@ function sf54DrawWorld(visible){
   gr.addColorStop(1,'rgba(30,120,160,0)');
   g.fillStyle=gr;g.beginPath();g.arc(0,-2,rad,0,7);g.fill();
   g.scale(sx,sy);
-  const size=b.rx*2.2*(1+breath*.05);
-  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,-size/2,-size/2,size,size);
+  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,-22,-25,44,50);
+  g.restore();
   g.restore();
  }
 

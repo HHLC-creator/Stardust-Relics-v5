@@ -1,12 +1,14 @@
-# 星屑遗迹 · v5.8.1 开发预览60《幽林归真》
+# 星屑遗迹 · v5.8.2 开发预览61《翠径流风》
 
 代码改在 `src/`，音频与贴图放在 `assets/`。在本目录用本机 Python 3.12 运行以下命令。三种导出共用同一份源码。
+
+运行 `node check-preview61.cjs` 可在内存中检查深翠荆渊的坐标、净空、逐朵移除、三档帧率连跳、隐巢、星门、星引和 F9。测试替身只模拟页面、绘图、音频和存储接口，不能验收画面或音效。
 
 | 命令 | 输出 | 用途 |
 | --- | --- | --- |
 | `& D:/components/python/py312/python.exe build.py` | `dist/split/index.html` 和旁边的 `assets/` | 用浏览器打开 HTML 日常试玩。复制试玩版时带上整个 `split/`。 |
-| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.8.1_预览60_幽林归真.html` | 发给朋友离线试玩。 |
-| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览60.zip` | 发单个模块或整包代码给 AI。 |
+| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.8.2_预览61_翠径流风.html` | 发给朋友离线试玩。 |
+| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览61.zip` | 发单个模块或整包代码给 AI。 |
 | `& D:/components/python/py312/python.exe build.py --mode all` | 上面三种输出 | 一次更新所有产物。 |
 
 AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验证。需要让 AI 通读时可以发 ZIP。要直接读内容或修改少量逻辑，发下面对应的代码文件。

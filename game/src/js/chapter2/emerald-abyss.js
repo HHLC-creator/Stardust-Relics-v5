@@ -1,69 +1,66 @@
-// 开发预览59《深翠荆渊》 · 平台与落点均用脚底坐标。
-// 归藤在西侧给旧孢泉留出独立竖井，未开锁时无法从斜廊直接二跳登顶。
+// 翠径流风。坐标均为台面，返回藤与树冠悬藤之间保留通向桥尾的落口。
 const EA59_PLATFORMS=[
- ['entry',4720,-1400,210],['slope1',4860,-1200,220],['camp',5280,-1080,240],
- ['midRest',5920,-1040,210],['eastFoot',6480,-960,230],
- ['nestEntry',5930,-760,180],['nestStep',5760,-620,90],['nestRoom',6060,-620,340],
- ['coil1',6790,-1080,190],['launch',7010,-1150,165],['coil2',6630,-1230,160],
- ['coil3',6850,-1375,175],['coil4',6680,-1510,160],['coil5',6930,-1630,205],
- ['overlook',6580,-1760,600],['skyEast',6110,-1710,295],
- ['skyWest',5550,-1660,265],['latchPlat',5220,-1720,220]
+ ['entry',4720,-1280,220],['camp',5400,-1040,300],
+ ['midRest',6720,-1130,320],['nestRoom',6620,-620,570],
+ ['restL',6810,-1480,110],['restR',7230,-1645,120],
+ ['overlook',6380,-1800,540],
+ ['skyEast',6130,-1810,185],['skyWest',5340,-1760,240],['latchPlat',5030,-1700,220]
 ];
-const EA59_BRIDGE=[['returnWest',4165,-1785,375],['returnEast',4690,-1720,530]];
-// 地图在模块加载后注册一次。捷径解锁前不显示未长出的藤桥。
+const EA59_BRIDGE=[['returnEast',4685,-1700,345]];
 m37RegisterAbyss(EA59_PLATFORMS,EA59_BRIDGE);
-const EA59_WINDS=[
- ['cross',5720,-1210,86,-895],['nest',6368,-1040,108,-560],
- ['crown',7184,-1840,66,-1090],['return',4552,-1850,112,-1515]
+const EA59_WINDS=[['nest',6935,-1160,90,-605]];
+const EA59_SAFE={
+ entry:[4810,-1280],camp:[5550,-1040],mid:[7000,-1130],nest:[6780,-620],
+ sky:[6200,-1810],top:[6660,-1800]
+};
+// 每组的花苞按运动顺序点亮对岸藤结。区间之外不限制二段跳、冲刺或横向速度。
+const EA61_RUNS=[
+ {from:'entry',to:'camp',dir:1,top:-1640,buds:[[5060,-1110],[5300,-995]]},
+ {from:'camp',to:'midRest',dir:1,top:-1530,buds:[[5900,-1020],[6135,-1090],[6370,-1020],[6605,-1090]]},
+ {from:'mid',to:'overlook',dir:-1,top:-2170,buds:[[7150,-1260],[7000,-1420],[7125,-1580],[6975,-1740]]},
+ {from:'sky',to:'skyWest',dir:-1,top:-2170,buds:[[5930,-1750],[5690,-1710]]}
 ];
-const EA59_BUDS=[
- [5030,-1248,-1200],[5230,-1160,-1020],
- [5610,-1040,-883],[5820,-1100,-883],
- [6135,-987,-850],[6305,-1015,-850],[6475,-1043,-960],
- [5865,-670,-546],[6035,-680,-546],
- [6810,-1180,-1080],[7000,-1330,-1080],
- [5960,-1710,-1600]
-];
-const EA59_STARS=[[4880,-1470],[5210,-1240],[5630,-1140],[6305,-1140],
- [5810,-667],[6220,-673],[6740,-1290],[7030,-1690],[5950,-1800]];
+const EA59_BUDS=[],EA59_THORNS=[];
+const EA61_LIPS=EA61_RUNS.map(({to,dir,top})=>{
+ const [,x,y,w]=EA59_PLATFORMS.find(a=>a[0]===to);
+ return {x:dir>0?x-12:x+w,y:top,w:12,h:y-top,dir};
+});
+for(const [run,{from,buds}] of EA61_RUNS.entries()){
+ const beds=[
+  [[4940,240],[5180,220]],[[5700,318],[6018,235],[6253,235],[6488,232]],
+  [[7100,250],[6968,64],[7093,64],[6943,64]],[[5810,320],[5580,230]]
+ ][run];
+ buds.forEach(([x,y],step)=>{
+  const [left,w]=beds[step],tip=y+(run===2?68:74);
+  const th={id:'ea59_th'+EA59_BUDS.length,ea59:true,kind:'pit',run,step,
+   x:left,y:tip,w,h:28,respawn:EA59_SAFE[from]};
+  EA59_THORNS.push(th);SF54_THORNS.push(th);
+  const b={id:'ea59_b'+EA59_BUDS.length,x,y,stemY:tip+20,rx:26,ry:24,lean:step%2?8:-8,run,step};
+  EA59_BUDS.push(b);SF54_BUDS_DEF.push(b);
+ });
+}
+for(const [x,y] of [[5430,-1040],[5670,-1040],[6750,-1130],[6650,-620],[5070,-1700]])
+ ECO54_LANTERN_DEFS.push({x,y,len:32,warm:true});
+const EA59_STARS=[[4815,-1340],[5180,-1230],[6020,-1220],[6485,-1220],
+ [6880,-690],[7100,-675],[7070,-1510],[7050,-1830],[5820,-1920]];
 function ea59AddStars(){
  // 在 forestLoad 之前注册，由原版按存档槽恢复；新开局不会偷读旧槽。
  EA59_STARS.forEach(([x,y],i)=>collect.push({x,y,got:false,saveKey452:'ea59_s'+(i+1)}));
 }
 function ea59Platform([id,x,y,w]){
- platforms.push({id:'ea59_'+id,x,y,w,h:24,forest:true,specialShortcut08:true,twig22:true});
+ const bridge=id==='returnEast';
+ platforms.push({id:'ea59_'+id,ea61:id,x,y,w,h:bridge?18:48,forest:true,specialShortcut08:bridge});
 }
 function ea59Wind([id,x,y,w,end]){
  windZones.push({id:'ea59_'+id,x,y,w,h:end-y,spore21:true,jumpLift54:true});
 }
 function ea59Bridge(){
- if(!forestState.abyssLoop59||platforms.some(p=>p.id==='ea59_returnEast'))return;
- EA59_BRIDGE.forEach(ea59Platform);
- ea59Wind(EA59_WINDS[3]);
+ if(forestState.abyssLoop59&&!platforms.some(p=>p.id==='ea59_returnEast'))EA59_BRIDGE.forEach(ea59Platform);
 }
-// 记录各段安全点的左缘和脚底，与 forestPlace 保持一致。
-const EA59_SAFE={slope:[4880,-1200],camp:[5390,-1080],mid:[5950,-1040],nest:[5776,-620],foot:[6520,-960]};
-const EA59_THORNS=[
- ['hurdle',4840,-1428,42,28,'slope'],['hurdle',4960,-1228,40,28,'slope'],
- ['pit',5080,-1030,200,30,'slope'],['pit',5520,-895,435,30,'camp'],
- ['pit',6095,-865,305,30,'mid'],['hurdle',5940,-788,38,28,'nest'],
- ['pit',5850,-567,210,30,'nest'],
- ['wall',6560,-1380,30,112,'foot'],['wall',7085,-1510,32,114,'foot',true]
-];
-EA59_THORNS.forEach(([kind,x,y,w,h,safe,left],i)=>{
- const [rx,ry]=EA59_SAFE[safe];
- SF54_THORNS.push({id:'ea59_th'+i,ea59:true,kind,x,y,w,h,left,respawn:[rx,ry]});
-});
-EA59_BUDS.forEach(([x,y,stemY],i)=>SF54_BUDS_DEF.push({
- id:'ea59_b'+i,x,y,stemY,rx:30,ry:24,lean:i%2?9:-9
-}));
-for(const [x,y] of [[5315,-1080],[5490,-1080],[5980,-1040],[6380,-620],[5280,-1720]])
- ECO54_LANTERN_DEFS.push({x,y,len:32,warm:true});
-
 const EA59_OBJECTS=[
- ['cache',6150,-620,'深翠秘匣','abyssNest59'],
- ['memory',6315,-620,'古林残响碑'],
- ['latch',5340,-1720,'翠棘锁扣','abyssLoop59']
+ ['cache',6730,-620,'深翠秘匣','abyssNest59'],
+ ['memory',6870,-620,'古林残响碑'],
+ ['latch',5140,-1700,'翠棘锁扣','abyssLoop59']
 ];
 let ea59LastSwing=-1,ea59Nest=false,ea59LeafStart=-10;
 {
@@ -75,12 +72,16 @@ let ea59LastSwing=-1,ea59Nest=false,ea59LeafStart=-10;
   if(forestState.abyssElite60)unlockGale60();
   ea59LastSwing=-1;ea59Nest=false;ea59LeafStart=-10;
   EA59_PLATFORMS.forEach(ea59Platform);
-  EA59_WINDS.slice(0,3).forEach(ea59Wind);
+  EA59_WINDS.forEach(ea59Wind);
   ea59Bridge();
-  for(const [id,x,floor,l,r] of [['mid',6030,-1040,5990,6060],['east',6630,-960,6608,6659],['sky',5660,-1660,5620,5740]]){
-   enemies.push({id:'ea59_'+id,type:'beetle59',x,y:floor-30,baseY:floor-30,l,r,
-    hp:4,alive:true,v:48,vel:0,turn:0,flash:0,cool:1.23});
-  }
+  ea61Progress.fill(0);
+  // 从旧星灯/星门继续时，不在已经走过的出口重新竖起藤结。
+  if(forestState.checkpoint==='abyss'||forestState.abyssNest59)ea61Progress[0]=2;
+  if(forestState.abyssNest59)ea61Progress[1]=4;
+  if(forestState.abyssLoop59||forestState.abyssElite60)for(let i=0;i<3;i++)ea61Progress[i]=EA61_RUNS[i].buds.length;
+  if(forestState.abyssLoop59)ea61Progress[3]=2;
+  enemies.push({id:'ea59_mid',type:'beetle59',x:6950,y:-1160,baseY:-1160,l:6745,r:7015,
+   hp:4,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'patrol',timer:0});
   total=collect.length;score=collect.filter(a=>a.got).length;
  };
 }
@@ -89,7 +90,7 @@ function ea59WakeGate(){
  if(!s.abyssElite60)return;
  s.abyssGate59=true;
  if(!s.gates22.includes('abyss'))s.gates22.push('abyss');
- burst(6760,-1820,'#d4ffa8',24);sfx('lamp');forestWrite();
+ burst(6630,-1860,'#d4ffa8',24);sfx('lamp');forestWrite();
  forestToast('林风疾行已解锁 · 深翠望台星门已唤醒',4);
 }
 function ea59Use(obj){
@@ -103,7 +104,7 @@ function ea59Use(obj){
  if(id==='latch'){
   ea59Bridge();ea59LeafStart=time;sfx('bounce');tone(523,.32,'sine',.035);
   for(const dx of [-96,-44,0,44])burst(x+dx,y-34,'#78ce87',10);
-  forestToast('翠冠归藤舒展开了！沿藤桥西行，按住跳跃可乘风返回。',5);
+  forestToast('翠冠归藤舒展开了！沿藤桥西行，落回孢林桥尾。',5);
  }else{
   learnSpear60();burst(x,y-40,'#ffde86',36);player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
   sfx('lamp');forestToast('穿刺星矛 · I 释放，消耗 2 格星能 · 生命已回满',5);
@@ -111,52 +112,74 @@ function ea59Use(obj){
  sf54SpawnSpores(x,y-42,32,true);burst(x,y-42,'#9bf7a8',20);
  forestWrite();forestGuideUpdate447();
 }
-// 前两次花苞弹跳依次拨开逆风；离开这条空中航线即恢复普通物理。
-function ea59CrossChain(){
- return SF54.chainT>0&&SF54.chainX>=6135&&SF54.chainX<=6475?SF54.chain:0;
+const ea61Progress=[0,0,0,0];
+function ea61Open(run){return ea61Progress[run]===EA61_RUNS[run].buds.length}
+function ea61Strike(b,p){
+ const i=b.run;
+ if(b.step===ea61Progress[i]){
+  ea61Progress[i]++;
+  if(ea61Open(i)){
+   const lip=EA61_LIPS[i];
+   sf54SpawnSpores(lip.x,lip.y+lip.h-40,12,true);
+  }
+ }
+ // 约一秒一拍，松开跳跃仍能走完整弧。手动二跳和冲刺可随时接管。
+ p.vy=-(b.step===EA61_RUNS[i].buds.length-1?690:i===2?875:770);
+ p.arc61=true;
 }
-function ea59WindFactor(p){
+// 只拦本段正向穿越，不阻挡上层回程、秘室、原主路或撤回。藤面在末次命中当帧消散。
+function ea61CrossLip(p,oldX){
+ for(const [i,a] of EA61_LIPS.entries()){
+  if(ea61Open(i)||p.y+p.h<=a.y||p.y>=a.y+a.h)continue;
+  if(a.dir>0&&oldX+p.w<=a.x&&p.x+p.w>a.x){p.x=a.x-p.w;p.vx=0}
+  if(a.dir<0&&oldX>=a.x+a.w&&p.x<a.x+a.w){p.x=a.x+a.w;p.vx=0}
+ }
+}
+function ea61VisibleBuds(p){
  const x=p.x+p.w/2,y=p.y+p.h;
- if(x<6170||x>=6400||y<-1450||y>-865||ea59Nest)return 1;
- const chain=ea59CrossChain();
- if(chain>=2||chain===1&&x<6340)return 1;
- return .32;
+ // 前方两拍和身边一拍同时开花，宽屏也不叠出另一层的整串花序。
+ const near=SF54.buds.filter(b=>b.run!==undefined&&Math.abs(x-b.x)<820&&Math.abs(y-b.y)<550);
+ const rank=b=>Math.hypot(x-b.x,(y-b.y)*1.25)+(b.step<ea61Progress[b.run]&&!ea61Open(b.run)?230:0);
+ near.sort((a,b)=>rank(a)-rank(b));
+ return near.slice(0,3);
 }
 function ea59Reset(p,[x,y]){
  p.x=x;p.y=y-p.h;p.vx=p.vy=p.dash=p.dashCooldown21=p.jumps=0;
  p.on=p.dashReady=true;p.mantle451=false;p.climb45=null;
- SF54.chain=SF54.chainT=0;ea59Nest=y===-620;
+ SF54.chain=SF54.chainT=0;ea59Nest=y===-620;p.arc61=false;
+ jumpBuffer=coyote=POGO24.t=0;
+ for(const [i,run] of EA61_RUNS.entries())if(EA59_SAFE[run.from][1]===y&&!ea61Open(i))ea61Progress[i]=0;
 }
 function ea59AtOpening(p){
  const x=p.x+p.w/2;
- return p.on&&x>=5955&&x<=6095&&Math.abs(p.y+p.h+1040)<6;
+ return p.on&&x>=6830&&x<=6930&&Math.abs(p.y+p.h+1130)<6;
 }
 function ea59Drop(p){
- // 离开单向台 7px 的落地容差，收住横向速度，避免入口边缘擦刺。
- p.x=6020-p.w/2;p.y+=12;p.on=false;p.vy=70;p.vx=0;
+ // 中部下探口通过台面后收速。
+ p.x=6880-p.w/2;p.y+=12;p.on=false;p.vy=70;p.vx=0;
  p.dash=jumpBuffer=coyote=0;ea59Nest=true;
 }
 function ea59Tick(){
  const p=player,x=p.x+p.w/2,y=p.y+p.h,s=forestState;
- if(x<4550||y<-2040||forestBattle||!s.vineWallOpened54){ea59Nest=false;return}
- if(x>=5760&&x<6480&&y>=-820&&y<=-510)ea59Nest=true;
- if(x>=6480||x<5750||y<-1120||(p.on&&y<=-960))ea59Nest=false;
+ if(x<4660||y<-2210||forestBattle||!s.vineWallOpened54){ea59Nest=false;return}
+ if(p.on&&x>=6620&&x<7190&&y===-620)ea59Nest=true;
+ // 跳失时不从竖井侧缝意外落入隐藏房。
+ if(!ea59Nest&&!p.on&&x>=6620&&x<7190&&y>-850&&y<-620){
+  ea59Reset(p,x<6720?EA59_SAFE.camp:EA59_SAFE.mid);return;
+ }
+ if(x>=7200||x<6610||y<-1160||(p.on&&y<=-1130))ea59Nest=false;
  if(y>-510&&y<0&&x>=4680){
-  ea59Reset(p,ea59Nest?EA59_SAFE.nest:x<5280?EA59_SAFE.slope:x<5920?EA59_SAFE.camp:x<6480?EA59_SAFE.mid:EA59_SAFE.foot);
+  ea59Reset(p,ea59Nest?EA59_SAFE.nest:x<5400?EA59_SAFE.entry:x<6720?EA59_SAFE.camp:EA59_SAFE.mid);
   return;
  }
  if(p.attack>0&&ea59LastSwing!==p.attackId){
   ea59LastSwing=p.attackId;
-  if(!s.abyssLoop59&&attackArcHits(x,p.y+19,p.attackAngle,5340,-1750,18,72))ea59Use(EA59_OBJECTS[2]);
+  const [,lx,ly]=EA59_OBJECTS[2];
+  if(!s.abyssLoop59&&attackArcHits(x,p.y+19,p.attackAngle,lx,ly-30,18,72))ea59Use(EA59_OBJECTS[2]);
  }
- // 允许站在台沿提前约 0.2 秒挥出下劈，离台后接续同一剑，不能重复弹起。
- if(!p.on&&x>=6140&&x<6200&&y>=-1040&&y<-1000&&p.vy>=0&&
-    p.attack>.06&&p.attackId!==POGO24.id&&Math.sin(p.attackAngle)>.6)pogoStart24(p);
  if(!p.on)return;
- for(const [id,cx,cy] of [['abyss',5390,-1080]]){
-  if(Math.abs(y-cy)<5&&Math.abs(x-cx)<84&&s.checkpoint!==id){
-   s.checkpoint=id;forestWrite();sfx('lamp');forestToast(FOREST_CP_NAMES[id]+' · 已记录重生点',3);
-  }
+ if(y===-1040&&x>=5400&&x<=5700&&s.checkpoint!=='abyss'){
+  s.checkpoint='abyss';forestWrite();sfx('lamp');forestToast('荆渊初灯 · 已记录重生点',3);
  }
  let label,obj;
  if(ea59AtOpening(p))label='循萤火下探';
@@ -192,17 +215,56 @@ function ea59Tick(){
 }
 
 // 甲壳的高光随步态偏移，脚底始终对齐承载面。
+function beetleStep61(e,p,dt){
+ e.flash=Math.max(0,e.flash-dt);
+ const dx=p.x+p.w*.5-e.x,dy=p.y+p.h-e.y-30;
+ const clamp=x=>Math.max(e.l,Math.min(e.r,x));
+ if(e.mode==='patrol'){
+  if(Math.abs(dx)<=340&&Math.abs(dy)<52&&p.x+p.w>e.l-25&&p.x<e.r+25){
+   e.mode='tell';e.timer=.45;e.v=Math.sign(dx)||e.v;e.vel=0;
+   burst(e.x,e.y+29,'#d6bc84',6);
+  }else{
+   e.x=clamp(e.x+e.v*58*dt);
+   if(e.x===e.l||e.x===e.r)e.v=e.x===e.l?1:-1;
+  }
+  return;
+ }
+ const t=Math.min(dt,e.timer);
+ e.timer-=dt;
+ if(e.mode==='rush')e.x=clamp(e.x+e.v*760*t);
+ if(e.mode==='tired'){e.x=clamp(e.x+e.vel*t);e.vel*=Math.exp(-10*t)}
+ if(e.timer>1e-8)return;
+ if(e.mode==='tell'){
+  e.mode='rush';e.timer=.36;e.vel=0;burst(e.x-16*e.v,e.y+26,'#ffe7a8',9);
+ }else if(e.mode==='rush'){
+  e.mode='tired';e.timer=.75;e.vel=0;burst(e.x,e.y+28,'#a7d9ad',7);
+ }else{e.mode='patrol';e.v=e.x>(e.l+e.r)/2?-1:1}
+}
 function ea59Beetle(e){
  g.save();g.translate(e.x,e.y+30);
  if(e.elite60)drawElite60(e);g.scale(e.v>0?1:-1,1);
- const stride=Math.sin(time*12+e.x*.035);
+ const charging=!e.elite60&&e.mode==='tell',spent=e.mode==='tired';
+ if(charging){
+  const k=1-e.timer/.45;
+  ea59Glow(-3,-16,37,'rgba(255,204,83,'+(.25+k*.55)+')');
+  for(let j=0;j<7;j++){
+   const t=(k*2+j*.37)%1;
+   g.fillStyle='rgba(245,207,140,'+(1-t)*.68+')';
+   g.beginPath();g.arc(-10-t*28,-2-t*(j+5),1+t*3,0,7);g.fill();
+  }
+  g.scale(1+.12*k,1-.34*k);
+ }else if(spent){
+  g.rotate(-.09);g.scale(1,.79+.06*Math.sin(time*16));
+  g.fillStyle='#ffec98';g.font='15px serif';g.fillText('✦',-8+Math.sin(time*9)*11,-40);
+ }
+ const stride=spent||charging?0:Math.sin(time*12+e.x*.035);
  g.lineWidth=2.5;g.strokeStyle='#102c36';
  for(let i=-1;i<=1;i++){
   g.beginPath();g.moveTo(i*11,-10);g.lineTo(i*14+stride*(i?2:-2),-1);g.stroke();
  }
  g.fillStyle=e.flash?'#fff':'#164743';
  g.beginPath();g.ellipse(-2,-14,19,13,0,0,7);g.fill();g.stroke();
- g.fillStyle=e.flash?'#fff':'#5aaf88';
+ g.fillStyle=e.flash?'#fff':charging&&Math.sin(time*34)>-.35?'#ffdc75':spent?'#93c9a2':'#5aaf88';
  g.beginPath();g.ellipse(-4,-19,15,8,-.19,0,7);g.fill();
  g.strokeStyle='#d1e99b';g.lineWidth=1.7;
  g.beginPath();g.moveTo(-17,-15);g.quadraticCurveTo(-8,-18,2,-26);g.stroke();
@@ -232,82 +294,110 @@ function ea59Arch(x,y,w,h){
   g.fillStyle='#ffe5a0';g.beginPath();g.ellipse(sx,end,3,6,.12,0,7);g.fill();
  }
 }
-function ea59Background(){
- if(!ea59Visible(5940,-1230,1550,920))return;
- g.save();
- // 谷底托枝、东壁根须和高空花苞的根座。
- for(const [x,y,w] of [[5080,-1007,200],[5520,-872,435],[6095,-842,305],[5850,-544,210],[5920,-1600,88]]){
-  if(!ea59Visible(x+w/2,y,w/2+40,90))continue;
-  sc22Limb(()=>{g.moveTo(x-6,y-2);g.quadraticCurveTo(x+w*.5,y+34,x+w+6,y-2)},12);
+// 画出足够厚的基岩，承重树根延伸到两侧，碰撞台面仍复用森林草皮。
+function ea61Base(b){
+ const {x,y,w}=b;
+ if(b.ea61==='returnEast'){
+  sc22Limb(()=>{g.moveTo(x+4,y+8);g.quadraticCurveTo(x+w*.5,y+19,x+w-4,y+8)},13);
+  return;
  }
- for(const [x,y,d] of [[6564,-1268,1],[7113,-1396,-1]]){
-  if(!ea59Visible(x,y,140,170))continue;
-  sc22Limb(()=>{g.moveTo(x,y-118);g.quadraticCurveTo(x-d*24,y+12,x+d*90,y+41)},17);
-  sc22Img('leaves0',x,y-118,.27,.5,.7);
- }
- for(const [x,y,d] of [[4880,-1010,1],[5500,-730,1],[6410,-570,-1],[7240,-900,-1]]){
-  if(!ea59Visible(x,y-410,450,650))continue;
-  g.globalAlpha=.5;
-  sc22Limb(()=>{g.moveTo(x,y);g.bezierCurveTo(x-d*200,y-420,x+d*120,y-630,x-d*50,y-950)},83);
-  sc22Limb(()=>{g.moveTo(x-d*38,y-310);g.quadraticCurveTo(x+d*42,y-520,x+d*350,y-532)},29);
-  g.globalAlpha=.82;
-  sc22Img('leaves1',x+d*341,y-535,.48,.5,.7);
-  g.globalAlpha=1;
-  ea59Glow(x+d*140,y-500,340,'rgba(44,137,97,.21)');
- }
- // 让休息台长在老树根肩上，细嫩枝台则保留轻薄轮廓。
- for(const [id,x,y,w] of EA59_PLATFORMS){
-  if(!['camp','midRest','eastFoot','nestRoom','overlook','latchPlat'].includes(id)||!ea59Visible(x+w/2,y,w/2+30,130))continue;
-  sc22Limb(()=>{g.moveTo(x+12,y+10);g.quadraticCurveTo(x+w*.45,y+48,x+w-12,y+10)},18);
-  for(let j=0;j<3;j++){
-   const u=x+w*(.2+.3*j);
-   sc22Img('leaves'+j,u,y+25,.26,.5,.4);
-  }
- }
- for(const args of [[5390,-1080,111,137],[6880,-1760,287,180],[6230,-620,159,115]]){
-  if(ea59Visible(args[0],args[1],args[2]+45,230))ea59Arch(...args);
- }
- if(ea59Visible(6285,-1140,160,350)){
-  const chain=ea59CrossChain();
-  if(chain<2){
-   g.strokeStyle='rgba(187,240,210,.42)';g.lineWidth=1.4;
-   const span=chain?60:230;
-   for(let i=0;i<22;i++){
-    const u=(time*(.64+i%3*.12)+i*.381)%1;
-    const x=6400-span*u,y=-920-(i*89)%475;
-    g.globalAlpha=Math.sin(Math.PI*u);
-    g.beginPath();g.moveTo(x+25,y-6);g.quadraticCurveTo(x+5,y-8,x,y);
-    g.lineTo(x+6,y+1);g.stroke();
-   }
-   g.globalAlpha=1;
-  }
-  if(Math.abs(player.x-6090)<170&&Math.abs(player.y+player.h+1040)<65){
-   g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;
-   g.strokeStyle='#102d34';g.fillStyle='#f9edb3';
-   const label='跑出枝端 · 连续下劈花苞破风';
-   forestLabel60(label,6090,-1155,6090,-1040);
-  }
- }
- if(ea59Visible(6025,-892,135,220)){
-  for(let i=0;i<9;i++){
-   const x=5959+16*i,end=-980+(i*47)%154;
-   g.strokeStyle='rgba(117,193,135,.42)';g.lineWidth=2;
-   g.beginPath();g.moveTo(x,-1035);g.quadraticCurveTo(x-12,-1000,x+6*Math.sin(time+i),end);g.stroke();
-   g.fillStyle='#ffe998';g.fillRect(x+6*Math.sin(time+i),end+7*Math.sin(time*2+i),2,3);
-  }
-  ea59Glow(6020,-883,122,'rgba(240,205,96,.16)');
+ const depth=w<150?77:96;
+ g.save();g.translate(x,y);
+ const stone=g.createLinearGradient(0,28,0,depth);
+ stone.addColorStop(0,'#205551');stone.addColorStop(.6,'#12383c');stone.addColorStop(1,'#071d26');
+ g.beginPath();g.moveTo(1,23);
+ for(const [u,v] of [[.06,.54],[.19,.62],[.24,.78],[.38,.84],[.46,1],[.63,.85],[.67,.73],[.84,.68],[.96,.47],[1,.26]])g.lineTo(w*u,depth*v);
+ g.fillStyle=stone;g.fill();
+ for(const d of [-1,1]){
+  const a=w*(d<0?.1:.9);
+  sc22Limb(()=>{g.moveTo(a,27);g.quadraticCurveTo(w*.5,depth*.96,w*.5+d*w*.53,depth*.91)},w<150?13:19,d);
+  sc22Img('leaves1',a,43,.23,.5,.38);
  }
  g.restore();
+}
+function ea61Rays(x,y,w,h,angle,water){
+ g.save();g.translate(x,y);g.rotate(angle);
+ const beam=g.createLinearGradient(-w,0,w,0);
+ beam.addColorStop(0,'#fff4b100');beam.addColorStop(.45,water?'#bfffe831':'#fff2ac1c');
+ beam.addColorStop(.6,'#fff4cb25');beam.addColorStop(1,'#ceffef00');
+ g.fillStyle=beam;
+ for(let j=0;j<44;j++){
+  g.globalAlpha=Math.min(1,j/9,(43-j)/9);
+  g.fillRect(-w,h*j/44,w*2,h/44+1);
+ }
+ if(water){
+  g.strokeStyle='#defff1';g.lineWidth=1.6;
+  for(let i=0;i<38;i++){
+   const t=(time*(.26+i%5*.024)+i*.38197)%1,u=Math.sin(i*33)*w*.67;
+   g.globalAlpha=.24*Math.sin(t*Math.PI);
+   g.beginPath();g.moveTo(u,h*t);g.lineTo(u-1,h*t+24+(i%7)*13);g.stroke();
+  }
+ }
+ g.restore();
+}
+function ea59Background(){
+ if(!ea59Visible(6020,-1230,1550,1000))return;
+ g.save();
+ for(const x of [6000,6380,6690])ea61Rays(x,-1780,86,920,.31,false);
+ ea61Rays(7080,-1960,135,900,0,true);
+ for(const [x,d] of [[6810,-1],[7350,1]]){
+  sc22Limb(()=>{g.moveTo(x+d*47,-1070);g.bezierCurveTo(x+d*104,-1350,x+d*18,-1620,x+d*55,-1880)},95,d);
+  sc22Limb(()=>{g.moveTo(x+d*34,-1230);g.quadraticCurveTo(x+d*66,-1510,x+d*25,-1660)},28,d);
+  for(const y of [-1690,-1480,-1280])sc22Img('leaves1',x+d*33,y,.42,.5,.4);
+ }
+ for(const t of EA59_THORNS){
+  const {x,y,w}=t;
+  if(!ea59Visible(x+w/2,y,w/2+60,90))continue;
+  if(t.run===2&&t.step>0){
+   const wall=t.step%2?6810:7350;
+   sc22Limb(()=>{g.moveTo(wall,y+56);g.quadraticCurveTo((wall+x+w/2)*.5,y+42,x+w/2,y+26)},13);
+  }
+  sc22Limb(()=>{g.moveTo(x+3,y+24);g.quadraticCurveTo(x+w*.5,y+39,x+w-3,y+24)},19);
+ }
+ for(const args of [[5550,-1040,126,143],[6650,-1800,249,184],[6890,-620,228,124]]){
+  if(ea59Visible(args[0],args[1],args[2]+45,230))ea59Arch(...args);
+ }
+ if(ea59Visible(6880,-950,150,230)){
+  for(let i=0;i<8;i++){
+   const x=6836+13*i,end=-1014+(i*47)%120,sway=7*Math.sin(time+i);
+   g.strokeStyle='#78bc8caa';g.lineWidth=2;
+   g.beginPath();g.moveTo(x,-1110);g.quadraticCurveTo(x-12,-1000,x+sway,end);g.stroke();
+   ea59Glow(x+sway,end,19,'#ffe79091');
+   g.fillStyle='#ffe998';g.beginPath();g.arc(x+sway,end,2,0,7);g.fill();
+  }
+ }
+ g.restore();
+}
+function ea61Knots(){
+ for(const [i,{x,y,w,h}] of EA61_LIPS.entries()){
+  if(ea61Open(i)||!ea59Visible(x,y+h*.5,60,h*.5+30))continue;
+  g.save();g.translate(x+w/2,y+h);g.lineCap='round';
+  for(const d of [-1,1]){
+   const tint=g.createLinearGradient(0,0,0,-h);
+   tint.addColorStop(0,d<0?'#419478':'#79c59b');tint.addColorStop(.85,'#80ce9991');tint.addColorStop(1,'#b4ffce00');
+   g.strokeStyle=tint;g.lineWidth=3.4;g.beginPath();
+   for(let j=0;j<=h;j+=4)g.lineTo(d*6*Math.sin(j*.078),-j);
+   g.stroke();
+  }
+  EA61_RUNS[i].buds.forEach((_,j)=>{
+   const lit=j<ea61Progress[i],v=-40-j*40;
+   ea59Glow(0,v,20,lit?'#fff188bf':'#76e3af66');
+   g.fillStyle=lit?'#ffed97':'#163b36';g.strokeStyle='#beebba';g.lineWidth=1.4;
+   g.beginPath();g.ellipse(0,v,5,8,.55,0,7);g.fill();g.stroke();
+  });
+  g.restore();
+ }
 }
 function ea59Details(){
  if(!ea59Visible(5720,-1230,1650,920))return;
  g.save();
+ ea61Knots();
  const age=time-ea59LeafStart;
- if(age>=0&&age<1.7&&ea59Visible(5280,-1710,270,180)){
+ if(age>=0&&age<1.7&&ea59Visible(5140,-1710,270,180)){
   for(let i=0;i<26;i++){
    const u=age/1.7,angle=i*2.4+age*4;
-   const lx=5340+Math.sin(i*13)*55-(65+i*5)*u+16*Math.sin(angle);
-   const ly=-1750-Math.sin(u*Math.PI)*(35+i%6*10)+u*u*128;
+   const lx=5140+Math.sin(i*13)*55-(65+i*5)*u+16*Math.sin(angle);
+   const ly=-1730-Math.sin(u*Math.PI)*(35+i%6*10)+u*u*128;
    g.globalAlpha=1-u;g.fillStyle=i%3?'#82cc86':'#e9db85';
    g.beginPath();g.ellipse(lx,ly,6,2.5,angle,0,7);g.fill();
   }
@@ -334,8 +424,8 @@ function ea59Details(){
     g.beginPath();g.moveTo(d*36,0);g.quadraticCurveTo(d*2,-5,d*(done?38:2),-33);g.stroke();
    }
    if(!done){g.beginPath();g.arc(0,-30,13,0,7);g.fill();g.stroke()}
-  }else if(CH2_ART.stele.decoded60){
-   g.drawImage(CH2_ART.stele,-34,-86,68,86);
+  }else{
+   forestGroundArt61(CH2_ART.stele,0,0,54);
   }
   if(id==='latch'&&!done){
    g.save();g.translate(0,id==='cache'?-20:-30);g.rotate(Math.PI/4);
@@ -369,15 +459,15 @@ function overlook60(){
   s.abyssElite60=true;unlockGale60();ea59WakeGate();
   enemies.splice(enemies.indexOf(e),1);
  }else if(e){
-  if(x<6500||x>7250||y>-1690||y<-2140)enemies.splice(enemies.indexOf(e),1);
- }else if(s.vineWallOpened54&&player.on&&Math.abs(y+1760)<6&&x>=6580&&x<=7180){
+  if(x<6310||x>6990||y>-1730||y<-2200)enemies.splice(enemies.indexOf(e),1);
+ }else if(s.vineWallOpened54&&player.on&&Math.abs(y+1800)<6&&x>=6380&&x<=6920){
   enemies.push({id:'warden60',type:'beetle59',elite60:true,alive:true,hp:9,
-   x:x<6880?7070:6690,y:-1790,v:1,vel:0,turn:0,flash:0,mode:'rest',timer:.55,leap:false});
+   x:x<6650?6830:6470,y:-1830,v:1,vel:0,turn:0,flash:0,mode:'rest',timer:.55,leap:false});
  }
 }
 function eliteStep60(e,p,dt){
  e.timer-=dt;e.flash=Math.max(0,e.flash-dt);
- const clamp=x=>Math.max(6600,Math.min(7160,x));
+ const clamp=x=>Math.max(6410,Math.min(6890,x));
  if(e.mode==='rest'){
   e.v=p.x+14<e.x?-1:1;
   e.x=clamp(e.x+e.vel*dt);e.vel*=Math.exp(-9*dt);
@@ -387,13 +477,13 @@ function eliteStep60(e,p,dt){
  }else{
   if(e.mode==='leap'){
    const t=Math.min(1,1-e.timer/.66);
-   e.x=e.from+(e.target-e.from)*t;e.y=-1790-495*t*(1-t);
+   e.x=e.from+(e.target-e.from)*t;e.y=-1830-495*t*(1-t);
   }else e.x=clamp(e.x+e.v*655*dt);
-  if(e.timer<=0){e.y=-1790;e.mode='rest';e.timer=.62;e.vel=0;burst(e.x,e.y+26,'#c2ef96',9)}
+  if(e.timer<=0){e.y=-1830;e.mode='rest';e.timer=.62;e.vel=0;burst(e.x,e.y+26,'#c2ef96',9)}
  }
 }
 function eliteParry60(e,dir){
- e.mode='rest';e.timer=1;e.vel=dir*210;e.y=-1790;
+ e.mode='rest';e.timer=1;e.vel=dir*210;e.y=-1830;
  burst(e.x,e.y,'#ffdf86',16);sfx('parry');
 }
 function drawElite60(e){

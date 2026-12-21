@@ -1,4 +1,4 @@
-"""Build v5.8.1 开发预览60《幽林归真》 as split, offline HTML, or code-only AI export."""
+"""Build v5.8.2 开发预览61《翠径流风》 as split, offline HTML, or code-only AI export."""
 
 import argparse
 import base64
@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 DIST = ROOT / "dist"
-OFFLINE = "星屑遗迹_v5.8.1_预览60_幽林归真.html"
+OFFLINE = "星屑遗迹_v5.8.2_预览61_翠径流风.html"
 SFX_MARKER = "<!-- @sfx-data -->"
 INCLUDE = re.compile(r"/\* @include ([a-z0-9/.-]+) \*/")
 ASSET = re.compile(r"assets/(?:audio|img)/[a-zA-Z0-9_/-]+\.(?:mp3|webp|png|svg)\b")
@@ -67,7 +67,7 @@ def export_ai(modules):
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, target)
-    with ZipFile(DIST / "星屑遗迹_AI协作_预览60.zip", "w", ZIP_DEFLATED) as archive:
+    with ZipFile(DIST / "星屑遗迹_AI协作_预览61.zip", "w", ZIP_DEFLATED) as archive:
         for name in files:
             archive.write(folder / name, name)
     return folder
@@ -81,6 +81,10 @@ def build(mode):
     if mode == "split":
         folder = DIST / "split"
         shutil.copytree(ROOT / "assets", folder / "assets", dirs_exist_ok=True)
+        # Keep the generated forest art set in sync after asset retirements.
+        for image in (folder / "assets/img/ch2").glob("*.webp"):
+            if not (ROOT / image.relative_to(folder)).exists():
+                image.unlink()
         target = folder / "index.html"
     else:
         target = DIST / OFFLINE

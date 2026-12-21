@@ -610,7 +610,7 @@ function gt54DrawWorld(visible){
 
   // 古碑（左端 x=325：仅刻神秘星叶符纹，绝不剧透 1342！）
   const sx=GT54_STELE.x,sy=GT54_STELE.y;
-  if(CH2_ART.stele.decoded60)g.drawImage(CH2_ART.stele,sx-34,sy-86,68,86);
+  forestGroundArt61(CH2_ART.stele,sx,sy,54);
   if(player&&Math.hypot(player.x-sx,player.y+player.h-sy)<150){
    g.fillStyle='#d8fff2';g.font='11px system-ui';g.textAlign='center';
    forestLabel60(solved?'根琴古碑 · R 重温古调':'根琴古碑 · R 聆听古调',sx,sy-96,sx,sy);

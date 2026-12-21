@@ -2,7 +2,7 @@ let forestHudBottom60=160;
 const CH2_ART=window.CH2_ART={};
 const ch2Decoded60=Promise.all(Object.entries({
  chest_closed:'assets/img/ch2/chest_closed.webp',chest_open:'assets/img/ch2/chest_open.webp',
- stele:'assets/img/ch2/stele.webp',moth:'assets/img/ch2/moth.webp',
+ stele:'assets/img/ch2/stele.webp',
  mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp'
 }).map(async ([key,url])=>{
  const im=CH2_ART[key]=new Image();
@@ -15,9 +15,19 @@ function forestLabel60(text,x,y,wx=x,wy=y+60,screenY=y){
  if(a<=0)return;
  g.save();g.globalAlpha*=a;g.fillText(text,x,y);g.restore();
 }
+function forestGroundArt61(im,x,y,w){
+ if(!im.decoded60)return;
+ const h=w*im.naturalHeight/im.naturalWidth;
+ g.save();
+ const shade=g.createRadialGradient(x,y,0,x,y,w*.63);
+ shade.addColorStop(0,'#03181bd6');shade.addColorStop(1,'#03181b00');
+ g.translate(x,y);g.scale(1,.2);g.translate(-x,-y);
+ g.fillStyle=shade;g.beginPath();g.arc(x,y,w*.63,0,7);g.fill();g.restore();
+ g.drawImage(im,x-w/2,y+2-h,w,h);
+}
 function forestChest60(x,y,opened){
  const im=opened?CH2_ART.chest_open:CH2_ART.chest_closed;
- if(im.decoded60)g.drawImage(im,x-31,y-62,62,62);
+ forestGroundArt61(im,x,y,52);
 }
 // v4.4: authored surfaces, in world coordinates; all portals use feet coordinates.
 // v4.4.7: authored routes. Platform positions use feet coordinates.
@@ -56,12 +66,12 @@ const FOREST_ROUTES={
  seed:['sigil','secretApproach1','secretApproach2','secret'],
  starVista:['side1','oldCrownPerch']
 };
-const FOREST_GATES22_DATA=[{id:'root',x:1190,y:300,name:'根系枢纽'},{id:'heart',x:1640,y:-800,name:'巨树心室'},{id:'hollow',x:2472,y:-1280,name:'树干中庭'},{id:'valve',x:1265,y:-1760,name:'古树引流轮'},{id:'crown',x:4100,y:-2000,name:'树冠钟台'},{id:'court',x:6215,y:-2720,name:'庭院门前'},{id:'grove',x:3720,y:1550,name:'枯树庭'},{id:'abyss',x:6760,y:-1760,name:'深翠望台'}].map(g=>({...g,gate22:true,color:'#9ff5e2'}));
+const FOREST_GATES22_DATA=[{id:'root',x:1190,y:300,name:'根系枢纽'},{id:'heart',x:1640,y:-800,name:'巨树心室'},{id:'hollow',x:2472,y:-1280,name:'树干中庭'},{id:'valve',x:1265,y:-1760,name:'古树引流轮'},{id:'crown',x:4100,y:-2000,name:'树冠钟台'},{id:'court',x:6215,y:-2720,name:'庭院门前'},{id:'grove',x:3720,y:1550,name:'枯树庭'},{id:'abyss',x:6630,y:-1800,name:'深翠望台'}].map(g=>({...g,gate22:true,color:'#9ff5e2'}));
 const forestPortals=FOREST_GATES22_DATA;
 const forestCheckpoints=[
  {id:'entry',x:65,y:610},{id:'root',x:820,y:300},{id:'heart',x:1450,y:-800},
  {id:'hollow',x:2630,y:-1280},{id:'crown',x:3900,y:-2000},{id:'bough',x:4930,y:-2240},{id:'court',x:6062,y:FOREST_FLOOR},{id:'burrow',x:1720,y:1100},
- {id:'abyss',x:5390,y:-1080}
+ {id:'abyss',x:5550,y:-1040}
 ];
 const FOREST_FLASKS452=[{id:'root',x:1000,y:276},{id:'heart',x:1295,y:-824}];
 const FOREST_CP_NAMES={abyss:'荆渊初灯',entry:'幽林入口',root:'根系枢纽',heart:'巨树心室',hollow:'树干中庭',crown:'树冠钟台',bough:'风枝守望',court:'庭院门前',burrow:'根脉交汇'};
@@ -259,7 +269,7 @@ const forestJournal=document.createElement('section');forestJournal.id='forestJo
 forestJournal.innerHTML='<article><button id="forestJournalClose">返回森林 · Esc</button><h2>幽蓝深林 · 一棵树的旅程</h2><p>主线：根系枢纽 → 沼泽根印 → 巨树心室 → 古树引流轮 → 树冠钟台 → 风枝守望 → 苔光庭院。星门走到就会唤醒，之后可在已唤醒的星门之间往返；金色虚线圈提示下一落脚点。</p><div id="forestCurrentGoal"></div><div id="forestRouteMap"></div><div id="forestJournalText"></div><div id="forestJournalKeys"></div></article>';
 document.body.appendChild(forestJournal);
 function forestToast(text,duration=3.5){forestNotice.textContent=text;forestNotice.classList.add('shown');forestToastUntil=time+duration}
-function forestPlace(point){const p=player;p.mantle451=false;p.climb45=null;p.climbLock45=.2;p.x=point.x;p.y=point.y-p.h;p.vx=0;p.vy=0;p.dash=0;p.attack=0;p.on=true;p.jumps=0;p.dashReady=true;p.inv=1.2;resetButtons();const visible=W/scale;cam=Math.max(Math.min(0,65-visible*.5),Math.min(Math.max(0,WORLD-visible),p.x-visible*.5));camY=Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.5));camVelocity=0;forestPortalCooldown=.7;enemyShots=[];shots=[];bossMarks=[]}
+function forestPlace(point){const p=player;p.arc61=false;p.mantle451=false;p.climb45=null;p.climbLock45=.2;p.x=point.x;p.y=point.y-p.h;p.vx=0;p.vy=0;p.dash=0;p.attack=0;p.on=true;p.jumps=0;p.dashReady=true;p.inv=1.2;resetButtons();const visible=W/scale;cam=Math.max(Math.min(0,65-visible*.5),Math.min(Math.max(0,WORLD-visible),p.x-visible*.5));camY=Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.5));camVelocity=0;forestPortalCooldown=.7;enemyShots=[];shots=[];bossMarks=[]}
 function forestRespawn(fall){forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();if(boss?.alive){boss.hp=boss.maxHp;boss.x=FOREST_ARENA.boss;boss.state='rest';boss.clock=1.4;boss.y=FOREST_FLOOR-95;boss.damageCooldown=0;boss.followupClock=0;boss.announcedPhase=1;boss.patternIndex=0}forestPlace(forestCheckpoints.find(c=>c.id===forestState.checkpoint)||forestCheckpoints[0]);forestToast(fall?'树根接住了星光 · 返回最近星灯，机关与发现保留':'星光重聚 · 返回最近星灯，守卫重新备战')}
 function forestApplySeal(){
  sf54SyncDynamicWorld();
@@ -388,7 +398,7 @@ function forestRenderJournal(){
 function forestTick(dt){
  forestPortalCooldown=Math.max(0,forestPortalCooldown-dt);if(time>forestToastUntil)forestNotice.classList.remove('shown');
  const p=player,cx=p.x+p.w/2,feet=p.y+p.h,area=forestCurrentArea();
- if(area!==forestArea){forestArea=area;if(!forestState.visited.includes(area)){forestState.visited.push(area);forestWrite();forestToast(FOREST_AREA_NAMES[area]+' · '+({emeraldabyss:'循翠金孢灯东行，空中下劈花苞可重置二段跳和冲刺',mossnest:'循萤火向东，按住跳跃乘风返回山脚',root:forestState.sigil?'根印已唤醒 · 东侧树干通往心室':'先去西侧左上方寻找根印',inner:forestState.windLift?'水脉已通 · 回中庭亲手拨开藤蔓墙，或左探西腹根琴厅':'绕树腔点亮幽灯并攀上引流轮，西侧另藏水脉暗室',westtree:'四根发光古树根弦在此静候 · 读古碑后挥剑拨奏',sporeforest:'中层花苞连跳、下层幽苔溪谷、上层穹冠密枝三层连通',sporelow:'跃过矮荆棘抵达东端，按住跳跃乘风上升',sporehigh:'上层树冠秘境 · 中段穹冠捷藤直登钟台',crown:'钟台在上方；钟台左侧有星门',bough:forestState.echo?'回声已接通 · 继续向右上抵达庭院':'清除守卫后，触碰右侧回声石',court:'先点亮星灯，再向右挑战守卫',secret:'可选支线 · 寻找幽蓝林种',garden:'可选支线 · 发现月纹残片',sporetrail:'空中下劈荧光巨菇与孢子囊，连跳抵达东端',gloamwood:'随萤火微光前行，点亮三盏古林灯花驱散暗雾'}[area]||'金色光环提示主线下一落脚点'),4)}}
+ if(area!==forestArea){forestArea=area;if(!forestState.visited.includes(area)){forestState.visited.push(area);forestWrite();forestToast(FOREST_AREA_NAMES[area]+' · '+({emeraldabyss:'依次下劈亮起的花苞，解开对岸藤结',mossnest:'循萤火向东，按住跳跃乘风返回观景台',root:forestState.sigil?'根印已唤醒 · 东侧树干通往心室':'先去西侧左上方寻找根印',inner:forestState.windLift?'水脉已通 · 回中庭亲手拨开藤蔓墙，或左探西腹根琴厅':'绕树腔点亮幽灯并攀上引流轮，西侧另藏水脉暗室',westtree:'四根发光古树根弦在此静候 · 读古碑后挥剑拨奏',sporeforest:'中层花苞连跳、下层幽苔溪谷、上层穹冠密枝三层连通',sporelow:'西端粉菇可回桥头，东端通向深翠荆渊',sporehigh:'上层树冠秘境 · 中段穹冠捷藤直登钟台',crown:'钟台在上方；钟台左侧有星门',bough:forestState.echo?'回声已接通 · 继续向右上抵达庭院':'清除守卫后，触碰右侧回声石',court:'先点亮星灯，再向右挑战守卫',secret:'可选支线 · 寻找幽蓝林种',garden:'可选支线 · 发现月纹残片',sporetrail:'空中下劈荧光巨菇与孢子囊，连跳抵达东端',gloamwood:'随萤火微光前行，点亮三盏古林灯花驱散暗雾'}[area]||'金色光环提示主线下一落脚点'),4)}}
  if(cx<800&&feet<260&&feet>-360){forestGuideTime+=dt;if(forestGuideTime>3&&!forestState.clue){forestState.clue=true;forestWrite();forestToast('萤火飞向沼泽上方隐庭 · 可继续攀登，也可从树干的金色门户抵达',4)}}
  if(boss&&!boss.alive&&!forestState.cleared){forestState.cleared=true;forestState.bossReward18=false;forestState.rewardX18=rewardX18(1,boss.x);forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);enemyShots=[];bossMarks=[];forestWrite();forestToast('苔光巨灵安息了 · 接住落下的苔光星纹',6)}
  if(!forestBattle&&boss?.alive&&forestState.sigil&&forestState.windLift&&forestState.crownBell&&forestState.echo&&player.x>FOREST_ARENA.left+50&&cx<FOREST_ARENA.right&&player.on&&Math.abs(feet-FOREST_FLOOR)<8){forestBattle=true;boss.state='intro';boss.clock=1.1;boss.announcedPhase=1;boss.damageCooldown=0;platforms.push({x:FOREST_ARENA.left,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true},{x:FOREST_ARENA.right,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true});forestToast('苔光巨灵 · 蓄力时躲避，光芒散开后反击',5)}

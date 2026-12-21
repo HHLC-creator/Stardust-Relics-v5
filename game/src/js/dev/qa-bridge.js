@@ -17,7 +17,7 @@
     Object.entries(CH5_ART).map(([k,im])=>[k,{ok:!!(im&&im.complete&&im.naturalWidth>0),w:im?.naturalWidth||0,h:im?.naturalHeight||0}])
    ):null;
    const b=m&&m.boss?{alive:!!m.boss.alive,engaged:!!m.boss.engaged,phase:m.boss.phase,hp:m.boss.hp,maxHp:m.boss.maxHp}:null;
-   const enemies=m&&Array.isArray(m.enemies)?m.enemies.map(e=>({
+   const roster=curLevel===1?enemies.map(({id,type,x,y,hp,alive,mode,timer})=>({id,type,x,y,hp,alive,mode,timer})):m&&Array.isArray(m.enemies)?m.enemies.map(e=>({
     type:e.type,x:Math.round(e.x),y:Math.round(e.y),hp:e.hp,alive:!!e.alive,
     submerged:!!e.submerged,state:e.state||'',shield:!!e.shield
    })):[];
@@ -30,6 +30,8 @@
     realm:curLevel===1?'forest':(m?m.realm||((p&&p.y+p.h>550)?'under':'surface'):''),
     forest:curLevel===1&&fs?{
      checkpoint:fs.checkpoint,
+     artReady:Object.keys(art).length===5&&Object.values(art).every(a=>a.ok&&a.w&&a.h),
+     chain:[...ea61Progress],
      vineWallOpened54:!!fs.vineWallOpened54,
      abyssElite60:!!fs.abyssElite60,
      abyssNest59:!!fs.abyssNest59,
@@ -53,8 +55,8 @@
     flags:m&&m.s?{...m.s.flags}:{},
     lamps:m&&m.s?[...m.s.lamps]:[],
     boss:b,
-    aliveEnemies:enemies.filter(e=>e.alive).length,
-    enemies,
+    aliveEnemies:roster.filter(e=>e.alive).length,
+    enemies:roster,
     art
    };
   },
@@ -133,7 +135,7 @@
      on:!!player.on,
      camY:+cy.toFixed(1),
      dCamY:+dcy.toFixed(2),
-     zone:typeof M55!=='undefined'&&M55?M55.zoneId:'',
+     zone:level===1?forestCurrentArea():typeof M55!=='undefined'&&M55?M55.zoneId:'',
      realm:typeof M55!=='undefined'&&M55?M55.realm:''
     });
    }

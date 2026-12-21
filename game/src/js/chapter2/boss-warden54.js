@@ -262,8 +262,8 @@ let forestBossHint60;
   const gr=g.createRadialGradient(x,y,3,x,y,38+pulse*8);
   gr.addColorStop(0,'rgba(170,255,242,.60)');gr.addColorStop(.55,'rgba(72,212,226,.20)');gr.addColorStop(1,'rgba(30,120,160,0)');
   g.fillStyle=gr;g.beginPath();g.arc(x,y,38+pulse*8,0,7);g.fill();
-  const sq=Math.sin(hit*7.85)*hit*.32,r=25+1.5*Math.sin(time*3+x);
-  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,x-r*(1+sq),y-r*(1-sq),2*r*(1+sq),2*r*(1-sq));
+  const sq=Math.sin(hit*7.85)*hit*.32,r=25;
+  if(CH2_ART.bud.decoded60)g.drawImage(CH2_ART.bud,x-22*(1+sq),y-r*(1-sq),44*(1+sq),2*r*(1-sq));
   // 轻柔向下下劈提示小三角
   g.fillStyle='rgba(220,255,246,.82)';
   poly([[x-6,y-31],[x+6,y-31],[x,y-24]],'#dcfff6');

@@ -448,8 +448,16 @@ class QARunner {
     if (suite === 'ch2-emerald-abyss') {
       await this.enterChapter(1);
       await sleep(500);
-      // 站 1：现有立体孢子林深翠绿荆棘 + 6 张手绘 WebP 解码与帧率稳定性
-      await this.devWarp(3180, -1520, '孢子林中层·手绘换装与去糖豆嫩枝');
+      // 站 0：粉蘑菇贴地检验（零浮空）+ Q版萌蛾近景验图
+      await this.devWarp(740, -260, '孢子林西阶·粉蘑菇贴地');
+      await sleep(300);
+      const s0Shot = await this.screenshot('qa_ch2_00_pink_mush');
+      await this.devWarp(2100, -1150, '巨树之腹·Q版荧光萌蛾近景');
+      await sleep(250);
+      const s0bShot = await this.screenshot('qa_ch2_00b_cute_moth');
+
+      // 站 1：现有立体孢子林深翠绿荆棘 + Q版手绘蛾 + 5 张手绘 WebP 解码与帧率稳定性
+      await this.devWarp(3240, -1520, '孢子林中层·Q版蛾与绿荆棘');
       await sleep(400);
       const artSnap = await this.snapshot();
       if (artSnap.art) {
@@ -464,45 +472,51 @@ class QARunner {
         }
       }
       await this.startProbe();
-      await this.holdKeys(['KeyD'], 550);
+      await this.holdKeys(['KeyD'], 450);
       await this.tapKey('KeyK', 160);
-      await this.holdKeys(['KeyD'], 350);
+      await this.holdKeys(['KeyD'], 300);
       const sporeProbe = await this.stopProbe();
-      const s1Shot = await this.screenshot('qa_ch2_01_spore_handpainted');
-      results.sporeFront = { art: artSnap.art, probe: sporeProbe, shot: s1Shot };
+      const s1Shot = await this.screenshot('qa_ch2_01_spore_moth');
+      // 站 1b：树冠悬藤 (x=4578) 干净度检验（绝不叠加矩形风柱）
+      await this.devWarp(4540, -1620, '树冠悬藤·去重风柱核验');
+      await sleep(300);
+      const s1bShot = await this.screenshot('qa_ch2_01b_crown_vine');
+      results.sporeFront = { art: artSnap.art, probe: sporeProbe, s0Shot, s1Shot, s1bShot };
 
-      // 站 2：深翠荆渊第一幕「翠棘斜廊」→ 荆渊初灯
-      await this.devWarp(4780, -1400, '深翠荆渊·翠棘斜廊入口');
+      // 站 2：深翠荆渊第一幕「翠棘斜廊」→ 荆渊初灯 + 第二幕「开阔荆棘海波浪跳」
+      await this.devWarp(4810, -1280, '深翠荆渊·翠棘斜廊入口');
       await sleep(300);
       const s2aShot = await this.screenshot('qa_ch2_02a_abyss_entry');
-      await this.devWarp(5390, -1080, '深翠荆渊·荆渊初灯');
+      await this.devWarp(5620, -1040, '深翠荆渊·荆渊初灯与开阔荆棘海');
       await sleep(450);
       const campSnap = await this.snapshot();
-      const s2bShot = await this.screenshot('qa_ch2_02b_abyss_camp');
+      const s2bShot = await this.screenshot('qa_ch2_02b_abyss_camp_sea');
       if (campSnap.forest?.checkpoint !== 'abyss') {
         this.addIssue({
           code: 'ABYSS_CP_FAIL', severity: 'high', zone: 'emeraldabyss',
           pos: campSnap.player, title: '抵达荆渊初灯未能自动记录 abyss 重生点',
-          repro: '站立于 (5390, -1080) 0.45s', screenshot: s2bShot
+          repro: '站立于 (5620, -1040) 0.45s', screenshot: s2bShot
         });
       }
       results.slopeAndCamp = { checkpoint: campSnap.forest?.checkpoint, zone: campSnap.zone, s2aShot, s2bShot };
 
-      // 站 3：第二幕「悬苞飞渡」观景石台 -> 按 R 循萤火下探进入「萤苔隐巢」-> 开启深翠秘匣
-      await this.devWarp(6020, -1040, '悬苞飞渡·古藤观景石台');
-      await sleep(350);
-      const midShot = await this.screenshot('qa_ch2_03a_mid_overlook');
+      // 站 3：古藤观景石台蓄力甲虫 -> 按 R 循萤火下探进入「萤苔隐巢」-> 开启零浮空深翠秘匣
+      await this.devWarp(6770, -1130, '古藤观景石台·蓄力甲虫观察');
+      await sleep(320);
+      const midShot = await this.screenshot('qa_ch2_03a_mid_beetle');
+      await this.devWarp(6875, -1130, '古藤观景石台·下探口');
+      await sleep(120);
       await this.tapKey('KeyR', 100);
-      await sleep(650);
+      await sleep(700);
       const nestDropSnap = await this.snapshot();
       if (!nestDropSnap.player || nestDropSnap.player.feetY < -820) {
         this.addIssue({
           code: 'NEST_DROP_FAIL', severity: 'high', zone: 'emeraldabyss',
           pos: nestDropSnap.player, title: '古藤观景石台中央按 R 未能下探进入萤苔隐巢',
-          repro: '站立于 (6020, -1040) 按 R', screenshot: midShot
+          repro: '站立于 (6875, -1130) 按 R', screenshot: midShot
         });
       }
-      await this.devWarp(6150, -620, '萤苔隐巢·深翠秘匣');
+      await this.devWarp(6730, -620, '萤苔隐巢·深翠秘匣');
       await sleep(300);
       await this.tapKey('KeyR', 100);
       await sleep(450);
@@ -512,11 +526,11 @@ class QARunner {
         this.addIssue({
           code: 'NEST_CACHE_FAIL', severity: 'high', zone: 'mossnest',
           pos: nestSnap.player, title: '萤苔隐巢深翠秘匣按 R 未成功开启',
-          repro: '站立于 (6150, -620) 按 R', screenshot: nestShot
+          repro: '站立于 (6730, -620) 按 R', screenshot: nestShot
         });
       }
-      // 测萤巢归风柱按住 K 升空不顶头
-      await this.devWarp(6390, -620, '萤巢归风柱底');
+      // 测萤巢归风柱 (x=6935..7025) 按住 K 升空不顶头
+      await this.devWarp(6980, -620, '萤巢归风柱底');
       await sleep(120);
       await this.startProbe();
       await this.holdKeys(['KeyK'], 950);
@@ -526,7 +540,7 @@ class QARunner {
         this.addIssue({
           code: 'NEST_WIND_BLOCKED', severity: 'high', zone: 'mossnest',
           pos: afterWind.player, title: `萤巢归风柱按住 K 上升受阻（当前 feetY=${afterWind.player?.feetY}）`,
-          repro: '在 (6435, -620) 按住 K 950ms', metrics: windProbe
+          repro: '在 (6980, -620) 按住 K 950ms', metrics: windProbe
         });
       }
       results.nest = { droppedY: nestDropSnap.player?.feetY, nestOpened: nestSnap.forest?.abyssNest59, windEndY: afterWind.player?.feetY, midShot, nestShot };
@@ -549,7 +563,7 @@ class QARunner {
         this.addIssue({
           code: 'SPEAR_UNLOCK_FAIL', severity: 'high', zone: 'mossnest',
           title: '开启深翠秘匣后未解锁全局主动星技 spear',
-          repro: '在萤苔隐巢 (6150,-620) 按 R 开启深翠秘匣', screenshot: nestShot
+          repro: '在萤苔隐巢 (6730,-620) 按 R 开启深翠秘匣', screenshot: nestShot
         });
       }
       if (spearCheck.guideTitle && !spearCheck.guideTitle.includes('钟') && !spearCheck.guideTitle.includes('树冠')) {
@@ -561,15 +575,18 @@ class QARunner {
       }
       results.spearAndGuide = { ...spearCheck, spearShot };
 
-      // 站 4：第三幕登顶「深翠望台」-> 检验望台瘦身与精英守林甲虫战触发
-      await this.devWarp(6760, -1760, '深翠望台·精英守卫与新星门');
+      // 站 4：第三幕飞瀑S形竖井视野 + 登顶「深翠望台」精英守林甲虫战触发
+      await this.devWarp(6860, -1480, '飞瀑S形竖井·左休息台');
+      await sleep(300);
+      const shaftShot = await this.screenshot('qa_ch2_04a_waterfall_shaft');
+      await this.devWarp(6650, -1800, '深翠望台·精英守卫与新星门');
       await sleep(550);
       const overlookSnap = await this.snapshot();
-      const overlookShot = await this.screenshot('qa_ch2_04_overlook_elite');
-      results.overlook = { gate: overlookSnap.forest?.abyssGate59, eliteCleared: overlookSnap.forest?.abyssElite60, overlookShot };
+      const overlookShot = await this.screenshot('qa_ch2_04b_overlook_elite');
+      results.overlook = { gate: overlookSnap.forest?.abyssGate59, eliteCleared: overlookSnap.forest?.abyssElite60, shaftShot, overlookShot };
 
       // 站 5：第四幕「翠冠归藤」锁扣台按 J 斩开锁扣 + 羊皮纸地图 M 键验收
-      await this.devWarp(5320, -1720, '翠冠归藤·翠棘锁扣台');
+      await this.devWarp(5140, -1700, '翠冠归藤·翠棘锁扣台');
       await sleep(300);
       await this.tapKey('KeyJ', 100);
       await sleep(450);
@@ -584,7 +601,7 @@ class QARunner {
         this.addIssue({
           code: 'LOOP_LATCH_FAIL', severity: 'high', zone: 'emeraldabyss',
           pos: latchSnap.player, title: '翠棘锁扣挥剑或按 R 未能解锁翠冠归藤',
-          repro: '站在 (5320, -1720) 挥剑 J / 按 R', screenshot: latchShot
+          repro: '站在 (5140, -1700) 挥剑 J / 按 R', screenshot: latchShot
         });
       }
       await this.tapKey('KeyG', 90);

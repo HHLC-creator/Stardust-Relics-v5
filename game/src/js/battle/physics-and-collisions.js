@@ -87,13 +87,15 @@ if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||
  }
 }
 if(level===1&&tap('jump')&&input('aimDown')&&ea59AtOpening(p))ea59Drop(p);
+if(p.on||p.vy>=0||p.dash>0||jumpBuffer>0)p.arc61=false;
 const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=(quick?.18:.24)*(srHas21('gale')?.85:1);p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=first?-610:-565;p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
  for(const b of platforms){if(b.moving){let old=b.x;b.x=b.baseX+Math.sin(time*1.2+b.phase)*b.range;
  if(p.on&&Math.abs(p.y+p.h-b.y)<9&&p.x+p.w>b.x-6&&p.x<b.x+b.w+6)p.x+=b.x-old;}
  if(b.crumble){if(b.timer>0){b.timer-=dt;if(b.timer<=0){b.gone=2.65;b.timer=0;burst(b.x+b.w/2,b.y,'#b8fff9',22)}}else if(b.gone>0)b.gone=Math.max(0,b.gone-dt);}}
- let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)*(srHas21('gale')?1.14:1)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}// 飞渡逆风只改变向东的地速，不吞冲刺、起跳或回头输入。
- const travel59=level===1&&p.vx>0?ea59WindFactor(p):1;
- p.x+=p.vx*dt*travel59;p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
+ let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}else{p.vx+=(dir*(srDashSurge21()?316.25:275)*(srHas21('gale')?1.14:1)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')||p.arc61?1500:2650):2350;p.vy=Math.min(1050,p.vy+gravity*dt)}
+ p.x+=p.vx*dt;
+ if(level===1)ea61CrossLip(p,oldX);
+ p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&!(level===1&&ea59Nest&&b.ea61==='midRest'&&p.x+p.w>6935&&p.x<7025)&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
  for(const pad of bouncePads){pad.pulse=Math.max(0,pad.pulse-dt);
   if(p.vy>=0&&oldY+p.h<=pad.y+19&&p.y+p.h>=pad.y&&p.x+p.w>pad.x&&p.x<pad.x+pad.w){
    p.y=pad.y-p.h;p.vy=-(pad.power21||805);p.on=false;p.jumps=1;p.dashReady=true;pad.pulse=.34;
@@ -101,7 +103,7 @@ const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash
   }
  }
  if(!dashActive)for(const zone of windZones){
-  if(zone.jumpLift54&&!input('jump'))continue;
+  if(zone.jumpLift54&&(!input('jump')||(zone.id==='ea59_nest'&&!ea59Nest)))continue;
   if(p.x+p.w>zone.x&&p.x<zone.x+zone.w&&p.y+p.h>zone.y&&p.y<zone.y+zone.h){
    p.vy=Math.max(-480,p.vy-1950*dt);
    if(rand()<.13)burst(p.x+14,p.y+28,'#b7f5ff',1);
@@ -131,6 +133,11 @@ if(dashTouches && e.dashHit!==p.dashId){
  combatTexts.push({x:e.x,y:e.y-15,life:.72,text:e.hp<=0?'✦ 星闪击破':'✦ 冲撞命中',strong:e.hp<=0});
  shake=Math.max(shake,4.5);hitRings.push({x:e.x,y:e.y+12,life:.22,max:.22,r:11,color:'#b9fbff'});combatHitstop=Math.max(combatHitstop,.04);sfx(armored?'impact_armor':'impact');
  if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#aaf5ff',19);sfx('enemy_die');continue}
+}
+if(level===1&&e.type==='beetle59'&&!e.elite60){
+ beetleStep61(e,p,dt);
+ if(!dashActive&&e.mode==='rush'&&overlap(p,{x:e.x-21,y:e.y+3,w:42,h:27}))hurt();
+ continue;
 }
 if(e.elite60){
  eliteStep60(e,p,dt);
