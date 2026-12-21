@@ -403,10 +403,12 @@ if(boss&&boss.alive&&boss.x>cam-150&&boss.x<cam+view+150){
  if(b.windup>0){g.save();g.strokeStyle='#ffe3a0';g.lineWidth=3;
   g.globalAlpha=.45+.45*Math.sin(time*20)**2;
   g.beginPath();g.arc(b.x,b.y+45,72+(1-b.windup/.58)*12,0,7);g.stroke();g.restore();}
- g.fillStyle='#12233c';g.fillRect(b.x-54,b.y-66,108,9);
- g.fillStyle=aura;g.fillRect(b.x-53,b.y-65,106*b.hp/b.maxHp,7);
- g.save();g.textAlign='center';g.font='bold 16px system-ui';g.shadowColor='#21364a';g.shadowBlur=7;
- g.fillStyle='#f3faff';g.fillText(bossNames[level],b.x,b.y-83);g.restore();
+ if(level!==1){
+  g.fillStyle='#12233c';g.fillRect(b.x-54,b.y-66,108,9);
+  g.fillStyle=aura;g.fillRect(b.x-53,b.y-65,106*b.hp/b.maxHp,7);
+  g.save();g.textAlign='center';g.font='bold 16px system-ui';g.shadowColor='#21364a';g.shadowBlur=7;
+  g.fillStyle='#f3faff';g.fillText(bossNames[level],b.x,b.y-83);g.restore();
+ }
 }
 if(level!==1&&level!==3&&level!==4){if(checkpoint&&level!==0){g.shadowColor='#83e8ff';g.shadowBlur=22;g.fillStyle='#c6f7ff';g.fillRect(checkpoint-43,GROUND-90,7,90);g.beginPath();g.arc(checkpoint-40,GROUND-96,13,0,7);g.fill();g.shadowBlur=0}g.shadowColor='#a9edff';g.shadowBlur=28;g.strokeStyle='#a9edff';g.lineWidth=5;g.beginPath();g.ellipse(WORLD-100,GROUND-65,34,62,0,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#a8efff18';g.beginPath();g.ellipse(WORLD-100,GROUND-65,30,58,0,0,7);g.fill();}const p=player;
 drawChapterReward18();
@@ -414,7 +416,7 @@ hero28Draw(p);
 hero28Slash(p);
 for(const r of hitRings){g.save();g.globalAlpha=Math.max(0,r.life/r.max)*.9;g.strokeStyle=r.color;g.lineWidth=1.2+3.2*(r.life/r.max);g.shadowColor=r.color;g.shadowBlur=13;g.beginPath();g.arc(r.x,r.y,r.r,0,Math.PI*2);g.stroke();g.restore()}for(const a of particles){g.globalAlpha=Math.min(1,a.life*2);g.fillStyle=a.color;g.fillRect(a.x,a.y,a.r,a.r)}g.globalAlpha=1;
 if(combatTexts.length){g.save();g.textAlign='center';g.font='bold 19px system-ui';g.lineWidth=3;g.strokeStyle='#10213f';for(const t of combatTexts){if(level===1&&(t.y-camY)*scale<forestHudBottom60)continue;g.globalAlpha=Math.min(1,t.life*2);g.strokeText(t.text,t.x,t.y);g.fillStyle=t.strong?'#b6faff':'#ffe3ac';g.fillText(t.text,t.x,t.y)}g.restore()}
-g.restore();if(level===1){sc22ForestFront(view,h);emberHud23(view,h)}if(level===0)moonFront23(view,h);if(level===3)windFront23(view,h);if(level===4&&typeof mirrorFront55==='function')mirrorFront55(view,h);if(shake){g.fillStyle=`rgba(255,255,255,${shake*.003})`;g.fillRect(0,0,view,h)}if(level===0){
+g.restore();if(level===1){sc22ForestFront(view,h);if(typeof forestDrawBossHud64==='function')forestDrawBossHud64(view,h);emberHud23(view,h)}if(level===0)moonFront23(view,h);if(level===3)windFront23(view,h);if(level===4&&typeof mirrorFront55==='function')mirrorFront55(view,h);if(shake){g.fillStyle=`rgba(255,255,255,${shake*.003})`;g.fillRect(0,0,view,h)}if(level===0){
  // Subtle blurred foreground branch silhouettes reinforce painted environmental depth.
  g.save();g.globalAlpha=.25;g.translate(-(cam*.63)%425,0);
  for(let i=-1;i<Math.ceil(view/425)+2;i++){

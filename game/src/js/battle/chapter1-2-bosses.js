@@ -25,7 +25,7 @@ function forestBossDamage448(amount,kind){
  b.damageCooldown=.23;combatHitstop=Math.max(combatHitstop,.045);sfx('impact_boss');b.hp=Math.max(0,b.hp-amount);b.flash=.2;
  burst(b.x,b.y+38,'#ffe2a1',14);hitRings.push({x:b.x,y:b.y+38,life:.22,max:.22,r:21,color:'#ffe2a1'});
  combatTexts.push({x:b.x,y:b.y-10,life:.5,text:'核心 −'+amount,strong:true});shake=Math.max(shake,3);tone(440,.09,'triangle',.025);
- if(b.hp<=0){b.alive=false;enemyShots=[];b.followupClock=0;burst(b.x,b.y+38,'#e4ffc4',65);forestToast('根甲散作林光 · 苔光巨灵安息了',5);}
+ if(b.hp<=0){b.alive=false;enemyShots=[];b.followupClock=0;burst(b.x,b.y+38,'#e4ffc4',65);forestToast('荆冠散作林光 · 古林荆冠鹿神安息了',5);}
  return true;
 }
 function forestBossUpdate(dt){

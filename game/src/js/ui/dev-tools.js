@@ -189,7 +189,7 @@ var devTools=(()=>{
   const exit=forestSurface('court');
   return [
    forestCheckpoints.map(l=>at(l.id,FOREST_CP_NAMES[l.id],l,l.id==='burrow'?rootPrep:l.id.startsWith('abyss')?abyssPrep:undefined)),
-   [point('boss','苔光巨灵 · 苔光庭院',FOREST_ARENA.left+120,FOREST_FLOOR,()=>{
+   [point('boss','古林荆冠鹿神 · 封印庭院',FOREST_ARENA.left+120,FOREST_FLOOR,()=>{
     Object.assign(forestState,{sigil:true,heartLit:true,windLift:true,vineWallOpened54:true,crownBell:true,echo:true,cleared:false,bossReward18:false});
     forestApplySeal();boss.alive=true;forestRespawn(false);
     Object.assign(boss,{x:FOREST_ARENA.boss,y:FOREST_FLOOR-95,hp:boss.maxHp,flash:0,cool:1.5,phase:1});
@@ -206,7 +206,7 @@ var devTools=(()=>{
     point('ea59-entry','深翠荆渊 · 斜降入谷',...EA59_SAFE.entry,abyssPrep),
     point('ea59-mid','深翠荆渊 · 古藤观景石台',...EA59_SAFE.mid,abyssPrep),
     point('ea59-nest','深翠荆渊 · 萤苔隐巢（隐藏秘室）',...EA59_SAFE.nest,abyssPrep),
-    point('ea59-top','深翠荆渊 · 深翠望台 · 守林甲虫 / 星门',...EA59_SAFE.top,abyssPrep),
+    point('ea59-top','深翠荆渊 · 深翠望台 · 荆棘角甲卫 / 星门',...EA59_SAFE.top,abyssPrep),
     point('forest-spore-mid54','立体孢子林 · 中层孢林主径',3080,-1520,()=>{
      forestState.sigil=true;forestState.heartLit=true;forestState.windLift=true;forestState.vineWallOpened54=true;forestApplySeal();
     }),

@@ -40,7 +40,7 @@ const NEEDLE30=[
 ];
 const CORES30=[
  {name:'月银',from:'第一章守卫 · 月痕守望者',color:'#d7e8ff'},
- {name:'林心木',from:'第二章守卫 · 深林之主',color:'#cfe9a8'},
+ {name:'林心木',from:'第二章守卫 · 古林荆冠鹿神',color:'#cfe9a8'},
  {name:'烬钢',from:'第三章守卫 · 守炉人',color:'#ffc48a'},
  {name:'风铃铜',from:'第四章守卫 · 负铃风鸢',color:'#ffe2a0'},
  {name:'镜海月珀',from:'第五章守卫 · 潮汐观测者',color:'#aef4ff'}

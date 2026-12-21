@@ -3,7 +3,7 @@
  const bar=document.getElementById('gameSettingsBar'),menu=document.getElementById('frontEnd');
  const gear=document.createElement('button');gear.id='gameOptions448';gear.type='button';gear.textContent='☰ 设置';gear.setAttribute('aria-haspopup','dialog');gear.setAttribute('aria-expanded','false');document.body.appendChild(gear);
  const overlay=document.createElement('section');overlay.id='gameOptionsOverlay448';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','optionsTitle448');
- overlay.innerHTML='<article><header><h2 id="optionsTitle448">游戏设置</h2><button id="closeOptions448" type="button">返回游戏 ×</button></header><p>已暂停 · 调整后关闭即可继续</p><div id="optionsItems448"></div><p class="options-help">需要看路线时，点游戏中的任务条或「地图」。全屏可选；「返回主菜单」会先保存进度。</p></article>';
+ overlay.innerHTML='<article><header><h2 id="optionsTitle448">星仪设置</h2><button id="closeOptions448" type="button">返回游戏 ×</button></header><p>已暂停 · 声音、触控、键位与全屏皆可随时微调</p><div id="optionsItems448"></div><p class="options-help">按 M 可随时展开手绘羊皮纸地图；「返回主菜单」会自动保存当前章节进度。</p></article>';
  document.body.appendChild(overlay);document.getElementById('optionsItems448').appendChild(bar);
  document.getElementById('returnChapters').textContent='↩ 返回主菜单';
  const close=()=>{window.stardustOptionsOpen=false;overlay.hidden=true;gear.setAttribute('aria-expanded','false');document.body.classList.remove('game-options-open');window.stardustSyncSettings?.();if(!menu.classList.contains('hide'))return;gear.focus()};

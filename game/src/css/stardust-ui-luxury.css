@@ -1,0 +1,736 @@
+/* ==========================================================================
+   《星屑遗迹》v5.9.1 预览64《鹿影星仪》 · 全套 UI「星夜鎏金手工艺」统一高阶视觉系统
+   目标：以丝之歌式封面与羊皮纸地图为唯一美学母本，将全游戏封面、大厅、HUD、暂停册、
+         行囊星环、星针锻造、设置、操作说明、键位工坊、手记与触控全面统合为大气高级的
+         「深靛星夜 × 香槟鎏金细线 × 双层古籍装帧」独立精品视觉语言。
+   ========================================================================== */
+:root {
+ --sr64-ink-0: #060c18;
+ --sr64-ink-1: #0b1527;
+ --sr64-ink-2: #12203a;
+ --sr64-ink-teal: #0c1d26;
+ --sr64-gold: #f3d796;
+ --sr64-gold-bright: #fff2cc;
+ --sr64-gold-line: rgba(238, 208, 144, 0.38);
+ --sr64-gold-soft: rgba(238, 208, 144, 0.16);
+ --sr64-ivory: #f6efe0;
+ --sr64-mist: #a9bed8;
+ --sr64-emerald: #96f0cc;
+ --sr64-panel-bg: linear-gradient(162deg, rgba(16, 29, 53, 0.96) 0%, rgba(9, 17, 34, 0.98) 58%, rgba(12, 24, 42, 0.97) 100%);
+ --sr64-panel-shadow: 0 0 0 5px rgba(6, 12, 24, 0.92), 0 0 0 6px rgba(238, 208, 144, 0.22), 0 32px 90px -12px rgba(0, 0, 0, 0.82);
+}
+
+/* ---------- 1. 主菜单大厅、拱窗卡与全套次级书页 (.sr-sheet-card) 奢华精雕 ---------- */
+#frontEnd .sr-journey {
+ border-radius: 26px 26px 18px 18px;
+ background: linear-gradient(175deg, rgba(16, 29, 54, 0.92), rgba(8, 15, 31, 0.96));
+ border: 1px solid var(--sr64-gold-line);
+ box-shadow: 0 0 0 1px rgba(255, 242, 204, 0.08) inset, 0 34px 90px -24px rgba(0, 0, 0, 0.85), 0 0 42px -18px rgba(243, 215, 150, 0.24);
+}
+#frontEnd .sr-art {
+ border: 1px solid rgba(238, 208, 144, 0.24);
+ box-shadow: inset 0 -24px 36px rgba(7, 13, 26, 0.65);
+}
+#frontEnd .sr-badge {
+ background: rgba(8, 16, 33, 0.86);
+ border: 1px solid rgba(243, 215, 150, 0.56);
+ box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+ letter-spacing: 0.08em;
+}
+#frontEnd .sr-mascot-photo {
+ border: 1px solid rgba(243, 215, 150, 0.36);
+ box-shadow: 0 0 0 5px rgba(9, 18, 36, 0.65), 0 24px 54px -18px rgba(0, 0, 0, 0.88);
+}
+#frontEnd .sr-bubble {
+ background: linear-gradient(160deg, rgba(15, 27, 50, 0.92), rgba(9, 17, 34, 0.94));
+ border: 1px solid rgba(238, 208, 144, 0.28);
+ box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+}
+#frontEnd .sr-quick {
+ border-top: 1px solid rgba(238, 208, 144, 0.2);
+}
+#frontEnd .sr-quick button {
+ padding: 10px 10px;
+ border: 1px solid transparent;
+ transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+#frontEnd .sr-quick button:hover {
+ background: rgba(243, 215, 150, 0.09);
+ border-color: rgba(243, 215, 150, 0.28);
+ color: var(--sr64-gold-bright);
+}
+#frontEnd .sr-slot-pill {
+ background: linear-gradient(180deg, rgba(18, 32, 58, 0.94), rgba(10, 19, 38, 0.96));
+ border: 1px solid rgba(243, 215, 150, 0.45);
+ box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.7);
+ letter-spacing: 0.08em;
+}
+
+/* 次级面板：操作说明 / 游戏设置 / 选择章节 / 冒险角色 / 备份 —— 统一星夜古籍双框装帧 */
+#frontEnd .sr-sheet {
+ background: radial-gradient(ellipse at 50% 34%, rgba(16, 28, 52, 0.78), rgba(4, 8, 18, 0.92));
+ backdrop-filter: blur(10px);
+}
+#frontEnd .sr-sheet-card {
+ position: relative;
+ border-radius: 12px;
+ padding: 22px 28px 22px;
+ background: var(--sr64-panel-bg);
+ border: 1px solid var(--sr64-gold-line);
+ box-shadow: var(--sr64-panel-shadow);
+ color: var(--sr64-ivory);
+ scrollbar-width: thin;
+ scrollbar-color: rgba(238, 208, 144, 0.36) rgba(8, 15, 30, 0.8);
+}
+#frontEnd .sr-sheet-card::-webkit-scrollbar,
+#pause21 .pause21-card::-webkit-scrollbar { width: 6px; height: 6px; }
+#frontEnd .sr-sheet-card::-webkit-scrollbar-track,
+#pause21 .pause21-card::-webkit-scrollbar-track { background: rgba(8, 15, 30, 0.8); }
+#frontEnd .sr-sheet-card::-webkit-scrollbar-thumb,
+#pause21 .pause21-card::-webkit-scrollbar-thumb { background: rgba(238, 208, 144, 0.36); border-radius: 3px; }
+#frontEnd .sr-sheet-card::before {
+ content: "";
+ position: absolute;
+ inset: 8px;
+ border: 1px solid var(--sr64-gold-soft);
+ border-radius: 7px;
+ pointer-events: none;
+}
+#frontEnd .sr-sheet-card header {
+ position: relative;
+ top: 0;
+ margin: 0 0 18px;
+ padding: 0 0 14px;
+ background: none;
+ border-bottom: 1px solid rgba(238, 208, 144, 0.24);
+}
+#frontEnd .sr-sheet-card h2 {
+ font-family: var(--sr-serif);
+ font-size: 25px;
+ font-weight: 600;
+ letter-spacing: 0.18em;
+ color: var(--sr64-gold-bright);
+ text-shadow: 0 2px 14px rgba(243, 215, 150, 0.22);
+}
+#frontEnd .sr-sheet-card header p {
+ color: var(--sr64-mist);
+ font-size: 13px;
+ letter-spacing: 0.04em;
+ margin-top: 4px;
+}
+#frontEnd .sr-close {
+ border: 1px solid rgba(238, 208, 144, 0.42);
+ background: rgba(16, 30, 54, 0.85);
+ color: var(--sr64-gold-bright);
+ padding: 7px 18px;
+ letter-spacing: 0.1em;
+ transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#frontEnd .sr-close:hover {
+ background: rgba(243, 215, 150, 0.16);
+ border-color: var(--sr64-gold);
+ box-shadow: 0 0 18px -4px rgba(243, 215, 150, 0.45);
+}
+
+/* 操作说明书页 (#sheetControls)：双栏典雅暗玉卡槽 + 鎏金键帽 */
+#sheetControls .sr-guide {
+ gap: 20px;
+}
+#sheetControls .sr-guide > section {
+ padding: 13px 16px;
+ border-radius: 10px;
+ background: rgba(8, 16, 32, 0.56);
+ border: 1px solid rgba(238, 208, 144, 0.18);
+ box-shadow: inset 0 1px 0 rgba(255, 242, 204, 0.05);
+}
+#sheetControls .sr-guide h3 {
+ font-family: var(--sr-serif);
+ font-size: 15px;
+ font-weight: 600;
+ letter-spacing: 0.14em;
+ color: var(--sr64-gold);
+ padding-bottom: 6px;
+ margin-bottom: 9px;
+ border-bottom: 1px solid rgba(238, 208, 144, 0.16);
+}
+#sheetControls .sr-guide dl {
+ gap: 6px 12px;
+ align-items: baseline;
+ font-size: 12.5px;
+}
+#sheetControls .sr-guide dt {
+ padding: 3px 10px;
+ border-radius: 6px;
+ background: linear-gradient(180deg, rgba(28, 44, 72, 0.9), rgba(16, 28, 50, 0.95));
+ border: 1px solid rgba(238, 208, 144, 0.34);
+ color: var(--sr64-gold-bright);
+ font-size: 12.5px;
+ letter-spacing: 0.04em;
+ box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+#sheetControls .sr-guide .sr-first dt {
+ background: linear-gradient(180deg, rgba(84, 66, 34, 0.65), rgba(44, 34, 18, 0.85));
+ border-color: rgba(243, 215, 150, 0.72);
+ color: #fff7dd;
+}
+#sheetControls .sr-guide dd {
+ color: #d6e2f2;
+ line-height: 1.6;
+}
+#sheetControls .sr-check {
+ margin-top: 16px;
+ padding: 12px 16px;
+ border-radius: 10px;
+ background: rgba(10, 20, 38, 0.62);
+ border: 1px solid rgba(238, 208, 144, 0.2);
+}
+
+/* 主菜单游戏设置书页 (#sheetOptions) */
+#menuSettings {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+ gap: 12px;
+}
+#menuSettings button {
+ justify-content: space-between;
+ padding: 12px 18px;
+ border-radius: 10px;
+ background: linear-gradient(155deg, rgba(20, 35, 62, 0.92), rgba(11, 21, 40, 0.95));
+ border: 1px solid rgba(238, 208, 144, 0.3);
+ color: var(--sr64-ivory);
+ letter-spacing: 0.05em;
+ box-shadow: inset 0 1px 0 rgba(255, 242, 204, 0.07);
+ transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+#menuSettings button:hover {
+ border-color: var(--sr64-gold);
+ background: linear-gradient(155deg, rgba(32, 50, 82, 0.95), rgba(16, 29, 52, 0.98));
+ box-shadow: inset 3px 0 0 var(--sr64-gold), 0 8px 22px -10px rgba(243, 215, 150, 0.35);
+ color: var(--sr64-gold-bright);
+}
+
+/* 选章拱窗卡 & 角色卡精雕 */
+#frontEnd .sr-chapters button {
+ border-color: rgba(238, 208, 144, 0.24);
+ background: linear-gradient(180deg, #101f3b, #0a1428);
+ transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+#frontEnd .sr-chapters button:hover {
+ border-color: rgba(243, 215, 150, 0.65);
+ transform: translateY(-2px);
+ box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.8), 0 0 20px -8px rgba(243, 215, 150, 0.36);
+}
+#frontEnd .sr-avatars .avatar-option {
+ background: linear-gradient(155deg, rgba(16, 30, 56, 0.92), rgba(9, 18, 35, 0.96));
+ border-color: rgba(238, 208, 144, 0.22);
+ transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+#frontEnd .sr-avatars .avatar-option:hover {
+ border-color: rgba(243, 215, 150, 0.55);
+}
+#frontEnd .sr-avatars .avatar-option.chosen {
+ border-color: var(--sr64-gold);
+ background: linear-gradient(155deg, rgba(34, 46, 72, 0.95), rgba(16, 26, 46, 0.98));
+ box-shadow: inset 0 0 0 1px rgba(243, 215, 150, 0.35), 0 10px 26px -12px rgba(243, 215, 150, 0.32);
+}
+
+/* ---------- 2. 战斗内 HUD 全面高级感重塑（克制、通透、鎏金精雕、绝不叠字） ---------- */
+body.hud37 .hud {
+ top: calc(10px + env(safe-area-inset-top)) !important;
+ left: calc(14px + env(safe-area-inset-left)) !important;
+}
+body.hud37 .hud #hp,
+body.moon-playing.hud37 .hud #hp {
+ font-size: 21px !important;
+ letter-spacing: 3px;
+ color: #ff8ea4 !important;
+ filter: drop-shadow(0 2px 6px rgba(6, 12, 24, 0.88)) drop-shadow(0 0 8px rgba(255, 130, 160, 0.26));
+}
+
+#g30hud {
+ gap: 11px !important;
+ padding: 4px 12px 4px 10px;
+ border-radius: 999px;
+ background: linear-gradient(90deg, rgba(8, 16, 30, 0.72), rgba(11, 22, 38, 0.52) 78%, rgba(8, 16, 30, 0.18));
+ border: 1px solid rgba(238, 208, 144, 0.24);
+ box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.75);
+ backdrop-filter: blur(6px);
+}
+#g30hud .g30en {
+ gap: 4px !important;
+}
+#g30hud .g30en i {
+ width: 10px !important;
+ height: 13px !important;
+ background: rgba(160, 206, 224, 0.16) !important;
+ box-shadow: inset 0 0 0 1px rgba(238, 208, 144, 0.32);
+}
+#g30hud .g30en i.on {
+ background: linear-gradient(160deg, #ffffff 0%, #c6f7ff 45%, #72d5e8 100%) !important;
+ box-shadow: 0 0 10px rgba(138, 232, 255, 0.55);
+}
+#g30hud .g30wallet {
+ font-family: Georgia, var(--sr-serif);
+ color: var(--sr64-gold-bright) !important;
+ letter-spacing: 0.04em;
+ padding-left: 4px;
+ border-left: 1px solid rgba(238, 208, 144, 0.24);
+}
+#g30hud .g30wallet b {
+ font-variant-numeric: tabular-nums;
+ color: #ffe7a3;
+}
+:is(#mend41, #spear60) {
+ min-height: 26px !important;
+ padding: 3px 12px !important;
+ border-radius: 999px !important;
+ border: 1px solid rgba(238, 208, 144, 0.28) !important;
+ background: linear-gradient(180deg, rgba(14, 28, 44, 0.82), rgba(8, 18, 32, 0.88)) !important;
+ color: #c8dcd8 !important;
+ font-size: 11.5px !important;
+ letter-spacing: 0.06em !important;
+ box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.12) !important;
+}
+:is(#mend41, #spear60).mend-ready {
+ border-color: rgba(243, 215, 150, 0.82) !important;
+ color: #fff8e2 !important;
+ background: linear-gradient(135deg, rgba(32, 82, 86, 0.92), rgba(22, 48, 66, 0.92)) !important;
+ box-shadow: 0 0 14px rgba(154, 244, 210, 0.34), inset 0 1px 0 rgba(255, 246, 216, 0.34) !important;
+}
+
+/* 左上角目标与星露条 (#side37)：克制奢华细金条，零塑料块感 */
+#side37 {
+ left: calc(14px + env(safe-area-inset-left)) !important;
+ padding: 6px 14px 7px 13px !important;
+ border-radius: 10px !important;
+ background: linear-gradient(100deg, rgba(8, 17, 30, 0.72) 0%, rgba(10, 22, 36, 0.56) 72%, rgba(8, 17, 30, 0.26) 100%) !important;
+ border: 1px solid rgba(238, 208, 144, 0.22) !important;
+ border-left: 2.5px solid rgba(243, 215, 150, 0.72) !important;
+ box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.8) !important;
+ backdrop-filter: blur(6px) !important;
+}
+#side37 #count37 {
+ color: var(--sr64-gold) !important;
+ font-weight: 600;
+ letter-spacing: 0.06em;
+}
+#side37 #goal37 {
+ color: #eef3ec !important;
+ letter-spacing: 0.04em;
+ margin-top: 4px !important;
+}
+#side37 #goal37.fresh {
+ color: var(--sr64-gold-bright) !important;
+ text-shadow: 0 0 12px rgba(243, 215, 150, 0.4);
+}
+#side37 #heal37 {
+ border: 1px solid rgba(238, 208, 144, 0.42) !important;
+ background: rgba(16, 36, 46, 0.84) !important;
+ color: var(--sr64-gold-bright) !important;
+ border-radius: 999px !important;
+ padding: 2px 9px !important;
+}
+
+/* 右上角圆形暂停星徽键 (#menu37) */
+#menu37 {
+ top: calc(12px + env(safe-area-inset-top)) !important;
+ right: calc(16px + env(safe-area-inset-right)) !important;
+ width: 40px !important;
+ height: 40px !important;
+ border: 1px solid rgba(238, 208, 144, 0.45) !important;
+ background: radial-gradient(circle at 35% 28%, rgba(24, 42, 68, 0.9), rgba(8, 16, 30, 0.92)) !important;
+ box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 245, 214, 0.18) !important;
+ opacity: 0.88 !important;
+}
+#menu37:hover, #menu37:focus-visible {
+ opacity: 1 !important;
+ border-color: var(--sr64-gold-bright) !important;
+ box-shadow: 0 0 22px -4px rgba(243, 215, 150, 0.55), inset 0 1px 0 rgba(255, 245, 214, 0.35) !important;
+ transform: scale(1.05);
+}
+#menu37 i {
+ width: 15px !important;
+ background: var(--sr64-gold-bright) !important;
+}
+
+/* 电影级区域名与成就横幅 (#area37, #g30banner) */
+#area37 small {
+ color: rgba(243, 215, 150, 0.85) !important;
+ letter-spacing: 7px !important;
+}
+#area37 b {
+ font-family: var(--sr-serif) !important;
+ font-size: 30px !important;
+ letter-spacing: 11px !important;
+ color: #fdf5e2 !important;
+ padding: 10px 48px 12px 58px !important;
+ background: linear-gradient(90deg, transparent, rgba(7, 15, 28, 0.62) 22%, rgba(7, 15, 28, 0.62) 78%, transparent);
+ text-shadow: 0 3px 18px rgba(2, 8, 18, 0.95), 0 0 24px rgba(243, 215, 150, 0.26) !important;
+}
+#area37 b::before, #area37 b::after {
+ background: linear-gradient(90deg, transparent, rgba(243, 215, 150, 0.78), transparent) !important;
+}
+#g30banner b {
+ font-family: var(--sr-serif);
+ color: var(--sr64-gold-bright);
+ border-top-color: rgba(243, 215, 150, 0.58) !important;
+ border-bottom-color: rgba(243, 215, 150, 0.58) !important;
+ background: linear-gradient(90deg, transparent, rgba(8, 17, 32, 0.88) 20%, rgba(8, 17, 32, 0.88) 80%, transparent) !important;
+}
+
+/* 统一全局电影字幕式提示流与底部互动胶囊 */
+html body.hud37 #srToast21 {
+ padding: 9px 26px !important;
+ border-radius: 999px !important;
+ background: linear-gradient(90deg, rgba(8, 17, 32, 0.88), rgba(15, 29, 50, 0.94), rgba(8, 17, 32, 0.88)) !important;
+ border: 1px solid rgba(243, 215, 150, 0.45) !important;
+ color: var(--sr64-gold-bright) !important;
+ letter-spacing: 0.06em;
+ box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.82), 0 0 18px -8px rgba(243, 215, 150, 0.35) !important;
+ backdrop-filter: blur(8px);
+}
+html body.hud37 #prompts20 :is(#moonToast, #forestNotice, #forgeNotice460) {
+ background: linear-gradient(90deg, transparent, rgba(8, 18, 32, 0.84) 16%, rgba(8, 18, 32, 0.84) 84%, transparent) !important;
+ border-top: 1px solid rgba(243, 215, 150, 0.24) !important;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.24) !important;
+ color: #f6eedb !important;
+ letter-spacing: 0.06em !important;
+}
+html body.hud37 #prompts20 :is(#moonInteract, #forestAction, #forgeAction460),
+#windAction23 {
+ background: linear-gradient(180deg, rgba(16, 30, 52, 0.92), rgba(9, 18, 34, 0.95)) !important;
+ border: 1px solid rgba(243, 215, 150, 0.62) !important;
+ border-radius: 999px !important;
+ color: var(--sr64-gold-bright) !important;
+ padding: 8px 20px !important;
+ letter-spacing: 0.06em;
+ box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.85), 0 0 18px -6px rgba(243, 215, 150, 0.35) !important;
+}
+
+/* ---------- 3. 暂停菜单 (#pause21)：星夜鎏金手账典籍 ---------- */
+#pause21 {
+ background: radial-gradient(ellipse at 50% 36%, rgba(16, 30, 54, 0.78), rgba(3, 7, 16, 0.94)) !important;
+ backdrop-filter: blur(8px) !important;
+}
+#pause21 .pause21-card {
+ position: relative;
+ width: min(468px, 90vw) !important;
+ padding: 26px 32px 22px !important;
+ border-radius: 12px !important;
+ background: var(--sr64-panel-bg) !important;
+ border: 1px solid var(--sr64-gold-line) !important;
+ box-shadow: var(--sr64-panel-shadow) !important;
+ color: var(--sr64-ivory) !important;
+}
+#pause21 .pause21-card::before {
+ content: "";
+ position: absolute;
+ inset: 8px;
+ border: 1px solid var(--sr64-gold-soft);
+ border-radius: 7px;
+ pointer-events: none;
+}
+#pause21 header {
+ flex-direction: column;
+ align-items: center !important;
+ text-align: center;
+ gap: 6px !important;
+ padding-bottom: 14px;
+ border-bottom: 1px solid rgba(238, 208, 144, 0.24);
+}
+#pause21 header::before {
+ content: "☾  ✦  ☽";
+ font: 11px/1 Georgia, serif;
+ color: var(--sr64-gold);
+ letter-spacing: 0.22em;
+ opacity: 0.88;
+}
+#pause21 h2 {
+ font-family: var(--sr-serif) !important;
+ font-size: 30px !important;
+ font-weight: 600 !important;
+ letter-spacing: 12px !important;
+ margin-right: -12px !important;
+ color: var(--sr64-gold-bright) !important;
+ text-shadow: 0 2px 16px rgba(243, 215, 150, 0.26);
+}
+#pause21 header p {
+ color: var(--sr64-mist) !important;
+ font-size: 12.5px !important;
+ letter-spacing: 0.12em;
+}
+#pauseGoal21 {
+ margin: 14px 0 10px !important;
+ padding: 10px 14px !important;
+ border-radius: 8px !important;
+ background: rgba(8, 17, 33, 0.68) !important;
+ border: 1px solid rgba(238, 208, 144, 0.22);
+ border-left: 2.5px solid var(--sr64-gold);
+ color: var(--sr64-gold-bright) !important;
+ font-size: 13px !important;
+}
+#pauseStats21 {
+ display: grid !important;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px !important;
+ margin-bottom: 14px !important;
+ padding: 9px 10px;
+ border-radius: 8px;
+ background: rgba(7, 14, 28, 0.55);
+ border: 1px solid rgba(238, 208, 144, 0.14);
+ text-align: center;
+}
+#pauseStats21 span {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ font-size: 11px;
+ color: var(--sr64-mist);
+}
+#pauseStats21 b {
+ font-family: Georgia, var(--sr-serif);
+ font-size: 14px;
+ color: var(--sr64-gold-bright) !important;
+}
+#pause21 .pause21-actions {
+ gap: 7px !important;
+}
+#pause21 .pause21-actions button {
+ padding: 10px 16px !important;
+ border-radius: 9px !important;
+ border: 1px solid rgba(238, 208, 144, 0.18) !important;
+ background: linear-gradient(135deg, rgba(16, 29, 52, 0.78), rgba(10, 19, 36, 0.88)) !important;
+ color: #eae6da !important;
+ font-size: 14.5px !important;
+ letter-spacing: 0.08em !important;
+ transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+#pause21 .pause21-actions button:hover,
+#pause21 .pause21-actions button:focus-visible,
+#pause21 .pause21-actions button:focus {
+ border-color: var(--sr64-gold) !important;
+ background: linear-gradient(135deg, rgba(30, 48, 78, 0.92), rgba(16, 29, 52, 0.96)) !important;
+ color: var(--sr64-gold-bright) !important;
+ box-shadow: inset 3px 0 0 var(--sr64-gold), 0 6px 20px -10px rgba(243, 215, 150, 0.35) !important;
+}
+#pause21 .pause21-actions button[data-pause21="resume"] {
+ background: linear-gradient(135deg, rgba(92, 72, 34, 0.65), rgba(32, 46, 72, 0.92)) !important;
+ border-color: rgba(243, 215, 150, 0.78) !important;
+ color: #fff9e6 !important;
+ font-weight: 700 !important;
+}
+#pause21 .pause21-actions button[data-pause21="exit"] {
+ color: #f4c6b0 !important;
+ border-color: rgba(232, 160, 134, 0.32) !important;
+}
+#pause21 kbd {
+ padding: 2px 8px !important;
+ border-radius: 5px !important;
+ background: rgba(7, 14, 28, 0.75);
+ border: 1px solid rgba(238, 208, 144, 0.34) !important;
+ color: var(--sr64-gold) !important;
+ font-size: 11px !important;
+}
+#pause21 footer {
+ margin-top: 14px !important;
+ padding-top: 10px;
+ border-top: 1px solid rgba(238, 208, 144, 0.14);
+ color: var(--sr64-mist) !important;
+ font-size: 11.5px !important;
+ letter-spacing: 0.06em;
+}
+
+/* ---------- 4. 局内设置、键位工坊、教程与旅途手记 —— 彻底洗净古早青蓝模板风 ---------- */
+#gameOptionsOverlay448,
+#stardustKeyPanel,
+#tutorial455,
+#forestJournal,
+#moonJournal {
+ background: radial-gradient(ellipse at 50% 34%, rgba(16, 28, 52, 0.8), rgba(3, 7, 16, 0.94)) !important;
+ backdrop-filter: blur(9px) !important;
+}
+#gameOptionsOverlay448 article,
+#stardustKeyInner,
+#tutorial455 article,
+#forestJournal article,
+.moon-journal-card {
+ position: relative;
+ border-radius: 12px !important;
+ background: var(--sr64-panel-bg) !important;
+ border: 1px solid var(--sr64-gold-line) !important;
+ box-shadow: var(--sr64-panel-shadow) !important;
+ color: var(--sr64-ivory) !important;
+ padding: 24px 28px !important;
+}
+#gameOptionsOverlay448 h2,
+#stardustKeyInner h3,
+#tutorial455 h2,
+#forestJournal h2,
+.moon-journal-card h2 {
+ font-family: var(--sr-serif) !important;
+ color: var(--sr64-gold-bright) !important;
+ letter-spacing: 0.14em !important;
+ font-weight: 600 !important;
+}
+#gameOptionsOverlay448 #closeOptions448,
+#stardustKeyPanel button,
+#tutorial455 button,
+#exploration455 button,
+#forestJournalClose,
+#moonJournalClose {
+ border-radius: 9px !important;
+ border: 1px solid rgba(238, 208, 144, 0.36) !important;
+ background: linear-gradient(155deg, rgba(20, 35, 62, 0.92), rgba(11, 21, 40, 0.96)) !important;
+ color: var(--sr64-ivory) !important;
+ transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+#gameOptionsOverlay448 #closeOptions448:hover,
+#stardustKeyPanel button:hover,
+#tutorial455 button:hover,
+#forestJournalClose:hover,
+#moonJournalClose:hover {
+ border-color: var(--sr64-gold) !important;
+ background: linear-gradient(155deg, rgba(34, 52, 84, 0.95), rgba(18, 32, 56, 0.98)) !important;
+ color: var(--sr64-gold-bright) !important;
+}
+#gameOptionsOverlay448 #gameSettingsBar > button {
+ border-radius: 9px !important;
+ border: 1px solid rgba(238, 208, 144, 0.28) !important;
+ background: linear-gradient(155deg, rgba(18, 33, 58, 0.92), rgba(10, 20, 38, 0.96)) !important;
+ color: var(--sr64-ivory) !important;
+ letter-spacing: 0.04em;
+}
+#gameOptionsOverlay448 #gameSettingsBar > button:hover {
+ border-color: var(--sr64-gold) !important;
+ color: var(--sr64-gold-bright) !important;
+}
+#gameOptionsOverlay448 #gameSettingsBar #returnChapters {
+ background: linear-gradient(135deg, rgba(64, 38, 34, 0.85), rgba(38, 22, 24, 0.92)) !important;
+ border-color: rgba(238, 174, 148, 0.5) !important;
+ color: #ffe0ce !important;
+}
+#stardustKeyInner p {
+ color: var(--sr64-mist) !important;
+ line-height: 1.7 !important;
+ margin: 8px 0 14px !important;
+}
+#stardustKeyPanel #stardustKeysClose {
+ background: linear-gradient(135deg, rgba(92, 72, 34, 0.72), rgba(36, 48, 74, 0.94)) !important;
+ border-color: rgba(243, 215, 150, 0.72) !important;
+ color: #fff8e2 !important;
+ font-weight: 700;
+}
+#forestCurrentGoal {
+ background: rgba(12, 24, 42, 0.75) !important;
+ border-left: 3px solid var(--sr64-gold) !important;
+ color: var(--sr64-gold-bright) !important;
+}
+
+/* ---------- 5. 行囊星环 (#bag459) & 星针锻造 (#growth30) 统一深靛鎏金 + 顶栏一键手账切换 ---------- */
+#bag459 {
+ background: radial-gradient(ellipse at 32% 40%, rgba(18, 34, 62, 0.92), rgba(5, 10, 22, 0.97) 74%) !important;
+}
+#bag459 .folio4510,
+#growth30 .g30folio {
+ background: var(--sr64-panel-bg) !important;
+ border: 1px solid var(--sr64-gold-line) !important;
+ border-radius: 10px !important;
+ box-shadow: var(--sr64-panel-shadow) !important;
+}
+#growth30 {
+ background: radial-gradient(ellipse at 32% 40%, rgba(18, 34, 62, 0.92), rgba(5, 10, 22, 0.97) 74%) !important;
+}
+#growth30 .g30folio::before {
+ content: "";
+ position: absolute;
+ inset: 7px;
+ border: 1px solid var(--sr64-gold-soft);
+ border-radius: 6px;
+ pointer-events: none;
+}
+#growth30 h2 {
+ font-family: var(--sr-serif);
+ color: var(--sr64-gold-bright);
+ text-shadow: 0 2px 14px rgba(243, 215, 150, 0.22);
+}
+#bag459 #bagClose459,
+#g30close {
+ border: 1px solid rgba(238, 208, 144, 0.44) !important;
+ background: rgba(14, 26, 48, 0.88) !important;
+ color: var(--sr64-gold-bright) !important;
+}
+#bag459 #bagClose459:hover,
+#g30close:hover {
+ border-color: var(--sr64-gold) !important;
+ background: rgba(243, 215, 150, 0.16) !important;
+}
+
+/* 顶栏一体化手账切换胶囊（星纹行囊 Q ⇄ 星针锻造 B ⇄ 羊皮地图 M） */
+.sr64-folio-switch {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 4px;
+ border-radius: 999px;
+ background: rgba(7, 14, 28, 0.72);
+ border: 1px solid rgba(238, 208, 144, 0.28);
+ box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.06);
+}
+.sr64-folio-switch button {
+ border: 1px solid transparent !important;
+ border-radius: 999px !important;
+ padding: 5px 13px !important;
+ background: transparent !important;
+ color: var(--sr64-mist) !important;
+ font-size: 12.5px !important;
+ letter-spacing: 0.08em;
+ cursor: pointer;
+ transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.sr64-folio-switch button:hover {
+ color: var(--sr64-gold-bright) !important;
+ background: rgba(243, 215, 150, 0.1) !important;
+}
+.sr64-folio-switch button[aria-current="page"] {
+ background: linear-gradient(135deg, rgba(84, 66, 32, 0.68), rgba(28, 44, 72, 0.94)) !important;
+ border-color: rgba(243, 215, 150, 0.65) !important;
+ color: #fff8e2 !important;
+ font-weight: 600;
+ cursor: default;
+}
+.sr64-folio-switch kbd {
+ margin-left: 4px;
+ font-size: 10px;
+ opacity: 0.75;
+}
+@media (max-width: 720px) {
+ .sr64-folio-switch button { padding: 4px 9px !important; font-size: 11.5px !important; }
+ .sr64-folio-switch kbd { display: none; }
+}
+
+/* ---------- 6. 羊皮纸地图按钮 & 制作人测试台 & 手机横屏星环触控键质感统一 ---------- */
+#devTools46, #devTools {
+ background: radial-gradient(ellipse at 50% 34%, rgba(16, 28, 52, 0.78), rgba(3, 7, 16, 0.92)) !important;
+ backdrop-filter: blur(8px) !important;
+}
+#devTools46 article, #devTools article {
+ background: var(--sr64-panel-bg) !important;
+ border-color: var(--sr64-gold-line) !important;
+ box-shadow: var(--sr64-panel-shadow) !important;
+}
+#map37 .m37-tools button {
+ border-color: rgba(238, 208, 144, 0.5) !important;
+ background: rgba(12, 22, 40, 0.88) !important;
+ color: var(--sr64-gold-bright) !important;
+}
+#controls .btn {
+ border: 1.5px solid rgba(238, 208, 144, 0.45) !important;
+ background: radial-gradient(circle at 35% 30%, rgba(20, 36, 62, 0.56), rgba(8, 16, 30, 0.64)) !important;
+ color: #faf2df !important;
+ box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.72), inset 0 1px 10px rgba(243, 215, 150, 0.12) !important;
+}
+#controls .btn.on, #controls .btn:active {
+ border-color: var(--sr64-gold-bright) !important;
+ background: radial-gradient(circle at 50% 45%, rgba(243, 215, 150, 0.34), rgba(24, 52, 74, 0.78)) !important;
+ box-shadow: 0 0 22px rgba(243, 215, 150, 0.36), inset 0 0 14px rgba(255, 244, 210, 0.22) !important;
+}

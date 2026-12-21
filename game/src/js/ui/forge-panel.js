@@ -1,6 +1,6 @@
 /* ---------------- 星针与生命面板（B） ---------------- */
 const g30Panel=document.createElement('div');g30Panel.id='growth30';g30Panel.className='hide';g30Panel.setAttribute('role','dialog');g30Panel.setAttribute('aria-modal','true');g30Panel.setAttribute('aria-labelledby','g30title');
-g30Panel.innerHTML='<article class="g30folio"><header><div><small>STARDUST · 星屑遗迹</small><h2 id="g30title">星针与生命</h2></div><button id="g30close" type="button">返回 <kbd>Esc</kbd></button></header>'
+g30Panel.innerHTML='<article class="g30folio"><header><div><small>STARDUST · 星屑遗迹</small><h2 id="g30title">星针与生命</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" data-folio-go="bag">星纹行囊<kbd>Q</kbd></button><button type="button" aria-current="page">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="g30close" type="button">返回 <kbd>Esc</kbd></button></header>'
  +'<div class="g30body"><section class="g30forge"><h3>星针 · 锻造</h3><canvas id="g30needleCv" width="1120" height="300"></canvas><div class="g30title"><b id="g30roman"></b><span id="g30name"></span></div><div class="g30pips" id="g30pips"></div><p class="g30lore" id="g30lore"></p><dl class="g30stats" id="g30stats"></dl><div class="g30cost" id="g30cost"></div><button id="g30forge" type="button"><span>按住锻造</span></button></section>'
  +'<section class="g30life"><h3>心之容器</h3><div class="g30hearts" id="g30hearts"></div><ul class="g30list" id="g30list"></ul><div class="g30cores" id="g30cores"></div></section></div>'
  +'<footer><span><kbd>J</kbd> / <kbd>K</kbd> 按住锻造</span><span><kbd>B</kbd> / <kbd>Esc</kbd> 返回</span><span>✦ 星屑可在地图拾取或击败敌人获得 · 锻材：击败章节守卫</span></footer></article>';
@@ -69,6 +69,8 @@ function g30Render(){
 function growthOpen30(){if(!playing||tutorialOpen455||portraitPaused||window.stardustSettingsPaused||g30Open)return;g30Focus=document.activeElement;g30Open=true;tutorialOpen455=true;resetButtons();g30Render();g30Panel.classList.remove('hide');G30S.open();g30Panel.querySelector('#g30forge').disabled?g30Panel.querySelector('#g30close').focus():g30Panel.querySelector('#g30forge').focus()}
 function growthClose30(){if(!g30Open||g30Anim)return;g30HoldEnd(false);g30Open=false;tutorialOpen455=false;g30Panel.classList.add('hide');resetButtons();g30Focus?.focus?.()}
 g30Panel.querySelector('#g30close').onclick=growthClose30;
+g30Panel.querySelector('[data-folio-go="bag"]').onclick=()=>{growthClose30();if(typeof openBag459==='function')openBag459()};
+g30Panel.querySelector('[data-folio-go="map"]').onclick=()=>{growthClose30();if(typeof map37Open==='function')map37Open()};
 function g30HoldStart(){const b=g30Panel.querySelector('#g30forge');if(g30Anim||g30Hold)return;if(b.disabled){G30S.deny();b.classList.remove('g30shake');void b.offsetWidth;b.classList.add('g30shake');return}
  const snd=G30S.charge(),t0=performance.now();g30Hold={snd,raf:0};const step=()=>{const k=Math.min(1,(performance.now()-t0)/650);b.style.setProperty('--p',k);if(k>=1){g30HoldEnd(true);return}g30Hold.raf=requestAnimationFrame(step)};g30Hold.raf=requestAnimationFrame(step)}
 function g30HoldEnd(done){if(!g30Hold)return;cancelAnimationFrame(g30Hold.raf);g30Hold.snd?.stop();g30Hold=null;const b=g30Panel.querySelector('#g30forge');b.style.setProperty('--p',0);if(done)g30Forge()}

@@ -7,7 +7,8 @@ const ch2Decoded60=Promise.all(Object.entries({
  altar:'assets/img/ch2/altar.webp',vine_wall:'assets/img/ch2/vine_wall.webp',
  crown_bell:'assets/img/ch2/crown_bell.webp',echo_stone:'assets/img/ch2/echo_stone.webp',
  flask:'assets/img/ch2/flask.webp',seed:'assets/img/ch2/seed.webp',
- gate_pillar:'assets/img/ch2/gate_pillar.webp',harp:'assets/img/ch2/harp.webp'
+ gate_pillar:'assets/img/ch2/gate_pillar.webp',harp:'assets/img/ch2/harp.webp',
+ stag_boss:'assets/img/ch2/stag_boss.webp'
 }).map(async ([key,url])=>{
  const im=CH2_ART[key]=new Image();
  im.src=url;
@@ -296,8 +297,8 @@ function forestObjective447(){
  if(!s.vineWallOpened54)return goal(4,'回树干中庭 · R 拨开藤蔓封印墙','可从引流轮星门返回中庭。',[2700,-1280]);
  if(!s.crownBell)return goal(5,'穿越翠荆孢林 · 敲响林光钟','下劈花苞过桥，按 ↑ 抓藤登钟台。',[4330,-2000],FOREST_ROUTES.crown);
  if(!s.echo)return goal(6,enemies.some(e=>e.trial==='bough'&&e.alive)?'风枝守望 · 清除守卫':'风枝守望 · 激活回声石','钟台右上方，守望台东端。',[5230,-2240],FOREST_ROUTES.bough);
- if(s.cleared)return goal(7,'封印庭院 · 苔光巨灵已平息','向东离开庭院。',[7480,FOREST_FLOOR]);
- return goal(7,'封印庭院 · 挑战苔光巨灵',forestBattle?forestBossHint60(boss):'沿回声横廊向右上，穿过庭院门。',[forestBattle?boss.x:FOREST_ARENA.boss,FOREST_FLOOR],forestBattle?[]:FOREST_ROUTES.court);
+ if(s.cleared)return goal(7,'封印庭院 · 古林荆冠鹿神已安息','向东离开庭院。',[7480,FOREST_FLOOR]);
+ return goal(7,'封印庭院 · 挑战古林荆冠鹿神',forestBattle?forestBossHint60(boss):'沿回声横廊向右上，穿过庭院门。',[forestBattle?boss.x:FOREST_ARENA.boss,FOREST_FLOOR],forestBattle?[]:FOREST_ROUTES.court);
 }
 const FOREST_VINES45=[
  {id:'root-vine',x:405,top:348,bottom:510,name:'入口练习藤',exit:{x:476,y:405}},
@@ -389,7 +390,7 @@ function forestGuideUpdate447(){
 }
 function forestRenderJournal(){
  const p=forestState,goal=forestObjective447(),area=forestCurrentArea();document.getElementById('forestCurrentGoal').textContent=`当前目标 ${typeof goal.step==='number'?goal.step+'/7':goal.step}：${goal.title}。${goal.detail}`;
- const marks=[['根琴',p.westHarp54],['秘匣',p.abyssNest59],['守林甲虫',p.abyssElite60],['归藤',p.abyssLoop59]];
+ const marks=[['根琴',p.westHarp54],['古殿',p.abyssNest59],['荆棘角甲卫',p.abyssElite60],['归藤',p.abyssLoop59]];
  document.getElementById('forestJournalText').textContent='星屑 '+score+'/'+total+' · 最近星灯 '+FOREST_CP_NAMES[p.checkpoint]+' · '+marks.map(([name,on])=>name+(on?' ✓':' ○')).join(' · ');
  const nodes=[['entry',75,370,'入口'],['root',185,325,'根系枢纽'],['swamp',62,245,'沼泽根印'],['canopy',305,285,'树干回廊'],['heart',305,225,'巨树心室'],['hollow',405,180,'树干中庭'],['inner',285,130,'巨树之腹'],['westtree',170,115,'西腹根琴厅'],['sporeforest',495,145,'立体孢子林'],['emeraldabyss',455,253,'深翠荆渊'],['mossnest',455,330,'萤苔隐巢'],['crown',460,80,'树冠钟台'],['bough',560,155,'风枝守望'],['court',560,255,'苔光庭院'],['secret',62,155,'隐庭 · 可选'],['garden',265,50,'月庭 · 可选']];
  const edges=[['entry','root'],['root','swamp'],['root','canopy'],['canopy','heart'],['heart','hollow'],['hollow','inner'],['inner','westtree'],['hollow','sporeforest'],['sporeforest','emeraldabyss'],['emeraldabyss','mossnest'],['sporeforest','crown'],['crown','bough'],['bough','court'],['swamp','secret'],['inner','garden']];
@@ -404,8 +405,8 @@ function forestTick(dt){
  const p=player,cx=p.x+p.w/2,feet=p.y+p.h,area=forestCurrentArea();
  if(area!==forestArea){forestArea=area;if(!forestState.visited.includes(area)){forestState.visited.push(area);forestWrite();forestToast(FOREST_AREA_NAMES[area]+' · '+({emeraldabyss:'借花苞下劈、二段跳或冲刺自由飞渡开阔深谷',mossnest:'宽敞古树根殿 · 东侧乘翠风可直返上层',root:forestState.sigil?'根印已唤醒 · 东侧树干通往心室':'先去西侧左上方寻找根印',inner:forestState.windLift?'水脉已通 · 回中庭亲手拨开藤蔓墙，或左探西腹根琴厅':'绕树腔点亮幽灯并攀上引流轮，西侧另藏水脉暗室',westtree:'四根发光古树根弦在此静候 · 读古碑后挥剑拨奏',sporeforest:'中层花苞连跳、下层幽苔溪谷、上层穹冠密枝三层连通',sporelow:'西端粉菇可回桥头，东端通向深翠荆渊',sporehigh:'上层树冠秘境 · 中段穹冠捷藤直登钟台',crown:'钟台在上方；钟台左侧有星门',bough:forestState.echo?'回声已接通 · 继续向右上抵达庭院':'清除守卫后，触碰右侧回声石',court:'先点亮星灯，再向右挑战守卫',secret:'可选支线 · 寻找幽蓝林种',garden:'可选支线 · 发现月纹残片',sporetrail:'空中下劈荧光巨菇与孢子囊，连跳抵达东端',gloamwood:'随萤火微光前行，点亮三盏古林灯花驱散暗雾'}[area]||'金色光环提示主线下一落脚点'),4)}}
  if(cx<800&&feet<260&&feet>-360){forestGuideTime+=dt;if(forestGuideTime>3&&!forestState.clue){forestState.clue=true;forestWrite();forestToast('萤火飞向沼泽上方隐庭 · 可继续攀登，也可从树干的金色门户抵达',4)}}
- if(boss&&!boss.alive&&!forestState.cleared){forestState.cleared=true;forestState.bossReward18=false;forestState.rewardX18=rewardX18(1,boss.x);forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);enemyShots=[];bossMarks=[];forestWrite();forestToast('苔光巨灵安息了 · 接住落下的苔光星纹',6)}
- if(!forestBattle&&boss?.alive&&forestState.sigil&&forestState.windLift&&forestState.crownBell&&forestState.echo&&player.x>FOREST_ARENA.left+50&&cx<FOREST_ARENA.right&&player.on&&Math.abs(feet-FOREST_FLOOR)<8){forestBattle=true;boss.state='intro';boss.clock=1.1;boss.announcedPhase=1;boss.damageCooldown=0;platforms.push({x:FOREST_ARENA.left,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true},{x:FOREST_ARENA.right,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true});forestToast('苔光巨灵 · 蓄力时躲避，光芒散开后反击',5)}
+ if(boss&&!boss.alive&&!forestState.cleared){forestState.cleared=true;forestState.bossReward18=false;forestState.rewardX18=rewardX18(1,boss.x);forestBattle=false;platforms=platforms.filter(p=>!p.forestArenaWall);enemyShots=[];bossMarks=[];forestWrite();forestToast('古林荆冠鹿神安息了 · 接住落下的苔光星纹',6)}
+ if(!forestBattle&&boss?.alive&&forestState.sigil&&forestState.windLift&&forestState.crownBell&&forestState.echo&&player.x>FOREST_ARENA.left+50&&cx<FOREST_ARENA.right&&player.on&&Math.abs(feet-FOREST_FLOOR)<8){forestBattle=true;boss.state='intro';boss.clock=1.1;boss.announcedPhase=1;boss.damageCooldown=0;platforms.push({x:FOREST_ARENA.left,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true},{x:FOREST_ARENA.right,y:FOREST_FLOOR-340,w:24,h:390,forestArenaWall:true});forestToast('古林荆冠鹿神 · 蓄力时闪避，星核绽放时反击',5)}
  for(const f of FOREST_FLASKS452){
   if(forestState.flasks452.includes(f.id)||Math.hypot(cx-f.x,feet-24-f.y)>=36||!refillFlask452())continue;
   forestState.flasks452.push(f.id);forestWrite();burst(f.x,f.y,'#b2f4fb',28);hitRings.push({x:f.x,y:f.y,life:.45,max:.45,r:14,color:'#b8fbff'});if(typeof sfx==='function')sfx('flask_get');if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('flask',f.x,f.y);

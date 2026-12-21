@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.9.0 开发预览63《古殿遗音》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.9.1 开发预览64《鹿影星仪》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
 @media(orientation:landscape){.hud{top:6px;font-size:12px;gap:9px}.hud span{white-space:nowrap}.controls{bottom:6px;left:9px;right:9px}.btn{height:49px;width:53px;border-radius:12px}.right .btn{width:54px;height:49px;font-size:11px}.return-btn{top:29px;left:9px;padding:5px 8px!important}#trackBtn{top:61px!important;right:9px!important;padding:5px 8px!important} }
 
 
@@ -959,7 +959,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
  <header class="sr-head">
   <div class="sr-head-tools" id="titleTools"><span id="menuFsSlot"></span></div>
  </header>
- <footer class="sr-build">v5.9.0 开发预览63 · 古殿遗音</footer>
+ <footer class="sr-build">v5.9.1 开发预览64 · 鹿影星仪</footer>
  <div id="titleAudioHint" role="status" hidden>✦ 轻触或按键开启月下星音</div>
  /* @include ui-foreground.svg */
  <main class="sr-title-stage">
@@ -1115,13 +1115,14 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
   <section><h3>电脑键盘</h3><dl id="guideKeys">
    <div class="sr-first" style="display:contents"><dt data-act="move">A / D</dt><dd>移动</dd><dt data-act="jump">K</dt><dd>跳跃，空中再按一次二段跳</dd><dt>R</dt><dd>互动：靠近星灯、石碑或机关，出现按钮时使用</dd></div>
    <dt data-act="attack">J</dt><dd>近战，配合 <span data-act-inline="aimUp">W</span> / <span data-act-inline="aimDown">S</span> 上下劈</dd>
-   <dt data-act="ranged">U</dt><dd>远程，按住连发</dd>
-   <dt data-act="dash">L</dt><dd>冲刺</dd>
-   <dt data-act="heal">H</dt><dd>使用星露瓶，恢复 4 格星能</dd>
-   <dt>M</dt><dd>地图与旅途手记</dd>
-   <dt>Q</dt><dd>行囊：星纹、收藏、星灯刻印</dd>
-   <dt>G</dt><dd>召唤星引，飞向下一个目标（迷路时再用）</dd>
-   <dt>Esc / 退格</dt><dd>暂停：设置、全屏、返回主菜单都在这里，全程可用键盘</dd>
+   <dt data-act="ranged">U</dt><dd>远程：基础星豆免星能；装备星纹时耗 1 格星能强化射击</dd>
+   <dt>I</dt><dd>穿刺星矛：习得后耗 2 格星能向前贯射远距破甲星矛</dd>
+   <dt>F</dt><dd>凝息：站定耗 4 格星能恢复 2 颗生命心</dd>
+   <dt data-act="dash">L</dt><dd>冲刺（闪避敌弹与突进）</dd>
+   <dt data-act="heal">H</dt><dd>星露瓶：瞬间恢复 4 格星能</dd>
+   <dt>Q / B / M</dt><dd>星纹行囊 · 星针锻造 · 羊皮纸地图（顶栏可一键互切）</dd>
+   <dt>G</dt><dd>召唤星引，一缕星光飞向当前主线目标</dd>
+   <dt>Esc / 退格</dt><dd>星夜暂停册：设置、键位、全屏与返回主菜单</dd>
   </dl></section>
   <section><h3>手机（横屏游玩）</h3><dl>
    <div class="sr-first" style="display:contents"><dt>左下 ◀ ▶</dt><dd>移动，也决定普通攻击朝向</dd><dt>右下「跳跃」</dt><dd>跳跃，支持二段跳</dd><dt>底部按钮</dt><dd>靠近机关时出现，点它互动</dd></div>
@@ -1179,7 +1180,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
 
 </style>
 <button id="stardustKeysOpen" type="button" aria-label="设置键位与手机布局">⚙ 键位工坊</button>
-<div id="stardustKeyPanel" hidden role="dialog" aria-modal="true" aria-label="电脑键位设置"><div id="stardustKeyInner"><h3>⌨ 电脑键位 · v4.3.12</h3><p>点击操作，再按新键位；冲突时不会覆盖。A / D 或方向键移动；K 跳跃，L 冲刺，J 攻击，U 远程射击，I 穿刺星矛（习得后），F 凝息；W / ↑ 上瞄准，S / ↓ 下瞄准。G 星引，I、G、M、R、Esc、退格保留。手机布局请使用主菜单中的「触控布局」。</p><div id="stardustKeyList"></div><div class="stardust-footer"><button id="stardustKeysReset" type="button">恢复默认</button><button id="stardustKeysClose" type="button">完成</button></div></div></div>
+<div id="stardustKeyPanel" hidden role="dialog" aria-modal="true" aria-label="电脑键位设置"><div id="stardustKeyInner"><h3>✦ 星仪键位工坊</h3><p>点击任意操作后按新键位即可改绑，冲突时不会误覆。默认：A / D 或方向键移动；K 跳跃，L 冲刺，J 近战，U 远程，I 穿刺星矛，F 凝息，H 星露瓶；W / ↑ 与 S / ↓ 上下劈；Q 行囊、B 锻造、M 地图、G 星引、Esc 暂停。手机触控请使用「触控布局」。</p><div id="stardustKeyList"></div><div class="stardust-footer"><button id="stardustKeysReset" type="button">恢复默认</button><button id="stardustKeysClose" type="button">完成</button></div></div></div>
 <script>/* @include js/ui/key-settings.js */</script>
 <style>/* v4.3.12: one wrapping toolbar reserves its own space on narrow screens. */
 #gameSettingsBar{position:fixed;z-index:19;top:calc(32px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;gap:5px;align-items:center;pointer-events:none}
@@ -1277,4 +1278,4 @@ body.learning455 #forestAction,body.learning455 #moonInteract,body.learning455 #
 #tutorial455 h2{font:700 23px/1.4 system-ui;margin:12px 0}#tutorial455 p{font:16px/1.8 system-ui;margin:10px 0 18px}#learnPicture455{font:700 30px system-ui;color:#e7dfa5;padding:20px 0 10px;text-align:center}#learnTabs455{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}#learnTabs455 button{padding:6px 8px;font-size:12px}
 #exploration455 svg{display:block;width:100%;max-height:49dvh}#mapTabs455{display:flex;gap:6px;margin:12px 0}#exploration455 p{font-size:13px;line-height:1.7;margin:9px 0}#exploration455 details{margin:16px 0;padding:12px;border-top:1px solid #8fbcaa66}#exploration455 summary{cursor:pointer;color:#e0eacb}#forestJournal #rootJournal454{display:none!important}
 @media(max-height:500px){body #forestNotice{top:76px!important;font-size:11px!important;max-height:44px;padding:5px 9px!important;display:block!important}body #forestNotice:not(.shown){opacity:0!important}#explorerDock455{padding:3px;gap:3px;bottom:max(5px,env(safe-area-inset-bottom))}body #explorerDock455 button{font-size:11px!important;padding:7px 8px!important}body #forestAction,body #moonInteract{bottom:52px!important;padding:5px 9px!important;font-size:11px!important}#tutorial455 article{padding:12px}#learnPicture455{padding:5px;font-size:24px}#tutorial455 h2{font-size:19px;margin:6px 0}#tutorial455 p{font-size:14px;margin:6px 0 10px;line-height:1.6}#learnTabs455{margin-bottom:8px}#exploration455 svg{max-height:60dvh}}
-</style></body></html>
+</style><style id="sr64-luxury-ui">/* @include css/stardust-ui-luxury.css */</style></body></html>

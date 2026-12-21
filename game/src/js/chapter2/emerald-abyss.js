@@ -580,10 +580,11 @@ function drawElite60(e){
   g.stroke();
  }
  if((e.y-67-camY)*scale>forestHudBottom60){
-  g.fillStyle='#0b252a';g.fillRect(-75,-60,150,6);
-  g.fillStyle='#f0ce79';g.fillRect(-74,-59,148*e.hp/9,4);
-  g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#fff2c4';
-  g.fillText('深翠守林甲虫（精英）',0,-67);
+  g.fillStyle='rgba(8,22,28,.86)';g.fillRect(-78,-62,156,7);
+  g.strokeStyle='rgba(236,208,146,.52)';g.lineWidth=1;g.strokeRect(-78.5,-62.5,157,8);
+  g.fillStyle='#f0ce79';g.fillRect(-77,-61,154*e.hp/9,5);
+  g.font='600 12px "Songti SC","Noto Serif CJK SC",system-ui,serif';g.textAlign='center';g.fillStyle='#f8edd0';
+  g.fillText('荆棘角甲卫 · 望台精英',0,-70);
  }
  g.restore();g.scale(1.38,1.38);
 }

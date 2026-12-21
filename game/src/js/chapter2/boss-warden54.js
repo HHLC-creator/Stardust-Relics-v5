@@ -1,5 +1,5 @@
-let forestBossHint60;
-// 巨树与孢林 · 苔光巨灵。每次蓄力锁定一套招式数据，跨血线也不改变已预告的落点。
+let forestBossHint60,forestDrawBossHud64;
+// 巨树与孢林 · 古林荆冠鹿神。每次蓄力锁定一套招式数据，跨血线也不改变已预告的落点。
 {
  const F=FOREST_FLOOR,L=FOREST_ARENA.left+24,R=FOREST_ARENA.right;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -13,9 +13,9 @@ let forestBossHint60;
  };
  const respawn=forestRespawn;
  function bossHint(b){
-  const title=b.state==='intro'?'苔光巨灵 · 林之守望':b.state==='recover'?'核心外露 · 现在反击':
-   b.state==='rest'?'苔光巨灵 · 伺机出招':
-   b.move==='vineWhip'&&b.cast?.twin?'双重藤鞭 · 低扫后高扫':labels[b.move]||'根甲重组 · 第'+b.phase+'阶段';
+  const title=b.state==='intro'?'古林荆冠鹿神 · 林之守望':b.state==='recover'?'星核绽放 · 趁势反击':
+   b.state==='rest'?'古林荆冠鹿神 · 伺机出招':
+   b.move==='vineWhip'&&b.cast?.twin?'双重藤鞭 · 低扫后高扫':labels[b.move]||'荆冠重聚 · 第'+b.phase+'阶段';
   return title;
  }
  forestBossHint60=bossHint;
@@ -49,7 +49,7 @@ let forestBossHint60;
   if(b.hp<=0){
    b.alive=false;clearCast(b);enemyShots=[];shots=[];bossMarks=[];
    // forestTick uses the forest notice for the reward immediately after the kill.
-   burst(b.x,F-48,'#e4ffc4',65);srToast21('根甲散作林光 · 苔光巨灵安息了',5000);
+   burst(b.x,F-48,'#e4ffc4',65);srToast21('荆冠散作林光 · 古林荆冠鹿神安息了',5000);
   }else if(broken)expose(b);
   return true;
  };
@@ -372,105 +372,156 @@ let forestBossHint60;
   g.restore();
  };
 
- // 主体造型：优雅悬浮的「幽林鹿冠星灵」——白玉瓷面具、流萤鹿角花冠、飘逸青苔长披风与莲瓣开合星核！
+ // ===== v5.9.1 预览64：精绘 2D 侧视手绘水彩「古林荆冠鹿神」+ 电影级鎏金星辰 Boss 血条 =====
+ let stagTrailHp64=null;
+ forestDrawBossHud64=function(view,h){
+  if(!forestBattle||!boss?.alive)return;
+  const b=boss,ratio=Math.max(0,Math.min(1,b.hp/Math.max(1,b.maxHp)));
+  if(stagTrailHp64===null||stagTrailHp64<ratio)stagTrailHp64=ratio;
+  else stagTrailHp64+=(ratio-stagTrailHp64)*.07;
+  const w=Math.min(view*.54,520),cx=view*.5,topY=42;
+  g.save();g.shadowBlur=0;g.lineCap=g.lineJoin='round';
+  // 柔和深夜林雾衬带（无硬框，两端自然渐隐）
+  const bg=g.createLinearGradient(cx-w*.62,0,cx+w*.62,0);
+  bg.addColorStop(0,'rgba(7,16,24,0)');bg.addColorStop(.16,'rgba(7,18,26,.76)');
+  bg.addColorStop(.5,'rgba(9,24,30,.86)');bg.addColorStop(.84,'rgba(7,18,26,.76)');bg.addColorStop(1,'rgba(7,16,24,0)');
+  g.fillStyle=bg;g.fillRect(cx-w*.62,topY-26,w*1.24,62);
+  // 细金顶底丝线
+  const lineG=g.createLinearGradient(cx-w*.55,0,cx+w*.55,0);
+  lineG.addColorStop(0,'rgba(242,211,139,0)');lineG.addColorStop(.22,'rgba(242,211,139,.45)');
+  lineG.addColorStop(.5,'rgba(255,241,196,.78)');lineG.addColorStop(.78,'rgba(242,211,139,.45)');lineG.addColorStop(1,'rgba(242,211,139,0)');
+  g.fillStyle=lineG;g.fillRect(cx-w*.55,topY-25,w*1.1,1);g.fillRect(cx-w*.55,topY+35,w*1.1,1);
+  // 衬线大字标题 + 阶段三枚星菱
+  g.textAlign='center';
+  g.font='600 17px "Songti SC","STSong","Noto Serif CJK SC",Georgia,serif';
+  g.fillStyle='#f9eed0';
+  g.fillText('古  林  荆  冠  鹿  神',cx,topY-6);
+  // 左侧英文诗意副刻 / 右侧三阶段星菱
+  const ph=b.phase||1;
+  for(let i=0;i<3;i++){
+   const px=cx+w*.5-32+i*13,py=topY-12,lit=i<ph;
+   g.fillStyle=lit?'#ffe59c':'rgba(180,210,198,.28)';
+   g.beginPath();g.moveTo(px,py-4.2);g.lineTo(px+4,py);g.lineTo(px,py+4.2);g.lineTo(px-4,py);g.closePath();g.fill();
+  }
+  // 血条底座与细金外框
+  const bx=cx-w/2,by=topY+4,bh=7;
+  g.fillStyle='rgba(14,32,40,.92)';g.fillRect(bx-1,by-1,w+2,bh+2);
+  g.strokeStyle='rgba(235,204,136,.52)';g.lineWidth=1;g.strokeRect(bx-1.5,by-1.5,w+3,bh+3);
+  // 柔和象牙白残血衰减条
+  if(stagTrailHp64>ratio+.002){
+   g.fillStyle='rgba(255,246,214,.62)';
+   g.fillRect(bx,by,w*stagTrailHp64,bh);
+  }
+  // 翠碧→暖金流光主血条
+  const fillG=g.createLinearGradient(bx,0,bx+w,0);
+  if(b.state==='recover'){fillG.addColorStop(0,'#ffe89a');fillG.addColorStop(1,'#fff7d4')}
+  else if(ph===3){fillG.addColorStop(0,'#7ce8b8');fillG.addColorStop(.55,'#e9cf7c');fillG.addColorStop(1,'#ffbe7a')}
+  else{fillG.addColorStop(0,'#54c9a8');fillG.addColorStop(.65,'#9df0c6');fillG.addColorStop(1,'#f4dc98')}
+  g.fillStyle=fillG;g.fillRect(bx,by,w*ratio,bh);
+  // 顶部细高光
+  g.fillStyle='rgba(255,255,255,.32)';g.fillRect(bx,by,w*ratio,2);
+  // 阶段刻度线（33% / 66%）
+  g.fillStyle='rgba(8,20,28,.85)';
+  for(const t of [.333,.666])g.fillRect(bx+w*t-1,by-1,2,bh+2);
+  // 两端鎏金星菱端饰
+  for(const sx of [bx-4,bx+w+4]){
+   g.fillStyle='#ffe8a8';
+   g.beginPath();g.moveTo(sx,by+bh/2-5.5);g.lineTo(sx+5.5,by+bh/2);g.lineTo(sx,by+bh/2+5.5);g.lineTo(sx-5.5,by+bh/2);g.closePath();g.fill();
+  }
+  // 招式/破甲提示副标
+  g.font='500 11.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle=b.state==='recover'?'#ffe89c':'rgba(214,238,228,.88)';
+  g.fillText(bossHint(b),cx,topY+27);
+  g.restore();
+ };
+
  forestDrawBoss448=function(b){
   const ph=b.phase||1,color=tint(b),open=b.open54||0;
   const wind=(b.state==='tell'&&b.cast?.tell)?1-b.clock/b.cast.tell:0;
-  const floatY=Math.sin(time*2.4)*4.5,sway=Math.sin(time*1.8)*4;
-  const bloomSize=5.5+ph*1.4+(b.move==='sporeVolley'?(b.state==='tell'?wind:1)*4.5:0);
+  // 智能侧视朝向：原画朝右 (+1)；根据攻击方向或玩家位置平滑面向目标
+  const wantFace=(b.state==='active'||b.state==='tell')&&b.cast?.dir?b.cast.dir:(player.x+player.w/2<b.x?-1:1);
+  if(!b.face64)b.face64=-1;
+  if(b.state==='rest'||b.state==='intro'||b.state==='tell')b.face64=wantFace;
+  const face=b.face64;
+  const moving=b.state==='rest'&&Math.abs(player.x+player.w/2-b.x)>165;
+  const stride=moving?Math.abs(Math.sin(time*8.5))*4.2:0;
+  const breath=Math.sin(time*2.3)*.016;
+  const tilt=b.move==='charge'&&b.state==='active'?.075:b.state==='tell'?-wind*.045:open>0?.03*open:0;
+  const footY=48; // b.y+47 === FOREST_FLOOR - 48 → y=+48 精准接地零浮空！
+
   g.save();g.shadowBlur=0;g.lineCap=g.lineJoin='round';
 
-  // 1) 地面柔光林影与飘浮灵光环
-  oval(0,45,48,6.5,'rgba(12,42,48,.52)');
-  const halo=g.createRadialGradient(0,-10+floatY,6,0,-10+floatY,78+open*22);
-  halo.addColorStop(0,open>.15?'rgba(255,244,186,.38)':ph===3?'rgba(255,222,150,.24)':'rgba(155,248,236,.22)');
+  // 1) 柔和森林接地影与灵光阵（稳托四蹄）
+  oval(0,footY,74,9.5,'rgba(7,26,30,.58)');
+  const halo=g.createRadialGradient(0,-34,12,0,-34,116+open*28+wind*16);
+  halo.addColorStop(0,open>.15?'rgba(255,244,186,.34)':ph===3?'rgba(255,222,150,.22)':'rgba(148,248,224,.20)');
+  halo.addColorStop(.55,'rgba(64,188,166,.08)');
   halo.addColorStop(1,'rgba(24,96,104,0)');
-  g.fillStyle=halo;g.beginPath();g.arc(0,-10+floatY,78+open*22,0,7);g.fill();
+  g.fillStyle=halo;g.beginPath();g.arc(0,-34,132+open*24,0,7);g.fill();
 
-  g.translate(0,floatY);
-
-  // 2) 优雅流苏叶披风（修长飘逸的林灵轮廓，绝不笨重狰狞！）
-  const cloakG=g.createLinearGradient(0,-34,0,42);
-  cloakG.addColorStop(0,b.flash?'#e8fff8':'#1f5452');
-  cloakG.addColorStop(.55,b.flash?'#c8f7ec':'#173e42');
-  cloakG.addColorStop(1,'rgba(14,40,46,.15)');
-  g.fillStyle=cloakG;
-  g.beginPath();
-  g.moveTo(-24,-24);g.quadraticCurveTo(-38,8,-30+sway*.7,39);
-  g.quadraticCurveTo(-14,30,-4+sway*.4,42);g.quadraticCurveTo(8,30,18+sway*.5,40);
-  g.quadraticCurveTo(34,26,30+sway*.6,38);g.quadraticCurveTo(38,8,24,-24);
-  g.closePath();g.fill();
-  g.strokeStyle='rgba(158,245,228,.45)';g.lineWidth=1.6;g.stroke();
-
-  // 双侧轻盈飘带藤袖（出招时随势轻扬）
-  for(const side of [-1,1]){
-   const lift=(b.move==='vineWhip'&&side===b.cast?.dir)?-wind*.85:-open*.25;
-   g.save();g.translate(side*23,-16);g.rotate(side*(.22+lift)+Math.sin(time*2.6+side)*.08);
-   g.fillStyle=b.flash?'#e0fff6':'#2b6e64';
-   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(side*24,-6,side*30,22);g.quadraticCurveTo(side*12,18,0,10);g.closePath();g.fill();
-   g.strokeStyle='rgba(176,255,236,.55)';g.lineWidth=1.4;g.stroke();
-   // 飘带垂落柔光叶丝
-   g.strokeStyle='rgba(136,238,210,.55)';g.lineWidth=2;
-   g.beginPath();g.moveTo(side*22,12);g.quadraticCurveTo(side*26+sway*.5,28,side*20+sway,40);g.stroke();
+  const im=CH2_ART.stag_boss;
+  if(im&&im.decoded60){
+   const drawH=218,drawW=drawH*(im.naturalWidth/im.naturalHeight);
+   // 突进残影（魄力速度感）
+   if(b.move==='charge'&&b.state==='active'&&b.cast&&b.cast.t<b.cast.travel){
+    for(const [k,al] of [[1,.24],[2,.12]]){
+     g.save();g.globalAlpha=al;g.translate(-face*k*28,footY);g.scale(face,1);
+     g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);g.restore();
+    }
+   }
+   // 主体：精准脚底对齐 + 轻盈呼吸/步伐/蓄力俯仰
+   g.save();
+   g.translate(0,footY-stride);
+   g.scale(face*(1+breath+open*.025),1-breath-wind*.035);
+   g.rotate(tilt);
+   g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);
+   // 受击柔和金白高亮闪光（零 ctx.filter，绝不卡顿）
+   if(b.flash>0){
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(.62,b.flash*3.2);
+    g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);g.restore();
+   }
+   // 胸口鎏金星核动态特效（定位至手绘胸前星核处：x ≈ +0.23*drawW, y ≈ -0.42*drawH）
+   const coreX=drawW*.21,coreY=-drawH*.41;
+   const coreGlow=open>.06||wind>.15||ph===3;
+   if(coreGlow){
+    const strength=Math.max(open,wind*.72,ph===3?.32:0);
+    g.save();g.globalCompositeOperation='lighter';
+    const cg=g.createRadialGradient(coreX,coreY,2,coreX,coreY,26+strength*36);
+    cg.addColorStop(0,'rgba(255,250,212,'+(.35+strength*.58)+')');
+    cg.addColorStop(.5,'rgba(176,255,222,'+(.18+strength*.24)+')');
+    cg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=cg;g.beginPath();g.arc(coreX,coreY,64,0,7);g.fill();
+    if(open>.15){
+     forestStar448(coreX,coreY,10+open*13,'#fff4c2');
+     forestStar448(coreX,coreY,6+open*6,'#ffffff');
+     // 破甲时四瓣飞旋星莲光瓣提示“核心外露”
+     for(let i=0;i<4;i++){
+      const ang=time*2.4+i*Math.PI/2,dist=14+open*18;
+      oval(coreX+Math.cos(ang)*dist,coreY+Math.sin(ang)*dist*.85,6.5,2.6,'rgba(255,244,190,'+(.45+open*.45)+')',ang);
+     }
+    }
+    g.restore();
+   }
+   // 鹿角星莲蓄力/阶段呼吸微辉
+   if(wind>.08||ph>=2){
+    g.save();g.globalCompositeOperation='lighter';
+    const antA=Math.min(.68,wind*.55+(ph-1)*.16);
+    const ag=g.createRadialGradient(drawW*.12,-drawH*.78,4,drawW*.12,-drawH*.78,56);
+    ag.addColorStop(0,'rgba(218,255,236,'+antA+')');ag.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=ag;g.beginPath();g.arc(drawW*.12,-drawH*.78,56,0,7);g.fill();
+    g.restore();
+   }
    g.restore();
+  }else{
+   // 兜底极简剪影（仅贴图未就绪瞬间）
+   oval(0,0,46,56,'#235b56');
   }
 
-  // 3) 纤细温润的白玉鹿角枝冠 + 盛开星花
-  for(const side of [-1,1]){
-   g.save();g.scale(side,1);
-   g.beginPath();
-   g.moveTo(10,-44);g.bezierCurveTo(24,-62,20,-84,32,-98);
-   g.moveTo(21,-68);g.quadraticCurveTo(42,-70,50,-84);
-   g.moveTo(25,-80);g.quadraticCurveTo(37,-90,41,-102);
-   stroke('#16383a',7.5);stroke('#d8efe4',4.2);stroke('#ffffff',1.2);
-   // 鹿角间小巧碧叶
-   oval(26,-62,8,3.5,'#57b896',-.45);oval(38,-74,7.5,3.2,'#82dfc0',-.3);
-   lotusBloom(32,-98,bloomSize*.85,color);
-   lotusBloom(50,-84,bloomSize*.72,color);
-   g.restore();
-  }
-
-  // 4) 温柔空灵的白玉瓷面具与流萤双眸（圣洁林神气质，完全不吓人！）
-  const headG=g.createRadialGradient(-4,-38,2,0,-34,24);
-  headG.addColorStop(0,'#f6fffc');headG.addColorStop(.75,'#cfeae4');headG.addColorStop(1,'#8bc0ba');
-  g.fillStyle=headG;g.strokeStyle='rgba(184,255,244,.75)';g.lineWidth=1.6;
-  g.beginPath();
-  g.moveTo(0,-54);g.bezierCurveTo(21,-52,22,-26,0,-16);g.bezierCurveTo(-22,-26,-21,-52,0,-54);
-  g.closePath();g.fill();g.stroke();
-  // 额间淡金四芒星印
-  forestStar448(0,-44,5.5,ph===3?'#ffd87a':'#7be8d6');
-  // 温柔微弯发光眼眸（非狰狞斜眼！）
-  const eyeCol=ph===3?'#e89c38':'#2c7e8c';
-  g.fillStyle=eyeCol;
-  oval(-8,-32,3.4,4.4,eyeCol,-.12);oval(8,-32,3.4,4.4,eyeCol,.12);
-  oval(-7.2,-33.5,1.2,1.5,'#ffffff');oval(8.8,-33.5,1.2,1.5,'#ffffff');
-
-  // 5) 胸前金色星核与 4 片可如莲花般绽放的护盾叶瓣（recover 时柔美展开！）
-  const coreR=10+open*9+Math.sin(time*5)*1.4;
-  if(open>.05){
-   const cg=g.createRadialGradient(0,4,1,0,4,34*open);
-   cg.addColorStop(0,'rgba(255,246,192,.92)');cg.addColorStop(1,'rgba(255,220,130,0)');
-   g.fillStyle=cg;g.beginPath();g.arc(0,4,34*open,0,7);g.fill();
-  }
-  forestStar448(0,4,open>.1?coreR:6+(b.stagger||0)*1.3,open>.1?'#ffe99e':color);
-  if(open>.15)forestStar448(0,4,coreR*.52,'#ffffff');
-
-  // 4 片优雅莲瓣护甲（平时合拢护核，破甲/recover 时向外优雅盛开）
+  // 环绕鹿冠飞舞的 4 只温润林间萤火
   for(let i=0;i<4;i++){
-   const ang=i*Math.PI/2+Math.PI/4+open*.35+Math.sin(time*1.8)*.04;
-   const dist=11+open*18;
-   g.save();g.translate(Math.cos(ang)*dist,4+Math.sin(ang)*dist*.82);g.rotate(ang);
-   g.fillStyle=open>.3?'#78dec4':'#316e66';
-   g.strokeStyle=open>.3?'#fff2b2':'#9ff5e2';g.lineWidth=1.4;
-   g.beginPath();g.moveTo(-7,0);g.quadraticCurveTo(0,-7,9,0);g.quadraticCurveTo(0,7,-7,0);g.closePath();
-   g.fill();g.stroke();
-   g.restore();
-  }
-
-  // 6) 环绕鹿冠飞舞的 3 只林间微光萤火
-  for(let i=0;i<3;i++){
-   const a=time*1.3+i*2.1;
-   oval(Math.cos(a)*46,-40+Math.sin(a*1.4)*18,2.6,2.6,i===0?'#fff5b8':'#a8fff0');
+   const a=time*1.25+i*1.57;
+   const fx=Math.cos(a)*76,fy=-72+Math.sin(a*1.4)*26;
+   oval(fx,fy,2.8,2.8,i%2?'#a8fff0':'#fff4b8');
   }
   g.restore();
  };

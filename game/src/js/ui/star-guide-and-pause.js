@@ -267,7 +267,7 @@ function srPause21(open){
   document.getElementById('pauseGoal21').textContent=[t?'下一步 · '+t.text:'',trial?'试玩关卡不存档，返回后本次进度不会保留':''].filter(Boolean).join('。');
   pause21.querySelector('[data-pause21="exit"] span').textContent=trial?'返回章节':'保存并返回章节';
  document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>持有星屑 <b>✦ '+G30.stardust+'</b></span><span>生命 <b>'+player.hp+' / '+growthMaxHp30()+'</b></span>';
- pause21.querySelector('[data-pause21="map"]').hidden=level>2;
+ pause21.querySelector('[data-pause21="map"]').hidden=level>4;
  pause21.querySelector('[data-pause21="fullscreen"] span').textContent=document.fullscreenElement?'退出全屏':'全屏';
  pause21.querySelector('[data-pause21="resume"]').focus();
 }
