@@ -49,7 +49,8 @@ function supplyHud452(){
 
 function rootAtmosphere454(){
  const alive=forestState.rootBloom454;g.save();
- for(const [x,y,w,h] of [[1650,1010,340,240],[1110,1230,250,210],[3170,1460,540,360]]){g.strokeStyle='#31524a';g.lineWidth=14;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h*.55);g.bezierCurveTo(x-w/2,y-h*1.35,x+w/2,y-h*1.35,x+w/2,y-h*.55);g.lineTo(x+w/2,y);g.stroke()}
+ // v5.9.5 预览68：三座地下洞窟根拱全部扎实落地（分别落在交汇室 y=1100、封存雨室 y=1290、枯树庭 y=1550），彻底消灭 60~90px 悬空断拱脚！
+ for(const [x,y,w,h] of [[1650,1106,340,290],[1145,1296,250,240],[3170,1556,540,410]]){g.strokeStyle='#31524a';g.lineWidth=14;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-h*.55);g.bezierCurveTo(x-w/2,y-h*1.35,x+w/2,y-h*1.35,x+w/2,y-h*.55);g.lineTo(x+w/2,y);g.stroke()}
  for(let i=0;i<35;i++){const x=820+i*88,y=690+(i%4)*21;g.strokeStyle='#344c39';g.lineWidth=2;g.beginPath();g.moveTo(x,y-40);g.quadraticCurveTo(x+20,y+25,x-8,y+48);g.stroke();for(let j=0;j<4;j++){g.fillStyle=alive?'#638660':'#355d4d';g.beginPath();g.ellipse(x+Math.sin(j*3)*11,y+j*10,10,3,j%2?.6:-.6,0,7);g.fill()}}
  for(let i=0;i<45;i++){const x=820+(i*163)%3100+Math.sin(time*.4+i)*14,y=780+(i*71)%740-Math.sin(time*.7+i)*12;g.fillStyle=alive?'#d9efac88':'#8ec7be55';g.beginPath();g.arc(x,y,.8+i%3*.5,0,7);g.fill()}
  if(alive){const glow=g.createRadialGradient(3500,1380,0,3500,1380,650);glow.addColorStop(0,'#b9dc6c30');glow.addColorStop(1,'#a9d66b00');g.fillStyle=glow;g.fillRect(2850,730,1300,1300);for(let i=0;i<20;i++){const x=2830+i*55,y=1548;g.strokeStyle='#6c9b68';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-14,x+2,y-24);g.stroke();g.fillStyle=i%3?'#e9e6a0':'#b6e8c7';for(let j=0;j<5;j++){const a=j*6.28/5;g.beginPath();g.ellipse(x+2+Math.cos(a)*4,y-24+Math.sin(a)*4,3,2,a,0,7);g.fill()}}}g.restore();

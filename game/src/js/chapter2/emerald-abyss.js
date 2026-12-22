@@ -437,9 +437,10 @@ function ea59Background(){
  for(const x of [6000,6380,6690])ea61Rays(x,-1780,86,920,.31,false);
  ea61Rays(7080,-1960,135,900,0,true);
  for(const [x,d] of [[6810,-1],[7350,1]]){
-  sc22Limb(()=>{g.moveTo(x+d*47,-1070);g.bezierCurveTo(x+d*104,-1350,x+d*18,-1620,x+d*55,-1880)},95,d);
+  // v5.9.5 预览68：竖井两侧巨干下扎进古树根殿地板（y=-560）且上延冠顶（y=-2160 并加叶冠），消除上下悬空切口！
+  sc22Limb(()=>{g.moveTo(x+d*54,-560);g.bezierCurveTo(x+d*72,-980,x+d*104,-1350,x+d*18,-1680);g.bezierCurveTo(x+d*42,-1900,x+d*62,-2040,x+d*55,-2160)},95,d);
   sc22Limb(()=>{g.moveTo(x+d*34,-1230);g.quadraticCurveTo(x+d*66,-1510,x+d*25,-1660)},28,d);
-  for(const y of [-1690,-1480,-1280])sc22Img('leaves1',x+d*33,y,.42,.5,.4);
+  for(const y of [-2080,-1690,-1480,-1280])sc22Img('leaves1',x+d*33,y,.46,.5,.4);
  }
  for(const t of EA59_THORNS){
   const {x,y,w}=t;

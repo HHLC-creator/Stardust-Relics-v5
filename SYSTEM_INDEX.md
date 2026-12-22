@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-22 21:04 · 对应目录：`development-v5.9.4-preview67/src/`（共 83 个文件，28589 行）
+> 自动生成于 2026-12-22 22:52 · 对应目录：`development-v5.9.5-preview68/src/`（共 83 个文件，28595 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -58,18 +58,18 @@
 
 ## 第二章 · 幽蓝深林 (`js/chapter2`)
 - **`js/chapter2/world.js`** (46.9KB, 470L)：`CH2_ART`:2, `forestLabel60`:13, `forestPillLabel65`:20, `forestGroundArt61`:36, `forestChest60`:46, `FOREST_SAVE`:53, `FOREST_FLOOR`:54, `FOREST_ARENA`:55, `FOREST_ROUTES`:75, `FOREST_GATES22_DATA`:87, `FOREST_FLASKS452`:94, `FOREST_CP_NAMES`:95, `FOREST_AREA_NAMES`:96, `FOREST_TRIALS`:97 …(+32)
-- **`js/chapter2/scenes.js`** (24.6KB, 275L ⚠超长行:1)：`SC22_SRC`:1, `SC22`:5, `sc22Ok`:7, `sc22Img`:8, `sc22Size`:11, `sc22Rng`:12, `sc22Glow`:13, `sc22Tint`:14, `sc22GlowCyan`:15, `sc22Vig`:16, `sc22Vignette`:17, `FL22`:24, `sc22Forest`:29, `sc22ForestInit`:30 …(+21)
+- **`js/chapter2/scenes.js`** (25.0KB, 279L ⚠超长行:1)：`SC22_SRC`:1, `SC22`:5, `sc22Ok`:7, `sc22Img`:8, `sc22Size`:11, `sc22Rng`:12, `sc22Glow`:13, `sc22Tint`:14, `sc22GlowCyan`:15, `sc22Vig`:16, `sc22Vignette`:17, `FL22`:24, `sc22Forest`:29, `sc22ForestInit`:30 …(+21)
 - **`js/chapter2/route-revision.js`** (9.0KB, 109L)：`FOREST_GATES22`:3, `srFreeze22`:4, `srGateAwake22`:5, `srGateLabel22`:12, `gatePanel22`:13, `srGateClose22`:15, `srGardenOption66`:16, `srGateTravel22`:26, `srGateFlash22`:35, `srGateUse22`:36, `forestDrawPortal448`:61, `forestDrawLantern448`:85, `srTwigHinted22`:103, `srTwigHint22`:104
-- **`js/chapter2/giant-tree.js`** (32.2KB, 825L)：`harpReward60`:1, `GT54_INNER_BOUNDS`:16, `GT54_WEST_BOUNDS`:17, `GT54_LAMPS`:19, `GT54_HARP_STRINGS`:26, `GT54_HARP_CODE`:32, `GT54_STELE`:33, `GT54_CACHE`:34, `GT54_LATCH`:35, `GT54_CRYSTAL`:36, `GT54`:38, `gt54LampCount`:58, `gt54InInner`:63, `gt54InWest`:67 …(+8)
+- **`js/chapter2/giant-tree.js`** (32.3KB, 825L)：`harpReward60`:1, `GT54_INNER_BOUNDS`:16, `GT54_WEST_BOUNDS`:17, `GT54_LAMPS`:19, `GT54_HARP_STRINGS`:26, `GT54_HARP_CODE`:32, `GT54_STELE`:33, `GT54_CACHE`:34, `GT54_LATCH`:35, `GT54_CRYSTAL`:36, `GT54`:38, `gt54LampCount`:58, `gt54InInner`:63, `gt54InWest`:67 …(+8)
 - **`js/chapter2/vine-gate.js`** (17.1KB, 445L)：`VG54_WALL`:7, `VG54_VEIL`:8, `VG54`:10, `vg54SpawnRootLeaves`:19, `vg54SpawnLeaves`:37, `vg54OpenWall`:54, `vg54DrawVeilAndRetract`:200, `vg54DrawRootThicket`:289
 - **`js/chapter2/spore-forest.js`** (19.0KB, 504L)：`SF54_BUDS_DEF`:4, `SF54_THORNS`:20, `SF54`:30, `sf54SpawnSpores`:40, `sf54SyncDynamicWorld`:57, `sf54BounceBud`:94, `sf54CheckPogoHit`:116, `sf54HitThorn`:129, `sf54DrawArchitecture`:302, `sf54DrawThorn`:341, `sf54DrawWorld`:412
 - **`js/chapter2/forest-ecology.js`** (5.0KB, 137L)：`ECO54_LANTERN_DEFS`:8, `ECO54`:24, `eco54DrawLanterns`:87
 - **`js/chapter2/boss-warden54.js`** (30.1KB, 678L)：`bossHint`:15, `clearCast`:22, `expose`:30, `prepare`:57, `volley`:80, `whip`:91, `bounce`:109, `hazard`:136, `erupt`:139, `active`:143, `oval`:234, `stroke`:237, `ring`:240, `lotusBloom`:243 …(+4)
-- **`js/chapter2/emerald-abyss.js`** (38.4KB, 894L)：`EA59_PLATFORMS`:2, `EA59_BRIDGE`:9, `EA59_WINDS`:11, `EA59_SAFE`:12, `EA61_RUNS`:17, `EA59_BUDS`:23, `EA61_LIPS`:24, `EA59_STARS`:44, `ea59AddStars`:46, `ea59Platform`:50, `ea59Wind`:54, `ea59Bridge`:57, `EA59_OBJECTS`:60, `nestTrialActive62`:67 …(+38)
+- **`js/chapter2/emerald-abyss.js`** (38.6KB, 895L)：`EA59_PLATFORMS`:2, `EA59_BRIDGE`:9, `EA59_WINDS`:11, `EA59_SAFE`:12, `EA61_RUNS`:17, `EA59_BUDS`:23, `EA61_LIPS`:24, `EA59_STARS`:44, `ea59AddStars`:46, `ea59Platform`:50, `ea59Wind`:54, `ea59Bridge`:57, `EA59_OBJECTS`:60, `nestTrialActive62`:67 …(+38)
 
 ## 战斗、星能、成长与一二章首领 (`js/battle`)
 - **`js/battle/chapter1-2-bosses.js`** (9.9KB, 122L)：`forestBatUpdate448`:2, `forestBossDamage448`:17, `forestBossUpdate`:31, `moonBossDamage451`:77, `moonBossUpdate451`:84, `moonBossDraw451`:110
-- **`js/battle/supplies-and-root-bloom.js`** (33.4KB, 423L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:57, `rootTree454`:58 …(+21)
+- **`js/battle/supplies-and-root-bloom.js`** (33.6KB, 424L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:58, `rootTree454`:59 …(+21)
 - **`js/battle/physics-and-collisions.js`** (24.9KB, 327L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `update`:29, `bossBullet`:281, `fireBossPattern`:285
 - **`js/battle/pogo.js`** (3.9KB, 54L)：`POGO24`:5, `pogoBox24`:6, `pogoBounce24`:7, `pogoStart24`:15, `pogoTick24`:24, `pogoDraw24`:45
 - **`js/battle/growth.js`** (31.0KB, 330L)：`g30Save`:17, `g30SkillEquipped`:18, `g30ToggleSkill`:19, `g30ChangeDust`:26, `growthMaxHp30`:31, `growthHpText30`:32, `NEEDLE30`:34, `CORES30`:41, `CH30`:48, `SHARDS30`:50, `g30Has`:67, `growthExpected30`:70, `growthNeedleK30`:71, `growthFinisher30`:72 …(+41)

@@ -526,9 +526,9 @@ function gt54DrawArchitecture(){
   g.restore();
  }
 
- // 西侧水脉暗室支撑古枝（紧连现有左树干 x=1660 与西壁）
- if(vis(1280,-1300,520,520)){
-  sc22Limb(()=>{g.moveTo(920,-840);g.bezierCurveTo(895,-1140,930,-1480,910,-1820)},32,1);
+ // 西侧水脉暗室支撑古枝（下端顺接入树冠走廊、上端接入根琴穹顶，绝不半空断柱）
+ if(vis(1280,-1300,620,760)){
+  sc22Limb(()=>{g.moveTo(1180,-560);g.bezierCurveTo(960,-760,895,-1140,930,-1480);g.bezierCurveTo(945,-1700,910,-1920,1035,-2060)},32,1);
   for(const id of ['gt54_shaft1','gt54_sapRoom','gt54_shaft5']){
    const b=platforms.find(x=>x.id===id);if(!b)continue;
    sc22Limb(()=>{g.moveTo(1665,b.y+82);g.quadraticCurveTo((1665+b.x+b.w)*.5,b.y+24,b.x+b.w-18,b.y+12)},15,-1);

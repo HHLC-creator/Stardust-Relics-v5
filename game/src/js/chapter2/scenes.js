@@ -222,7 +222,8 @@ function sc22Limb(path,width,lit=-1){ // path: 回调里画路径；lit = 受光
  g.restore();
 }
 function forestTrees451(){
- const trees=[{x:335,base:610,top:210,vines:['root-vine']},{x:40,base:200,top:-240,vines:['swamp-vine']},{x:2830,base:300,top:-470,vines:['bridge-vine']},{x:4760,base:-1280,top:-2180,vines:['crown-vine']},{x:75,base:-650,top:-1900,vines:['leaf-1','leaf-2','leaf-3','leaf-4']}];
+ // v5.9.5 预览68：全部 5 棵攀藤古树树干均扎实下延扎根林底，彻底根除高空/沼泽/林桥/叶海平切悬空树干！
+ const trees=[{x:335,base:650,top:210,vines:['root-vine']},{x:40,base:660,top:-240,vines:['swamp-vine']},{x:2830,base:700,top:-470,vines:['bridge-vine']},{x:4760,base:260,top:-2180,vines:['crown-vine']},{x:75,base:660,top:-1900,vines:['leaf-1','leaf-2','leaf-3','leaf-4']}];
  for(const t of trees){if(t.x>cam+W/scale+1000||t.x<cam-1600||t.base<camY-100||t.top>camY+H/scale+100)continue;if(t.vines[0]==='leaf-1'&&!forestState.leafTrail451)continue;
   sc22Limb(()=>{g.moveTo(t.x-10,t.base+20);g.bezierCurveTo(t.x+25,t.base-130,t.x-20,t.top+140,t.x,t.top)},92);
   for(const id of t.vines){const v=FOREST_VINES45.find(v=>v.id===id);if(!forestVineActive451(v))continue;const by=v.top-22;
@@ -248,17 +249,20 @@ function forestHollow452(){
  for(const id of ['inner1','inner2','inner3','inner4','inner5','inner6']){const p=platforms.find(b=>b.id===id);if(!p)continue;const anchor=p.x<2150?1740:2650;sc22Limb(()=>{g.moveTo(anchor,p.y+95);g.quadraticCurveTo((anchor+p.x+p.w/2)/2,p.y+26,p.x+p.w/2,p.y+15)},16)}
 }
 function forestDrawArchitecture447(){
- g.save();g.globalAlpha=.96-.4*Math.max(0,Math.min(1,(player.y-275)/135))*Math.max(0,Math.min(1,(1530-player.x)/230));forestTrees451();g.restore();forestRootDraw454();
+ // v5.9.5 预览68：地表巨树（forestTrees451 + forestHollow452）先于地下根窟（forestRootDraw454）绘制，彻底杜绝两棵中空巨树在 y=960 处穿破地下顶板形成平切浮空树干！
+ g.save();g.globalAlpha=.96-.4*Math.max(0,Math.min(1,(player.y-275)/135))*Math.max(0,Math.min(1,(1530-player.x)/230));forestTrees451();g.restore();
+ forestHollow452();
+ forestRootDraw454();
  const visible=(x,y,w=500,h=600)=>x+w>cam&&x-w<cam+W/scale&&y+h>camY&&y-h<camY+H/scale;
- // 根系枢纽后面的古树：树皮拱门 + 发光的树洞
+ // 根系枢纽后面的古树：树皮拱门 + 发光的树洞（根脚扎实落入入口林地 y=624，绝不半空断根）
  if(visible(870,300)){
   const hol=g.createRadialGradient(880,300,10,880,290,190);hol.addColorStop(0,'rgba(90,200,190,.30)');hol.addColorStop(.55,'rgba(6,24,28,.92)');hol.addColorStop(1,'rgba(6,24,28,0)');
   g.save();g.fillStyle=hol;g.beginPath();g.ellipse(880,290,130,180,0,0,7);g.fill();g.restore();
   g.save();g.lineWidth=30;g.strokeStyle=sc22Bark();g.beginPath();g.ellipse(880,290,138,188,0,Math.PI*.98,Math.PI*2.02);g.stroke();g.strokeStyle='rgba(150,240,225,.35)';g.lineWidth=2;g.beginPath();g.ellipse(880,290,123,173,0,Math.PI*1.05,Math.PI*1.95);g.stroke();g.restore();
-  for(const d of [-1,1])sc22Limb(()=>{g.moveTo(880,420);g.bezierCurveTo(880+d*70,220,880+d*220,220,880+d*310,380)},36,d);
+  sc22Limb(()=>{g.moveTo(754,310);g.bezierCurveTo(705,415,665,520,645,622)},34,-1);
+  sc22Limb(()=>{g.moveTo(1006,310);g.bezierCurveTo(1038,415,1042,520,1034,622)},34,1);
   g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const a=time*.4+i,x=880+Math.sin(a)*70,y=300+Math.cos(a*1.3)*110;g.globalAlpha=.5+.4*Math.sin(time*2+i);g.drawImage(sc22GlowCyan,x-10,y-10,20,20)}g.restore();
  }
- forestHollow452();
  if(visible(2450,-1880,350,400)){sc22Limb(()=>{g.moveTo(2470,-2260);g.bezierCurveTo(2400,-2130,2530,-2060,2430,-1960)},24);for(const d of [-1,1])sc22Limb(()=>{g.moveTo(2430,-1970);g.bezierCurveTo(2430+d*70,-2070,2430+d*130,-2000,2430+d*160,-2150)},18,d);sc22Img('leaves1',2430,-2150,.7,.5,.7)}
  // 林光钟亭：远景叶顶与金色钟光（钟体已升级为手绘水彩 crown_bell.webp）
  if(visible(4300,-2100)){
