@@ -52,7 +52,7 @@ bag459.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.
 const bagButton459=document.createElement('button');bagButton459.textContent='收藏 / 能力';bagButton459.onclick=openBag459;dock455.appendChild(bagButton459);
 // Put the optional tree excursion on the outgoing main path, with a two-way shortcut.
 const oldRootInteract459=forestRootInteract454;
-forestRootInteract454=function(t){const before=forestState.rootBloom454;const result=oldRootInteract459(t);if(!before&&forestState.rootBloom454){forestState.rootLantern454=true;own459('lantern');forestWrite();forestToast('古树赠予萤火提灯 · 星屑拾取距离145 · 收藏栏可查看用途',6)}return result};
+forestRootInteract454=function(t){const before=forestState.rootBloom454;const result=oldRootInteract459(t);if(!before&&forestState.rootBloom454){forestState.rootLantern454=true;own459('lantern');forestWrite();forestToast('古树复苏！获赠【萤火提灯】·【星露瓶永久扩容 3/3】· 刻印【春脉回春】· +60 ✦星屑！',7.5)}return result};
 const oldVineDraw459=forestDrawVines45;
 forestDrawVines45=function(){oldVineDraw459();if(player.climb45&&forestState.leafRelic451){g.save();g.fillStyle='#e7ffc8';g.font='11px system-ui';g.textAlign='center';g.fillText('晨叶徽记 · 攀爬 +20%',player.x+14,player.y-35);g.restore()}};
 
@@ -64,7 +64,7 @@ const lore4510={
  fan:{name:'月轮星纹',source:'月痕守望者',kind:'强化远射 · 1星能',color:'#b9d9ff',story:'守望者散开的月辉，凝在一枚微凉的星核里。',effect:'消耗 1 格星能，发射三枚强力扇形月刃；星能不足时无缝退回免费基础星豆。',trade:'与主动星技、凝息共享星能池；贴近连发可打出可观爆发。',shape:'fan'},
  double:{name:'苔光星纹',source:'古林荆冠鹿神',kind:'强化远射 · 1星能',color:'#c1dd99',story:'荆冠散落的第二声林间回响，仍留在这枚星核中。',effect:'消耗 1 格星能，沿瞄准方向连发两枚高亮苔光弹；星能不足时无缝退回免费基础星豆。',trade:'精准双连高伤，与近战攒星能形成节奏循环。',shape:'double'},
  moonfragment:{name:'月纹残片',source:'月纹小庭',kind:'旅途纪念',color:'#dfd5b5',story:'「旧桥熄灭之后，我们仍为归来的人，留了一盏灯。」',effect:'收藏铭文；月纹小庭可休息回血。',trade:'不占装备位，不提供战斗属性。',shape:'moon'},
- seed:{name:'幽蓝林种',source:'萤火隐庭',kind:'旅途纪念',color:'#9cdbbe',story:'园丁把最后一粒春天，留给了愿意倾听水声的人。',effect:'用于唤醒枯树庭；取得后保留收藏记录。',trade:'引流轮左侧的园丁支路可接续探索。',shape:'seed'},
+ seed:{name:'幽蓝林种',source:'萤火隐庭',kind:'旅途纪念',color:'#9cdbbe',story:'园丁把最后一粒春天，留给了愿意倾听水声的人。',effect:'用于唤醒枯树庭；取得后保留收藏记录。',trade:'可从入口东侧或任意林间星门「园丁支路」前往地下枯树庭。',shape:'seed'},
  fragment:{name:'倒悬月片',source:'倒悬月庭',kind:'旅途纪念',color:'#e7ce8e',story:'「树根记得星空，即使森林已经忘记抬头。」',effect:'收录月庭铭文与旅途纪念。',trade:'故事收藏，不增加伤害或生命。',shape:'moon'},
  leaf:{name:'晨叶徽记',source:'晨叶藤海',kind:'探索馈赠',color:'#b9dca4',story:'穿过悬空藤海的行者，将路途刻成一片叶脉。',effect:'永久提升亮叶藤攀爬速度20%。',trade:'自动生效，不占武器星纹位。',shape:'leaf'},
  lantern:{name:'萤火提灯',source:'枯树庭',kind:'探索馈赠',color:'#eddf9b',story:'园丁没有留下一张地图，却留住了一群认路的萤火。',effect:'森林星屑拾取距离145；站定后指引附近未取纪念物。',trade:'自动生效，不占武器星纹位。',shape:'lamp'}

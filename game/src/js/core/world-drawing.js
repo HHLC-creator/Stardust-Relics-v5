@@ -228,18 +228,21 @@ function forestDrawWorld(){
  forestDrawVines45();forestSecretDraw451();forestLanternDraw454();
  for(const f of FOREST_FLASKS452)if(!forestState.flasks452.includes(f.id)){
   const bob=Math.sin(time*2.8+f.x*.02)*4;
-  g.save();g.translate(f.x,f.y-6+bob);
+  g.save();g.translate(f.x,f.y-8+bob);
   g.save();g.globalCompositeOperation='lighter';
-  ea59Glow(0,0,34,'rgba(155,248,255,.36)');g.restore();
-  // v5.9.2 预览65：清透琉璃「星露水晶瓶」
-  const flG=g.createRadialGradient(-4,-4,2,0,4,16);
-  flG.addColorStop(0,'#ffffff');flG.addColorStop(.45,'#a6f6ff');flG.addColorStop(1,'#2c94aa');
-  g.fillStyle=flG;
-  g.beginPath();g.moveTo(-4,-11);g.lineTo(-4,-5);g.bezierCurveTo(-13,-1,-13,13,0,15);g.bezierCurveTo(13,13,13,-1,4,-5);g.lineTo(4,-11);g.closePath();g.fill();
-  g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.3;g.stroke();
-  // 瓶口鎏金环与星塞
-  g.fillStyle='#ffe89e';g.beginPath();g.roundRect(-5,-14,10,4,2);g.fill();
-  forestStar448(0,4,4.8,'#fff8d6');
+  ea59Glow(0,2,36,'rgba(155,248,255,.40)');g.restore();
+  if(CH2_ART.flask?.decoded60){
+   const im=CH2_ART.flask,fw=28,fh=fw*im.naturalHeight/im.naturalWidth;
+   g.drawImage(im,-fw/2,-fh/2,fw,fh);
+  }else{
+   const flG=g.createRadialGradient(-4,-4,2,0,4,16);
+   flG.addColorStop(0,'#ffffff');flG.addColorStop(.45,'#a6f6ff');flG.addColorStop(1,'#2c94aa');
+   g.fillStyle=flG;
+   g.beginPath();g.moveTo(-4,-11);g.lineTo(-4,-5);g.bezierCurveTo(-13,-1,-13,13,0,15);g.bezierCurveTo(13,13,13,-1,4,-5);g.lineTo(4,-11);g.closePath();g.fill();
+   g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.3;g.stroke();
+   g.fillStyle='#ffe89e';g.beginPath();g.roundRect(-5,-14,10,4,2);g.fill();
+   forestStar448(0,4,4.8,'#fff8d6');
+  }
   g.restore();
  }
  const visible=(x,y,r=100)=>x>cam-r&&x<cam+W/scale+r&&y>camY-r&&y<camY+H/scale+r;

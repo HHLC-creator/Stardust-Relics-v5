@@ -2,13 +2,16 @@
 function journey452(){
  return level===0?moonProgress:level===1?forestState:level===2?forge460:level===3?wind23?.s:null;
 }
-function supplyState452(p){if(!p)return null;if(!p.supplies452||typeof p.supplies452!=='object')p.supplies452={bottles:1,tiers:0};const s=p.supplies452;s.bottles=Math.max(0,Math.min(2,Number.isFinite(s.bottles)?Math.floor(s.bottles):1));s.tiers=Math.max(0,Math.min(2,Number.isFinite(s.tiers)?Math.floor(s.tiers):0));return s}
+function supplyMax452(){
+ return (typeof G30!=='undefined'&&Array.isArray(G30.skills)&&G30.skills.includes('root_flask3'))||(typeof forestState!=='undefined'&&forestState?.rootBloom454)?3:2;
+}
+function supplyState452(p){if(!p)return null;const mx=supplyMax452();if(!p.supplies452||typeof p.supplies452!=='object')p.supplies452={bottles:1,tiers:0};const s=p.supplies452;s.bottles=Math.max(0,Math.min(mx,Number.isFinite(s.bottles)?Math.floor(s.bottles):1));s.tiers=Math.max(0,Math.min(2,Number.isFinite(s.tiers)?Math.floor(s.tiers):0));return s}
 function journeySave452(){return [moonSaveExploration,forestWrite,forgeSave460,windWrite23][level]?.()}
 function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)forestToast(text,4);else if(level===2)forgeSay460(text,4);else if(level===3)windSay23(text,4)}
 function refillFlask452(){
- const s=supplyState452(journey452());
- if(!s||s.bottles>=2)return false;
- s.bottles++;journeyNotice452('✦ 星露瓶 +1 · '+s.bottles+'/2');return true;
+ const s=supplyState452(journey452()),mx=supplyMax452();
+ if(!s||s.bottles>=mx)return false;
+ s.bottles++;journeyNotice452('✦ 星露瓶 +1 · '+s.bottles+'/'+mx);return true;
 }
 function useFlask452(){
  if(!mobile05CanAct()||srPaused21||srFreeze22||player.hp<=0)return false;
@@ -22,18 +25,19 @@ function useFlask452(){
  journeyNotice452('✦ 星露瓶 · 星能 +'+(g30En-before));return true;
 }
 function rewardTick452(){
- const s=supplyState452(journey452());if(!s)return;
+ const s=supplyState452(journey452()),mx=supplyMax452();if(!s)return;
  const tier=score>=16?2:score>=8?1:0;
  if(tier>s.tiers){
-  s.bottles=Math.min(2,s.bottles+tier-s.tiers);s.tiers=tier;journeySave452();
-  journeyNotice452(tier===1?'8 颗地图星屑 · 星引微光解锁 · 星露瓶 +1（上限 2）':'16 颗地图星屑 · 点亮旅人星徽 · 星露瓶 +1（上限 2）');
+  s.bottles=Math.min(mx,s.bottles+tier-s.tiers);s.tiers=tier;journeySave452();
+  journeyNotice452(tier===1?'8 颗地图星屑 · 星引微光解锁 · 星露瓶 +1（上限 '+mx+'）':'16 颗地图星屑 · 点亮旅人星徽 · 星露瓶 +1（上限 '+mx+'）');
  }
 }
-function rewardDescription452(){const s=supplyState452(journey452());return s?'探索奖赏：地图星屑达到 8 / 16 颗，各补一瓶星露瓶。8 颗扩大拾取范围，16 颗点亮旅人星徽。星露瓶 '+s.bottles+'/2。':''}
+function rewardDescription452(){const s=supplyState452(journey452()),mx=supplyMax452();return s?'探索奖赏：地图星屑达到 8 / 16 颗，各补一瓶星露瓶。8 颗扩大拾取范围，16 颗点亮旅人星徽。星露瓶 '+s.bottles+'/'+mx+(mx>=3?'（枯树庭古树已永久扩容至 3 瓶）':'')+'。':''}
 function flaskButton452(b,s,withKey=false){
- const label='✦ 星露瓶 '+s.bottles+'/2'+(withKey?' · '+stardustReadable(stardustCustom.heal||stardustKeyDefaults.heal):'');
+ const mx=supplyMax452();
+ const label='✦ 星露瓶 '+s.bottles+'/'+mx+(withKey?' · '+stardustReadable(stardustCustom.heal||stardustKeyDefaults.heal):'');
  if(b.textContent!==label){
-  b.textContent=label;b.setAttribute('aria-label','使用星露瓶（'+s.bottles+'/2），恢复 4 格星能');
+  b.textContent=label;b.setAttribute('aria-label','使用星露瓶（'+s.bottles+'/'+mx+'），恢复 4 格星能');
  }
  b.disabled=!s.bottles||g30En>=g30EnMax;
 }
@@ -50,7 +54,7 @@ function rootAtmosphere454(){
  for(let i=0;i<45;i++){const x=820+(i*163)%3100+Math.sin(time*.4+i)*14,y=780+(i*71)%740-Math.sin(time*.7+i)*12;g.fillStyle=alive?'#d9efac88':'#8ec7be55';g.beginPath();g.arc(x,y,.8+i%3*.5,0,7);g.fill()}
  if(alive){const glow=g.createRadialGradient(3500,1380,0,3500,1380,650);glow.addColorStop(0,'#b9dc6c30');glow.addColorStop(1,'#a9d66b00');g.fillStyle=glow;g.fillRect(2850,730,1300,1300);for(let i=0;i<20;i++){const x=2830+i*55,y=1548;g.strokeStyle='#6c9b68';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-14,x+2,y-24);g.stroke();g.fillStyle=i%3?'#e9e6a0':'#b6e8c7';for(let j=0;j<5;j++){const a=j*6.28/5;g.beginPath();g.ellipse(x+2+Math.cos(a)*4,y-24+Math.sin(a)*4,3,2,a,0,7);g.fill()}}}g.restore();
 }
-function rootRainJar454(){g.save();g.fillStyle='#628a7b';g.beginPath();g.moveTo(1232,1237);g.bezierCurveTo(1238,1253,1219,1254,1225,1279);g.quadraticCurveTo(1250,1298,1275,1279);g.bezierCurveTo(1281,1254,1262,1253,1268,1237);g.closePath();g.fill();g.strokeStyle='#a1c4ab';g.lineWidth=3;g.beginPath();g.ellipse(1250,1236,19,5,0,0,7);g.stroke();g.beginPath();g.ellipse(1275,1264,12,15,0,Math.PI*1.4,Math.PI*.6);g.stroke();g.strokeStyle='#d0dfb0';g.lineWidth=1.5;g.beginPath();g.moveTo(1237,1255);g.quadraticCurveTo(1265,1260,1239,1279,1261,1282);g.stroke();g.fillStyle='#a69970';g.fillRect(1290,1275,22,14);g.fillStyle='#e4deb5';g.fillRect(1293,1272,16,12);g.fillStyle='#dbecc6';g.font='12px system-ui';g.textAlign='center';forestLabel60('封存雨罐 · 园丁的手记',1250,1215);g.restore()}
+function rootRainJar454(){g.save();g.fillStyle='#628a7b';g.beginPath();g.moveTo(1232,1237);g.bezierCurveTo(1238,1253,1219,1254,1225,1279);g.quadraticCurveTo(1250,1298,1275,1279);g.bezierCurveTo(1281,1254,1262,1253,1268,1237);g.closePath();g.fill();g.strokeStyle='#a1c4ab';g.lineWidth=3;g.beginPath();g.ellipse(1250,1236,19,5,0,0,7);g.stroke();g.beginPath();g.ellipse(1275,1264,12,15,0,Math.PI*1.4,Math.PI*.6);g.stroke();g.strokeStyle='#d0dfb0';g.lineWidth=1.5;g.beginPath();g.moveTo(1237,1255);g.quadraticCurveTo(1265,1260,1239,1279,1261,1282);g.stroke();g.fillStyle='#a69970';g.fillRect(1290,1275,22,14);g.fillStyle='#e4deb5';g.fillRect(1293,1272,16,12);if(typeof forestPillLabel65==='function')forestPillLabel65('封存雨罐 · 园丁的手记',1250,1212,1250,1290,'#e8f8d8',230,180);g.restore()}
 function rootTree454(){
  const grown=forestState.rootBloom454?Math.min(1,rootBloomTime454/3.2):0,top=1180-grown*1000;g.save();g.fillStyle='#334a32';g.beginPath();g.moveTo(3440,1550);g.bezierCurveTo(3530,1340,3490,1060,3520,top);g.lineTo(3590,top+16);g.bezierCurveTo(3545,1050,3585,1360,3600,1550);g.closePath();g.fill();
  for(let i=0;i<5;i++){g.strokeStyle=i%2?'#6b7f50':'#213e2d';g.lineWidth=2+i%2;g.beginPath();g.moveTo(3460+i*25,1540);g.bezierCurveTo(3530+i*9,1390,3500+i*15,1100,3530+i*10,top+20);g.stroke()}
@@ -100,38 +104,104 @@ function forestRootSync454(){
  for(const v of ROOT_VINES454)if(!FOREST_VINES45.some(x=>x.id===v.id))FOREST_VINES45.push(v);
  spikes=spikes.filter(s=>!s.root454);if(forestState.rootDoor454)spikes.push({x:1860,y:1688,w:60,root454:true});
 }
+function rootGrantRewards66(silent=false){
+ let changed=false;
+ if(typeof G30!=='undefined'&&Array.isArray(G30.skills)&&!G30.skills.includes('root_flask3')){
+  G30.skills.push('root_flask3');changed=true;
+ }
+ if(typeof srLamp21!=='undefined'&&srLamp21&&typeof srOwn21==='function'&&!srOwn21('springpulse')){
+  srLamp21.owned.push('springpulse');
+  if(typeof srUsedSlots21==='function'&&srUsedSlots21()+1<=srLamp21.capacity)srLamp21.equipped.push('springpulse');
+  changed=true;
+ }
+ if(!silent){
+  const sup=supplyState452(forestState);
+  if(sup)sup.bottles=supplyMax452();
+  if(!forestState.rootDust66){
+   forestState.rootDust66=true;
+   if(typeof g30DropDust==='function')g30DropDust(3490,1450,18);
+   if(typeof g30ChangeDust==='function')g30ChangeDust(60);
+  }
+ }
+ if(changed&&typeof g30Save==='function')g30Save();
+}
 function rootObjective454(){
- const s=forestState,room=rootRoom454();let title='探索根下回廊',detail='交汇室右侧的根扉从另一边上闩；下层潜流能绕到它背后。',target=forestState.rootLoop454?(forestState.rootClog454?[3490,1550]:[2467,1550]):[2040,1550];
- if(room?.id==='vestibule'){title='落根门廊 · 寻找水声';detail='向右落到交汇室；身后的归藤始终能返回地表。';target=[1700,1100]}
- if(room?.id==='rain'){title='封存雨室 · 留下的园丁手记';detail='旧雨罐还在等待来水；旁边的攀藤可以返回潜流层。';target=[1250,1290]}
- if(room?.id==='grove'){title=s.rootBloom454?'树心复苏 · 回到来时的森林':'一棵仍在等待的树';detail=s.rootBloom454?'在树前取走提灯；右侧新生天藤会带你看见旧路的新样子。':!s.seed?'这片树庭缺一颗幽蓝林种。雨室留下了线索。':!s.windLift?'树根仍然干涸。上层古树内部的引流轮能唤回水脉。':!s.rootClog454?'水道被下层枯枝堵住，近战或远程都能清开。':'水已抵达，靠近枯树按互动，种下林种。';target=[3490,1550]}
- if(room?.id==='return'){title='新枝接回了根系枢纽';detail='向左沿新生枝道走，原来的枢纽就在尽头；提灯会在静立时回应附近未探支路。';target=[1080,300]}
+ const s=forestState,room=rootRoom454();
+ let title='根下回廊 · 循水脉下行',detail='交汇室右侧的根扉从另一边上闩；向下落入潜流层绕到它背后。',target=!s.rootNote454?[1250,1290]:!s.rootClog454?[2467,1550]:!s.rootBloom454?[3490,1550]:[3980,1550];
+ if(room?.id==='vestibule'){title='落根门廊 · 探访地下古树';detail='向右落到根脉交汇室；身后归藤始终能返回地表。';target=[1700,1100]}
+ if(room?.id==='rain'){title=!s.rootCache66?'封存雨室 · 手记与琥珀星匣':'封存雨室 · 留下的园丁手记';detail=!s.rootCache66?'右侧藏着一只琥珀星匣，左侧雨罐留着园丁手记；旁边的攀藤可回潜流层。':'手记指明了唤醒古树的三件事；旁边的攀藤可返回潜流层。';target=!s.rootCache66?[1405,1290]:[1250,1290]}
+ if(room?.id==='cistern'){
+  if(!s.rootClog454){title='潜流蓄水层 · 击碎枯枝疏通水脉';detail=s.windLift?'清流正被东侧枯枝挡住！挥剑或星豆击碎枯枝，放水直奔枯树庭。':'东侧枯枝堵住了水槽，可先挥剑击碎；左侧攀藤通往封存雨室。';target=[2467,1550]}
+  else if(!s.rootBloom454){title='潜流蓄水层 · 水脉已通，东赴枯树庭';detail=s.seed&&s.windLift?'水脉与林种齐备，径直向东去枯树庭唤醒古树！':!s.windLift?'水槽已通，可先去东侧唤醒「枯树庭星门」，再回上层转动引流轮。':'水槽已通，可先去东侧唤醒「枯树庭星门」，再去萤火隐庭取幽蓝林种。';target=[3490,1550]}
+  else{title='潜流蓄水层 · 古树已复苏';detail='东侧枯树庭星门与新生天藤都已开放。';target=[3720,1550]}
+ }
+ if(room?.id==='grove'){
+  if(s.rootBloom454){title='枯树庭 · 古树春脉已醒';detail='右侧新生天藤直返根系枢纽，树旁星门亦可随时往返；靠树按 R 可随时憩息回满。';target=[3980,1550]}
+  else if(s.seed&&s.windLift&&s.rootClog454){title='枯树庭 · 种下幽蓝林种唤醒古树！';detail='林种与清流均已抵达！靠近树心按 R 种下春天，赢取星露瓶扩容与专属星灯刻印。';target=[3490,1550]}
+  else{title='枯树庭 · 一棵等待春天的古树';detail=(!s.seed?'缺「幽蓝林种」（萤火隐庭）':'林种✓')+' · '+(!s.windLift?'缺「上层引流轮」来水':'来水✓')+' · '+(!s.rootClog454?'缺疏通西侧潜流枯枝':'水脉通✓')+' · 可先唤醒右侧星门方便直返！';target=!s.rootClog454?[2467,1550]:[3720,1550]}
+ }
+ if(room?.id==='return'){title='新生返枝 · 接回根系枢纽';detail='向左沿新生翠枝走，原来的枢纽就在尽头；萤火提灯会在静立时回应未探支路。';target=[1080,300]}
  return {step:'支线',title,detail,target,route:[]};
 }
-function rootBreak454(){if(level!==1||!forestState.rootDoor454||forestState.rootClog454)return;forestState.rootClog454=true;forestRootSync454();forestWrite();burst(2467,1500,'#c8a978',26);shake=Math.max(shake,4);forestToast(forestState.windLift?'枯枝散开，水流奔向了树庭':'水槽已疏通 · 等待上层引流轮送来水',4)}
+function rootBreak454(){
+ if(level!==1||!forestState.rootDoor454||forestState.rootClog454)return;
+ forestState.rootClog454=true;forestRootSync454();forestWrite();
+ burst(2467,1500,'#d4b282',22);burst(2467,1505,'#9efbe6',26);
+ hitRings.push({x:2467,y:1505,life:.55,max:.55,r:18,color:'#9efbe6'});
+ if(typeof sfx==='function')sfx('vine_open');
+ shake=Math.max(shake,5.5);
+ forestToast(forestState.windLift?(forestState.seed?'枯枝轰然散开！清流奔涌入东侧「枯树庭」——快去种下幽蓝林种唤醒古树！':'枯枝散开，清流已抵枯树庭！再取「萤火隐庭」的幽蓝林种即可唤醒古树'):'水槽枯枝已疏通！待转动上层「古树引流轮」引水后，清流将直奔枯树庭',5.5);
+ forestGuideUpdate447();
+}
 function rootStrike454(x,y,angle,reach){if(level===1&&!forestState.rootClog454&&attackArcHits(x,y,angle,2467,1510,33,reach))rootBreak454()}
 function forestRootTick454(dt){
- if(forestState.rootBloom454&&rootBloomTime454<3.2){rootBloomTime454=Math.min(3.2,rootBloomTime454+dt);if(rootBloomTime454===3.2){forestRootSync454();forestToast('新枝越过树壁，回到了最初的枢纽 · 右侧天藤已经长成',5)}}
+ if(forestState.rootBloom454&&rootBloomTime454<3.2){rootBloomTime454=Math.min(3.2,rootBloomTime454+dt);if(rootBloomTime454===3.2){forestRootSync454();forestToast('新枝越过树壁，接回了最初的根系枢纽 · 右侧新生天藤已经长成！',5.5)}}
  rootLanternRest454=player.on&&Math.abs(player.vx)<8?rootLanternRest454+dt:0;
- const room=rootRoom454();if(room&&!((forestState.rootSeen454||0)&room.bit)){forestState.rootSeen454=(forestState.rootSeen454||0)|room.bit;forestWrite();forestToast('发现 · '+room.name,2.2)}
+ const room=rootRoom454();if(room&&!((forestState.rootSeen454||0)&room.bit)){forestState.rootSeen454=(forestState.rootSeen454||0)|room.bit;forestWrite();forestToast('发现 · '+room.name,2.4)}
  const near=(x,y,range=70)=>Math.abs(player.x+13.5-x)<range&&Math.abs(player.y+player.h-y)<65;
  let node=null,label='';
  if(near(855,610,120)){node='entry';label=forestState.rootDoor454?'地下古树通道已开 · 向下探索':'拨开重重藤蔓密林 · 步入地下古树'}
  if(rootInside454()){
   if(near(1250,1290)){node='note';label=forestState.rootNote454?'重读园丁手记':'阅读封存的园丁手记'}
+  if(near(1405,1290,62)&&!forestState.rootCache66){node='cache66';label='开启雨室琥珀星匣 · 获 +35 ✦星屑'}
   if(near(2040,1550)){node='loop';label=forestState.rootLoop454?'根闸已开启 · 右侧藤蔓回交汇室':'从内侧拉开根闸 · 接通回环'}
-  if(near(3490,1550,90)){node='tree';label=!forestState.rootBloom454?'查看枯树 · 种下林种':!rootReady454()?'水脉正在唤醒古树':!forestState.rootLantern454?'取走萤火提灯':'新枝已通往来路 · 右侧攀藤'}
+  if(near(3490,1550,95)){node='tree';label=!forestState.rootBloom454?(forestState.seed&&forestState.windLift&&forestState.rootClog454?'种下幽蓝林种 · 唤醒沉睡古树！':'查看沉睡古树'):!rootReady454()?'春脉正在唤醒古树':!forestState.rootLantern454?'取走萤火提灯':'古树春脉 · 憩息回满生命与星能'}
  }
  if(node)forestTarget={kind:'root454',node,label};
 }
 function forestRootInteract454(t){
  const s=forestState;
- if(t.node==='entry'){s.rootDoor454=true;forestRootSync454();forestToast('缠根松开了 · 落下后可沿归藤返回',4)}
+ if(t.node==='entry'){s.rootDoor454=true;forestRootSync454();forestToast('缠根松开了 · 沿落根门廊下行探访地下枯树庭（归藤随时可返）',4.5)}
  if(t.node==='note'){s.rootNote454=true;s.clue=true;forestToast('园丁手记：林种留在萤火隐庭；引流轮转动后，清开潜流枯枝，把它种在枯树庭。',7)}
+ if(t.node==='cache66'&&!s.rootCache66){
+  s.rootCache66=true;
+  if(typeof g30DropDust==='function')g30DropDust(1405,1272,12);
+  if(typeof g30ChangeDust==='function')g30ChangeDust(35);
+  burst(1405,1270,'#ffe79c',26);hitRings.push({x:1405,y:1270,life:.5,max:.5,r:16,color:'#ffe79c'});
+  if(typeof sfx==='function')sfx('flask_get');
+  forestToast('开启雨室琥珀星匣 · 获得 +35 ✦ 星屑！（园丁手记就在左侧雨罐旁）',5);
+ }
  if(t.node==='loop'){s.rootLoop454=true;forestRootSync454();forestToast('根闸从内侧拉开 · 上方竟是刚才的交汇室',4)}
  if(t.node==='tree'){
-  if(!s.rootBloom454){if(!s.seed){forestToast('树皮里留着一枚种子的形状 · 去寻找萤火隐庭',5);return}if(!s.windLift||!s.rootClog454){forestToast(!s.windLift?'树下没有水 · 上层引流轮尚未送来水脉':'水声停在下层枯枝处 · 用近战或远程疏通',5);return}s.rootBloom454=true;rootBloomTime454=0;player.inv=Math.max(player.inv,4);forestToast('你把林种放进树心。古树开始沿着旧水脉，重新记起春天。',6);burst(3490,1430,'#d5f9b5',45);tone(660,.5,'sine',.035)}
+  if(!s.rootBloom454){
+   if(!s.seed){forestToast('树皮里留着一枚种子的形状 · 可先唤醒右侧星门，再借「园丁支路」去萤火隐庭取幽蓝林种',5.5);return}
+   if(!s.windLift||!s.rootClog454){forestToast(!s.windLift?'树下仍无来水 · 请先转动上层「古树引流轮」（可唤醒右侧星门直返）':'清流被西侧潜流枯枝堵住了 · 挥剑或星豆即可击碎！',5.5);return}
+   s.rootBloom454=true;rootBloomTime454=0;player.inv=Math.max(player.inv,4);
+   player.hp=growthMaxHp30();if(typeof srHp21==='function')srHp21();
+   if(typeof g30EnGain==='function')g30EnGain(g30EnMax);
+   rootGrantRewards66(false);
+   if(typeof sfx==='function')sfx('seed_bloom');
+   if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('seed',3490,1460);
+   burst(3490,1430,'#d5f9b5',45);
+   forestToast('你把林种放进树心。古树重新记起春天——星露瓶扩容至 3 瓶，习得星灯刻印「春脉回春」！',7);
+  }
   else if(rootReady454()&&!s.rootLantern454){s.rootLantern454=true;forestToast('获得萤火提灯 · 安全处站定，附近未探支路会回应微光',6);burst(player.x,player.y,'#edffaf',25)}
+  else if(rootReady454()){
+   player.hp=growthMaxHp30();if(typeof srHp21==='function')srHp21();
+   if(typeof g30EnGain==='function')g30EnGain(g30EnMax);
+   burst(3490,1470,'#d8ffd4',24);if(typeof sfx==='function')sfx('heal');
+   forestToast('古树春脉轻拂 · 生命与星能已完全恢复',3.5);
+  }
  }
  if(!forestWrite())forestToast('发现已生效，但浏览器未能保存，请勿关闭页面',5);forestGuideUpdate447();
 }
@@ -146,13 +216,44 @@ function forestRootDraw454(){
   sc22RootCave();
   for(const [x,y,w] of [[970,800,370],[1700,1000,300],[1120,1450,510],[2720,1460,260]]){const glow=g.createRadialGradient(x,y,0,x,y,w);glow.addColorStop(0,s.rootBloom454?'#739c5644':'#487c7330');glow.addColorStop(1,'#15333600');g.fillStyle=glow;g.fillRect(x-w,y-w,w*2,w*2)}
   rootAtmosphere454();drawForestWater19();g.fillStyle='#274846';g.fillRect(1818,1683,195,27);g.strokeStyle='#79b5a877';g.lineWidth=2;g.beginPath();g.moveTo(1820,1685);g.quadraticCurveTo(1910,1675+Math.sin(time*2)*4,2010,1685);g.stroke();
-  const water=s.windLift&&s.rootClog454;g.strokeStyle=water?'#9ae9d4aa':'#42615b';g.lineWidth=5;g.beginPath();g.moveTo(1700,690);g.lineTo(1700,1440);g.lineTo(3350,1440);g.lineTo(3460,1520);g.stroke();if(water)for(let i=0;i<16;i++){const x=1740+(i*103+time*100)%1550;g.fillStyle='#c8f9e4';g.fillRect(x,1437,12,3)}
+  const water=s.windLift&&s.rootClog454,blockedWater=s.windLift&&!s.rootClog454;
+  // 完整古水槽底管
+  g.strokeStyle=water?'#9ae9d4aa':'#42615b';g.lineWidth=5;g.beginPath();g.moveTo(1700,690);g.lineTo(1700,1440);g.lineTo(3350,1440);g.lineTo(3460,1520);g.stroke();
+  // 引流轮已开但枯枝尚堵时：清流奔流至 x=2440 处受阻溅起水花，一眼引导玩家劈开枯枝！
+  if(blockedWater){
+   g.strokeStyle='#8ef4dccc';g.lineWidth=5.5;g.beginPath();g.moveTo(1700,690);g.lineTo(1700,1440);g.lineTo(2442,1440);g.stroke();
+   for(let i=0;i<7;i++){const y=720+(i*108+time*140)%710;g.fillStyle='#cffef0';g.fillRect(1698,y,4,14)}
+   for(let i=0;i<9;i++){const x=1715+(i*82+time*135)%715;g.fillStyle='#cffef0';g.fillRect(x,1437,13,3.5)}
+   // 受阻水花与光晕
+   for(let i=0;i<5;i++){const u=(time*2.2+i*.21)%1;g.fillStyle=`rgba(182,255,238,${(1-u)*.85})`;g.beginPath();g.arc(2438-u*18,1444+u*42+Math.sin(i*3)*5,2.4*(1-u*.4),0,7);g.fill()}
+  }
+  if(water){
+   for(let i=0;i<7;i++){const y=720+(i*108+time*140)%710;g.fillStyle='#cffef0';g.fillRect(1698,y,4,14)}
+   for(let i=0;i<18;i++){const x=1730+(i*95+time*130)%1610;g.fillStyle='#c8f9e4';g.fillRect(x,1437,14,3.5)}
+  }
   for(const v of ROOT_VINES454){if(!forestVineActive451(v))continue;g.strokeStyle='#35583c';g.lineWidth=15;g.beginPath();g.moveTo(v.x-90,v.top+18);g.quadraticCurveTo(v.x-45,v.top-50,v.x+25,v.top-22);g.stroke()}
-  if(!s.rootClog454){g.strokeStyle='#926d48';g.lineWidth=9;for(let i=0;i<4;i++){g.beginPath();g.moveTo(2440+i*14,1550);g.lineTo(2454+i*8,1470);g.stroke()}g.fillStyle='#f2d5a0';g.font='12px system-ui';g.textAlign='center';forestLabel60('堵住的枯枝 · 可击碎',2467,1452)}
+  if(!s.rootClog454){g.strokeStyle='#926d48';g.lineWidth=9;for(let i=0;i<4;i++){g.beginPath();g.moveTo(2440+i*14,1550);g.lineTo(2454+i*8,1470);g.stroke()}if(typeof forestPillLabel65==='function')forestPillLabel65(blockedWater?'清流受阻！挥剑或星豆击碎枯枝':'堵住的枯枝 · 挥剑或星豆可击碎',2467,1446,2467,1550,blockedWater?'#b8fff0':'#f7e2b2',260,190)}
   rootRainJar454();
-  for(const [x,y,t] of [[1150,835,'落根门廊'],[1810,1020,'根脉交汇 · 上闩根扉 →'],[1620,1490,'潜流蓄水层'],[3150,1490,'枯树庭']]){g.fillStyle='#aac8b4';g.font='13px system-ui';g.textAlign='center';forestLabel60(t,x,y)}
-  g.fillStyle='#d9e7b1';g.font='12px system-ui';forestLabel60('← 封存雨室       回环根闸 ↑       树庭 →',2160,1510);
-  if(!s.rootBloom454)rootTree454();
+  // 封存雨室琥珀星匣（早期探访也能立刻收获 +35 星屑惊喜）
+  if(typeof forestChest60==='function'){
+   if(!s.rootCache66){g.save();g.globalCompositeOperation='lighter';ea59Glow(1405,1274,38,'rgba(255,232,148,.32)');g.restore()}
+   forestChest60(1405,1290,s.rootCache66);
+   if(typeof forestPillLabel65==='function')forestPillLabel65(s.rootCache66?'雨室琥珀星匣 · 已开启':'雨室琥珀星匣 · R 开启',1405,1232,1405,1290,s.rootCache66?'#9ec4ba':'#ffebb0',190,160);
+  }
+  if(typeof forestPillLabel65==='function'){
+   for(const [x,y,wy,t] of [[1150,835,900,'落根门廊'],[1810,1020,1100,'根脉交汇 · 上闩根扉 →'],[1620,1485,1550,'潜流蓄水层'],[3150,1485,1550,'枯树庭']]){forestPillLabel65(t,x,y,x,wy,'#cdeee0',240,180)}
+   forestPillLabel65('← 封存雨室 · 回环根闸 ↑ · 枯树庭 →',2160,1500,2160,1550,'#e8f3be',260,180);
+  }
+  if(!s.rootBloom454){
+   rootTree454();
+   if(s.seed&&s.windLift&&s.rootClog454){
+    const pulse=.55+.45*Math.sin(time*3.2);
+    g.save();g.globalCompositeOperation='lighter';
+    ea59Glow(3490,1468,62+pulse*18,'rgba(210,255,178,'+(.32+.24*pulse).toFixed(3)+')');
+    g.restore();
+    if(typeof forestPillLabel65==='function')forestPillLabel65('水脉与林种齐备 · R 种下春天唤醒古树',3490,1384,3490,1550,'#fff3b8',280,210);
+   }
+  }
  }
  if(s.rootBloom454&&cam<4200&&cam+W/scale>1100&&camY<1600&&camY+H/scale>100)rootTree454();
  // 密林入口已由 vine-gate.js 的重重藤蔓密林与拨开仪式精绘接管

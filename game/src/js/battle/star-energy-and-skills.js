@@ -42,7 +42,8 @@ const C30S={
  }
 };
 const mendCost41 = 4, mendDuration41 = .9;
-let mendCast41 = null;
+const mendDuration66 = () => (typeof srHas21 === 'function' && srHas21('springpulse')) ? mendDuration41 * .75 : mendDuration41;
+let mendCast41 = null, srSpringPulseT66 = 0;
 const mendFx58 = { motes: [], hearts: [], rings: [], burst: 0, burstX: 0, burstY: 0, snd: null };
 const mendButton41 = document.createElement('button');
 mendButton41.type = 'button';
@@ -158,6 +159,21 @@ function endMend41(cancelled = false) {
  mendButton41.style.removeProperty('--mend-progress');
 }
 function tickMend41(dt) {
+ // 春脉回春（枯树庭古树赠礼）：每 9 秒轻缓回复 1 格星能（上限 4 格），全章节生效
+ if (playing && player && player.hp > 0 && !srPaused21 && !srFreeze22 && typeof srHas21 === 'function' && srHas21('springpulse')) {
+  if (g30En < 4) {
+   srSpringPulseT66 += dt;
+   if (srSpringPulseT66 >= 9) {
+    srSpringPulseT66 = 0;
+    g30EnGain(1);
+    burst(player.x + 14, player.y + 18, '#b8ffd9', 8);
+   }
+  } else {
+   srSpringPulseT66 = 0;
+  }
+ } else {
+  srSpringPulseT66 = 0;
+ }
  // 实时更新左上胶囊的「可凝息提醒光晕」（残血且星能>=4时轻柔呼吸提醒）
  if (player && !mendCast41) {
   const canMend = g30En >= mendCost41 && player.hp < growthMaxHp30();
@@ -196,7 +212,8 @@ function tickMend41(dt) {
      player.inv > cast.inv || g30En < mendCost41) { endMend41(true); return; }
  cast.inv = player.inv;
  cast.elapsed += dt;
- const frac = Math.min(1, cast.elapsed / mendDuration41);
+ const curMendDur = mendDuration66();
+ const frac = Math.min(1, cast.elapsed / curMendDur);
 
  // 凝息聚气期间持续向心吸入翡翠与金白星华光粒
  if (Math.random() < dt * (34 + frac * 30)) {
@@ -217,7 +234,7 @@ function tickMend41(dt) {
   g30Voice(587.3, 0, .18, .016, [1, 2], [1, .25], .005);
  }
 
- if (cast.elapsed < mendDuration41) {
+ if (cast.elapsed < curMendDur) {
   mendButton41.style.setProperty('--mend-progress', Math.round(100 * frac) + '%');
   return;
  }

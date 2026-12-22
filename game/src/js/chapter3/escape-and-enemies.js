@@ -417,7 +417,7 @@ function mobs22Draw(view){
   }else{
    // v5.9.2 预览65：三片月银旋转菱镜面具灵（1/2/3 章自适应清透月银/青翠/暖金配色，彻底告别老旧灰块球！）
    const x=m.x,y=m.y,bob=Math.sin(time*2.6+m.x*.02)*4,ey=y-40+bob;
-   const charge=m.eye>0&&m.cool<.7?1-m.cool/.7:0;
+   const charge=m.eye>0&&m.cool<.7?Math.max(0,Math.min(1,1-m.cool/.7)):0;
    const pal=level===2?{a:'#ffe8c4',b:'#e09a56',c:'#5a3420',glow:'rgba(255,196,120,'}:
     level===1?{a:'#e8fff8',b:'#74e0c8',c:'#15484e',glow:'rgba(148,255,226,'}:
     {a:'#f2f7ff',b:'#9cc8f8',c:'#263c68',glow:'rgba(166,216,255,'};

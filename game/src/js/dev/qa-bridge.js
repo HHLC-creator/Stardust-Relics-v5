@@ -30,7 +30,7 @@
     realm:curLevel===1?'forest':(m?m.realm||((p&&p.y+p.h>550)?'under':'surface'):''),
     forest:curLevel===1&&fs?{
      checkpoint:fs.checkpoint,
-     artReady:Object.keys(art).length>=5&&Object.values(art).every(a=>a.ok&&a.w&&a.h),
+     artReady:Object.keys(art).length>=6&&Object.values(art).every(a=>a.ok&&a.w&&a.h),
      chain:[...ea61Progress],
      vineWallOpened54:!!fs.vineWallOpened54,
      abyssElite60:!!fs.abyssElite60,
@@ -41,6 +41,18 @@
      nestPhase:typeof nestTrial62!=='undefined'&&nestTrial62?nestTrial62.phase:'',
      ritualActive:typeof spearRitualActive62==='function'?spearRitualActive62():false,
      nestWebAlive:typeof nestWeb62!=='undefined'?!!nestWeb62.alive:false,
+     root:{
+      door:!!fs.rootDoor454,
+      note:!!fs.rootNote454,
+      cache66:!!fs.rootCache66,
+      clog:!!fs.rootClog454,
+      loop:!!fs.rootLoop454,
+      bloom:!!fs.rootBloom454,
+      lantern:!!fs.rootLantern454,
+      dust66:!!fs.rootDust66,
+      flaskMax:typeof supplyMax452==='function'?supplyMax452():2,
+      springpulseOwned:typeof srOwn21==='function'?srOwn21('springpulse'):false
+     },
      gates22:[...(fs.gates22||[])]
     }:null,
     score:typeof score!=='undefined'?score:0,
@@ -107,6 +119,74 @@
   },
   devShotCount62(){
    return typeof shots!=='undefined'?shots.length:0;
+  },
+  devRootP66(step){
+   if(typeof level==='undefined'||level!==1||typeof forestState==='undefined')return null;
+   if(step==='place_flask'){forestPlace({x:920,y:300});return {ok:true,flaskOk:!!CH2_ART.flask?.decoded60}}
+   if(step==='place_entrance'){forestState.rootDoor454=false;forestRootSync454();forestPlace({x:790,y:610});return {ok:true}}
+   if(step==='test_gate_open'){
+    forestState.sigil=true;forestState.windLift=true;forestState.gates22=['root'];forestState.rootDoor454=false;
+    forestRootSync454();forestPlace({x:1190,y:300});
+    const gate=FOREST_GATES22.find(g=>g.id==='root');
+    srGateUse22(gate);
+    const opts=M37?.travel?.opts||[];
+    const gIdx=opts.findIndex(o=>o.id==='garden');
+    if(gIdx>=0){M37.sel=gIdx;m37Chrome()}
+    return {
+     mapOpen:!!M37?.open,
+     hasGardenOpt:gIdx>=0,
+     gardenOpt:gIdx>=0?opts[gIdx]:null
+    };
+   }
+   if(step==='test_gate_go'){
+    if(M37?.travel)m37Go();
+    return {going:!!M37?.going};
+   }
+   if(step==='test_gate_after'){
+    return {
+     mapOpen:!!M37?.open,
+     rootDoor454:!!forestState.rootDoor454,
+     px:Math.round(player.x),py:Math.round(player.y+player.h),
+     hasVestibule:platforms.some(p=>p.id==='root-vestibule')
+    };
+   }
+   if(step==='rain_chest'){
+    const beforeDust=G30.stardust;
+    forestState.rootDoor454=true;forestRootSync454();
+    forestPlace({x:1385,y:1290});forestTick(0.016);
+    const goalBefore=forestObjective447().title;
+    const labelBefore=forestTarget?.label||'';
+    forestInteract();forestTick(0.016);
+    return {beforeDust,afterDust:G30.stardust,rootCache66:!!forestState.rootCache66,goalBefore,labelBefore};
+   }
+   if(step==='water_clog'){
+    forestState.seed=true;forestState.windLift=true;forestState.rootClog454=false;forestRootSync454();
+    forestPlace({x:2360,y:1550});forestTick(0.016);
+    return {goal:forestObjective447().title,clogAlive:platforms.some(p=>p.id==='root-clog')};
+   }
+   if(step==='break_and_ready'){
+    rootBreak454();
+    const beforeDust=G30.stardust,beforeMax=supplyMax452();
+    forestPlace({x:3440,y:1550});forestTick(0.016);
+    return {beforeDust,beforeMax,clogCleared:!!forestState.rootClog454,goalAtTree:forestObjective447().title,targetLabel:forestTarget?.label||''};
+   }
+   if(step==='bloom_tree'){
+    forestInteract();
+    rootBloomTime454=3.2;forestRootTick454(0.016);forestTick(0.016);supplyHud452();
+    return {
+     rootBloom454:!!forestState.rootBloom454,
+     rootLantern454:!!forestState.rootLantern454,
+     flaskMax:supplyMax452(),
+     bottles:supplyState452(forestState).bottles,
+     hudFlaskText:document.getElementById('nectar452')?.textContent||'',
+     springpulseOwned:srOwn21('springpulse'),
+     springpulseEquipped:srHas21('springpulse'),
+     mendDur:typeof mendDuration66==='function'?mendDuration66():-1,
+     afterDust:G30.stardust,
+     toast:document.getElementById('forestNotice')?.textContent||''
+    };
+   }
+   return null;
   },
   startProbe(){
    qa.frames=[];

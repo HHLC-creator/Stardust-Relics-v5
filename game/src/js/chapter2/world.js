@@ -3,7 +3,8 @@ const CH2_ART=window.CH2_ART={};
 const ch2Decoded60=Promise.all(Object.entries({
  chest_closed:'assets/img/ch2/chest_closed.webp',chest_open:'assets/img/ch2/chest_open.webp',
  stele:'assets/img/ch2/stele.webp',
- mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp'
+ mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp',
+ flask:'assets/img/ch2/flask.webp'
 }).map(async ([key,url])=>{
  const im=CH2_ART[key]=new Image();
  im.src=url;
@@ -94,7 +95,7 @@ const FOREST_FLASKS452=[{id:'root',x:1000,y:276},{id:'heart',x:1295,y:-824}];
 const FOREST_CP_NAMES={abyss:'荆渊初灯',entry:'幽林入口',root:'根系枢纽',heart:'巨树心室',hollow:'树干中庭',crown:'树冠钟台',bough:'风枝守望',court:'庭院门前',burrow:'根脉交汇'};
 const FOREST_AREA_NAMES={emeraldabyss:'深翠荆渊',mossnest:'萤苔隐巢',entry:'幽林入口',root:'根系枢纽',swamp:'荧光沼泽',canopy:'树干回廊',secret:'萤火隐庭',heart:'巨树心室',inner:'巨树之腹',westtree:'巨树西腹 · 根琴厅',hollow:'树干中庭',garden:'倒悬月庭',sporeforest:'立体孢子林',sporelow:'幽苔溪谷',sporehigh:'穹冠密枝',crown:'树冠钟台',bough:'风枝守望',court:'封印庭院',end:'林光归途',leaftrail:'晨叶藤海',rootmaze:'根下回廊',sporetrail:'荧光菇道',gloamwood:'幽暗萤火林'};
 const FOREST_TRIALS=[{id:'bough-archer',x:5180,y:-2270,l:5150,r:5250,type:'archer',hp:3},{id:'bough-crawler',x:5070,y:-2270,l:5010,r:5110,type:'crawler',hp:3}];
-function forestFresh(){return {routeRevision:447,checkpoint:'entry',gates22:[],sigil:false,heartLit:false,windLift:false,vineWallOpened54:false,westHarp54:false,westShortcut54:false,westCache54:false,abyssElite60:false,abyssNest59:false,abyssLoop59:false,abyssGate59:false,crownBell:false,echo:false,courtLit:false,crownLoop:false,fragment:false,loop:false,clue:false,seed:false,cleared:false,vista:false,vineLearned45:false,leafTrail451:false,leafRelic451:false,rootDoor454:false,rootClog454:false,rootLoop454:false,rootBloom454:false,rootLantern454:false,rootNote454:false,rootSeen454:0,gloamLamps53:0,gloamCleared53:false,visited:[],flasks452:[]}}
+function forestFresh(){return {routeRevision:447,checkpoint:'entry',gates22:[],sigil:false,heartLit:false,windLift:false,vineWallOpened54:false,westHarp54:false,westShortcut54:false,westCache54:false,abyssElite60:false,abyssNest59:false,abyssLoop59:false,abyssGate59:false,crownBell:false,echo:false,courtLit:false,crownLoop:false,fragment:false,loop:false,clue:false,seed:false,cleared:false,vista:false,vineLearned45:false,leafTrail451:false,leafRelic451:false,rootDoor454:false,rootClog454:false,rootLoop454:false,rootBloom454:false,rootLantern454:false,rootNote454:false,rootCache66:false,rootDust66:false,rootSeen454:0,gloamLamps53:0,gloamCleared53:false,visited:[],flasks452:[]}}
 function forestInit(){
  WORLD=7800;platforms=forestSurfaces.map(([id,x,y,w,h])=>({id,x,y,w,h,forest:true,specialShortcut08:h<=26,twig22:h<=26}));
  spikes=[{x:60,y:68,w:65},{x:2450,y:38,w:60},{x:3400,y:-1542,w:70}];saws=[];lasers=[];meteorites=[];windZones=[];bouncePads=[];bossMarks=[];moonDeath=0;
@@ -123,7 +124,7 @@ function forestInit(){
  forestBattle=false;forestTarget=null;forestGuideTime=0;forestArea='';forestPortalCooldown=0;forestJournalOpen=false;forestJournal.classList.add('hide');
  if(forestState.echo)for(const e of enemies)if(e.trial==='bough')e.alive=false;
  boss={x:FOREST_ARENA.boss,y:FOREST_FLOOR-95,w:84,h:95,hp:28,maxHp:28,flash:0,cool:1.5,phase:1,alive:!forestState.cleared,state:'rest',clock:1.4,patternIndex:0};
- rootBloomTime454=forestState.rootBloom454?999:0;rootLanternRest454=0;forestRootSync454();score=collect.filter(s=>s.got).length;forestPlace(forestCheckpoints.find(c=>c.id===forestState.checkpoint)||forestCheckpoints[0]);
+ rootBloomTime454=forestState.rootBloom454?999:0;rootLanternRest454=0;if(forestState.rootBloom454&&typeof rootGrantRewards66==='function')rootGrantRewards66(true);forestRootSync454();score=collect.filter(s=>s.got).length;forestPlace(forestCheckpoints.find(c=>c.id===forestState.checkpoint)||forestCheckpoints[0]);
  forestApplySeal();forestToast('幽蓝深林 · 沿发亮的枝台攀上根系枢纽',5);forestJournalButton.classList.remove('hide');forestGuideUpdate447();
 }
 
@@ -219,7 +220,7 @@ function forestLoad(){
  }
 
  const pr=data.progress,p=forestFresh();p.supplies452=JSON.parse(JSON.stringify(supplyState452({supplies452:pr.supplies452})));
- for(const k of ['sigil','loop','clue','seed','cleared','vista','heartLit','windLift','vineWallOpened54','westHarp54','westShortcut54','westCache54','abyssElite60','abyssNest59','abyssLoop59','abyssGate59','crownBell','echo','courtLit','crownLoop','fragment','vineLearned45','leafTrail451','leafRelic451','rootDoor454','rootClog454','rootLoop454','rootBloom454','rootLantern454','rootNote454','gloamCleared53'])p[k]=pr[k]===true;p.bossReward18=p.cleared&&pr.bossReward18!==false;p.rewardX18=rewardX18(1,pr.rewardX18);p.rootSeen454=Number.isInteger(pr.rootSeen454)?Math.max(0,Math.min(63,pr.rootSeen454)):0;p.gloamLamps53=Number.isInteger(pr.gloamLamps53)?Math.max(0,Math.min(7,pr.gloamLamps53)):(p.gloamCleared53?7:0);p.gates22=Array.isArray(pr.gates22)?pr.gates22.filter(id=>FOREST_GATES22_DATA.some(g=>g.id===id)):[];
+ for(const k of ['sigil','loop','clue','seed','cleared','vista','heartLit','windLift','vineWallOpened54','westHarp54','westShortcut54','westCache54','abyssElite60','abyssNest59','abyssLoop59','abyssGate59','crownBell','echo','courtLit','crownLoop','fragment','vineLearned45','leafTrail451','leafRelic451','rootDoor454','rootClog454','rootLoop454','rootBloom454','rootLantern454','rootNote454','rootCache66','rootDust66','gloamCleared53'])p[k]=pr[k]===true;p.bossReward18=p.cleared&&pr.bossReward18!==false;p.rewardX18=rewardX18(1,pr.rewardX18);p.rootSeen454=Number.isInteger(pr.rootSeen454)?Math.max(0,Math.min(63,pr.rootSeen454)):0;p.gloamLamps53=Number.isInteger(pr.gloamLamps53)?Math.max(0,Math.min(7,pr.gloamLamps53)):(p.gloamCleared53?7:0);p.gates22=Array.isArray(pr.gates22)?pr.gates22.filter(id=>FOREST_GATES22_DATA.some(g=>g.id===id)):[];
  // 旧存档若已经通过树冠或通关，自动视为藤蔓墙已推开，避免软锁。
  if(pr.checkpoint==='abyss'||pr.checkpoint==='abyssTop'||p.abyssGate59||pr.abyssShrine59||p.abyssElite60||p.abyssLoop59||p.abyssNest59||p.gates22.includes('abyss')||p.crownBell||p.cleared||pr.sporeTrial53||pr.checkpoint==='crown'||pr.checkpoint==='bough'||pr.checkpoint==='court')p.vineWallOpened54=true;
  p.flasks452=FOREST_FLASKS452.filter(f=>pr.flasks452?.includes(f.id)).map(f=>f.id);
@@ -301,15 +302,16 @@ document.addEventListener('stardust-close-journals4410',()=>{if(moonJournalOpen)
 forestJournalButton.onclick=forestOpenJournal;forestGuide.onclick=forestOpenJournal;document.getElementById('forestJournalClose').onclick=forestCloseJournal;
 function forestCurrentArea(){if(rootRoom454())return 'rootmaze';const x=player.x,y=player.y+player.h;if(forestState.leafTrail451&&x<1200&&y<-780)return 'leaftrail';if(x>7230&&y<-2400)return 'end';if(x>6000&&y<-2300)return 'court';if(x>4600&&y<-1800)return 'bough';if(x>3800&&y<-1800)return 'crown';if(x>2200&&x<2730&&y<-1810)return 'garden';if(x>2730&&y<-1250)return 'crown';if(x>1700&&y<-850)return y>-1370?'hollow':'inner';if(y<-1200)return 'inner';if(x<700&&y<-500)return 'secret';if(y<-740)return 'heart';if(x>1250&&y<260)return 'canopy';if(x<800&&y<270)return 'swamp';if(y<390)return 'root';return 'entry'}
 function forestObjective447(){
+ if(typeof rootInside454==='function'&&rootInside454())return rootObjective454();
  const s=forestState;
  const goal=(step,title,detail,target,route=[])=>({step,title,detail,target,route});
  if(!s.sigil)return goal(1,'唤醒沼泽根印','从根系枢纽向西，抓藤上攀。',[560,-260],player.y+player.h>390?FOREST_ROUTES.entry:FOREST_ROUTES.swamp);
  if(!s.heartLit)return goal(2,'点亮巨树心室星灯','沿东侧林桥抓藤，折回心室。',[1450,-800],FOREST_ROUTES.trunk);
  if(!s.windLift)return goal(3,'转动古树引流轮','从树干中庭折向左上。',[1550,-1760],FOREST_ROUTES.inner);
- if(!s.vineWallOpened54)return goal(4,'回树干中庭 · R 拨开藤蔓封印墙','可从引流轮星门返回中庭。',[2700,-1280]);
+ if(!s.vineWallOpened54)return goal(4,'回树干中庭 · R 拨开藤蔓封印墙','可从引流轮星门返回中庭；或顺路借「园丁支路」唤醒地下枯树庭。',[2700,-1280]);
  if(!s.crownBell)return goal(5,'穿越翠荆孢林 · 敲响林光钟','下劈花苞过桥，按 ↑ 抓藤登钟台。',[4330,-2000],FOREST_ROUTES.crown);
  if(!s.echo)return goal(6,enemies.some(e=>e.trial==='bough'&&e.alive)?'风枝守望 · 清除守卫':'风枝守望 · 激活回声石','钟台右上方，守望台东端。',[5230,-2240],FOREST_ROUTES.bough);
- if(s.cleared)return goal(7,'封印庭院 · 古林荆冠鹿神已安息','向东离开庭院。',[7480,FOREST_FLOOR]);
+ if(s.cleared)return goal(7,'封印庭院 · 古林荆冠鹿神已安息',s.rootBloom454?'向东离开庭院。':'向东离开庭院 · 或先借星门「园丁支路」唤醒地下古树扩容星露瓶！',[7480,FOREST_FLOOR]);
  return goal(7,'封印庭院 · 挑战古林荆冠鹿神',forestBattle?forestBossHint60(boss):'沿回声横廊向右上，穿过庭院门。',[forestBattle?boss.x:FOREST_ARENA.boss,FOREST_FLOOR],forestBattle?[]:FOREST_ROUTES.court);
 }
 const FOREST_VINES45=[
@@ -369,6 +371,7 @@ function forestSecretDraw451(){
 
 function forestNextWaypoint447(){
  const goal=forestObjective447();
+ if(goal.step==='支线'&&goal.target)return {x:goal.target[0],y:goal.target[1],interaction:true};
  const feet=player.y+player.h;
  if(goal.step===5&&player.x>2720){
   if(feet<=-1960&&!player.climb45)return {x:4330,y:-2000,interaction:true};
@@ -402,7 +405,7 @@ function forestGuideUpdate447(){
 }
 function forestRenderJournal(){
  const p=forestState,goal=forestObjective447(),area=forestCurrentArea();document.getElementById('forestCurrentGoal').textContent=`当前目标 ${typeof goal.step==='number'?goal.step+'/7':goal.step}：${goal.title}。${goal.detail}`;
- const marks=[['根琴',p.westHarp54],['古殿',p.abyssNest59],['荆棘角甲卫',p.abyssElite60],['归藤',p.abyssLoop59]];
+ const marks=[['根琴',p.westHarp54],['古殿',p.abyssNest59],['荆棘角甲卫',p.abyssElite60],['归藤',p.abyssLoop59],['地下古树',p.rootBloom454]];
  document.getElementById('forestJournalText').textContent='星屑 '+score+'/'+total+' · 最近星灯 '+FOREST_CP_NAMES[p.checkpoint]+' · '+marks.map(([name,on])=>name+(on?' ✓':' ○')).join(' · ');
  const nodes=[['entry',75,370,'入口'],['root',185,325,'根系枢纽'],['swamp',62,245,'沼泽根印'],['canopy',305,285,'树干回廊'],['heart',305,225,'巨树心室'],['hollow',405,180,'树干中庭'],['inner',285,130,'巨树之腹'],['westtree',170,115,'西腹根琴厅'],['sporeforest',495,145,'立体孢子林'],['emeraldabyss',455,253,'深翠荆渊'],['mossnest',455,330,'萤苔隐巢'],['crown',460,80,'树冠钟台'],['bough',560,155,'风枝守望'],['court',560,255,'苔光庭院'],['secret',62,155,'隐庭 · 可选'],['garden',265,50,'月庭 · 可选']];
  const edges=[['entry','root'],['root','swamp'],['root','canopy'],['canopy','heart'],['heart','hollow'],['hollow','inner'],['inner','westtree'],['hollow','sporeforest'],['sporeforest','emeraldabyss'],['emeraldabyss','mossnest'],['sporeforest','crown'],['crown','bough'],['bough','court'],['swamp','secret'],['inner','garden']];
@@ -447,9 +450,9 @@ function forestInteract(){
   else{forestPlace({x:t.gate.to[0],y:t.gate.to[1]});forestToast('已抵达：'+t.gate.name,3.5)}
  }else if(t.kind==='leaf-reward'){if(!forestState.leafRelic451){forestState.leafRelic451=true;changed=true;forestToast('发现晨叶徽记 · 亮叶藤攀爬速度提升 20%，回声已写入手记',5)}else{forestPlace({x:500,y:-650});forestToast('回到萤火隐庭',3)}}else if(t.kind==='lamp'){forestState.checkpoint=t.point.id;if(t.point.id==='heart')forestState.heartLit=true;if(t.point.id==='court')forestState.courtLit=true;heal();changed=true}
  else if(t.kind==='sigil'){forestState.sigil=true;heal();changed=true;forestToast('根印醒来 · 从右侧跳下回到枢纽，再沿东侧树干上行',5)}
- else if(t.kind==='seed'){const first=!forestState.seed;forestState.seed=true;if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('seed',500,-650);if(typeof sfx==='function')sfx('seed_bloom');if(forestState.heartLit&&!forestState.leafTrail451){forestState.leafTrail451=true;forestSecretSync451();forestToast('叶钟共鸣 · 左侧晨叶藤海已开放',5)}else forestToast(forestState.leafTrail451?'藤海已开放 · 从左侧亮叶藤进入':first?'获得幽蓝林种 · 点亮心室星灯后，回来敲响叶钟':'叶钟尚未苏醒 · 先点亮心室星灯',5);heal();changed=true}
+ else if(t.kind==='seed'){const first=!forestState.seed;forestState.seed=true;forestState.clue=true;if(typeof triggerMilestoneFx63==='function')triggerMilestoneFx63('seed',500,-650);if(typeof sfx==='function')sfx('seed_bloom');if(forestState.heartLit&&!forestState.leafTrail451){forestState.leafTrail451=true;forestSecretSync451();forestToast('获得幽蓝林种 · 叶钟共鸣开启藤海！林种亦可借任意星门「园丁支路」送往地下枯树庭',6.5)}else forestToast(forestState.leafTrail451?'藤海已开放 · 幽蓝林种可借任意星门「园丁支路」送往地下枯树庭':first?'获得幽蓝林种！入口东侧地下「枯树庭」似在等待这粒春天（可从任意林间星门借园丁支路前往）':'叶钟尚未苏醒 · 先点亮心室星灯（林种可送往地下枯树庭）',6.5);heal();changed=true}
  else if(t.kind==='fragment'){forestState.fragment=true;heal();changed=true;forestToast('获得月纹残片 · 倒悬古树记住了你的来访；往下落就是树干中庭',5)}
- else if(t.kind==='valve'){if(!forestState.sigil){forestToast('需要沼泽根印 · 用星门回到根系枢纽，再走西侧',5);return}forestState.windLift=true;heal();changed=true;forestToast('古树水脉已通！回到树干中庭东侧，亲手拨开松动的藤蔓封印墙（也可先向左上探索巨树西腹）',6)}
+ else if(t.kind==='valve'){if(!forestState.sigil){forestToast('需要沼泽根印 · 用星门回到根系枢纽，再走西侧',5);return}const firstValve=!forestState.windLift;forestState.windLift=true;heal();changed=true;forestToast(firstValve?'古树水脉奔涌！中庭东侧藤蔓墙已松动；另有一股清流直落地下「枯树庭」——任意星门已开启「园丁支路」！':'古树水脉流淌不息 · 中庭藤蔓与地下枯树庭均已引通水脉',7)}
  else if(t.kind==='bell'){if(!forestState.windLift){forestToast('先打开古树内部的引流轮');return}forestState.crownBell=true;heal();changed=true;forestToast('林光钟响起 · 继续向右上，前往风枝守望',5)}
  else if(t.kind==='echo'){if(enemies.some(e=>e.trial==='bough'&&e.alive)){forestToast('先清除风枝平台上的两名守卫，再激活回声石');return}if(!forestState.crownBell){forestToast('回声石尚未共鸣 · 先敲响树冠林光钟');return}forestState.echo=true;heal();changed=true;forestToast('回声接通了庭院封印 · 继续向右上，门前有最后一盏星灯',5)}
  else if(t.kind==='exit'){if(!forestState.cleared){forestToast('守卫仍在守望森林');return}emberStart23();return}

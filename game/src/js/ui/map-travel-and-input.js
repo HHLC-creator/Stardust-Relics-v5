@@ -75,7 +75,8 @@ function m37Tick(dt){
 function m37TravelSetup(t){
  if(t.kind==='forest'){
   const opts=FOREST_GATES22.map(g=>({id:g.id,x:g.x,y:g.y,name:g.name,here:g.id===t.from,ok:srGateAwake22(g.id)}));
-  if(t.from==='valve'&&forestState.windLift&&!forestState.rootBloom454){const s=forestState.seed;opts.push({id:'garden',x:s?3400:480,y:s?1550:-650,name:s?'枯树庭':'萤火隐庭',ok:true,note:'园丁支路'+(s?' · 种下林种':' · 林种所在'),garden:true})}
+  const garden=t.from!=='grove'&&typeof srGardenOption66==='function'?srGardenOption66():null;
+  if(garden)opts.push({...garden,ok:true});
   const here=opts.findIndex(o=>o.here);M37.sel=opts.findIndex((o,i)=>o.ok&&!o.here);if(M37.sel<0)M37.sel=here;
   return {kind:'forest',ch:1,title:'林间星门 · 选择目的地',opts};
  }

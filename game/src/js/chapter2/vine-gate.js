@@ -391,18 +391,32 @@ function vg54DrawRootThicket(view,h){
   g.restore();
  }
 
- // 关闭态缝隙微光与指引文字
+ // 关闭态缝隙微光、东向引路萤火与指引胶囊
  if(closed){
   const p=.55+.45*Math.sin(time*2.8);
-  const gl=g.createRadialGradient(cx,yFloor-22,2,cx,yFloor-22,58);
-  gl.addColorStop(0,`rgba(150,255,235,${(.48*p).toFixed(3)})`);
+  const gl=g.createRadialGradient(cx,yFloor-22,2,cx,yFloor-22,68);
+  gl.addColorStop(0,`rgba(155,255,235,${(.55*p).toFixed(3)})`);
   gl.addColorStop(1,'rgba(40,150,160,0)');
-  g.fillStyle=gl;g.beginPath();g.arc(cx,yFloor-22,58,0,7);g.fill();
-  if(player&&Math.hypot(player.x-cx,player.y+player.h-yFloor)<220){
-   g.fillStyle='#d8fff2';g.font='12px system-ui';g.textAlign='center';
-   g.shadowColor='#031016';g.shadowBlur=5;
-   forestLabel60('R 拨开藤蔓',cx,yFloor-142,cx,yFloor);
+  g.fillStyle=gl;g.beginPath();g.arc(cx,yFloor-22,68,0,7);g.fill();
+  // 东向轻柔游曳的引路萤火（吸引玩家好奇探访入口最东端的地下古树秘境）
+  g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){
+   const u=(time*.24+i/7)%1;
+   const fx=540+u*370+Math.sin(time*2.5+i*2.1)*12;
+   const fy=yFloor-26-Math.sin(u*Math.PI)*34+Math.cos(time*2.1+i)*9;
+   const fa=Math.sin(u*Math.PI)*(.55+.35*Math.sin(time*4+i));
+   g.globalAlpha=fa;
+   g.fillStyle=i%2?'#ffeaa2':'#a4ffe8';
+   g.beginPath();g.arc(fx,fy,2.6,0,7);g.fill();
+   g.globalAlpha=fa*.32;
+   g.beginPath();g.arc(fx,fy,8.5,0,7);g.fill();
   }
+  g.restore();
+  if(typeof forestPillLabel65==='function'){
+   forestPillLabel65('古藤密林 · 地下传出水声 · R 拨开',cx,yFloor-142,cx,yFloor,'#d8fff2',290,190);
+  }
+ }else if(!forestState.rootBloom454&&typeof forestPillLabel65==='function'){
+  forestPillLabel65('落根门廊 · ↓ 探访地下枯树庭',cx,yFloor-142,cx,yFloor,'#e8ffd8',250,180);
  }
  g.restore();
  g.restore();

@@ -13,8 +13,22 @@ function srGateLabel22(gate){return srGateAwake22(gate.id)?'星门 · 选择目�
 const gatePanel22=document.createElement('section');gatePanel22.id='gatePanel22';gatePanel22.hidden=true;gatePanel22.setAttribute('role','dialog');gatePanel22.setAttribute('aria-modal','true');gatePanel22.setAttribute('aria-labelledby','gateTitle22');
 document.body.appendChild(gatePanel22);KB_PANELS22.unshift('gatePanel22');
 function srGateClose22(){gatePanel22.hidden=true;srFreeze22=false;keys={};just={}}
+function srGardenOption66(){
+ const s=forestState;
+ if(!s||s.rootBloom454)return null;
+ if(!s.windLift&&!s.seed&&!s.rootDoor454&&!s.rootNote454)return null;
+ if(s.windLift&&!s.seed)return {id:'garden',x:480,y:-650,name:'萤火隐庭',note:'园丁支路 · 先取幽蓝林种（随后下潜唤醒枯树庭）',garden:true};
+ if(s.seed&&s.windLift&&s.rootClog454)return {id:'garden',x:3340,y:1550,name:'枯树庭',note:'园丁支路 · 水脉与林种齐备 · 种下春天唤醒古树！',garden:true};
+ if(s.windLift&&!s.rootClog454)return {id:'garden',x:960,y:900,name:'地下落根门廊',note:'园丁支路 · 清流已至地下 · 潜入疏通枯枝唤醒古树',garden:true};
+ return {id:'garden',x:960,y:900,name:'地下落根门廊',note:'园丁支路 · 探访地下根下回廊与枯树庭',garden:true};
+}
 function srGateTravel22(x,y,name){
  srGateClose22();srGateFlash22=1;tone(660,.25,'sine',.03);setTimeout(()=>tone(990,.35,'sine',.025),120);
+ if(y>700&&typeof forestState!=='undefined'&&!forestState.rootDoor454){
+  forestState.rootDoor454=true;
+  if(typeof forestRootSync454==='function')forestRootSync454();
+  forestWrite();
+ }
  forestPlace({x,y});forestPortalCooldown=.8;forestToast('已抵达：'+name,3.5);
 }
 let srGateFlash22=0;
@@ -28,7 +42,8 @@ function srGateUse22(gate){
  const opts=FOREST_GATES22.map(g=>({...g,here:g.id===gate.id,awake:srGateAwake22(g.id)}));
  let html='<div class="gate22-card"><h2 id="gateTitle22">林间星门</h2><p>选一座已唤醒的星门。没去过的地方，要先自己走到。</p><div class="gate22-list">';
  for(const o of opts)html+='<button type="button" data-gate22="'+o.id+'"'+(o.here||!o.awake?' disabled':'')+'><b>'+o.name+'</b><small>'+(o.here?'你在这里':o.awake?'可前往':'尚未唤醒')+'</small></button>';
- if(gate.id==='valve'&&forestState.windLift&&!forestState.rootBloom454)html+='<button type="button" data-gate22="garden" class="gate22-special"><b>园丁支路</b><small>'+(forestState.seed?'枯树庭 · 种下林种':'萤火隐庭 · 林种所在')+'</small></button>';
+ const garden=gate.id!=='grove'?srGardenOption66():null;
+ if(garden)html+='<button type="button" data-gate22="garden" class="gate22-special"><b>园丁支路 · '+garden.name+'</b><small>'+garden.note+'</small></button>';
  html+='</div><button type="button" class="gate22-close" data-gate22="close">留在这里 <kbd>Esc</kbd></button></div>';
  gatePanel22.innerHTML=html;gatePanel22.hidden=false;srFreeze22=true;keys={};just={};
  (gatePanel22.querySelector('[data-gate22]:not([disabled]):not([data-gate22="close"])')||gatePanel22.querySelector('.gate22-close')).focus();
@@ -36,7 +51,7 @@ function srGateUse22(gate){
 gatePanel22.addEventListener('click',e=>{
  const b=e.target.closest('[data-gate22]');if(!b||b.disabled)return;const id=b.dataset.gate22;
  if(id==='close')return srGateClose22();
- if(id==='garden'){const to=forestState.seed?[3400,1550]:[480,-650];return srGateTravel22(to[0],to[1],forestState.seed?'枯树庭':'萤火隐庭')}
+ if(id==='garden'){const gOpt=srGardenOption66();if(gOpt)return srGateTravel22(gOpt.x,gOpt.y,gOpt.name);return}
  const g=FOREST_GATES22.find(x=>x.id===id);if(g)srGateTravel22(g.x,g.y,g.name);
 });
 gatePanel22.addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopPropagation();srGateClose22()}});

@@ -143,33 +143,35 @@ function drawAqueduct18() {
 // A nearby damp seam gives an independent visual cue with the sound muted.
 function drawForestEntrance18() {
  const center = player.x + player.w / 2, feet = player.y + player.h;
- if (feet < 15 || feet > 650 || center > 1480 || forestState.heartLit) return;
- const floorRoute = feet > 385 ? [[290,510],[520,405],[747,300]] :
-   forestState.sigil ? [[1010,300],[1430,180]] : [[744,300],[502,190],[325,90]];
+ if (feet < 15 || feet > 650 || center > 1480) return;
  g.save();
- for (let i = 0; i < floorRoute.length; i++) {
-  const [x,y] = floorRoute[i];
-  const alpha = Math.max(0,1-Math.abs(center-x)/540);
-  const light = g.createRadialGradient(x,y-8,4,x,y-8,65);
-  light.addColorStop(0,'#ccffc687'); light.addColorStop(1,'#83dab900');
-  g.globalAlpha = alpha*.78;
-  g.fillStyle = light; g.fillRect(x-65,y-63,130,70);
-  for (let j = 0; j < 5; j++) {
-   const t = (time*.32+j/5+i*.13)%1;
-   const next = floorRoute[i+1];
-   const dx = next ? Math.sign(next[0]-x) : forestState.sigil ? 1 : -1;
-   g.globalAlpha = alpha * Math.sin(Math.PI*t) * .85;
-   g.fillStyle = '#f0ffbd';
-   g.beginPath(); g.arc(x+dx*(t*74-35),y-12-t*24+5*Math.sin(j),1.5+t*1.6,0,Math.PI*2); g.fill();
+ if (!forestState.heartLit) {
+  const floorRoute = feet > 385 ? [[290,510],[520,405],[747,300]] :
+    forestState.sigil ? [[1010,300],[1430,180]] : [[744,300],[502,190],[325,90]];
+  for (let i = 0; i < floorRoute.length; i++) {
+   const [x,y] = floorRoute[i];
+   const alpha = Math.max(0,1-Math.abs(center-x)/540);
+   const light = g.createRadialGradient(x,y-8,4,x,y-8,65);
+   light.addColorStop(0,'#ccffc687'); light.addColorStop(1,'#83dab900');
+   g.globalAlpha = alpha*.78;
+   g.fillStyle = light; g.fillRect(x-65,y-63,130,70);
+   for (let j = 0; j < 5; j++) {
+    const t = (time*.32+j/5+i*.13)%1;
+    const next = floorRoute[i+1];
+    const dx = next ? Math.sign(next[0]-x) : forestState.sigil ? 1 : -1;
+    g.globalAlpha = alpha * Math.sin(Math.PI*t) * .85;
+    g.fillStyle = '#f0ffbd';
+    g.beginPath(); g.arc(x+dx*(t*74-35),y-12-t*24+5*Math.sin(j),1.5+t*1.6,0,Math.PI*2); g.fill();
+   }
   }
  }
- if (!forestState.rootDoor454 && Math.abs(center-930)<410 && feet>520) {
+ if (!forestState.rootDoor454 && Math.abs(center-930)<460 && feet>500) {
   for (let i=0; i<4; i++) {
    const t = (time*.72+i/4)%1;
-   g.globalAlpha = (1-t) * Math.max(0,1-Math.abs(center-930)/420);
-   g.lineWidth = 1.3;
+   g.globalAlpha = (1-t) * Math.max(0,1-Math.abs(center-930)/460);
+   g.lineWidth = 1.4;
    g.strokeStyle = '#a3eadc';
-   g.beginPath();g.ellipse(910+i*14,605,4+t*14,1+t*3,0,0,Math.PI*2);g.stroke();
+   g.beginPath();g.ellipse(910+i*14,605,4+t*16,1.2+t*3.2,0,0,Math.PI*2);g.stroke();
   }
  }
  g.restore();
