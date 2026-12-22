@@ -117,8 +117,8 @@ function sf54CheckPogoHit(p,box){
  if(level!==1||!p||p.on)return false;
  for(const b of SF54.buds){
   if(b.cool>0)continue;
-  if(b.run!==undefined&&(b.step>ea61Progress[b.run]||p.vy<0))continue;
-  const padX=b.rx+16,padY=b.ry+16;
+  // v5.9.2 预览65：彻底取消深翠荆渊 p.vy<0 与步序拦断，上升/悬停/下落全姿态下劈即弹！
+  const padX=b.rx+20,padY=b.ry+20;
   if(b.x+padX>box.x&&b.x-padX<box.x+box.w&&b.y+padY>box.y&&b.y-padY<box.y+box.h){
    return sf54BounceBud(b,p,true);
   }

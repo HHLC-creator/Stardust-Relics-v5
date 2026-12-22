@@ -545,12 +545,44 @@ function gt54DrawWorld(visible){
  // 1. 根琴回音厅 4 根可拨奏发光古树根弦（灵动多段正弦波振动 + 声波涟漪 + 零数字剧透！）
  if(visible(625,-2160,520)){
   const solved=Boolean(forestState.westHarp54);
-  // 手绘水彩古树根琴主体圣座（居中衬托四根可挥剑拨奏的星弦）
-  if(CH2_ART.harp?.decoded60){
-   g.save();g.globalAlpha=solved?.96:.86;
-   forestGroundArt61(CH2_ART.harp,625,-2010,164);
+  // v5.9.2 预览65：清透冷青玉木拱形灵琴架（大块面柔渐变，零紫渣、零褐噪点，与4根发光琴弦浑然天成！）
+  g.save();g.translate(625,-2010);g.lineCap=g.lineJoin='round';
+  const hpPulse=.5+.5*Math.sin(time*2.2);
+  g.save();g.globalCompositeOperation='lighter';
+  const hg=g.createRadialGradient(0,-145,16,0,-145,solved?185:135+hpPulse*16);
+  hg.addColorStop(0,solved?'rgba(255,244,186,.24)':'rgba(148,248,230,.18)');
+  hg.addColorStop(.6,'rgba(72,196,184,.06)');hg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=hg;g.beginPath();g.arc(0,-145,195,0,7);g.fill();
+  g.restore();
+  // 优雅清透的拱形琴台底座（承托 4 根琴弦 x=470..780 -> 相对 -155..+155）
+  const baseG=g.createLinearGradient(0,-20,0,4);
+  baseG.addColorStop(0,'#46a496');baseG.addColorStop(1,'#10373f');
+  g.fillStyle=baseG;
+  g.beginPath();g.roundRect(-182,-12,364,14,7);g.fill();
+  g.strokeStyle='rgba(186,255,240,.46)';g.lineWidth=1.4;g.stroke();
+  // 左右双弯冷青玉木拱柱 + 顶冠星莲琴额
+  const frameG=g.createLinearGradient(0,-315,0,0);
+  frameG.addColorStop(0,'#a2f5e2');frameG.addColorStop(.45,'#2e7f7a');frameG.addColorStop(1,'#113940');
+  g.strokeStyle=frameG;g.lineWidth=12;
+  g.beginPath();
+  g.moveTo(-176,-4);g.bezierCurveTo(-194,-116,-168,-268,0,-308);
+  g.bezierCurveTo(168,-268,194,-116,176,-4);
+  g.stroke();
+  g.strokeStyle='rgba(222,255,246,.56)';g.lineWidth=2;
+  g.beginPath();
+  g.moveTo(-171,-8);g.bezierCurveTo(-188,-116,-162,-262,0,-301);
+  g.bezierCurveTo(162,-262,188,-116,171,-8);
+  g.stroke();
+  // 琴冠中央盛开青金星莲与暖金音符微辉
+  for(let i=0;i<5;i++){
+   const a=-Math.PI/2+(i-2)*.46;
+   g.save();g.translate(0,-308);g.rotate(a);
+   g.fillStyle=solved?'rgba(255,242,182,.88)':'rgba(176,255,238,.82)';
+   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-8,-18,0,-30);g.quadraticCurveTo(8,-18,0,0);g.closePath();g.fill();
    g.restore();
   }
+  forestStar448(0,-310,solved?9:6.5+hpPulse*1.2,'#fff3bd');
+  g.restore();
   // 震撼共鸣全厅光浪（解开后持续 9 秒的流光星潮）
   if(GT54.awakenWave>0){
    const k=1-GT54.awakenWave/9.0;

@@ -589,53 +589,130 @@ function drawElite60(e){
  g.restore();g.scale(1.38,1.38);
 }
 
-// ===== v5.9.0 预览63：全套手绘水彩圣座/封门石柱/宏大试锋藤网 & 柔和星尘传承仪式 =====
+// ===== v5.9.2 预览65：清透绘本柔渐变分层矢量（青玉星矛圣座 / 古玉光柱 / 翠藤星网 + 柔和胶囊标牌） =====
 function drawSpearAltar62(ox,oy,done){
- g.save();g.translate(ox,oy);
- const pulse=.5+.5*Math.sin(time*2.4);
- // 柔和漫射圣光幕（与水彩石座融为一体，无硬边框）
+ g.save();g.translate(ox,oy);g.lineCap=g.lineJoin='round';
+ const pulse=.5+.5*Math.sin(time*2.4),bob=Math.sin(time*2.2)*5;
+ // 1) 清透柔光圣域晕
  g.save();g.globalCompositeOperation='lighter';
- const halo=g.createRadialGradient(0,-85,8,0,-85,done?92:128+pulse*18);
- halo.addColorStop(0,done?'rgba(148,255,222,.16)':'rgba(255,244,185,'+(.28+pulse*.10)+')');
- halo.addColorStop(.55,done?'rgba(110,220,200,.06)':'rgba(130,255,214,'+(.12+pulse*.06)+')');
- halo.addColorStop(1,'rgba(0,0,0,0)');
- g.fillStyle=halo;g.beginPath();g.arc(0,-85,146,0,7);g.fill();
+ const halo=g.createRadialGradient(0,-84,6,0,-84,done?82:118+pulse*16);
+ halo.addColorStop(0,done?'rgba(148,255,224,.18)':'rgba(255,244,186,'+(.30+pulse*.10)+')');
+ halo.addColorStop(.55,'rgba(116,240,214,.10)');halo.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=halo;g.beginPath();g.arc(0,-84,136,0,7);g.fill();
  g.restore();
- if(CH2_ART.altar?.decoded60){
-  g.save();
-  if(done)g.globalAlpha=.86;
-  forestGroundArt61(CH2_ART.altar,0,0,128);
+ // 2) 柔和接地影
+ g.fillStyle='rgba(6,24,28,.45)';g.beginPath();g.ellipse(0,0,58,8,0,0,7);g.fill();
+ // 3) 两层清透青玉弧阶底座（冷青→月白柔渐变，零黑褐碎纹）
+ const baseG=g.createLinearGradient(0,-34,0,2);
+ baseG.addColorStop(0,'#459e92');baseG.addColorStop(.55,'#1e5a5c');baseG.addColorStop(1,'#0d2f38');
+ g.fillStyle=baseG;
+ g.beginPath();g.moveTo(-50,0);g.quadraticCurveTo(-46,-16,-34,-18);g.lineTo(34,-18);g.quadraticCurveTo(46,-16,50,0);g.closePath();g.fill();
+ g.strokeStyle='rgba(182,255,240,.45)';g.lineWidth=1.4;g.stroke();
+ // 上层青玉莲瓣托座
+ const podG=g.createLinearGradient(0,-58,0,-16);
+ podG.addColorStop(0,'#8ef0d8');podG.addColorStop(.55,'#2f7e78');podG.addColorStop(1,'#144248');
+ g.fillStyle=podG;
+ g.beginPath();g.moveTo(-28,-16);g.quadraticCurveTo(-32,-40,-16,-50);g.lineTo(16,-50);g.quadraticCurveTo(32,-40,28,-16);g.closePath();g.fill();
+ g.strokeStyle='rgba(220,255,246,.62)';g.lineWidth=1.3;g.stroke();
+ // 左右对称青玉光莲瓣
+ for(const s of [-1,1]){
+  g.fillStyle='rgba(104,224,198,.72)';
+  g.beginPath();g.moveTo(s*14,-22);g.quadraticCurveTo(s*40,-34,s*36,-56);g.quadraticCurveTo(s*20,-42,s*12,-28);g.closePath();g.fill();
+ }
+ // 碑心发光四芒星符纹
+ forestStar448(0,-34,done?6:8+pulse*1.5,done?'#a6ffe6':'#fff2b2');
+ // 4) 圣座上方缓缓悬浮的「清辉穿刺星矛」虚影（习得后化作静谧淡翠回响光痕）
+ g.save();g.translate(0,-102+bob);g.rotate(Math.sin(time*1.3)*.06);
+ if(!done){
+  g.save();g.globalCompositeOperation='lighter';
+  const sg=g.createRadialGradient(0,0,2,0,0,46);
+  sg.addColorStop(0,'rgba(255,248,202,.52)');sg.addColorStop(.55,'rgba(128,255,220,.20)');sg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=sg;g.beginPath();g.arc(0,0,46,0,7);g.fill();
   g.restore();
  }
+ const al=done?.34:1;g.globalAlpha*=al;
+ // 纤长月白鎏金枪身
+ g.strokeStyle='#e8fff8';g.lineWidth=3;
+ g.beginPath();g.moveTo(0,36);g.lineTo(0,-24);g.stroke();
+ // 菱形翡翠金光枪尖
+ const tipG=g.createLinearGradient(0,-50,0,-16);
+ tipG.addColorStop(0,'#ffffff');tipG.addColorStop(.45,'#fff2b8');tipG.addColorStop(1,'#7cf2cc');
+ g.fillStyle=tipG;
+ g.beginPath();g.moveTo(0,-52);g.lineTo(10,-26);g.lineTo(0,-16);g.lineTo(-10,-26);g.closePath();g.fill();
+ // 优雅月牙护环
+ g.strokeStyle='#ffe79e';g.lineWidth=1.6;
+ g.beginPath();g.arc(0,-18,14,.25*Math.PI,.75*Math.PI);g.stroke();
+ g.restore();
  g.restore();
 }
 
 function drawNestBarriers62(){
- // 1) 试炼封门：两座宏伟手绘水彩「古藤封门石柱」（x=6015 & x=6935，高 284px！）
+ // 1) 试炼封门：双座清透「古玉星符光柱」（冷青→青白柔和渐变 + 垂落光藤，绝无脏黑！）
  if(nestTrialActive62()){
   for(const bx of [6015,6935]){
-   g.save();g.translate(bx,-620);
+   g.save();g.translate(bx,-620);g.lineCap=g.lineJoin='round';
    g.save();g.globalCompositeOperation='lighter';
-   ea59Glow(0,-130,96,'rgba(135,255,212,.22)');g.restore();
-   if(CH2_ART.gate_pillar?.decoded60){
-    forestGroundArt61(CH2_ART.gate_pillar,0,0,112);
+   ea59Glow(0,-130,86,'rgba(135,255,220,.24)');g.restore();
+   const pg=g.createLinearGradient(-16,0,16,0);
+   pg.addColorStop(0,'#103840');pg.addColorStop(.38,'#2c7c76');pg.addColorStop(.55,'#98f6de');pg.addColorStop(.75,'#256a68');pg.addColorStop(1,'#0d2d36');
+   g.fillStyle=pg;
+   g.beginPath();g.roundRect(-14,-256,28,256,10);g.fill();
+   g.strokeStyle='rgba(196,255,242,.55)';g.lineWidth=1.5;g.stroke();
+   // 柱面三枚呼吸菱形星符 + 缠绕柔光青藤
+   for(let k=0;k<3;k++){
+    const ry=-52-k*76;
+    forestStar448(0,ry,6+Math.sin(time*4+k)*1.2,'#fff2b2');
    }
+   g.strokeStyle='rgba(128,248,214,.62)';g.lineWidth=2.4;
+   g.beginPath();g.moveTo(-16,-16);g.bezierCurveTo(22,-80,-22,-150,16,-220);g.stroke();
    g.restore();
   }
  }
- // 2) 承继后挡在东侧归风通道前的宏大手绘水彩「试锋枯藤巨网」（x=6920，152×235px！）
- if(nestWeb62.alive){
-  g.save();g.translate(6920,-620);
+ // 2) 承继后挡在东侧归风口的「清透翡翠星藤拱网」（6股冷青深翠优雅交错贝塞尔藤 + 3颗暖金星芽，被星矛劈开时向两侧弹散化光叶！）
+ if(nestWeb62.alive||nestWeb62.shatterT>0){
+  g.save();g.translate(6920,-620);g.lineCap=g.lineJoin='round';
   const pulse=.5+.5*Math.sin(time*3.2);
+  const breaking=!nestWeb62.alive&&nestWeb62.shatterT>0;
+  const bk=breaking?1-nestWeb62.shatterT/.85:0;
+  if(breaking)g.globalAlpha=Math.max(0,1-bk);
   g.save();g.globalCompositeOperation='lighter';
-  ea59Glow(0,-116,112,'rgba(255,232,148,'+(.18+pulse*.14)+')');g.restore();
-  if(CH2_ART.vine_wall?.decoded60){
-   forestGroundArt61(CH2_ART.vine_wall,0,0,152);
+  ea59Glow(0,-116,104,'rgba(148,255,222,'+(.18+pulse*.10)+')');g.restore();
+  // 6 股冷青深翠交织灵藤（#0d333a -> #2c786e + 清透青白亮边，通透轻盈不脏黑！）
+  const strands=[
+   [-34,0,-22,-80,26,-160,12,-232],
+   [34,0,22,-76,-26,-156,-14,-232],
+   [-18,0,28,-66,-18,-146,28,-228],
+   [18,0,-28,-70,22,-152,-26,-228],
+   [-42,-36,-8,-112,8,-112,42,-36],
+   [-36,-154,0,-196,0,-196,36,-154]
+  ];
+  for(let i=0;i<strands.length;i++){
+   const [x0,y0,x1,y1,x2,y2,x3,y3]=strands[i];
+   const spread=breaking?(i%2?-1:1)*bk*78:0;
+   const lift=breaking?-bk*26:0;
+   g.beginPath();
+   g.moveTo(x0+spread*.4,y0+lift*.3);
+   g.bezierCurveTo(x1+spread,y1+lift,x2+spread,y2+lift,x3+spread*1.1,y3+lift);
+   g.strokeStyle='#0d333a';g.lineWidth=8.5;g.stroke();
+   g.strokeStyle='#2c786e';g.lineWidth=5;g.stroke();
+   g.strokeStyle='rgba(192,255,240,.65)';g.lineWidth=1.5;g.stroke();
   }
-  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#071b22';g.fillStyle='#fff4bc';
-  g.strokeText('试锋枯藤巨网 · 按 I 释放穿刺星矛劈碎',-28,-246);
-  forestLabel60('试锋枯藤巨网 · 按 I 释放穿刺星矛劈碎',-28,-246,6892,-620,-866);
+  // 间缀 3 颗温柔发光的暖金星芽与 6 片碧翠小叶
+  for(const [lx,ly,rot] of [[-24,-54,-.5],[26,-88,.5],[-20,-136,-.4],[22,-176,.45],[-10,-204,-.3],[14,-40,.4]]){
+   const sp=breaking?(lx<0?-1:1)*bk*68:0;
+   g.fillStyle='#5cd6b4';g.beginPath();g.ellipse(lx+sp,ly-bk*18,8,3.6,rot+bk*2,0,7);g.fill();
+  }
+  for(const [bx,by] of [[-12,-66],[10,-128],[-4,-186]]){
+   const sp=breaking?(bx<0?-1:1)*bk*54:0;
+   g.save();g.globalCompositeOperation='lighter';
+   ea59Glow(bx+sp,by-bk*20,22+pulse*6,'rgba(255,238,162,.48)');g.restore();
+   forestStar448(bx+sp,by-bk*20,7.5+pulse*1.5,'#fff4be');
+  }
   g.restore();
+  // 清晰柔和的深海圆角胶囊标牌（彻底告别黑糊残影描边！）
+  if(nestWeb62.alive){
+   forestPillLabel65('试锋翠藤网 · 按 I 释放穿刺星矛斩开',6892,-868,6892,-620,'#fff4c2',260,180);
+  }
  }
 }
 

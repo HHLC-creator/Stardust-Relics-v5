@@ -415,15 +415,50 @@ function mobs22Draw(view){
    g.beginPath();g.arc(x-3.5,by+10,1.8,0,7);g.arc(x+3.5,by+10,1.8,0,7);g.fill();
    g.globalAlpha=.35;g.fillRect(x-1,by-12,2,12);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   }else{
-   const x=m.x,y=m.y,ey=y-38;
-   g.fillStyle='#1f2326';g.beginPath();g.moveTo(x-20,y);g.lineTo(x-12,y-18);g.lineTo(x+12,y-18);g.lineTo(x+20,y);g.closePath();g.fill();
-   g.fillStyle=level===2?'#5b4636':'#2e4a4c';g.fillRect(x-6,y-24,12,8);
-   const rg=g.createRadialGradient(x-6,ey-6,2,x,ey,26);rg.addColorStop(0,m.flash>0?'#ffffff':'#f2eaff');rg.addColorStop(.35,'#9d8fc7');rg.addColorStop(1,'#2b2740');
-   g.fillStyle=rg;g.beginPath();g.arc(x,ey,24,0,7);g.fill();
-   g.strokeStyle=level===2?'#c99a5a':'#8fd8c8';g.lineWidth=3;g.beginPath();g.arc(x,ey,25,0,7);g.stroke();
-   for(let k=0;k<m.hp;k++){g.fillStyle='#fff3c4';g.beginPath();g.arc(x-8+k*8,y-8,2,0,7);g.fill()}
-   if(m.eye>0){const charge=m.cool<.7?1-m.cool/.7:0;g.globalCompositeOperation='lighter';g.globalAlpha=.25*m.eye+.6*charge;g.drawImage(sc22GlowPink,x-46,ey-46,92,92);
-    g.globalAlpha=1;g.strokeStyle='rgba(255,230,255,'+(.3+.7*charge)+')';g.lineWidth=2;g.beginPath();g.arc(x,ey,30+8*(1-charge),0,7);g.stroke();g.globalCompositeOperation='source-over'}
+   // v5.9.2 预览65：三片月银旋转菱镜面具灵（1/2/3 章自适应清透月银/青翠/暖金配色，彻底告别老旧灰块球！）
+   const x=m.x,y=m.y,bob=Math.sin(time*2.6+m.x*.02)*4,ey=y-40+bob;
+   const charge=m.eye>0&&m.cool<.7?1-m.cool/.7:0;
+   const pal=level===2?{a:'#ffe8c4',b:'#e09a56',c:'#5a3420',glow:'rgba(255,196,120,'}:
+    level===1?{a:'#e8fff8',b:'#74e0c8',c:'#15484e',glow:'rgba(148,255,226,'}:
+    {a:'#f2f7ff',b:'#9cc8f8',c:'#263c68',glow:'rgba(166,216,255,'};
+   // 地面柔和灵影
+   g.fillStyle='rgba(8,18,32,.36)';g.beginPath();g.ellipse(x,y-1,16,4,0,0,7);g.fill();
+   // 外围灵光晕与蓄力收缩预警环
+   g.save();g.globalCompositeOperation='lighter';
+   const mg=g.createRadialGradient(x,ey,2,x,ey,38+charge*18);
+   mg.addColorStop(0,pal.glow+(.28+charge*.46)+')');mg.addColorStop(1,pal.glow+'0)');
+   g.fillStyle=mg;g.beginPath();g.arc(x,ey,56,0,7);g.fill();
+   if(charge>0){
+    g.strokeStyle=pal.glow+(.4+.6*charge)+')';g.lineWidth=1.8;
+    g.beginPath();g.arc(x,ey,26+14*(1-charge),0,7);g.stroke();
+   }
+   g.restore();
+   // 三片月银公转菱镜翼（优雅透亮切面 + 反光棱线）
+   for(let k=0;k<3;k++){
+    const ang=time*(1.4+charge*2.8)+k*Math.PI*2/3;
+    const rx=x+Math.cos(ang)*26,ry=ey+Math.sin(ang)*17;
+    g.save();g.translate(rx,ry);g.rotate(ang+Math.PI/2);
+    const pg=g.createLinearGradient(-7,-11,7,11);
+    pg.addColorStop(0,'#ffffff');pg.addColorStop(.5,m.flash>0?'#ffffff':pal.b);pg.addColorStop(1,pal.c);
+    g.fillStyle=pg;
+    g.beginPath();g.moveTo(0,-12);g.lineTo(7,0);g.lineTo(0,12);g.lineTo(-7,0);g.closePath();g.fill();
+    g.strokeStyle='rgba(255,255,255,.76)';g.lineWidth=1;g.stroke();
+    g.restore();
+   }
+   // 中央极简月白面具灵核（温柔神性双眸 + 顶部小星冠）
+   const coreG=g.createLinearGradient(x-13,ey-16,x+13,ey+16);
+   coreG.addColorStop(0,m.flash>0?'#ffffff':pal.a);coreG.addColorStop(.68,pal.b);coreG.addColorStop(1,pal.c);
+   g.fillStyle=coreG;
+   g.beginPath();
+   g.moveTo(x,ey-18);g.bezierCurveTo(x+16,-12+ey,x+14,ey+12,x,ey+17);
+   g.bezierCurveTo(x-14,ey+12,x-16,-12+ey,x,ey-18);g.closePath();g.fill();
+   g.strokeStyle='rgba(255,255,255,.78)';g.lineWidth=1.3;g.stroke();
+   // 面具发光双眸（蓄力时转为暖金）
+   g.fillStyle=charge>.25?'#ffe898':'#14253a';
+   g.beginPath();g.ellipse(x-5,ey-1,2.6,3.5,-.1,0,7);g.ellipse(x+5,ey-1,2.6,3.5,.1,0,7);g.fill();
+   g.fillStyle='#ffffff';g.beginPath();g.arc(x-4.5,ey-2.2,1.1,0,7);g.arc(x+5.5,ey-2.2,1.1,0,7);g.fill();
+   // 血量微光星珠
+   for(let k=0;k<m.hp;k++){g.fillStyle='#fff3c4';g.beginPath();g.arc(x-(m.hp-1)*4+k*8,ey+24,2.1,0,7);g.fill()}
    if(m.clang>0){g.globalCompositeOperation='lighter';g.globalAlpha=m.clang*3;g.drawImage(sc22GlowGold,x-40,ey-40,80,80);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   }
   g.restore();

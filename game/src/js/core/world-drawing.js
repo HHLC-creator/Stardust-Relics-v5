@@ -38,44 +38,148 @@ var SR_ART=(()=>{const src={forest_cave:"assets/img/sr-art/forest_cave.webp"},o=
 function srReady(i){return !!(i&&i.complete&&i.naturalWidth)}
 function forestStar448(x,y,r,color){g.fillStyle=color;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=i%2?r*.43:r;const px=x+Math.cos(a)*R,py=y+Math.sin(a)*R;i?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.fill()}
 function forestDrawMarker448(x,y,label,color,shape,done){
- g.save();g.translate(x,y);
- const pulse=.5+.5*Math.sin(time*2.5);
- const halo=g.createRadialGradient(0,-58,4,0,-58,done?72:88);
- halo.addColorStop(0,color+(done?'24':'44'));halo.addColorStop(1,color+'00');
- g.fillStyle=halo;g.beginPath();g.arc(0,-58,done?72:88,0,7);g.fill();
- if(shape==='bell'&&CH2_ART.crown_bell?.decoded60){
-  const sway=done?Math.sin(time*2.2)*.025:0;
-  g.save();g.rotate(sway);forestGroundArt61(CH2_ART.crown_bell,0,0,148);g.restore();
+ g.save();g.translate(x,y);g.lineCap=g.lineJoin='round';
+ const pulse=.5+.5*Math.sin(time*2.5),bob=Math.sin(time*2.4)*4;
+ // 1) 清透柔光圣晕（零黑褐脏影）
+ g.save();g.globalCompositeOperation='lighter';
+ const halo=g.createRadialGradient(0,-58,4,0,-58,done?82:96);
+ halo.addColorStop(0,color+(done?'30':'48'));halo.addColorStop(1,color+'00');
+ g.fillStyle=halo;g.beginPath();g.arc(0,-58,done?82:96,0,7);g.fill();
+ g.restore();
+ // 柔和接地影
+ g.fillStyle='rgba(6,24,30,.42)';g.beginPath();g.ellipse(0,0,42,6.5,0,0,7);g.fill();
+
+ if(shape==='bell'){
+  // v5.9.2 预览65：清透冷青玉弧拱 + 鎏金月白「林光大钟」
+  const sway=done?Math.sin(time*2.2)*.06:Math.sin(time*1.2)*.018;
+  const archG=g.createLinearGradient(0,-148,0,0);
+  archG.addColorStop(0,'#8ef0da');archG.addColorStop(.5,'#256e6c');archG.addColorStop(1,'#0e323a');
+  g.strokeStyle=archG;g.lineWidth=9;
+  g.beginPath();g.moveTo(-48,0);g.bezierCurveTo(-56,-74,-44,-134,0,-144);g.bezierCurveTo(44,-134,56,-74,48,0);g.stroke();
+  g.strokeStyle='rgba(218,255,245,.58)';g.lineWidth=1.8;g.stroke();
+  // 拱顶暖金星徽
+  forestStar448(0,-144,done?8:6,'#fff2b2');
+  // 悬挂钟体（敲响后轻盈晃动 + 淡金声波环）
+  g.save();g.translate(0,-128);g.rotate(sway);
+  g.strokeStyle='#ffe7a0';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(0,22);g.stroke();
+  const bellG=g.createLinearGradient(-28,22,28,88);
+  bellG.addColorStop(0,'#f8fffc');bellG.addColorStop(.42,'#a4f2de');bellG.addColorStop(1,'#297a76');
+  g.fillStyle=bellG;
+  g.beginPath();
+  g.moveTo(0,20);g.bezierCurveTo(22,22,26,56,34,76);
+  g.quadraticCurveTo(0,86,-34,76);g.bezierCurveTo(-26,56,-22,22,0,20);g.closePath();g.fill();
+  g.strokeStyle='#ffe9a8';g.lineWidth=2;
+  g.beginPath();g.moveTo(-33,75);g.quadraticCurveTo(0,85,33,75);g.stroke();
+  // 钟心星印与金铃舌
+  forestStar448(0,52,7,'#fff4c2');
+  g.fillStyle='#ffe89e';g.beginPath();g.arc(0,82,5.5,0,7);g.fill();
+  g.restore();
   if(done){
    g.save();g.globalCompositeOperation='lighter';
-   ea59Glow(0,-72,96+pulse*20,'rgba(255,232,148,.32)');g.restore();
+   const r1=38+((time*48)%66),a1=Math.max(0,1-(r1-38)/66)*.45;
+   g.strokeStyle='rgba(255,240,176,'+a1.toFixed(3)+')';g.lineWidth=2;
+   g.beginPath();g.arc(0,-72,r1,0,7);g.stroke();
+   ea59Glow(0,-72,92+pulse*18,'rgba(255,234,152,.32)');g.restore();
   }
- }else if(x===5230&&CH2_ART.echo_stone?.decoded60){
-  forestGroundArt61(CH2_ART.echo_stone,0,0,98);
+ }else if(x===5230){
+  // v5.9.2 预览65：月白青玉「回声古石」+ 悬浮星晶 + 柔和同心声波
+  const stG=g.createLinearGradient(-26,-112,26,0);
+  stG.addColorStop(0,'#ecfffb');stG.addColorStop(.45,'#72d8ce');stG.addColorStop(1,'#14424c');
+  g.fillStyle=stG;
+  g.beginPath();
+  g.moveTo(-26,0);g.lineTo(-22,-84);g.quadraticCurveTo(-18,-112,0,-118);
+  g.quadraticCurveTo(18,-112,22,-84);g.lineTo(26,0);g.closePath();g.fill();
+  g.strokeStyle='rgba(224,255,250,.68)';g.lineWidth=1.6;g.stroke();
+  // 内部竖向柔光刻槽 + 旋转四芒星晶
+  g.strokeStyle='rgba(190,252,255,.55)';g.lineWidth=1.4;
+  g.beginPath();g.moveTo(0,-20);g.lineTo(0,-98);g.stroke();
+  g.save();g.translate(0,-66+bob*.4);g.rotate(time*(done?1.4:.4));
+  forestStar448(0,0,done?11:8,done?'#fff4be':'#c6f8ff');g.restore();
+  if(done){
+   g.save();g.globalCompositeOperation='lighter';
+   const r2=24+((time*38)%52),a2=Math.max(0,1-(r2-24)/52)*.48;
+   g.strokeStyle='rgba(168,246,255,'+a2.toFixed(3)+')';g.lineWidth=1.8;
+   g.beginPath();g.arc(0,-66,r2,0,7);g.stroke();g.restore();
+  }
+ }else if(shape==='fragment'&&x===500){
+  // v5.9.2 预览65：晶莹水滴「幽蓝林种」（半透明冰青光茧 + 暖金灵芽）
+  g.save();g.translate(0,-42+bob);
   g.save();g.globalCompositeOperation='lighter';
-  ea59Glow(0,-64,done?66+pulse*16:46+pulse*8,'rgba(155,244,255,'+(done?.42:.25)+')');g.restore();
- }else if(shape==='fragment'&&x===500&&CH2_ART.seed?.decoded60){
-  const bob=Math.sin(time*2.6)*4;
-  forestGroundArt61(CH2_ART.seed,0,-6+bob,64);
-  g.save();g.globalCompositeOperation='lighter';
-  ea59Glow(0,-42+bob,52+pulse*12,'rgba(148,225,255,.32)');g.restore();
+  ea59Glow(0,0,46+pulse*12,'rgba(148,236,255,.38)');g.restore();
+  const sdG=g.createRadialGradient(-5,-8,2,0,0,26);
+  sdG.addColorStop(0,'#ffffff');sdG.addColorStop(.45,'#a6f2ff');sdG.addColorStop(1,'rgba(44,158,186,.86)');
+  g.fillStyle=sdG;
+  g.beginPath();g.moveTo(0,-28);g.bezierCurveTo(20,-8,22,16,0,22);g.bezierCurveTo(-22,16,-20,-8,0,-28);g.closePath();g.fill();
+  g.strokeStyle='rgba(230,255,255,.78)';g.lineWidth=1.4;g.stroke();
+  // 内部暖金灵芽与星点
+  g.strokeStyle='#fff0a8';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(0,12);g.quadraticCurveTo(-2,0,0,-10);g.stroke();
+  g.fillStyle='#ffe89c';
+  g.beginPath();g.ellipse(-5,-2,5,2.5,-.6,0,7);g.ellipse(5,-4,5,2.5,.6,0,7);g.fill();
+  g.restore();
  }else if((x===560||x===7480)&&CH2_ART.stele?.decoded60){
   forestGroundArt61(CH2_ART.stele,0,0,74);
   g.save();g.globalCompositeOperation='lighter';
   ea59Glow(0,-52,48+pulse*10,done?'rgba(164,255,224,.34)':'rgba(255,238,162,.24)');g.restore();
  }else if(shape==='wheel'){
-  g.scale(1.38,1.38);
-  g.fillStyle='#355c51';g.fillRect(-8,-23,16,23);g.strokeStyle='#927e54';g.lineWidth=7;g.beginPath();g.arc(0,-36,25,0,7);g.stroke();g.save();g.translate(0,-36);g.rotate(done?time*.27:0);for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.strokeStyle='#b0cc9c';g.lineWidth=3;g.beginPath();g.moveTo(5,0);g.lineTo(25,0);g.stroke();g.fillStyle='#63856b';g.fillRect(22,-4,11,8)}forestStar448(0,0,9,color);g.restore();
+  // v5.9.2 预览65：清透「青玉镶金水脉灵轮」（彻底告别旧棕色几何破齿轮！）
+  const spin=done?time*1.35:Math.sin(time*.8)*.08;
+  // 青玉弧形底座
+  const pedG=g.createLinearGradient(0,-34,0,0);
+  pedG.addColorStop(0,'#4ab2a2');pedG.addColorStop(1,'#113740');
+  g.fillStyle=pedG;
+  g.beginPath();g.moveTo(-26,0);g.quadraticCurveTo(-18,-30,-10,-34);g.lineTo(10,-34);g.quadraticCurveTo(18,-30,26,0);g.closePath();g.fill();
+  g.strokeStyle='rgba(186,255,240,.52)';g.lineWidth=1.4;g.stroke();
+  // 灵轮主体（中心 y=-56，半径 42）
+  g.save();g.translate(0,-56);
+  if(done){
+   g.save();g.globalCompositeOperation='lighter';
+   ea59Glow(0,0,66+pulse*14,'rgba(148,255,232,.30)');g.restore();
+  }
+  g.rotate(spin);
+  // 外青玉环 + 内香槟金细环
+  g.strokeStyle='#15484e';g.lineWidth=10;g.beginPath();g.arc(0,0,38,0,7);g.stroke();
+  g.strokeStyle='#6be2ca';g.lineWidth=5;g.beginPath();g.arc(0,0,38,0,7);g.stroke();
+  g.strokeStyle='rgba(255,240,182,.85)';g.lineWidth=1.8;g.beginPath();g.arc(0,0,32,0,7);g.stroke();
+  // 8 辐鎏金月弧水翼
+  for(let i=0;i<8;i++){
+   g.save();g.rotate(i*Math.PI/4);
+   g.strokeStyle='rgba(246,228,168,.88)';g.lineWidth=2.2;
+   g.beginPath();g.moveTo(10,0);g.lineTo(36,0);g.stroke();
+   // 末端月芽水叶斗
+   g.fillStyle=done?'#b4fff0':'#56bea8';
+   g.beginPath();g.moveTo(35,-5);g.quadraticCurveTo(49,-2,47,6);g.quadraticCurveTo(40,4,35,4);g.closePath();g.fill();
+   g.restore();
+  }
+  // 轮心明月玉核
+  const hubG=g.createRadialGradient(-2,-2,1,0,0,14);
+  hubG.addColorStop(0,'#ffffff');hubG.addColorStop(.5,'#fff0b2');hubG.addColorStop(1,'#4ab8a6');
+  g.fillStyle=hubG;g.beginPath();g.arc(0,0,13,0,7);g.fill();
+  forestStar448(0,0,7,'#ffffff');
+  g.restore();
+  // 激活时持续甩出清透晶莹水珠
+  if(done){
+   for(let i=0;i<6;i++){
+    const u=(time*1.4+i*.167)%1,ang=i*1.04+time*1.35;
+    const dx=Math.cos(ang)*(42+u*28),dy=-56+Math.sin(ang)*(42+u*14)+u*u*38;
+    g.fillStyle='rgba(186,252,255,'+(1-u).toFixed(2)+')';
+    g.beginPath();g.arc(dx,dy,2.4*(1-u*.4),0,7);g.fill();
+   }
+  }
  }else{
-  g.scale(1.38,1.38);
-  g.fillStyle=color;g.beginPath();g.arc(0,-40,20,.5,5.5);g.arc(10,-44,17,5.5,.5,true);g.closePath();g.fill();for(let i=0;i<3;i++)forestStar448(-24+i*22,-64-(i%2)*6,2.5,'#fff0b2');
+  // 优雅清辉新月纪念物（如倒悬月片）
+  g.save();g.translate(0,-48+bob);
+  const mg=g.createLinearGradient(-16,-22,16,22);
+  mg.addColorStop(0,'#fff8dc');mg.addColorStop(1,'#b8f4ff');
+  g.fillStyle=mg;
+  g.beginPath();g.arc(0,0,22,.5,5.5);g.arc(10,-4,18,5.5,.5,true);g.closePath();g.fill();
+  for(let i=0;i<3;i++)forestStar448(-20+i*20,-26-(i%2)*6,3,'#fff2b2');
+  g.restore();
  }
- const labelY=shape==='bell'?-162:x===5230?-146:x===500?-102:-118;
- g.fillStyle=color;g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#071b22';
- if(Math.abs(player.x-x)<220&&Math.abs(player.y+player.h-y)<180){
-  const txt=done?label+' ✓':label;
-  g.strokeText(txt,0,labelY);forestLabel60(txt,0,labelY,x,y,y+labelY);
- }
+ // 全部主线机关统一使用清透柔和胶囊标牌（零黑糊残影！）
+ const labelY=shape==='bell'?-164:shape==='wheel'?-116:x===5230?-138:x===500?-94:-112;
+ const txt=done?label+' ✓':label;
+ forestPillLabel65(txt,0,labelY,x,y,color,220,180);
  g.restore();
 }
 function forestDrawRouteCue448(next){
@@ -124,16 +228,18 @@ function forestDrawWorld(){
  forestDrawVines45();forestSecretDraw451();forestLanternDraw454();
  for(const f of FOREST_FLASKS452)if(!forestState.flasks452.includes(f.id)){
   const bob=Math.sin(time*2.8+f.x*.02)*4;
-  g.save();
-  if(CH2_ART.flask?.decoded60){
-   g.save();g.globalCompositeOperation='lighter';
-   ea59Glow(f.x,f.y-8+bob,36,'rgba(155,248,255,.32)');g.restore();
-   const fw=30,fh=fw*CH2_ART.flask.naturalHeight/CH2_ART.flask.naturalWidth;
-   g.drawImage(CH2_ART.flask,f.x-fw/2,f.y+12-fh+bob,fw,fh);
-  }else{
-   g.fillStyle='#c1f5f8';g.fillRect(f.x-7,f.y-8+bob,14,19);
-   g.fillStyle='#fae7a4';g.fillRect(f.x-4,f.y-12+bob,8,5);
-  }
+  g.save();g.translate(f.x,f.y-6+bob);
+  g.save();g.globalCompositeOperation='lighter';
+  ea59Glow(0,0,34,'rgba(155,248,255,.36)');g.restore();
+  // v5.9.2 预览65：清透琉璃「星露水晶瓶」
+  const flG=g.createRadialGradient(-4,-4,2,0,4,16);
+  flG.addColorStop(0,'#ffffff');flG.addColorStop(.45,'#a6f6ff');flG.addColorStop(1,'#2c94aa');
+  g.fillStyle=flG;
+  g.beginPath();g.moveTo(-4,-11);g.lineTo(-4,-5);g.bezierCurveTo(-13,-1,-13,13,0,15);g.bezierCurveTo(13,13,13,-1,4,-5);g.lineTo(4,-11);g.closePath();g.fill();
+  g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.3;g.stroke();
+  // 瓶口鎏金环与星塞
+  g.fillStyle='#ffe89e';g.beginPath();g.roundRect(-5,-14,10,4,2);g.fill();
+  forestStar448(0,4,4.8,'#fff8d6');
   g.restore();
  }
  const visible=(x,y,r=100)=>x>cam-r&&x<cam+W/scale+r&&y>camY-r&&y<camY+H/scale+r;

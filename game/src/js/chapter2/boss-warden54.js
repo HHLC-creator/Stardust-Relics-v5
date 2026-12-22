@@ -435,93 +435,243 @@ let forestBossHint60,forestDrawBossHud64;
   g.restore();
  };
 
+ // ===== v5.9.2 预览65：Hollow Knight × Gris 清透神性侧视活态骨骼「古林荆冠鹿神」（全身动作跟随招式鲜活演出、零黑墨碎线、与二头身小G 100% 同次元！） =====
+ function drawStagSilhouette65(b,face,stride,breath,tilt,open,wind,ph,color,ghostAlpha){
+  const rushing=b.move==='charge'&&b.state==='active'&&b.cast&&b.cast.t<b.cast.travel;
+  const casting=b.state==='active'&&(b.move==='canopyBind'||b.move==='sporeVolley'||b.move==='rootErupt');
+  const gaitSpeed=rushing?22:8.5;
+  const gaitAmp=rushing?15:stride*3.2;
+  const stepA=Math.sin(time*gaitSpeed)*gaitAmp;
+  const stepB=-stepA;
+  const frontLift=rushing?Math.max(0,Math.sin(time*22))*14:casting?10+Math.sin(time*7)*4:0;
+  const sway=Math.sin(time*(rushing?14:2.4))*(rushing?12:5);
+  const flash=b.flash>0&&ghostAlpha===1;
+  const kneel=open*8; // 破甲时优雅微屈膝垂首，破绽演出一目了然！
+  g.save();
+  if(ghostAlpha<1)g.globalAlpha*=ghostAlpha;
+  g.translate(0,48-stride*.7+kneel); // y=48 严丝合缝踏实地面零浮空
+  g.scale(face*(1+breath+open*.02),1-breath-wind*.025);
+  g.rotate(tilt);
+
+  // 1) 后侧两条清透光瓷灵足（带真实迈步/跃蹄/屈膝关节弯曲！）
+  const legBackG=g.createLinearGradient(0,-58,0,0);
+  legBackG.addColorStop(0,flash?'#ffffff':'#88cdc2');
+  legBackG.addColorStop(.65,flash?'#eafff8':'#5aa6a0');
+  legBackG.addColorStop(1,'rgba(120,224,210,.28)');
+  g.fillStyle=legBackG;
+  for(const [lx,off,lift] of [[-26,stepB,0],[18,stepA,frontLift*.7]]){
+   const kneeX=lx+off*.55+(lx>0?4:-5),kneeY=-28-lift*.45-kneel*.3;
+   g.beginPath();
+   g.moveTo(lx-5,-58);g.quadraticCurveTo(kneeX-3,kneeY,lx-2.5+off,-lift);
+   g.lineTo(lx+2.5+off,-lift);g.quadraticCurveTo(kneeX+4,kneeY,lx+7,-58);
+   g.closePath();g.fill();
+  }
+
+  // 2) 后翼飘逸半透明青碧星纱灵尾（双段波浪随奔跑/冲锋猎猎翻飞！）
+  const tailStretch=rushing?24:casting?10:0;
+  const tailG=g.createLinearGradient(-22,-68,-102-tailStretch,-24);
+  tailG.addColorStop(0,'rgba(116,242,214,.76)');
+  tailG.addColorStop(.55,'rgba(44,154,144,.48)');
+  tailG.addColorStop(1,'rgba(22,82,92,0)');
+  g.fillStyle=tailG;
+  g.beginPath();
+  g.moveTo(-26,-74);
+  g.bezierCurveTo(-56,-72+sway,-78-tailStretch*.6,-54+sway*1.25,-100-tailStretch,-34+sway*.9);
+  g.quadraticCurveTo(-72-tailStretch*.4,-32+sway*.5,-54,-42);
+  g.quadraticCurveTo(-78-tailStretch*.7,-22+sway,-90-tailStretch,-10+sway*.85);
+  g.quadraticCurveTo(-50,-22,-26,-52);
+  g.closePath();g.fill();
+
+  // 3) 修长优雅的月白神鹿身躯（极简流畅绘本大块面，无写实肌肉线条！）
+  const bodyG=g.createLinearGradient(-42,-92,42,-42);
+  bodyG.addColorStop(0,flash?'#ffffff':'#c8f2ea');
+  bodyG.addColorStop(.48,flash?'#ffffff':'#effdf9');
+  bodyG.addColorStop(1,flash?'#ffffff':'#9ad8d0');
+  g.fillStyle=bodyG;
+  g.beginPath();
+  g.moveTo(-36,-68);
+  g.bezierCurveTo(-34,-86,10,-90,34,-82);
+  g.bezierCurveTo(46,-74,44,-50,24,-46);
+  g.bezierCurveTo(2,-43,-24,-44,-36,-56);
+  g.closePath();g.fill();
+
+  // 4) 前侧两条月白光瓷灵足（施法/冲锋时优雅抬起前蹄、奔跑时大幅交错！）
+  const legFrontG=g.createLinearGradient(0,-62,0,0);
+  legFrontG.addColorStop(0,flash?'#ffffff':'#eefdf8');
+  legFrontG.addColorStop(.72,flash?'#ffffff':'#bdeae2');
+  legFrontG.addColorStop(1,'rgba(218,255,244,.58)');
+  g.fillStyle=legFrontG;
+  for(const [lx,off,lift] of [[-18,stepA,0],[26,stepB+frontLift*.35,frontLift]]){
+   const kneeX=lx+off*.55+(lx>0?6:-4),kneeY=-30-lift*.55-kneel*.35;
+   g.beginPath();
+   g.moveTo(lx-6,-60);g.quadraticCurveTo(kneeX-4,kneeY,lx-3+off,-lift);
+   g.lineTo(lx+3+off,-lift);g.quadraticCurveTo(kneeX+5,kneeY,lx+7,-60);
+   g.closePath();g.fill();
+   oval(lx+off,-2-lift,4.2,2.2,'rgba(255,248,214,.72)');
+  }
+
+  // 5) 多层青碧流光林苔长披风（冷青→深翠→青白亮边，随冲锋/施法向后翻卷！）
+  const capeBillow=rushing?16:casting?8:0;
+  const cloakG=g.createLinearGradient(26,-92,-62-capeBillow,-34);
+  cloakG.addColorStop(0,flash?'#e8fff8':'#399c8c');
+  cloakG.addColorStop(.48,flash?'#c8f8ec':'#1a5c5c');
+  cloakG.addColorStop(1,flash?'#a2eedc':'#0e353e');
+  g.fillStyle=cloakG;
+  g.beginPath();
+  g.moveTo(28,-90);
+  g.bezierCurveTo(6,-98,-26,-92,-48-capeBillow*.5,-70);
+  g.bezierCurveTo(-68-capeBillow,-54+sway*.5,-78-capeBillow,-34+sway*.7,-62-capeBillow*.8,-28+sway*.6);
+  g.quadraticCurveTo(-34,-42,-16,-36+sway*.3);
+  g.quadraticCurveTo(2,-48,14,-34+sway*.2);
+  g.quadraticCurveTo(26,-52,34,-68);
+  g.closePath();g.fill();
+  g.strokeStyle='rgba(246,228,168,.68)';g.lineWidth=1.8;
+  g.beginPath();
+  g.moveTo(26,-86);g.bezierCurveTo(2,-90,-26,-82,-48-capeBillow*.5,-62);
+  g.moveTo(16,-78);g.quadraticCurveTo(-10,-62,-44-capeBillow*.4,-44+sway*.3);
+  g.stroke();
+
+  // 6) 修长优雅的月白鹿颈与纯洁极简神性侧视鹿面具（招式联动大幅俯仰！）
+  const neckRot=rushing?.32:casting?-.22:b.state==='tell'?(b.move==='charge'?.22*wind:-.18*wind):open>.1?.24*open:Math.sin(time*1.9)*.045;
+  const neckLift=casting?-8:rushing?4:open*5;
+  g.save();
+  g.translate(28,-80+neckLift);
+  g.rotate(neckRot);
+
+  // 颈部柔渐变
+  const neckG=g.createLinearGradient(-10,12,14,-38);
+  neckG.addColorStop(0,flash?'#ffffff':'#d6f7ef');
+  neckG.addColorStop(1,flash?'#ffffff':'#f8fffc');
+  g.fillStyle=neckG;
+  g.beginPath();
+  g.moveTo(-14,14);g.quadraticCurveTo(-12,-14,-4,-36);
+  g.lineTo(14,-32);g.quadraticCurveTo(14,-6,12,18);
+  g.closePath();g.fill();
+
+  // 巨大半透明水晶玉鹿角（两支错落层次：后角浅青透明 + 前角月白琉璃玉质）
+  for(const [layer,ox,oy,sc,colA,colB] of [
+   [0,-8,-42,.88,'rgba(128,236,216,.58)','rgba(220,255,248,.78)'],
+   [1,-2,-40,1.02,'rgba(176,248,236,.88)','rgba(255,254,244,.96)']
+  ]){
+   g.save();g.translate(ox,oy);g.scale(sc,sc);
+   const antG=g.createLinearGradient(0,6,-26,-86);
+   antG.addColorStop(0,colA);antG.addColorStop(1,colB);
+   g.strokeStyle=antG;g.lineCap='round';
+   g.lineWidth=layer?5.6:4.2;
+   g.beginPath();g.moveTo(0,4);g.bezierCurveTo(-6,-22,-22,-44,-36,-78);g.stroke();
+   g.lineWidth=layer?4.0:3.0;
+   g.beginPath();
+   g.moveTo(-4,-16);g.quadraticCurveTo(14,-28,22,-48);
+   g.moveTo(-16,-38);g.quadraticCurveTo(-4,-58,4,-78);
+   g.moveTo(-25,-56);g.quadraticCurveTo(-44,-62,-52,-76);
+   g.stroke();
+   if(layer){
+    const bloom=5.2+ph*1.1+wind*3.2+open*2.4+(casting?2.5:0);
+    lotusBloom(-36,-78,bloom,color);
+    lotusBloom(4,-78,bloom*.86,color);
+    lotusBloom(22,-48,bloom*.76,'#ffe9a8');
+    // 鹿角间轻晃的柔金萤火珠链
+    const chainSag=Math.sin(time*3.2)*3;
+    g.strokeStyle='rgba(255,236,166,.54)';g.lineWidth=1.1;
+    g.beginPath();g.moveTo(-34,-70);g.quadraticCurveTo(-14,-44+chainSag,18,-44);g.stroke();
+    for(const [px,py] of [[-24,-58+chainSag*.4],[-12,-50+chainSag*.7],[2,-46+chainSag*.4]])oval(px,py,2.2,2.2,'#fff4be');
+   }
+   g.restore();
+  }
+
+  // 纤巧月白鹿耳（灵动轻颤）
+  g.save();g.translate(-10,-32);g.rotate(Math.sin(time*4.5)*.08);
+  g.fillStyle=flash?'#ffffff':'#dffbf4';
+  g.beginPath();g.moveTo(0,-2);g.quadraticCurveTo(-14,-14,-10,2);g.quadraticCurveTo(-4,8,2,4);g.closePath();g.fill();
+  g.fillStyle='rgba(120,224,204,.55)';
+  g.beginPath();g.moveTo(-1,-1);g.quadraticCurveTo(-9,-8,-7,1);g.closePath();g.fill();
+  g.restore();
+
+  // 极简神性月白侧视鹿面具（清透柔弧面，圣洁如《空洞骑士》白王/《光遇》神鹿！）
+  const maskG=g.createLinearGradient(-10,-48,34,-18);
+  maskG.addColorStop(0,'#ffffff');maskG.addColorStop(.68,'#e2f8f2');maskG.addColorStop(1,'#a8dcd6');
+  g.fillStyle=maskG;
+  g.beginPath();
+  g.moveTo(-10,-38);
+  g.bezierCurveTo(0,-50,18,-44,32,-26);
+  g.quadraticCurveTo(36,-21,30,-17);
+  g.bezierCurveTo(16,-15,0,-16,-10,-24);
+  g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.72)';g.lineWidth=1.3;
+  g.beginPath();g.moveTo(-8,-38);g.bezierCurveTo(2,-48,18,-42,30,-26);g.stroke();
+  forestStar448(8,-38,4.6,ph===3?'#ffd87a':'#fff0b0');
+  const eyeCol=ph===3?'#f2a840':'#36b8b0';
+  oval(12,-28,4.4,2.8,eyeCol,-.18);
+  oval(13,-28.8,1.5,1.1,'#ffffff');
+  g.restore();
+
+  // 7) 胸前脉动鎏金星核 + 4 片半透明翠玉莲瓣护盾（平时温柔合拢，破甲时盛放！）
+  const coreX=32,coreY=-64;
+  const coreR=8.5+open*10+Math.sin(time*4.5)*1.2;
+  if(ghostAlpha===1){
+   g.save();g.globalCompositeOperation='lighter';
+   const strength=Math.max(open,wind*.65,ph===3?.3:0);
+   const cg=g.createRadialGradient(coreX,coreY,1,coreX,coreY,22+strength*36);
+   cg.addColorStop(0,'rgba(255,250,210,'+(.38+strength*.55)+')');
+   cg.addColorStop(.55,'rgba(148,255,222,'+(.16+strength*.22)+')');
+   cg.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=cg;g.beginPath();g.arc(coreX,coreY,58,0,7);g.fill();
+   g.restore();
+  }
+  for(let i=0;i<4;i++){
+   const ang=i*Math.PI/2+Math.PI/4+open*.42+Math.sin(time*2)*.05;
+   const dist=7+open*16;
+   g.save();g.translate(coreX+Math.cos(ang)*dist,coreY+Math.sin(ang)*dist*.88);g.rotate(ang);
+   g.fillStyle=open>.25?'rgba(148,250,220,.88)':'rgba(46,142,128,.88)';
+   g.strokeStyle=open>.25?'#fff3be':'rgba(184,255,240,.65)';g.lineWidth=1.2;
+   g.beginPath();g.moveTo(-6,0);g.quadraticCurveTo(0,-6.5,8.5,0);g.quadraticCurveTo(0,6.5,-6,0);g.closePath();
+   g.fill();g.stroke();
+   g.restore();
+  }
+  forestStar448(coreX,coreY,open>.12?coreR:6+(b.stagger||0)*1.1,open>.12?'#fff0b2':color);
+  if(open>.15)forestStar448(coreX,coreY,coreR*.48,'#ffffff');
+
+  g.restore();
+ }
+
  forestDrawBoss448=function(b){
   const ph=b.phase||1,color=tint(b),open=b.open54||0;
   const wind=(b.state==='tell'&&b.cast?.tell)?1-b.clock/b.cast.tell:0;
-  // 智能侧视朝向：原画朝右 (+1)；根据攻击方向或玩家位置平滑面向目标
   const wantFace=(b.state==='active'||b.state==='tell')&&b.cast?.dir?b.cast.dir:(player.x+player.w/2<b.x?-1:1);
   if(!b.face64)b.face64=-1;
   if(b.state==='rest'||b.state==='intro'||b.state==='tell')b.face64=wantFace;
   const face=b.face64;
   const moving=b.state==='rest'&&Math.abs(player.x+player.w/2-b.x)>165;
-  const stride=moving?Math.abs(Math.sin(time*8.5))*4.2:0;
-  const breath=Math.sin(time*2.3)*.016;
-  const tilt=b.move==='charge'&&b.state==='active'?.075:b.state==='tell'?-wind*.045:open>0?.03*open:0;
-  const footY=48; // b.y+47 === FOREST_FLOOR - 48 → y=+48 精准接地零浮空！
+  const stride=moving?Math.abs(Math.sin(time*8.2))*3.8:0;
+  const breath=Math.sin(time*2.2)*.018;
+  const tilt=b.move==='charge'&&b.state==='active'?.08:b.state==='tell'?-wind*.05:open>0?.025*open:0;
 
   g.save();g.shadowBlur=0;g.lineCap=g.lineJoin='round';
-
-  // 1) 柔和森林接地影与灵光阵（稳托四蹄）
-  oval(0,footY,74,9.5,'rgba(7,26,30,.58)');
-  const halo=g.createRadialGradient(0,-34,12,0,-34,116+open*28+wind*16);
-  halo.addColorStop(0,open>.15?'rgba(255,244,186,.34)':ph===3?'rgba(255,222,150,.22)':'rgba(148,248,224,.20)');
-  halo.addColorStop(.55,'rgba(64,188,166,.08)');
+  // 地面柔雾灵光阵（稳托四蹄）
+  oval(0,48,68,8.5,'rgba(7,26,32,.48)');
+  g.save();g.globalCompositeOperation='lighter';
+  const halo=g.createRadialGradient(0,-42,10,0,-42,118+open*26+wind*16);
+  halo.addColorStop(0,open>.15?'rgba(255,244,186,.30)':ph===3?'rgba(255,222,150,.20)':'rgba(148,248,232,.20)');
+  halo.addColorStop(.55,'rgba(72,208,188,.07)');
   halo.addColorStop(1,'rgba(24,96,104,0)');
-  g.fillStyle=halo;g.beginPath();g.arc(0,-34,132+open*24,0,7);g.fill();
+  g.fillStyle=halo;g.beginPath();g.arc(0,-42,144,0,7);g.fill();
+  g.restore();
 
-  const im=CH2_ART.stag_boss;
-  if(im&&im.decoded60){
-   const drawH=218,drawW=drawH*(im.naturalWidth/im.naturalHeight);
-   // 突进残影（魄力速度感）
-   if(b.move==='charge'&&b.state==='active'&&b.cast&&b.cast.t<b.cast.travel){
-    for(const [k,al] of [[1,.24],[2,.12]]){
-     g.save();g.globalAlpha=al;g.translate(-face*k*28,footY);g.scale(face,1);
-     g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);g.restore();
-    }
-   }
-   // 主体：精准脚底对齐 + 轻盈呼吸/步伐/蓄力俯仰
-   g.save();
-   g.translate(0,footY-stride);
-   g.scale(face*(1+breath+open*.025),1-breath-wind*.035);
-   g.rotate(tilt);
-   g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);
-   // 受击柔和金白高亮闪光（零 ctx.filter，绝不卡顿）
-   if(b.flash>0){
-    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(.62,b.flash*3.2);
-    g.drawImage(im,-drawW*.5,-drawH,drawW,drawH);g.restore();
-   }
-   // 胸口鎏金星核动态特效（定位至手绘胸前星核处：x ≈ +0.23*drawW, y ≈ -0.42*drawH）
-   const coreX=drawW*.21,coreY=-drawH*.41;
-   const coreGlow=open>.06||wind>.15||ph===3;
-   if(coreGlow){
-    const strength=Math.max(open,wind*.72,ph===3?.32:0);
-    g.save();g.globalCompositeOperation='lighter';
-    const cg=g.createRadialGradient(coreX,coreY,2,coreX,coreY,26+strength*36);
-    cg.addColorStop(0,'rgba(255,250,212,'+(.35+strength*.58)+')');
-    cg.addColorStop(.5,'rgba(176,255,222,'+(.18+strength*.24)+')');
-    cg.addColorStop(1,'rgba(0,0,0,0)');
-    g.fillStyle=cg;g.beginPath();g.arc(coreX,coreY,64,0,7);g.fill();
-    if(open>.15){
-     forestStar448(coreX,coreY,10+open*13,'#fff4c2');
-     forestStar448(coreX,coreY,6+open*6,'#ffffff');
-     // 破甲时四瓣飞旋星莲光瓣提示“核心外露”
-     for(let i=0;i<4;i++){
-      const ang=time*2.4+i*Math.PI/2,dist=14+open*18;
-      oval(coreX+Math.cos(ang)*dist,coreY+Math.sin(ang)*dist*.85,6.5,2.6,'rgba(255,244,190,'+(.45+open*.45)+')',ang);
-     }
-    }
+  // 突进双层清透青金残影
+  if(b.move==='charge'&&b.state==='active'&&b.cast&&b.cast.t<b.cast.travel){
+   for(const [k,al] of [[1,.24],[2,.12]]){
+    g.save();g.translate(-face*k*28,0);
+    drawStagSilhouette65(b,face,stride,breath,tilt,open,wind,ph,color,al);
     g.restore();
    }
-   // 鹿角星莲蓄力/阶段呼吸微辉
-   if(wind>.08||ph>=2){
-    g.save();g.globalCompositeOperation='lighter';
-    const antA=Math.min(.68,wind*.55+(ph-1)*.16);
-    const ag=g.createRadialGradient(drawW*.12,-drawH*.78,4,drawW*.12,-drawH*.78,56);
-    ag.addColorStop(0,'rgba(218,255,236,'+antA+')');ag.addColorStop(1,'rgba(0,0,0,0)');
-    g.fillStyle=ag;g.beginPath();g.arc(drawW*.12,-drawH*.78,56,0,7);g.fill();
-    g.restore();
-   }
-   g.restore();
-  }else{
-   // 兜底极简剪影（仅贴图未就绪瞬间）
-   oval(0,0,46,56,'#235b56');
   }
+  drawStagSilhouette65(b,face,stride,breath,tilt,open,wind,ph,color,1);
 
-  // 环绕鹿冠飞舞的 4 只温润林间萤火
+  // 环绕鹿冠飞舞的 4 缕林间柔光萤火
   for(let i=0;i<4;i++){
    const a=time*1.25+i*1.57;
-   const fx=Math.cos(a)*76,fy=-72+Math.sin(a*1.4)*26;
-   oval(fx,fy,2.8,2.8,i%2?'#a8fff0':'#fff4b8');
+   const fx=Math.cos(a)*72,fy=-78+Math.sin(a*1.4)*26;
+   oval(fx,fy,2.8,2.8,i%2?'#b2fff2':'#fff4b8');
   }
   g.restore();
  };

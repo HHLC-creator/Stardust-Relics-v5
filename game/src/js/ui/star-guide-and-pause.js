@@ -220,12 +220,56 @@ function srSporeDraw21(z){
  g.restore();
 }
 function srSporeFlowerDraw21(e,y){
- const warn=e.cool<.5,open=warn?1:.6+.1*Math.sin(time*3);g.save();
- g.strokeStyle='#4f8a5c';g.lineWidth=5;g.beginPath();g.moveTo(e.x,y+28);g.quadraticCurveTo(e.x-6,y+12,e.x,y-2);g.stroke();
- g.fillStyle='#3f7a52';g.beginPath();g.ellipse(e.x-12,y+20,12,5,-.5,0,7);g.ellipse(e.x+12,y+18,12,5,.5,0,7);g.fill();
- g.shadowColor=warn?'#ffe28a':'#c8ffb0';g.shadowBlur=warn?22:10;
- for(let k=0;k<6;k++){const a=k/6*Math.PI*2+time*.4;g.fillStyle=e.flash?'#fff':k%2?'#b27fd6':'#d39ef0';g.beginPath();g.ellipse(e.x+Math.cos(a)*11*open,y-8+Math.sin(a)*11*open,9,5,a,0,7);g.fill()}
- g.fillStyle=warn?'#fff1b0':'#e9ffc8';g.beginPath();g.arc(e.x,y-8,7+(warn?2*Math.sin(time*30):0),0,7);g.fill();g.restore();
+ // v5.9.2 预览65：层叠半透明翡翠荧光莲萼灵花（彻底取代旧紫粉五瓣几何花，零 shadowBlur！）
+ const warn=e.cool<.52,sway=Math.sin(time*2.2+e.x*.03)*3;
+ const open=warn?1.08:.76+.08*Math.sin(time*2.8);
+ g.save();g.translate(e.x,y+28);g.lineCap=g.lineJoin='round';
+ // 柔和接地影
+ g.fillStyle='rgba(6,24,28,.38)';g.beginPath();g.ellipse(0,0,18,4,0,0,7);g.fill();
+ // 纤弯冷青玉茎 + 双叶舒展
+ const stG=g.createLinearGradient(0,0,0,-34);
+ stG.addColorStop(0,'#144246');stG.addColorStop(1,'#56c8b2');
+ g.strokeStyle=stG;g.lineWidth=4.5;
+ g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-5+sway*.5,-16,sway,-34);g.stroke();
+ for(const s of [-1,1]){
+  g.fillStyle='#2a7a6e';
+  g.beginPath();g.moveTo(0,-8);g.quadraticCurveTo(s*18,-18,s*22,-6);g.quadraticCurveTo(s*10,-3,0,-6);g.closePath();g.fill();
+ }
+ // 花萼柔和荧光晕
+ g.translate(sway,-36);
+ g.save();g.globalCompositeOperation='lighter';
+ const gl=g.createRadialGradient(0,0,2,0,0,warn?36:26);
+ gl.addColorStop(0,warn?'rgba(255,240,168,.62)':'rgba(148,255,224,.38)');
+ gl.addColorStop(.55,warn?'rgba(255,196,214,.22)':'rgba(128,220,238,.12)');
+ gl.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gl;g.beginPath();g.arc(0,0,36,0,7);g.fill();
+ g.restore();
+ // 外层 5 片清透青碧莲萼
+ for(let k=0;k<5;k++){
+  const a=-Math.PI/2+(k-2)*.48*open;
+  g.save();g.rotate(a);
+  const pg=g.createLinearGradient(0,0,0,-20);
+  pg.addColorStop(0,e.flash?'#ffffff':'#246c6a');pg.addColorStop(1,e.flash?'#ffffff':'#8cf2dc');
+  g.fillStyle=pg;
+  g.beginPath();g.moveTo(0,2);g.quadraticCurveTo(-7,-10,0,-21);g.quadraticCurveTo(7,-10,0,2);g.closePath();g.fill();
+  g.restore();
+ }
+ // 内层 3 片半透明月白淡樱光瓣
+ for(let k=0;k<3;k++){
+  const a=-Math.PI/2+(k-1)*.36*open;
+  g.save();g.rotate(a);
+  const ig=g.createLinearGradient(0,0,0,-16);
+  ig.addColorStop(0,e.flash?'#ffffff':'rgba(186,255,244,.88)');ig.addColorStop(1,e.flash?'#ffffff':'rgba(255,232,242,.92)');
+  g.fillStyle=ig;
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-5.5,-8,0,-17);g.quadraticCurveTo(5.5,-8,0,0);g.closePath();g.fill();
+  g.restore();
+ }
+ // 花心发光孢核（蓄力预警时暖金膨大脉冲）
+ const coreR=warn?7.5+2*Math.sin(time*28):5.5;
+ g.fillStyle=warn?'#fff2b0':'#dcfff4';
+ g.beginPath();g.arc(0,-6,coreR,0,7);g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.arc(-1.5,-7.5,coreR*.38,0,7);g.fill();
+ g.restore();
 }
 
 /* ---------- 每帧：逻辑与屏幕层 ---------- */

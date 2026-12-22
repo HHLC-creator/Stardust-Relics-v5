@@ -3,12 +3,7 @@ const CH2_ART=window.CH2_ART={};
 const ch2Decoded60=Promise.all(Object.entries({
  chest_closed:'assets/img/ch2/chest_closed.webp',chest_open:'assets/img/ch2/chest_open.webp',
  stele:'assets/img/ch2/stele.webp',
- mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp',
- altar:'assets/img/ch2/altar.webp',vine_wall:'assets/img/ch2/vine_wall.webp',
- crown_bell:'assets/img/ch2/crown_bell.webp',echo_stone:'assets/img/ch2/echo_stone.webp',
- flask:'assets/img/ch2/flask.webp',seed:'assets/img/ch2/seed.webp',
- gate_pillar:'assets/img/ch2/gate_pillar.webp',harp:'assets/img/ch2/harp.webp',
- stag_boss:'assets/img/ch2/stag_boss.webp'
+ mush:'assets/img/ch2/mush.webp',bud:'assets/img/ch2/bud.webp'
 }).map(async ([key,url])=>{
  const im=CH2_ART[key]=new Image();
  im.src=url;
@@ -19,6 +14,23 @@ function forestLabel60(text,x,y,wx=x,wy=y+60,screenY=y){
  const a=Math.min(1,(130-Math.abs(player.x+player.w/2-wx))/40,(110-Math.abs(player.y+player.h-wy))/35);
  if(a<=0)return;
  g.save();g.globalAlpha*=a;g.fillText(text,x,y);g.restore();
+}
+// v5.9.2 预览65：柔和深海半透明胶囊标牌（胶囊底与亮字同步淡入淡出，彻底告别黑糊残影描边！）
+function forestPillLabel65(text,x,y,wx=x,wy=y+60,color='#f7f0d6',rangeX=210,rangeY=170){
+ if(!player||!text)return;
+ const a=Math.min(1,(rangeX-Math.abs(player.x+player.w/2-wx))/55,(rangeY-Math.abs(player.y+player.h-wy))/45);
+ if(a<=0.02)return;
+ g.save();
+ g.globalAlpha*=a;
+ g.font='600 12px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+ const tw=g.measureText(text).width,pw=tw+22,ph=24;
+ g.fillStyle='rgba(7,22,32,.80)';
+ g.strokeStyle='rgba(176,240,222,.42)';
+ g.lineWidth=1;
+ g.beginPath();g.roundRect(x-pw/2,y-16,pw,ph,12);g.fill();g.stroke();
+ g.fillStyle=color;g.textAlign='center';g.textBaseline='alphabetic';
+ g.fillText(text,x,y);
+ g.restore();
 }
 function forestGroundArt61(im,x,y,w){
  if(!im.decoded60)return;

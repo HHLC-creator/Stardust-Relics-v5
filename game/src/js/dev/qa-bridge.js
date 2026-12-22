@@ -30,7 +30,7 @@
     realm:curLevel===1?'forest':(m?m.realm||((p&&p.y+p.h>550)?'under':'surface'):''),
     forest:curLevel===1&&fs?{
      checkpoint:fs.checkpoint,
-     artReady:Object.keys(art).length>=14&&Object.values(art).every(a=>a.ok&&a.w&&a.h),
+     artReady:Object.keys(art).length>=5&&Object.values(art).every(a=>a.ok&&a.w&&a.h),
      chain:[...ea61Progress],
      vineWallOpened54:!!fs.vineWallOpened54,
      abyssElite60:!!fs.abyssElite60,
