@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-22 17:48 · 对应目录：`development-v5.9.3-preview66/src/`（共 83 个文件，28298 行）
+> 自动生成于 2026-12-22 21:04 · 对应目录：`development-v5.9.4-preview67/src/`（共 83 个文件，28589 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -43,8 +43,8 @@
 - **`js/core/runtime.js`** (28.5KB, 455L)：`MUTE_KEY`:3, `LOWER_VIEW_SPLIT`:4, `shaftEase`:6, `resetShaftView`:10, `stepShaftView`:15, `titleBgm43`:33, `titleAudioHint43`:34, `titleAudioUnlock43`:35, `titleVolume43`:36, `wantsTitleBgm43`:39, `dismissTitleAudioHint43`:40, `syncTitleBgm43`:48, `unlockTitleBgm43`:78, `initAudio`:92 …(+27)
 - **`js/core/world-entry.js`** (11.3KB, 136L ⚠超长行:1)：`setup`:1
 - **`js/core/attack-input.js`** (2.8KB, 57L)：`comboKeyAt`:7, `comboTravel`:16, `aimFromInput`:23, `resetAimVisual`:30, `attackArcHits`:31, `tapAssistAngle`:36, `queueTouchSlash`:37, `finishAttackPointer`:48
-- **`js/core/world-drawing.js`** (51.0KB, 667L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:543, `drawChibiSlime62`:579 …(+2)
-- **`js/core/dialogue-audio-and-rewards.js`** (29.5KB, 642L)：`showDialoguePage18`:17, `openDialogue18`:24, `closeDialogue18`:37, `keeperHint18`:67, `moonAqueductSetup18`:110, `moonReadAqueduct18`:119, `drawAqueduct18`:124, `drawForestEntrance18`:144, `makeWaterVoice18`:181, `updateWater18`:212, `playBgm18`:240, `retryBgm18`:247, `drawDashTrail18`:264, `rewardX18`:284 …(+9)
+- **`js/core/world-drawing.js`** (51.1KB, 667L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:543, `drawChibiSlime62`:579 …(+2)
+- **`js/core/dialogue-audio-and-rewards.js`** (35.1KB, 763L)：`showDialoguePage18`:17, `openDialogue18`:24, `closeDialogue18`:37, `keeperHint18`:67, `moonAqueductSetup18`:110, `moonReadAqueduct18`:119, `drawAqueduct18`:124, `drawForestEntrance18`:144, `makeWaterVoice18`:181, `updateWater18`:212, `playBgm18`:240, `retryBgm18`:247, `drawDashTrail18`:264, `rewardX18`:284 …(+10)
 - **`js/core/chapter-transitions-and-rendering.js`** (24.2KB, 264L)：`FF_START23`:7, `ff23`:8, `ffInit23`:9, `moonInitMapBase23`:13, `ffTick23`:14, `ffDraw23`:37, `ffHud23`:51, `EMBER_BRAZ23`:60, `ember23`:61, `emberStart23`:62, `emberTick23`:72, `emberSky23`:86, `emberWorld23`:98, `emberHud23`:114 …(+24)
 - **`js/core/characters.js`** (41.5KB, 539L)：`HERO28`:8, `hero28Tint`:9, `hero28Chain`:10, `hero28ChainStep`:11, `hero28Pose`:20, `hero28Update`:33, `hero28Ghost`:54, `hero28Leg`:64, `hero28Arm`:70, `hero28Draw`:76, `hero28Feet`:170, `hero28FrontArm`:180, `hero28Slash`:213, `hero28SnowBack`:240 …(+9)
 - **`js/core/music-cues-and-revisits.js`** (8.8KB, 99L)：`FORGE_STING35`:1, `RV33_KEY`:12, `RV33`:13, `rv33Save`:14, `rv33Feather`:15, `RV33_EYES`:16, `rv33Eye`:22, `rv33Setup`:23, `rv33Tick`:25, `rv33Draw`:44, `RV33_NEWS`:65, `rv33News`:71, `rv33Beckon`:73, `rv33Cards`:94
@@ -59,9 +59,9 @@
 ## 第二章 · 幽蓝深林 (`js/chapter2`)
 - **`js/chapter2/world.js`** (46.9KB, 470L)：`CH2_ART`:2, `forestLabel60`:13, `forestPillLabel65`:20, `forestGroundArt61`:36, `forestChest60`:46, `FOREST_SAVE`:53, `FOREST_FLOOR`:54, `FOREST_ARENA`:55, `FOREST_ROUTES`:75, `FOREST_GATES22_DATA`:87, `FOREST_FLASKS452`:94, `FOREST_CP_NAMES`:95, `FOREST_AREA_NAMES`:96, `FOREST_TRIALS`:97 …(+32)
 - **`js/chapter2/scenes.js`** (24.6KB, 275L ⚠超长行:1)：`SC22_SRC`:1, `SC22`:5, `sc22Ok`:7, `sc22Img`:8, `sc22Size`:11, `sc22Rng`:12, `sc22Glow`:13, `sc22Tint`:14, `sc22GlowCyan`:15, `sc22Vig`:16, `sc22Vignette`:17, `FL22`:24, `sc22Forest`:29, `sc22ForestInit`:30 …(+21)
-- **`js/chapter2/route-revision.js`** (8.9KB, 108L)：`FOREST_GATES22`:3, `srFreeze22`:4, `srGateAwake22`:5, `srGateLabel22`:12, `gatePanel22`:13, `srGateClose22`:15, `srGardenOption66`:16, `srGateTravel22`:25, `srGateFlash22`:34, `srGateUse22`:35, `forestDrawPortal448`:60, `forestDrawLantern448`:84, `srTwigHinted22`:102, `srTwigHint22`:103
+- **`js/chapter2/route-revision.js`** (9.0KB, 109L)：`FOREST_GATES22`:3, `srFreeze22`:4, `srGateAwake22`:5, `srGateLabel22`:12, `gatePanel22`:13, `srGateClose22`:15, `srGardenOption66`:16, `srGateTravel22`:26, `srGateFlash22`:35, `srGateUse22`:36, `forestDrawPortal448`:61, `forestDrawLantern448`:85, `srTwigHinted22`:103, `srTwigHint22`:104
 - **`js/chapter2/giant-tree.js`** (32.2KB, 825L)：`harpReward60`:1, `GT54_INNER_BOUNDS`:16, `GT54_WEST_BOUNDS`:17, `GT54_LAMPS`:19, `GT54_HARP_STRINGS`:26, `GT54_HARP_CODE`:32, `GT54_STELE`:33, `GT54_CACHE`:34, `GT54_LATCH`:35, `GT54_CRYSTAL`:36, `GT54`:38, `gt54LampCount`:58, `gt54InInner`:63, `gt54InWest`:67 …(+8)
-- **`js/chapter2/vine-gate.js`** (16.2KB, 432L)：`VG54_WALL`:7, `VG54_VEIL`:8, `VG54`:10, `vg54SpawnRootLeaves`:19, `vg54SpawnLeaves`:37, `vg54OpenWall`:54, `vg54DrawVeilAndRetract`:199, `vg54DrawRootThicket`:288
+- **`js/chapter2/vine-gate.js`** (17.1KB, 445L)：`VG54_WALL`:7, `VG54_VEIL`:8, `VG54`:10, `vg54SpawnRootLeaves`:19, `vg54SpawnLeaves`:37, `vg54OpenWall`:54, `vg54DrawVeilAndRetract`:200, `vg54DrawRootThicket`:289
 - **`js/chapter2/spore-forest.js`** (19.0KB, 504L)：`SF54_BUDS_DEF`:4, `SF54_THORNS`:20, `SF54`:30, `sf54SpawnSpores`:40, `sf54SyncDynamicWorld`:57, `sf54BounceBud`:94, `sf54CheckPogoHit`:116, `sf54HitThorn`:129, `sf54DrawArchitecture`:302, `sf54DrawThorn`:341, `sf54DrawWorld`:412
 - **`js/chapter2/forest-ecology.js`** (5.0KB, 137L)：`ECO54_LANTERN_DEFS`:8, `ECO54`:24, `eco54DrawLanterns`:87
 - **`js/chapter2/boss-warden54.js`** (30.1KB, 678L)：`bossHint`:15, `clearCast`:22, `expose`:30, `prepare`:57, `volley`:80, `whip`:91, `bounce`:109, `hazard`:136, `erupt`:139, `active`:143, `oval`:234, `stroke`:237, `ring`:240, `lotusBloom`:243 …(+4)
@@ -69,7 +69,7 @@
 
 ## 战斗、星能、成长与一二章首领 (`js/battle`)
 - **`js/battle/chapter1-2-bosses.js`** (9.9KB, 122L)：`forestBatUpdate448`:2, `forestBossDamage448`:17, `forestBossUpdate`:31, `moonBossDamage451`:77, `moonBossUpdate451`:84, `moonBossDraw451`:110
-- **`js/battle/supplies-and-root-bloom.js`** (26.5KB, 267L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:57, `rootTree454`:58 …(+19)
+- **`js/battle/supplies-and-root-bloom.js`** (33.4KB, 423L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:57, `rootTree454`:58 …(+21)
 - **`js/battle/physics-and-collisions.js`** (24.9KB, 327L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `update`:29, `bossBullet`:281, `fireBossPattern`:285
 - **`js/battle/pogo.js`** (3.9KB, 54L)：`POGO24`:5, `pogoBox24`:6, `pogoBounce24`:7, `pogoStart24`:15, `pogoTick24`:24, `pogoDraw24`:45
 - **`js/battle/growth.js`** (31.0KB, 330L)：`g30Save`:17, `g30SkillEquipped`:18, `g30ToggleSkill`:19, `g30ChangeDust`:26, `growthMaxHp30`:31, `growthHpText30`:32, `NEEDLE30`:34, `CORES30`:41, `CH30`:48, `SHARDS30`:50, `g30Has`:67, `growthExpected30`:70, `growthNeedleK30`:71, `growthFinisher30`:72 …(+41)

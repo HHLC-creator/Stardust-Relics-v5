@@ -518,19 +518,136 @@ readingStyle18.textContent=`
 `;
 document.head.append(readingStyle18);
 
-const forestFall19 = {x:1225, top:690, bottom:1520};
+const forestFall19 = {x:1225, top:900, bottom:1520};
 
 function forestWaterMix19() {
  const x=player.x+player.w/2, y=player.y+player.h;
- if (!forestState.rootDoor454) {
-  const dx=930-x;
-  const weight=Math.max(0,1-Math.hypot(dx,(610-y)*2.5)/1050);
-  return {dx,weight,volume:weight*(.11+.31*weight)};
+ // 仅在入口东侧林瀑（x=930, y=324..615）及正下方连通地底瀑布（x=930..1225, y=615..1520）附近响起专属水声，其他森林区域完全安静不扰耳
+ const dySurf=Math.max(324-y,0,y-620);
+ const wSurf=Math.max(0,1-Math.hypot(930-x,dySurf*1.45)/560);
+ const volSurf=.46*wSurf*wSurf;
+ let best={dx:930-x,weight:wSurf,volume:volSurf};
+ if (forestState.rootDoor454 && y>605) {
+  const dyShaft=Math.max(610-y,0,y-910);
+  const wShaft=Math.max(0,1-Math.hypot(930-x,dyShaft*1.35)/560);
+  const {x:source,top,bottom}=forestFall19;
+  const dyLow=Math.max(top-y,0,y-bottom);
+  const wLow=Math.max(0,1-Math.hypot(source-x,dyLow*1.4)/600);
+  if (wShaft>best.weight) best={dx:930-x,weight:wShaft,volume:.54*wShaft*wShaft};
+  if (wLow>best.weight) best={dx:source-x,weight:wLow,volume:.58*wLow*wLow};
  }
- const {x:source,top,bottom}=forestFall19;
- const dx=source-x, dy=Math.max(top-y,0,y-bottom);
- const weight=y>665?Math.max(0,1-Math.hypot(dx,dy*1.5)/680)*Math.min(1,(y-665)/115):0;
- return {dx,weight,volume:.59*weight*weight};
+ return best;
+}
+
+// v5.9.4 预览67：地表森林入口林瀑（从根系枢纽 hub 底部苔岩树洞自然涌出 → 砸在碎石盘根封井处渗入地底；击碎后一泻入地下落根门廊并顺苔槽汇入雨室瀑布！）
+function drawSurfaceForestWaterfall67() {
+ const sx=930, topY=330, open=!!forestState.rootDoor454;
+ const botY=open?900:594;
+ if (sx+240<cam||sx-240>cam+W/scale||botY+80<camY||topY-70>camY+H/scale) return;
+ g.save();
+
+ // 1) 真实物理源头：嵌在根系枢纽（hub y=300..332）底部的古树盘根苔岩泉穴（绝不凭空悬空出水！）
+ const mouthG=g.createLinearGradient(sx,topY-18,sx,topY+24);
+ mouthG.addColorStop(0,'#0e2428');mouthG.addColorStop(.55,'#1d4444');mouthG.addColorStop(1,'#346b62');
+ g.fillStyle=mouthG;
+ g.beginPath();
+ g.moveTo(sx-74,topY-10);
+ g.bezierCurveTo(sx-66,topY+16,sx-38,topY+22,sx-22,topY+12);
+ g.quadraticCurveTo(sx,topY+20,sx+22,topY+12);
+ g.bezierCurveTo(sx+38,topY+22,sx+66,topY+16,sx+74,topY-10);
+ g.closePath();g.fill();
+ // 泉穴暗洞深度与涌水石唇
+ g.fillStyle='#07191d';
+ g.beginPath();g.ellipse(sx,topY+6,30,10,0,0,7);g.fill();
+ g.fillStyle='#63bfb6';
+ g.beginPath();g.moveTo(sx-26,topY+5);g.quadraticCurveTo(sx,topY+18,sx+26,topY+5);
+ g.quadraticCurveTo(sx,topY+11,sx-26,topY+5);g.fill();
+ // 泉口垂挂苔藓与古树小蕨
+ for (const [ox,oy,rx,ry] of [[-52,topY+2,16,7],[-34,topY+8,13,6],[34,topY+8,13,6],[52,topY+2,16,7]]) {
+  g.fillStyle='#2f6957';g.beginPath();g.ellipse(sx+ox,oy,rx,ry,ox<0?.22:-.22,0,7);g.fill();
+  g.fillStyle='#56a183';g.beginPath();g.ellipse(sx+ox,oy-2,rx*.65,ry*.55,ox<0?.22:-.22,0,7);g.fill();
+ }
+ g.strokeStyle='#397864';g.lineWidth=1.8;
+ for (const fx of [-46,-30,30,48]) {
+  g.beginPath();g.moveTo(sx+fx,topY+6);
+  g.quadraticCurveTo(sx+fx+Math.sin(time*1.6+fx)*4,topY+24,sx+fx+(fx<0?-5:5),topY+36);g.stroke();
+ }
+
+ // 2) 柔和清透的林瀑水幕与光雾柱
+ const hSpan=botY-topY;
+ const aura=g.createLinearGradient(sx-68,0,sx+68,0);
+ aura.addColorStop(0,'rgba(126,232,220,0)');
+ aura.addColorStop(.5,'rgba(126,232,220,.24)');
+ aura.addColorStop(1,'rgba(126,232,220,0)');
+ g.fillStyle=aura;g.fillRect(sx-68,topY+6,136,hSpan);
+
+ // 宽幅半透明瀑布本体
+ const bodyG=g.createLinearGradient(sx-24,0,sx+24,0);
+ bodyG.addColorStop(0,'rgba(84,186,184,.16)');
+ bodyG.addColorStop(.32,'rgba(148,238,224,.46)');
+ bodyG.addColorStop(.5,'rgba(218,255,248,.62)');
+ bodyG.addColorStop(.68,'rgba(148,238,224,.46)');
+ bodyG.addColorStop(1,'rgba(84,186,184,.16)');
+ g.fillStyle=bodyG;
+ g.beginPath();
+ g.moveTo(sx-22,topY+8);
+ g.bezierCurveTo(sx-28,topY+hSpan*.35,sx-19,topY+hSpan*.72,sx-25,botY);
+ g.lineTo(sx+25,botY);
+ g.bezierCurveTo(sx+19,topY+hSpan*.72,sx+28,topY+hSpan*.35,sx+22,topY+8);
+ g.closePath();g.fill();
+
+ // 灵动下落水丝
+ g.lineCap='round';
+ for (let i=0;i<10;i++) {
+  const lane=sx-20+i*4.4;
+  const speed=210+i*14;
+  const span=Math.max(120,hSpan);
+  const phase=(time*speed+i*67)%span;
+  g.strokeStyle=i%3===0?'rgba(232,255,250,.72)':'rgba(130,230,222,.56)';
+  g.lineWidth=i%3===0?1.6:2.6;
+  for (const off of [0,-span*.5,span*.5]) {
+   const y0=topY+10+phase+off;
+   if (y0<topY+8||y0>botY-14) continue;
+   const y1=Math.min(botY,y0+46+(i%3)*14);
+   g.beginPath();g.moveTo(lane+Math.sin(y0*.04+i)*2,y0);
+   g.quadraticCurveTo(lane-3,y0+(y1-y0)*.5,lane+2,y1);g.stroke();
+  }
+ }
+
+ // 3) 底部水花与地下连续流路
+ if (open) {
+  // 瀑布直落落根门廊（y=900）溅起清透水池，并沿苔石浅溪流向东侧雨室瀑布（x=1225）
+  const poolG=g.createRadialGradient(sx,botY+2,4,sx,botY+2,76);
+  poolG.addColorStop(0,'rgba(208,255,244,.52)');poolG.addColorStop(1,'rgba(70,180,175,0)');
+  g.fillStyle=poolG;g.beginPath();g.ellipse(sx,botY+2,76,20,0,0,7);g.fill();
+  for (let i=0;i<3;i++) {
+   const f=(time*.9+i*.33)%1;
+   g.strokeStyle=`rgba(206,255,244,${((1-f)*.55).toFixed(3)})`;g.lineWidth=1.8;
+   g.beginPath();g.ellipse(sx,botY+1,14+f*52,2.5+f*6,0,0,7);g.stroke();
+  }
+  // 门廊地面苔石浅溪（x=930 → 1225），无缝衔接下方雨室瀑布源头！
+  const rivG=g.createLinearGradient(sx,0,1235,0);
+  rivG.addColorStop(0,'rgba(176,250,238,.62)');rivG.addColorStop(.5,'rgba(118,224,214,.48)');rivG.addColorStop(1,'rgba(176,250,238,.65)');
+  g.strokeStyle=rivG;g.lineWidth=5;
+  g.beginPath();g.moveTo(sx+12,botY-1);g.quadraticCurveTo(1080,botY+2,1225,botY-1);g.stroke();
+  for (let i=0;i<7;i++) {
+   const rx=sx+24+((time*95+i*42)%275);
+   g.strokeStyle='rgba(232,255,250,.68)';g.lineWidth=1.6;
+   g.beginPath();g.moveTo(rx,botY-2);g.lineTo(rx+14,botY-2);g.stroke();
+  }
+ } else {
+  // 未开启前：水花在碎石苔岩上四溅，细流渗入暗缝
+  const mist=g.createRadialGradient(sx,botY,6,sx,botY,72);
+  mist.addColorStop(0,'rgba(216,255,248,.58)');mist.addColorStop(.55,'rgba(112,226,216,.24)');mist.addColorStop(1,'rgba(60,160,165,0)');
+  g.fillStyle=mist;g.beginPath();g.ellipse(sx,botY-4,72,28,0,0,7);g.fill();
+  for (let i=0;i<10;i++) {
+   const f=(time*1.9+i*.17)%1;
+   const dir=i%2?1:-1;
+   g.fillStyle=`rgba(218,255,248,${((1-f)*.8).toFixed(3)})`;
+   g.beginPath();g.arc(sx+dir*(8+f*46),botY-Math.sin(Math.PI*f)*(18+(i%4)*7),1.7,0,7);g.fill();
+  }
+ }
+ g.restore();
 }
 
 function drawForestWater19() {
@@ -540,16 +657,16 @@ function drawForestWater19() {
  const glow=g.createLinearGradient(x-70,0,x+70,0);
  glow.addColorStop(0,'#7ad5cf00');glow.addColorStop(.48,'#7ad5cf37');glow.addColorStop(1,'#7ad5cf00');
  g.fillStyle=glow;g.fillRect(x-70,top,140,bottom-top);
- // The stream is behind the roots and the rain-room ledge.
- g.fillStyle='#22534f';
- g.beginPath();g.moveTo(x-61,top-28);g.lineTo(x+47,top-28);g.lineTo(x+29,top+9);
- g.quadraticCurveTo(x+6,top+23,x-36,top+4);g.closePath();g.fill();
- g.fillStyle='#60a69d';
- g.beginPath();g.moveTo(x-31,top);g.quadraticCurveTo(x-27,top+18,x+30,top+4);g.lineTo(x+19,top+12);
- g.quadraticCurveTo(x-17,top+23,x-31,top);g.fill();
+ // 苔岩溢水石唇（紧贴落根门廊 y=900 边缘自然倾泻）
+ g.fillStyle='#1f4b48';
+ g.beginPath();g.moveTo(x-52,top-6);g.lineTo(x+44,top-6);g.lineTo(x+28,top+10);
+ g.quadraticCurveTo(x+4,top+20,x-32,top+8);g.closePath();g.fill();
+ g.fillStyle='#68beb4';
+ g.beginPath();g.moveTo(x-28,top);g.quadraticCurveTo(x-20,top+14,x+28,top+4);g.lineTo(x+18,top+11);
+ g.quadraticCurveTo(x-16,top+19,x-28,top);g.fill();
  g.lineCap='round';
  for(let i=0;i<12;i++){
-  const lane=x-32+i*5.5, phase=(time*(190+i*12)+i*83)%(bottom-top);
+  const lane=x-30+i*5.2, phase=(time*(190+i*12)+i*83)%(bottom-top);
   g.strokeStyle=i%3===0?'#b8efdb79':'#63c7c877';
   g.lineWidth=i%3===0?1.7:3.3;
   for(const start of [phase,phase-280,phase+280,phase+560]){
@@ -560,10 +677,10 @@ function drawForestWater19() {
   }
  }
  for(let i=0;i<3;i++){
-  const lane=x-18+i*15;
+  const lane=x-16+i*14;
   g.strokeStyle=i===1?'#a0e5d459':'#62bdbd3e';g.lineWidth=3+i;
-  g.beginPath();g.moveTo(lane,top+13);
-  g.bezierCurveTo(lane-18,top+290,lane+15,bottom-240,lane+Math.sin(time*2+i)*4,bottom);
+  g.beginPath();g.moveTo(lane,top+10);
+  g.bezierCurveTo(lane-16,top+220,lane+14,bottom-200,lane+Math.sin(time*2+i)*4,bottom);
   g.stroke();
  }
  g.fillStyle='#347a776b';g.beginPath();g.ellipse(x+40,bottom+16,119,19,0,0,7);g.fill();
@@ -582,6 +699,10 @@ function drawForestWater19() {
 
 const forestDeckBefore19=forestDrawPlatform;
 forestDrawPlatform=function(b){
+ if(b.id==='root-clog'){
+  if(typeof drawRootClog67==='function')drawRootClog67(Boolean(forestState?.windLift&&!forestState?.rootClog454));
+  return;
+ }
  const sluice=b.seal==='windLift';
  const rootGate=b.id==='root-gate';
  const outer=b.id==='root-left-wall'||b.id==='root-right-wall';

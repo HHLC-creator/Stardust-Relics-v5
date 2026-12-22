@@ -75,7 +75,7 @@ function m37Tick(dt){
 function m37TravelSetup(t){
  if(t.kind==='forest'){
   const opts=FOREST_GATES22.map(g=>({id:g.id,x:g.x,y:g.y,name:g.name,here:g.id===t.from,ok:srGateAwake22(g.id)}));
-  const garden=t.from!=='grove'&&typeof srGardenOption66==='function'?srGardenOption66():null;
+  const garden=typeof srGardenOption66==='function'?srGardenOption66(t.from):null;
   if(garden)opts.push({...garden,ok:true});
   const here=opts.findIndex(o=>o.here);M37.sel=opts.findIndex((o,i)=>o.ok&&!o.here);if(M37.sel<0)M37.sel=here;
   return {kind:'forest',ch:1,title:'林间星门 · 选择目的地',opts};

@@ -151,9 +151,10 @@ function vg54OpenWall(){
     vg54SpawnRootLeaves(44);
     if(typeof sfx==='function')sfx('vine_open');
     if(typeof shake!=='undefined')shake=Math.max(shake,5);
-    burst(930,595,'#a8ffe0',32);
-    burst(930,565,'#ffe8a6',18);
-    forestToast('重重藤蔓向两侧缓缓拨开——幽深潮湿的地下古树通道在脚下显现！',5.5);
+    burst(930,595,'#a8ffe0',34);
+    burst(930,575,'#7da99d',22);
+    burst(930,565,'#ffe8a6',16);
+    forestToast('碎石与盘根轰然崩落！林瀑倾泻入井——幽深的地下秘境在脚下展开！',5.8);
    }
    return ret;
   };
@@ -284,86 +285,117 @@ function vg54DrawVeilAndRetract(view,h){
  g.restore();
 }
 
-// 5) 地下古树入口「重重藤蔓密林」精绘与向两侧拨开仪式（取代原本几条单薄土色小弯线！）
+// 5) v5.9.4 预览67：林瀑下「碎石苔岩与盘根封井」（瀑布冲刷碎石渗水诱发向下探索；挥剑或按 R 击碎后向两侧崩开，瀑布直贯地底！）
 function vg54DrawRootThicket(view,h){
  if(level!==1)return;
  const closed=!forestState.rootDoor454;
  const opening=VG54.rootAnim>0;
- if(cam>1200||cam+view<700||camY>780||camY+h<400)return;
+ if(cam>1260||cam+view<640||camY>780||camY+h<320)return;
 
  g.save();
  g.translate(-cam,-camY);
  const cx=930,yFloor=610;
  const k=opening?1-VG54.rootAnim/VG54.rootDur:0;
- const easePart=1-Math.pow(1-Math.min(1,k/.82),3);
+ const easePart=1-Math.pow(1-Math.min(1,k/.78),3);
  const part=closed?0:opening?easePart:1;
 
- // A. 门扉开启后：雕饰感古树根拱口 + 上浮幽蓝地底水雾 + 清晰可见的地下通道（中央 x=860..1000 彻底敞开）
+ // 辅助：绘制带湿润苔盖与柔渐变质感的森林苔岩碎石块
+ const drawMossBoulder=(bx,by,rx,ry,rot,shade=0)=>{
+  g.save();g.translate(bx,by);g.rotate(rot);
+  const bg=g.createLinearGradient(0,-ry,0,ry);
+  bg.addColorStop(0,shade?'#396966':'#2d585a');
+  bg.addColorStop(.55,shade?'#1f4144':'#19353a');
+  bg.addColorStop(1,'#0c1e24');
+  g.fillStyle=bg;
+  g.beginPath();
+  g.moveTo(-rx*.92,ry*.28);
+  g.quadraticCurveTo(-rx,-ry*.45,-rx*.28,-ry*.95);
+  g.quadraticCurveTo(rx*.35,-ry*1.04,rx*.88,-ry*.36);
+  g.quadraticCurveTo(rx*1.02,ry*.46,rx*.42,ry*.88);
+  g.quadraticCurveTo(-rx*.25,ry*.96,-rx*.92,ry*.28);
+  g.closePath();g.fill();
+  // 顶缘湿润苍翠苔盖与水光反光
+  g.fillStyle=shade?'#4f9176':'#3d7b67';
+  g.beginPath();g.ellipse(-rx*.06,-ry*.66,rx*.62,ry*.28,-.08,0,7);g.fill();
+  g.strokeStyle='rgba(176,246,232,.42)';g.lineWidth=1.4;
+  g.beginPath();g.arc(-rx*.08,-ry*.58,rx*.46,Math.PI*1.12,Math.PI*1.78);g.stroke();
+  g.restore();
+ };
+
+ // A. 门扉开启后：清透地下竖井水雾 + 左右崩裂苔岩门框（中央 x=860..1000 彻底敞开供瀑布直落）
  if(!closed){
   const mistA=opening?Math.min(1,k*1.6):1;
-  g.save();
-  g.globalAlpha=mistA;
-  // 幽深地下竖井光晕
-  const shaft=g.createLinearGradient(cx,yFloor-85,cx,yFloor+36);
+  g.save();g.globalAlpha=mistA;
+  const shaft=g.createLinearGradient(cx,yFloor-85,cx,yFloor+40);
   shaft.addColorStop(0,'rgba(128,244,226,0)');
-  shaft.addColorStop(.55,'rgba(86,216,204,.20)');
-  shaft.addColorStop(1,'rgba(128,255,236,.38)');
-  g.fillStyle=shaft;g.fillRect(cx-64,yFloor-85,128,121);
-  const mist=g.createRadialGradient(cx,yFloor+14,8,cx,yFloor+14,108);
-  mist.addColorStop(0,'rgba(148,255,238,.36)');
-  mist.addColorStop(.55,'rgba(36,138,142,.16)');
-  mist.addColorStop(1,'rgba(10,36,42,0)');
-  g.fillStyle=mist;g.beginPath();g.ellipse(cx,yFloor+10,108,42,0,0,7);g.fill();
-  // 左右盘根古拱柱（稳稳让开中央入口）
+  shaft.addColorStop(.55,'rgba(86,216,204,.18)');
+  shaft.addColorStop(1,'rgba(128,255,236,.34)');
+  g.fillStyle=shaft;g.fillRect(cx-64,yFloor-85,128,125);
+  // 左右护井古根拱
   if(typeof sc22Limb==='function'){
-   sc22Limb(()=>{g.moveTo(844,yFloor+10);g.bezierCurveTo(824,yFloor-56,850,yFloor-116,892,yFloor-128)},16,1);
-   sc22Limb(()=>{g.moveTo(1016,yFloor+10);g.bezierCurveTo(1036,yFloor-56,1010,yFloor-116,968,yFloor-128)},16,-1);
+   sc22Limb(()=>{g.moveTo(844,yFloor+10);g.bezierCurveTo(826,yFloor-46,844,yFloor-92,876,yFloor-108)},13,1);
+   sc22Limb(()=>{g.moveTo(1016,yFloor+10);g.bezierCurveTo(1034,yFloor-46,1016,yFloor-92,984,yFloor-108)},13,-1);
   }
-  // 向上袅袅升起的地底光雾粒子
+  // 崩落在井口两侧的残余苔石
+  drawMossBoulder(834,yFloor-8,26,18,-.18,1);
+  drawMossBoulder(1026,yFloor-9,28,19,.22,0);
+  drawMossBoulder(812,yFloor+2,16,11,-.3,0);
+  drawMossBoulder(1048,yFloor+2,17,11,.28,1);
   for(let i=0;i<6;i++){
-   const u=(time*.52+i*.17)%1;
+   const u=(time*.56+i*.17)%1;
    g.globalAlpha=mistA*Math.sin(u*Math.PI)*.76;
    g.fillStyle='#c4fff4';
-   g.beginPath();g.arc(cx-44+i*17.5+Math.sin(time*2.2+i)*5,yFloor+10-u*92,2.4,0,7);g.fill();
+   g.beginPath();g.arc(cx-40+i*16+Math.sin(time*2.2+i)*5,yFloor+10-u*86,2.2,0,7);g.fill();
   }
   g.restore();
  }
 
- // B. 重重藤蔓密林幕帘：关闭时严密交织成拱形幽林；开启时向左右大开 118px，停留在拱门外侧成为拨开后的绿意门框！
- g.save();
- // 关闭时中央暗洞底影（暗示密藤后另有幽深洞天）
+ // B. 关闭与碎裂飞散中的「碎石苔岩与盘根封井」
  if(closed||opening){
-  const shadeA=closed?1:Math.max(0,1-easePart*1.35);
-  if(shadeA>.02){
-   g.globalAlpha=shadeA;
-   const shade=g.createRadialGradient(cx,yFloor-46,12,cx,yFloor-46,118);
-   shade.addColorStop(0,'rgba(2,12,17,.94)');
-   shade.addColorStop(.65,'rgba(5,22,26,.72)');
-   shade.addColorStop(1,'rgba(5,22,26,0)');
-   g.fillStyle=shade;g.beginPath();g.ellipse(cx,yFloor-46,112,76,0,0,7);g.fill();
-  }
- }
+  const alpha=closed?1:Math.max(0,1-Math.max(0,(k-.22)/.55));
+  if(alpha>.02){
+   g.save();g.globalAlpha=alpha;
+   // 井口暗影裂缝底托（清晰暗示石堆下方是空的！）
+   const pit=g.createRadialGradient(cx,yFloor-2,8,cx,yFloor-2,78);
+   pit.addColorStop(0,'rgba(2,14,19,.95)');
+   pit.addColorStop(.7,'rgba(6,28,34,.78)');
+   pit.addColorStop(1,'rgba(6,28,34,0)');
+   g.fillStyle=pit;g.beginPath();g.ellipse(cx,yFloor-2,78,24,0,0,7);g.fill();
 
- // 中央细密交错封藤（只存在于关闭态与拉开前半段，拉开即向两侧收拢淡去，保证通道敞亮）
- if(closed||opening){
-  const innerA=closed?1:Math.max(0,1-Math.max(0,(k-.28)/.46));
-  if(innerA>.02){
-   g.save();
-   g.globalAlpha=innerA;
-   for(const side of [-1,1]){
-    const sway=Math.sin(time*1.7+side)*2.5;
-    g.save();
-    g.translate(cx+side*part*86,yFloor-6);
-    g.rotate(side*part*.28);
-    if(typeof sc22Limb==='function'){
-     sc22Limb(()=>{g.moveTo(side*6,12);g.bezierCurveTo(side*-14,-28,side*22,-72,side*-8,-118+sway)},11,side);
-     sc22Limb(()=>{g.moveTo(side*28,14);g.bezierCurveTo(side*4,-36,side*38,-78,side*10,-124-sway)},9,-side);
-    }
-    // 细长垂叶藤丝
-    g.strokeStyle='rgba(76,170,138,.78)';g.lineWidth=2.4;
-    for(let i=0;i<3;i++){
-     const x0=side*(10+i*18);
-     g.beginPath();g.moveTo(x0,-112+i*8);g.quadraticCurveTo(x0+side*12+sway,-56,x0-side*6,8);g.stroke();
+   // 5 块错落堆叠的裂纹苔岩碎石（开启时向左右上崩散）
+   const spread=part*98, lift=Math.sin(Math.min(1,part)*Math.PI)*36;
+   drawMossBoulder(cx-44-spread*.85,yFloor-12-lift*.5,30,22,-.22-part*.5,0);
+   drawMossBoulder(cx+44+spread*.85,yFloor-13-lift*.5,31,22,.24+part*.5,1);
+   drawMossBoulder(cx-16-spread*.55,yFloor-28-lift*.9,28,20,-.12-part*.7,1);
+   drawMossBoulder(cx+20+spread*.55,yFloor-26-lift*.85,26,19,.18+part*.7,0);
+   drawMossBoulder(cx+spread*.1,yFloor-14-lift*1.1,32,20,.04+part*.4,1);
+
+   // 缠绕在碎石上的湿润古树盘根
+   if(typeof sc22Limb==='function'){
+    sc22Limb(()=>{g.moveTo(cx-68-spread*.4,yFloor+6);g.bezierCurveTo(cx-36-spread*.4,yFloor-38-lift*.5,cx-8-spread*.3,yFloor-44-lift*.6,cx+12+spread*.3,yFloor-8)},8,1);
+    sc22Limb(()=>{g.moveTo(cx+68+spread*.4,yFloor+6);g.bezierCurveTo(cx+32+spread*.4,yFloor-40-lift*.5,cx+2+spread*.3,yFloor-36-lift*.5,cx-18-spread*.3,yFloor-6)},7,-1);
+   }
+
+   // 石缝中渗入地底的幽蓝水光裂隙（一眼看出瀑布正往碎石底下漏！）
+   if(closed){
+    const pulse=.62+.38*Math.sin(time*3.2);
+    g.save();g.globalCompositeOperation='lighter';
+    const gl=g.createRadialGradient(cx,yFloor-14,3,cx,yFloor-14,56);
+    gl.addColorStop(0,`rgba(155,255,238,${(.56*pulse).toFixed(3)})`);
+    gl.addColorStop(1,'rgba(40,160,170,0)');
+    g.fillStyle=gl;g.beginPath();g.arc(cx,yFloor-14,56,0,7);g.fill();
+    g.strokeStyle=`rgba(198,255,244,${(.78*pulse).toFixed(3)})`;g.lineWidth=2.1;
+    g.beginPath();
+    g.moveTo(cx-16,yFloor-22);g.lineTo(cx-6,yFloor-8);g.lineTo(cx-12,yFloor+12);
+    g.moveTo(cx+4,yFloor-30);g.lineTo(cx+10,yFloor-10);g.lineTo(cx+6,yFloor+14);
+    g.moveTo(cx+26,yFloor-18);g.lineTo(cx+20,yFloor-2);g.lineTo(cx+24,yFloor+10);
+    g.stroke();
+    // 顺石缝下渗的发光水滴
+    for(let i=0;i<5;i++){
+     const u=(time*1.35+i*.21)%1;
+     const dx=[-14,-4,6,16,24][i];
+     g.fillStyle=`rgba(205,255,248,${((1-u)*.85).toFixed(3)})`;
+     g.beginPath();g.arc(cx+dx,yFloor-16+u*44,1.9,0,7);g.fill();
     }
     g.restore();
    }
@@ -371,54 +403,35 @@ function vg54DrawRootThicket(view,h){
   }
  }
 
- // 外层左右双翼密林藤簇：关闭时紧抱中央，拨开后稳稳分开至拱门外侧（x≈810 与 x≈1050），留出 140px 宽阔清晰入口！
- g.globalAlpha=1;
- for(const side of [-1,1]){
-  const shift=side*(28+part*92);
-  const rot=side*part*.24;
-  g.save();
-  g.translate(cx+shift,yFloor-4);
-  g.rotate(rot);
-  if(typeof sc22Limb==='function'){
-   sc22Limb(()=>{g.moveTo(side*8,12);g.bezierCurveTo(side*32,-38,side*-2,-84,side*36,-132)},14,side);
-   sc22Limb(()=>{g.moveTo(side*36,14);g.bezierCurveTo(side*54,-32,side*24,-74,side*64,-116)},11,-side);
-  }
-  if(typeof sc22Img==='function'&&typeof sc22Ok==='function'&&sc22Ok('leaves0')){
-   sc22Img('leaves'+(side>0?0:1),side*22,-32,.34,.5,.55);
-   sc22Img('leaves2',side*42,-78,.36,.5,.55);
-   sc22Img('leaves'+(side>0?1:0),side*14,-104,.30,.5,.55);
-  }
+ // 外侧轻柔装饰叶簇（让苔岩自然融入森林，无生硬切边）
+ if(typeof sc22Img==='function'&&typeof sc22Ok==='function'&&sc22Ok('leaves0')){
+  g.save();g.globalAlpha=.86;
+  sc22Img('leaves1',cx-76-part*22,yFloor-18,.26,.5,.55);
+  sc22Img('leaves0',cx+78+part*22,yFloor-18,.26,.5,.55);
   g.restore();
  }
 
- // 关闭态缝隙微光、东向引路萤火与指引胶囊
+ // 关闭态：东向引路萤火 + 清晰胶囊提示；开启态：林瀑深井提示
  if(closed){
-  const p=.55+.45*Math.sin(time*2.8);
-  const gl=g.createRadialGradient(cx,yFloor-22,2,cx,yFloor-22,68);
-  gl.addColorStop(0,`rgba(155,255,235,${(.55*p).toFixed(3)})`);
-  gl.addColorStop(1,'rgba(40,150,160,0)');
-  g.fillStyle=gl;g.beginPath();g.arc(cx,yFloor-22,68,0,7);g.fill();
-  // 东向轻柔游曳的引路萤火（吸引玩家好奇探访入口最东端的地下古树秘境）
   g.save();g.globalCompositeOperation='lighter';
   for(let i=0;i<7;i++){
    const u=(time*.24+i/7)%1;
-   const fx=540+u*370+Math.sin(time*2.5+i*2.1)*12;
-   const fy=yFloor-26-Math.sin(u*Math.PI)*34+Math.cos(time*2.1+i)*9;
+   const fx=540+u*365+Math.sin(time*2.5+i*2.1)*12;
+   const fy=yFloor-28-Math.sin(u*Math.PI)*34+Math.cos(time*2.1+i)*9;
    const fa=Math.sin(u*Math.PI)*(.55+.35*Math.sin(time*4+i));
    g.globalAlpha=fa;
    g.fillStyle=i%2?'#ffeaa2':'#a4ffe8';
-   g.beginPath();g.arc(fx,fy,2.6,0,7);g.fill();
-   g.globalAlpha=fa*.32;
-   g.beginPath();g.arc(fx,fy,8.5,0,7);g.fill();
+   g.beginPath();g.arc(fx,fy,2.5,0,7);g.fill();
+   g.globalAlpha=fa*.30;
+   g.beginPath();g.arc(fx,fy,8,0,7);g.fill();
   }
   g.restore();
   if(typeof forestPillLabel65==='function'){
-   forestPillLabel65('古藤密林 · 地下传出水声 · R 拨开',cx,yFloor-142,cx,yFloor,'#d8fff2',290,190);
+   forestPillLabel65('林瀑碎石封井 · 挥剑或按 R 击碎探入地底',cx,yFloor-84,cx,yFloor,'#d8fff2',300,200);
   }
  }else if(!forestState.rootBloom454&&typeof forestPillLabel65==='function'){
-  forestPillLabel65('落根门廊 · ↓ 探访地下枯树庭',cx,yFloor-142,cx,yFloor,'#e8ffd8',250,180);
+  forestPillLabel65('林瀑深井 · ↓ 顺瀑探访地下枯树庭',cx,yFloor-84,cx,yFloor,'#e8ffd8',250,180);
  }
- g.restore();
  g.restore();
 }
 
