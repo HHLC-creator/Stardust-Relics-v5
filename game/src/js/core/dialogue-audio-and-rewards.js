@@ -47,22 +47,14 @@ nextDialogue18.onclick = () => {
  if (dialogueIndex18 + 1 >= dialoguePages18.length) closeDialogue18();
  else { dialogueIndex18++; showDialoguePage18(); }
 };
-window.addEventListener('keydown', event => {
- if (dialogue18.hidden) return;
- if (event.code === 'Tab') {
-  event.preventDefault();
-  (document.activeElement === nextDialogue18 && !skipDialogue18.hidden ? skipDialogue18 : nextDialogue18).focus();
- } else if (event.code === 'Escape' || ['Enter','Space','KeyJ','KeyK'].includes(event.code) ||
-            km[event.code] === 'interact' || event.code === 'KeyR') {
-  event.preventDefault();
-  if (!event.repeat) {
-   if (event.code === 'Escape') closeDialogue18();
-   else if (['Enter','Space'].includes(event.code) && document.activeElement === skipDialogue18) skipDialogue18.click();
-   else nextDialogue18.click();
-  }
+UIManager.register('dialogue18',{
+ priority:70,initial:()=>nextDialogue18,back:()=>closeDialogue18(),
+ onKey(e){
+  if(e.code!=='KeyR'&&km[e.code]!=='interact')return false;
+  if(!e.repeat)(document.activeElement===skipDialogue18?skipDialogue18:nextDialogue18).click();
+  return true;
  }
- event.stopImmediatePropagation();
-}, true);
+});
 
 function keeperHint18(s) {
  if (!s.driveClear09) return '从休息所往右到中央炉厅。跟着铜管走上层，穿过配电回廊和飞轮机房，就到传动总室。先夺回主轴。';
@@ -203,8 +195,8 @@ function makeWaterVoice18(ctx) {
  low.type='lowpass';low.frequency.value=2300;low.Q.value=.15;
  gain.gain.value=0;
  source.connect(low);low.connect(gain);
- if (pan) {gain.connect(pan);pan.connect(ctx.destination);}
- else gain.connect(ctx.destination);
+ if (pan) {gain.connect(pan);pan.connect(ctx.sfxBus);}
+ else gain.connect(ctx.sfxBus);
  source.start();
  return {source,buffer,gain,low,pan,volume:0};
 }
@@ -255,8 +247,6 @@ document.addEventListener('pointerup',retryBgm18,true);
 const hudBeforeWayfinding18=supplyHud452;
 supplyHud452=function () {
  hudBeforeWayfinding18();
- const gain=mobile05IsPhone()?.27:.19;
- if (music && Math.abs(music.master.gain.value-gain)>.001) music.master.gain.value=gain;
  updateWater18();
  audioRetry18.hidden=!(bgmBlocked18 && mobile05CanAct() && !muted);
 };

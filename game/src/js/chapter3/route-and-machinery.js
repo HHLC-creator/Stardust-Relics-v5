@@ -32,7 +32,11 @@ const forgeInteractBase06=forgeInteract460;forgeInteract460=function(){
  if(!allowed)return;
  if(kind==='console'&&forge460.power){forgeReplay06();if(!was)forgeSay460('锁扣闭合 → 炉心升温 → 铜管送能 · Esc 跳过',6);}
 };
-document.addEventListener('keydown',e=>{if(e.code==='Escape'&&forgeWake06&&level===2&&!tutorialOpen455&&!window.stardustSettingsPaused){forgeWake06=null;forgeSay460('炉火稳定 · 东侧轨道信号已接通');e.preventDefault();e.stopImmediatePropagation();}},true);
+UIManager.game(e=>{
+ if(e.code==='Escape'&&forgeWake06&&level===2){
+  forgeWake06=null;forgeSay460('炉火稳定 · 东侧轨道信号已接通');return true;
+ }
+},20);
 
 // Cached noise, low-pass steel/steam transients, existing audio consent and mute.
 function forgeSound06(kind,volume){
@@ -126,7 +130,18 @@ function forgeMapSize06(z){const old=1120*forgeMapZoom06,cx=(forgeMapScroll06.sc
 function forgeMapLocate06(){const q=forgeRoomAt460(player.x+14,player.y+player.h);forgeMapScroll06.scrollLeft=(15+q.c*138+61)*forgeMapZoom06-forgeMapScroll06.clientWidth/2;forgeMapScroll06.scrollTop=(25+q.r*121+40)*forgeMapZoom06-forgeMapScroll06.clientHeight/2;}
 for(const b of forgeMapTools06.querySelectorAll('button'))b.onclick=()=>b.dataset.map06==='locate'?forgeMapLocate06():forgeMapSize06(forgeMapZoom06+(b.dataset.map06==='plus'?.2:-.2));
 const forgeShowMapBase06=forgeShowMap460;forgeShowMap460=function(open,travel=false){forgeShowMapBase06(open,travel);if(open&&forgeMap460){forgeMapSize06(forgeMapZoom06);forgeMapLocate06();}};
-document.addEventListener('keydown',e=>{if(!forgeMap460)return;const moves={ArrowLeft:[-110,0],ArrowRight:[110,0],ArrowUp:[0,-90],ArrowDown:[0,90]};if(moves[e.code]){forgeMapScroll06.scrollBy(...moves[e.code]);e.preventDefault();e.stopImmediatePropagation();}else if(['Equal','NumpadAdd','Minus','NumpadSubtract','KeyC'].includes(e.code)){if(e.code==='KeyC')forgeMapLocate06();else forgeMapSize06(forgeMapZoom06+(['Equal','NumpadAdd'].includes(e.code)?.2:-.2));e.preventDefault();e.stopImmediatePropagation();}},true);
+UIManager.register('forgeMap460',{
+ back:()=>forgeShowMap460(false),
+ onKey(e){
+  if(e.code==='KeyM'||e.code==='Tab'&&!forgeTravel460&&!e.shiftKey){forgeShowMap460(false);return true}
+  const moves={ArrowLeft:[-110,0],ArrowRight:[110,0],ArrowUp:[0,-90],ArrowDown:[0,90]};
+  if(moves[e.code]){forgeMapScroll06.scrollBy(...moves[e.code]);return true}
+  if(e.code==='KeyC'){forgeMapLocate06();return true}
+  if(['Equal','NumpadAdd','Minus','NumpadSubtract'].includes(e.code)){
+   forgeMapSize06(forgeMapZoom06+(['Equal','NumpadAdd'].includes(e.code)?.2:-.2));return true;
+  }
+ }
+});
 // Existing onclick was captured before this module replaced the interaction.
 document.getElementById('forgeAction460').onclick=()=>forgeInteract460();
 

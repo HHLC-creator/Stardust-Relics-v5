@@ -19,14 +19,6 @@ function mirrorMusicKey55(){
  return 'sea';
 }
 
-{
- const origBgm55=activeBgm451;
- activeBgm451=function(){
-  if(level===4&&M55)return MIRROR_MUSIC55[mirrorMusicKey55()];
-  return origBgm55();
- };
-}
-
 // 2) 挂入 srTick21：驱动第五章每帧更新 + 第四章「观风台 · 驭风入镜」衔接演出
 let ch4To5Glide55=null; // {t, dur, startX, startY}
 

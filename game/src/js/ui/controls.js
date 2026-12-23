@@ -3,7 +3,13 @@ const stardustBase={...km};
 const stardustKeyDefaults={left:'KeyA',right:'KeyD',jump:'KeyK',dash:'KeyL',attack:'KeyJ',ranged:'KeyU',heal:'KeyH',aimUp:'KeyW',aimDown:'KeyS'};
 const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustCustom={},stardustHeld=new Set();
-const stardustReserved=new Set(['Escape','Backspace','KeyM','KeyR','KeyI','KeyG','Tab','Enter']);
+const stardustReserved={
+ KeyB:'星针锻造',KeyE:'镜影步',KeyF:'凝息',KeyG:'星引',KeyI:'穿刺星矛',
+ KeyM:'地图',KeyQ:'行囊',KeyR:'互动',Tab:'地图',Escape:'暂停',Backspace:'返回',Enter:'确认',F1:'教程',F9:'制作人测试'
+};
+function stardustBindable(code){
+ return typeof code==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right))$/.test(code)&&!stardustReserved[code];
+}
 let stardustCapture=null;
 function stardustReadable(code){return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
 function stardustMap(custom){const map={...stardustBase};for(const action of Object.keys(custom))for(const k of Object.keys(map))if(map[k]===action)delete map[k];for(const [action,code] of Object.entries(custom))map[code]=action;return map}
@@ -12,34 +18,102 @@ function stardustSyncKeyLabels449(){
  for(const b of document.querySelectorAll('#controls .right-pad [data-key]')){const action=b.dataset.key==='shoot'?'ranged':b.dataset.key,code=stardustCustom[action]||stardustKeyDefaults[action];const label=stardustReadable(code);b.querySelector('.glyph').textContent=({ShiftLeft:'⇧左',ShiftRight:'⇧右'}[code]||(code.startsWith('Digit')?code.slice(5):label));b.title=stardustKeyNames[action]+'：'+label;if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='远程';}
  document.dispatchEvent(new Event('stardust-key-labels'));
 }
-function stardustLoad(){try{const saved=JSON.parse(localStorage.getItem('stardust443_keymap')||'{}');for(const [savedAction,code] of Object.entries(saved||{})){const action=savedAction==='shoot'?'ranged':savedAction;
- if(!(action in stardustKeyDefaults)||! /^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right)|Control(Left|Right)|Alt(Left|Right))$/.test(code)||stardustReserved.has(code))continue;
- const candidate={...stardustCustom,[action]:code};const map=stardustMap(candidate);
- if(Object.keys(stardustKeyDefaults).every(a=>Object.values(map).includes(a)))Object.assign(stardustCustom,candidate);
- }}catch(e){}stardustApply()}
-function stardustFeedback(msg){document.getElementById('stardustKeyInner').querySelector('p').textContent=msg}
-function stardustRenderKeys(){const list=document.getElementById('stardustKeyList');if(!list)return;list.replaceChildren();for(const [action,label] of Object.entries(stardustKeyNames)){const b=document.createElement('button');b.type='button';b.className='stardust-key';b.textContent=label+'：'+(stardustCapture===action?'请按新键…（Esc 取消）':Object.entries(km).filter(([,a])=>a===action).map(([k])=>stardustReadable(k)).join(' / '));b.onclick=()=>{stardustCapture=action;stardustRenderKeys()};list.appendChild(b)}}
-function stardustOpenKeys(){document.getElementById('stardustKeyPanel').hidden=false;window.stardustKeyOpen=true;window.stardustSyncSettings?.();resetButtons();stardustRenderKeys();document.getElementById('stardustKeysClose').focus()}
-window.addEventListener('keydown',e=>{
- if(!window.stardustKeyOpen)return;
- if(e.code==='Escape'&&!stardustCapture){e.preventDefault();e.stopImmediatePropagation();document.dispatchEvent(new Event('stardust-close-keys'));return}
- if(!stardustCapture)return;
- e.preventDefault();e.stopImmediatePropagation();
- if(e.repeat)return;
+function stardustLoad(){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem('stardust443_keymap'))}catch{}
+ // Validate the whole map so an exchange survives reload regardless of key order.
+ for(const action of Object.keys(stardustKeyDefaults)){
+  const code=saved?.[action]??(action==='ranged'?saved?.shoot:null);
+  if(stardustBindable(code)&&!Object.values(stardustCustom).includes(code))stardustCustom[action]=code;
+ }
+ // A rejected binding restores its original aliases, which can invalidate a dependent binding.
+ let changed;
+ do{
+  changed=false;
+  for(const [action,code] of Object.entries(stardustCustom)){
+   const owner=stardustBase[code];
+   if(owner&&owner!==action&&!stardustCustom[owner]){delete stardustCustom[action];changed=true}
+  }
+ }while(changed);
+ stardustApply();
+}
+const stardustFixedKeyTable=[
+ ['穿刺星矛','I'],['凝息回血','F'],['互动 / 休息','R'],['镜影步（第五章）','E'],
+ ['星纹行囊','Q'],['星针锻造','B'],['羊皮地图','M'],['召唤星引','G'],['暂停 / 返回','Esc']
+];
+function stardustFeedback(msg){
+ const el=document.getElementById('stardustKeyMsg')||document.getElementById('stardustKeyInner')?.querySelector('p');
+ if(el)el.textContent=msg;
+}
+function stardustRenderKeys(){
+ const list=document.getElementById('stardustKeyList');
+ if(list){
+  for(const [action,label] of Object.entries(stardustKeyNames)){
+   let b=list.querySelector('[data-bind="'+action+'"]');
+   if(!b){
+    b=document.createElement('button');b.type='button';b.className='stardust-key';b.dataset.bind=action;
+    b.onclick=()=>{stardustCapture=action;stardustRenderKeys();b.focus();window.UIManager.sync()};list.appendChild(b);
+   }
+   const bindings=Object.keys(km).filter(code=>km[code]===action).map(stardustReadable);
+   const waiting=stardustCapture===action;
+   b.classList.toggle('is-capturing',waiting);
+   b.innerHTML='<span class="sr69-key-name"><i class="sr69-ptr" aria-hidden="true">✦</i>'+label+'</span>'
+    +'<span class="sr69-key-caps">'+(waiting?'<kbd class="is-wait">请按新键… Esc取消</kbd>':bindings.map(k=>'<kbd>'+k+'</kbd>').join('<span class="sr69-key-sep">/</span>'))+'</span>';
+  }
+ }
+ const fixed=document.getElementById('stardustKeyFixed');
+ if(fixed&&!fixed.childElementCount){
+  fixed.innerHTML=stardustFixedKeyTable.map(([name,cap])=>'<div class="sr69-key-static"><span class="sr69-key-name">'+name+'</span><span class="sr69-key-caps"><kbd class="is-fixed">'+cap+'</kbd></span></div>').join('');
+ }
+}
+function stardustOpenKeys(){
+ document.getElementById('stardustKeyPanel').hidden=false;window.stardustKeyOpen=true;
+ window.stardustSyncSettings?.();resetButtons();stardustRenderKeys();
+}
+function stardustCancelCapture(){stardustCapture=null;stardustRenderKeys()}
+function stardustRecordKey(e){
+ if(e.repeat)return true;
+ if(e.code==='Escape'){stardustCancelCapture();return true}
  const action=stardustCapture;stardustCapture=null;
- if(e.code==='Escape'){stardustRenderKeys();return}
  const conflict=km[e.code];
- if(stardustReserved.has(e.code)||e.ctrlKey||e.altKey||e.metaKey||! /^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right))$/.test(e.code))stardustFeedback('此键或组合键不可用，请选字母、数字、方向、空格或 Shift。');
+ if(stardustReserved[e.code])stardustFeedback(stardustReadable(e.code)+' 已保留给「'+stardustReserved[e.code]+'」，请换一个键。');
+ else if(!stardustBindable(e.code)||e.ctrlKey||e.altKey||e.metaKey||(e.shiftKey&&!e.code.startsWith('Shift')))stardustFeedback('此键或组合键不可用，请选字母、数字、方向、空格或 Shift。');
  else if(conflict&&conflict!==action)stardustFeedback('冲突：'+stardustReadable(e.code)+' 已用于「'+stardustKeyNames[conflict]+'」。请先将该操作改到空闲键。');
  else{stardustCustom[action]=e.code;stardustApply();try{localStorage.setItem('stardust443_keymap',JSON.stringify(stardustCustom));stardustFeedback('已保存到当前浏览器。')}catch{stardustFeedback('本次已生效，但浏览器不允许保存。')} }
- stardustRenderKeys();
-},true);
+ stardustRenderKeys();return true;
+}
+window.UIManager.register('stardustKeyPanel',{
+ priority:50,initial:()=>document.querySelector('#stardustKeyList button'),
+ back:()=>document.dispatchEvent(new Event('stardust-close-keys'))
+});
+window.UIManager.register('stardustKeyCapture',{
+ priority:100,root:()=>document.getElementById('stardustKeyPanel'),
+ visible:()=>!!(window.stardustKeyOpen&&stardustCapture),
+ initial:()=>document.querySelector('#stardustKeyList [data-bind="'+stardustCapture+'"]'),
+ back:stardustCancelCapture,onKey:stardustRecordKey
+});
 stardustLoad();
 document.addEventListener('stardust-open-keys',stardustOpenKeys);
-document.addEventListener('stardust-close-keys',()=>{stardustCapture=null;window.stardustKeyOpen=false;document.getElementById('stardustKeyPanel').hidden=true;window.stardustSyncSettings?.();resetButtons();document.getElementById('stardustKeysOpen').focus()});
+document.addEventListener('stardust-close-keys',()=>{stardustCapture=null;window.stardustKeyOpen=false;document.getElementById('stardustKeyPanel').hidden=true;window.stardustSyncSettings?.();resetButtons()});
 document.addEventListener('stardust-reset-keys',()=>{for(const k of Object.keys(stardustCustom))delete stardustCustom[k];stardustCapture=null;stardustApply();try{localStorage.removeItem('stardust443_keymap');stardustFeedback('已恢复默认，游戏进度保留。')}catch{stardustFeedback('本次已恢复默认，但浏览器不允许保存。')}stardustRenderKeys()});
 
-addEventListener('keydown',e=>{if(stardustCapture||window.stardustSettingsPaused||!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455||e.target.closest?.('input,textarea,select'))return;let a=km[e.code];if(!a)return;e.preventDefault();stardustHeld.add(e.code);if(!keys[a]){just[a]=true;if(a==='attack')attackBufferTime=Math.max(attackBufferTime,.15)}keys[a]=true});addEventListener('keyup',e=>{stardustHeld.delete(e.code);let a=km[e.code];if(a){e.preventDefault();keys[a]=Object.entries(km).some(([code,action])=>action===a&&stardustHeld.has(code))}});for(const b of document.querySelectorAll('[data-key]')){let a=b.dataset.key;if(['attack','left','right','aimUp','aimDown'].includes(a))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!touch[a])just[a]=true;touch[a]=true;b.classList.add('on')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{touch[a]=false;b.classList.remove('on')})}// v4.3.6: continuous four-way thumb wheel, including the gaps between arrows.
+window.UIManager.game(e=>{
+ if(!playing||portraitPaused||window.stardustSettingsPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455)return;
+ const action=km[e.code];if(!action)return;
+ if(e.repeat&&!stardustHeld.has(e.code))return true;
+ stardustHeld.add(e.code);
+ if(!keys[action]){
+  just[action]=true;
+  if(action==='attack')attackBufferTime=Math.max(attackBufferTime,.15);
+ }
+ keys[action]=true;return true;
+});
+addEventListener('keyup',e=>{
+ if(!stardustHeld.delete(e.code))return;
+ const action=km[e.code];
+ keys[action]=Object.entries(km).some(([code,a])=>a===action&&stardustHeld.has(code));
+});
+for(const b of document.querySelectorAll('[data-key]')){let a=b.dataset.key;if(['attack','left','right','aimUp','aimDown'].includes(a))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!touch[a])just[a]=true;touch[a]=true;b.classList.add('on')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{touch[a]=false;b.classList.remove('on')})}// v4.3.6: continuous four-way thumb wheel, including the gaps between arrows.
 // Direction controls share the existing action names and support an independent
 // attack/jump finger. The original cross remains the default for old saves.
 const leftDirectionKeys=['left','right','aimUp','aimDown'];
@@ -222,11 +296,13 @@ async function leaveFullscreen(){
 }
 
 function resumeMusicAtPosition(){
-  try{
-    const target=activeBgm451();
-    const a=level===2&&forgeMusicGain14.has(target)?musicCurrent451||target:target;
-    if(a&&!muted&&playing)playBgm18(a);
-  }catch(e){}
+  if(!playing||muted||(level===1&&spearRitual62))return;
+  const target=activeBgm451();
+  if(musicCurrent451===target&&!target.paused)return;
+  if(fade458||musicCurrent451!==target)stopBgm();
+  musicCurrent451=target;
+  setBgmLevel69(target,bgmGain69(target));
+  playBgm18(target);
 }
 
 function updatePortraitGuard(){
@@ -236,7 +312,7 @@ function updatePortraitGuard(){
   if(show!==portraitPaused){
     portraitPaused=show;
     resetButtons();
-    if(show){for(const a of bgms)a.pause();fade458=null;}
+    if(show)stopBgm();
     else if(playing&&!forestJournalOpen)resumeMusicAtPosition();
   }
   portraitGuard.classList.toggle('hide',!show);

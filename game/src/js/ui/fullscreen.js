@@ -29,8 +29,6 @@
   wasActive=full;hint();if(full)notice('');dispatchEvent(new Event('resize'));
  }
  window.stardustFullscreen={enter,toggle};
- // Capture before the game's general back-to-chapters shortcut.
- window.addEventListener('keydown',e=>{if(e.code!=='Escape'||!open())return;e.preventDefault();e.stopImmediatePropagation();document.dispatchEvent(new Event('stardust-close-journals4410'))},true);
  function init(){
   const box=document.createElement('div');box.id='fullscreenNotice';box.hidden=true;box.setAttribute('role','status');document.body.appendChild(box);
   for(const [id,parent] of [['gameFullscreen',document.body],['menuFullscreen',document.getElementById('menuFsSlot')]]){const b=document.createElement('button');b.id=id;b.type='button';b.onclick=toggle;parent.appendChild(b)}

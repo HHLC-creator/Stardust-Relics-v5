@@ -1,9 +1,9 @@
 /* ---------------- 星针与生命面板（B） ---------------- */
 const g30Panel=document.createElement('div');g30Panel.id='growth30';g30Panel.className='hide';g30Panel.setAttribute('role','dialog');g30Panel.setAttribute('aria-modal','true');g30Panel.setAttribute('aria-labelledby','g30title');
-g30Panel.innerHTML='<article class="g30folio"><header><div><small>STARDUST · 星屑遗迹</small><h2 id="g30title">星针与生命</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" data-folio-go="bag">星纹行囊<kbd>Q</kbd></button><button type="button" aria-current="page">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="g30close" type="button">返回 <kbd>Esc</kbd></button></header>'
+g30Panel.innerHTML='<article class="g30folio sr69-folio"><header class="sr69-folio-head"><div><small>STARDUST · 星屑遗迹</small><h2 id="g30title">星针锻造</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" data-folio-go="bag">星纹行囊<kbd>Q</kbd></button><button type="button" aria-current="page">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="g30close" class="sr69-folio-close" type="button">返回 <kbd>Esc</kbd></button></header>'
  +'<div class="g30body"><section class="g30forge"><h3>星针 · 锻造</h3><canvas id="g30needleCv" width="1120" height="300"></canvas><div class="g30title"><b id="g30roman"></b><span id="g30name"></span></div><div class="g30pips" id="g30pips"></div><p class="g30lore" id="g30lore"></p><dl class="g30stats" id="g30stats"></dl><div class="g30cost" id="g30cost"></div><button id="g30forge" type="button"><span>按住锻造</span></button></section>'
  +'<section class="g30life"><h3>心之容器</h3><div class="g30hearts" id="g30hearts"></div><ul class="g30list" id="g30list"></ul><div class="g30cores" id="g30cores"></div></section></div>'
- +'<footer><span><kbd>J</kbd> / <kbd>K</kbd> 按住锻造</span><span><kbd>B</kbd> / <kbd>Esc</kbd> 返回</span><span>✦ 星屑可在地图拾取或击败敌人获得 · 锻材：击败章节守卫</span></footer></article>';
+ +'<footer class="sr69-folio-foot"><span><kbd>W</kbd> 顶栏切页</span><span><kbd>K</kbd> 按住锻造</span><span><kbd>Q</kbd><kbd>B</kbd><kbd>M</kbd> 切换手账</span><span><kbd>Esc</kbd> 返回</span></footer></article>';
 document.body.appendChild(g30Panel);
 let g30Open=false,g30Focus=null,g30Anim=null,g30Hold=null;
 const g30Cv=g30Panel.querySelector('#g30needleCv'),g30X=g30Cv.getContext('2d');
@@ -93,15 +93,45 @@ function g30Forge(){
 }
 const g30Btn=g30Panel.querySelector('#g30forge');
 g30Btn.addEventListener('pointerdown',e=>{e.preventDefault();g30HoldStart()});['pointerup','pointerleave','pointercancel'].forEach(k=>g30Btn.addEventListener(k,()=>g30HoldEnd(false)));
-g30Btn.addEventListener('keydown',e=>{if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();g30HoldStart()}});
-g30Btn.addEventListener('keyup',e=>{if(e.code==='Enter'||e.code==='Space')g30HoldEnd(false)});
-addEventListener('keydown',e=>{
- if(g30Open){if(e.code==='Escape'||e.code==='KeyB'||e.code==='Backspace'){e.preventDefault();e.stopImmediatePropagation();growthClose30();return}
-  if((e.code==='KeyJ'||e.code==='KeyK')&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();g30HoldStart();return}
-  if(e.code==='Tab'){const bs=[...g30Panel.querySelectorAll('button:not(:disabled)')];if(bs.length<2){e.preventDefault();return}}return}
- if(e.code==='KeyB'&&!e.repeat&&playing&&!tutorialOpen455&&!window.stardustSettingsPaused){e.preventDefault();growthOpen30()}
-},true);
-addEventListener('keyup',e=>{if(g30Open&&(e.code==='KeyJ'||e.code==='KeyK'))g30HoldEnd(false)},true);
+UIManager.register('growth30',{
+ back:()=>growthClose30(),
+ onKey(e){
+  const act=document.activeElement,dir=UIManager.directions[e.code];
+  if(act?.closest?.('.sr69-folio-head')){
+   const headBtns=[...g30Panel.querySelectorAll('.sr69-folio-head button')];
+   if(dir==='left'||dir==='right'){
+    const i=headBtns.indexOf(act);
+    headBtns[(i+(dir==='left'?-1:1)+headBtns.length)%headBtns.length]?.focus();
+    return true;
+   }
+   if(dir==='down'&&!g30Btn.disabled){g30Btn.focus();return true}
+   if(UIManager.confirm(e.code)){act.click();return true}
+  }
+  if(dir==='up'&&act===g30Btn){
+   (g30Panel.querySelector('.sr69-folio-head [aria-current="page"]')||g30Panel.querySelector('.sr69-folio-head button'))?.focus();
+   return true;
+  }
+  if(UIManager.confirm(e.code)&&act===g30Btn){
+   g30HoldStart();return true;
+  }
+  if(['KeyB','KeyQ','KeyM'].includes(e.code)){
+   if(g30Anim||e.code==='KeyM'&&level>4)return true;
+   growthClose30();
+   if(e.code==='KeyQ')openBag459();
+   if(e.code==='KeyM')map37Open();
+   return true;
+  }
+ }
+});
+UIManager.game(e=>{
+ if(e.code==='KeyB'&&playing&&!portraitPaused&&!window.stardustSettingsPaused&&!tutorialOpen455){
+  if(!e.repeat)growthOpen30();
+  return true;
+ }
+});
+g30Btn.addEventListener('blur',()=>g30HoldEnd(false));
+addEventListener('blur',()=>g30HoldEnd(false));
+addEventListener('keyup',e=>{if(g30Open&&UIManager.confirm(e.code))g30HoldEnd(false)},true);
 if(typeof dock455!=='undefined'){const b=document.createElement('button');b.type='button';b.textContent='星针 / 生命';b.onclick=growthOpen30;dock455.appendChild(b)}
 
 {const cl=closeLesson455;closeLesson455=function(){if(g30Open){growthClose30();return}return cl.apply(this,arguments)}}

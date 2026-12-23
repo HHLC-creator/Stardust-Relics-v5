@@ -297,7 +297,7 @@ function forestApplySeal(){
 }
 function forestAllowed(portal){return !portal.need||(Array.isArray(portal.need)?portal.need:[portal.need]).every(k=>forestState[k]===true)}
 function forestCloseJournal(){forestJournalOpen=false;forestJournal.classList.add('hide');window.stardustJournalState4410?.();forestJournalButton.setAttribute('aria-expanded','false');resetButtons();if(playing&&!portraitPaused&&!window.stardustSettingsPaused)resumeMusicAtPosition();forestGuideUpdate447();forestJournalButton.focus()}
-function forestOpenJournal(){if(!playing||level!==1||portraitPaused||window.stardustSettingsPaused)return;forestJournalOpen=true;forestJournalButton.setAttribute('aria-expanded','true');resetButtons();for(const a of bgms)a.pause();fade458=null;forestJournal.classList.remove('hide');forestRenderJournal();if(rootRoom454())forestRootJournal454();forestGuide.classList.add('hide');window.stardustJournalState4410?.();document.getElementById('forestJournalClose').focus()}
+function forestOpenJournal(){if(!playing||level!==1||portraitPaused||window.stardustSettingsPaused)return;forestJournalOpen=true;forestJournalButton.setAttribute('aria-expanded','true');resetButtons();stopBgm();forestJournal.classList.remove('hide');forestRenderJournal();if(rootRoom454())forestRootJournal454();forestGuide.classList.add('hide');window.stardustJournalState4410?.();document.getElementById('forestJournalClose').focus()}
 document.addEventListener('stardust-close-journals4410',()=>{if(moonJournalOpen)moonSetJournal(false);if(forestJournalOpen)forestCloseJournal()});
 forestJournalButton.onclick=forestOpenJournal;forestGuide.onclick=forestOpenJournal;document.getElementById('forestJournalClose').onclick=forestCloseJournal;
 function forestCurrentArea(){if(rootRoom454())return 'rootmaze';const x=player.x,y=player.y+player.h;if(forestState.leafTrail451&&x<1200&&y<-780)return 'leaftrail';if(x>7230&&y<-2400)return 'end';if(x>6000&&y<-2300)return 'court';if(x>4600&&y<-1800)return 'bough';if(x>3800&&y<-1800)return 'crown';if(x>2200&&x<2730&&y<-1810)return 'garden';if(x>2730&&y<-1250)return 'crown';if(x>1700&&y<-850)return y>-1370?'hollow':'inner';if(y<-1200)return 'inner';if(x<700&&y<-500)return 'secret';if(y<-740)return 'heart';if(x>1250&&y<260)return 'canopy';if(x<800&&y<270)return 'swamp';if(y<390)return 'root';return 'entry'}
@@ -466,5 +466,9 @@ function forestInteract(){
 forestAction.onclick=forestInteract;
 function forestComplete(){forestWrite();forestCleanup();playing=false;won=true;stopBgm();menu.classList.remove('hide');menu21.result('幽蓝深林 · 一棵树的旅程',`你从树根走到树冠，又在归途看见来时的月光。<br>星屑 ${score} / ${total} · 纪念物 ${Number(forestState.seed)+Number(forestState.fragment)} / 2 · 旅程 ${Math.floor(time/60)} 分 ${Math.floor(time%60)} 秒`,2,'进入下一章');backBtn.classList.add('hide');padSizeBtn.classList.add('hide');document.body.classList.remove('moon-playing');leaveFullscreen()}
 function forestCleanup(){if(player){player.climb45=null;player.climbLock45=0}forestJournalOpen=false;forestJournal.classList.add('hide');forestAction.classList.add('hide');forestJournalButton.classList.add('hide');forestGuide.classList.add('hide');forestNotice.classList.remove('shown')}
-document.addEventListener('keydown',e=>{if(level!==1||!playing||portraitPaused||window.stardustSettingsPaused)return;if(e.code==='Tab'&&forestJournalOpen){e.preventDefault();e.stopImmediatePropagation();document.getElementById('forestJournalClose').focus();return}if(e.code==='Escape'&&forestJournalOpen){e.preventDefault();e.stopImmediatePropagation();forestCloseJournal();return}if(e.repeat)return;if(e.code==='KeyM'){e.preventDefault();forestJournalOpen?forestCloseJournal():forestOpenJournal()}if(e.code==='KeyR'){e.preventDefault();forestInteract()}},true);
+UIManager.game(e=>{
+ if(playing&&level===1&&!portraitPaused&&!window.stardustSettingsPaused&&!tutorialOpen455&&e.code==='KeyR'){
+  if(!e.repeat)forestInteract();return true;
+ }
+});
 

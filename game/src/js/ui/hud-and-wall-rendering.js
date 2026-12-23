@@ -49,10 +49,7 @@ function hudTick37(dt){
 // 进入章节：画面上方淡入章节名
 {const old=srSessionReset21;srSessionReset21=function(){old.apply(this,arguments);HUD37.lvl=-1;HUD37.goal='';goal37.classList.remove('fresh');
  const [a,b]=(levelName[level]||'').split('：');setTimeout(()=>{if(playing)hudArea37(b,a)},700)}}
-// 暂停菜单里补上「星针与生命」，桌面端按钮排收起后这里是唯一入口；第四章也能开地图
-{const nav=pause21.querySelector('.pause21-actions'),bag=nav.querySelector('[data-pause21="bag"]'),b=document.createElement('button');
- b.type='button';b.dataset.pause21='needle';b.innerHTML='<span>星针与生命</span><kbd>B</kbd>';bag.after(b);
- const old=srPauseAct21;srPauseAct21=function(act){if(act==='needle'){srPause21(false);document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',key:'b',bubbles:true}));return}old(act)}}
+// v5.10.0 预览69：暂停菜单已精简为无框 5 项，星针与生命由 B 键及三联手账顶栏直达，不再向暂停菜单注入额外按钮。
 addEventListener('touchstart',()=>document.body.classList.add('touch37'),{passive:true,once:true});
 {const st=document.createElement('style');st.id='hud37css';st.textContent=`
 html body.hud37:not(.mobile-ui05) #explorerDock455,html body.hud37:not(.mobile-ui05) #forgeHud460 nav{display:none!important}

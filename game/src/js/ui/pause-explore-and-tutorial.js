@@ -2,12 +2,12 @@
    以前三层包装改写了这个名字，而两个按钮在包装之前就绑定了旧函数，只走到最底层；
    Esc 走全链，第三章写档两次。现在各章的退场清理都写在这里，不再包装。
    顺序：存档一次 → 停止游戏循环 → 收起浮层和章节临时场景 → 显示菜单 → 释放全屏与方向锁。
-   HUD（工厂状态条、预览20 提示条、探索栏）由每帧的 supplyHud452 按 playing 同步，这里不重复隐藏。 */
+   HUD（工厂状态条、提示条、探索栏）由每帧的 supplyHud452 按 playing 同步，这里不重复隐藏。 */
 function returnToChapters(){
   if(!playing)return;
   const from=level;
-  const saved=from===3?(windWrite23()?'auto':false):from===2?forgeSave460():from===1?forestWrite():from===0?'auto':null;
-  playing=false;won=false;portraitPaused=false;
+  const saved=devTools?.practice?null:from===4?mirrorWrite55():from===3?(windWrite23()?'auto':false):from===2?forgeSave460():from===1?forestWrite():from===0?'auto':null;
+  playing=false;won=false;portraitPaused=false;srPause21(false);
   window.stardustCloseOptions448?.();mobile05CloseMore();
   if(moonJournalOpen)moonSetJournal(false);
   if(forgeMap460)forgeShowMap460(false);
@@ -32,16 +32,15 @@ addEventListener('resize',()=>{updatePortraitGuard()});
 addEventListener('orientationchange',()=>setTimeout(()=>{resize();updatePortraitGuard()},120));
 document.addEventListener('fullscreenchange',()=>setTimeout(()=>{resize();updatePortraitGuard()},120));
 document.addEventListener('webkitfullscreenchange',()=>setTimeout(()=>{resize();updatePortraitGuard()},120));
-addEventListener('keydown',e=>{
-  if(e.key==='Escape'||e.key==='Backspace'){
-  if(performance.now()<(window.stardustFullscreenExitUntil4410||0))return;
-  if(e.key==='Escape'&&(document.fullscreenElement||document.webkitFullscreenElement))return;
-    if(playing&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455){e.preventDefault();srPause21(true)}
-  }
-});
+UIManager.game(e=>{
+ if(!playing||e.repeat||!['Escape','Backspace'].includes(e.code))return;
+ if(performance.now()<(window.stardustFullscreenExitUntil4410||0))return;
+ if(e.code==='Escape'&&(document.fullscreenElement||document.webkitFullscreenElement))return;
+ srPause21(true);return true;
+},10);
 
 startBtn.onclick=()=>{
-  level=selectedLevel;trackIndex=level%7;
+  level=selectedLevel;
   initAudio();if(music&&music.state==='suspended')music.resume();
   moonSetJournal(false);moonJournalButton.classList.add('hide');moonInteract.classList.add('hide');
   setup();resize();menu.classList.add('hide');backBtn.classList.remove('hide');document.body.classList.toggle('moon-playing',level===0);if(level===0){moonSay('🌙 月影遗迹 · 跟随星灯探索',3.1);}else moonChapterTag.style.opacity='0';
@@ -52,7 +51,8 @@ startBtn.onclick=()=>{
 };
 document.addEventListener('stardust-settings-state',()=>{
  resetButtons();
- if(window.stardustSettingsPaused){for(const a of bgms)a.pause();fade458=null}
+ // Keep the current score audible for live volume adjustments while the world is paused.
+ if(window.stardustSettingsPaused&&!window.stardustOptionsOpen)stopBgm();
  else if(playing&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455)resumeMusicAtPosition();
 });
 // UI-only exploration revision. Geometry, combat, chapter saves and music remain unchanged.
@@ -81,13 +81,12 @@ function lessonCards455(){return [
  ['迷路时，先看看自己在哪','点「地图」看附近走过的平台和自己的位置。暗处表示还没探索；故事与线索收在折叠栏。需要帮助时，可手动打开落脚提示。','▰　●你　▰','地图']
  ]}
 function renderLesson455(){const cards=lessonCards455(),c=cards[tutorialPage455];document.getElementById('learnPicture455').textContent=c[2];document.getElementById('learnTitle455').textContent=c[0];document.getElementById('learnCopy455').textContent=c[1];document.getElementById('learnCount455').textContent=(tutorialPage455+1)+' / '+cards.length;document.getElementById('learnPrev455').disabled=tutorialPage455===0;document.getElementById('learnNext455').textContent=tutorialPage455===cards.length-1?'开始探索':'下一张';const tabs=document.getElementById('learnTabs455');tabs.replaceChildren();cards.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[3];b.setAttribute('aria-pressed',String(i===tutorialPage455));b.onclick=()=>{tutorialPage455=i;renderLesson455()};tabs.appendChild(b)})}
-function openLesson455(){if(!playing||portraitPaused||window.stardustSettingsPaused)return;tutorialFocus455=document.activeElement;if(forestJournalOpen)forestCloseJournal();if(moonJournalOpen)moonSetJournal(false);tutorialOpen455=true;resetButtons();for(const a of bgms)a.pause();fade458=null;learn455.classList.remove('hide');renderLesson455();document.getElementById('learnClose455').focus();explorerLayout455()}
+function openLesson455(){if(!playing||portraitPaused||window.stardustSettingsPaused)return;tutorialFocus455=document.activeElement;if(forestJournalOpen)forestCloseJournal();if(moonJournalOpen)moonSetJournal(false);tutorialOpen455=true;resetButtons();stopBgm();learn455.classList.remove('hide');renderLesson455();document.getElementById('learnNext455').focus();explorerLayout455()}
 function closeLesson455(){tutorialOpen455=false;learn455.classList.add('hide');resetButtons();guideStore455('stardust_tutorial455',true);if(playing&&!portraitPaused&&!window.stardustSettingsPaused)resumeMusicAtPosition();if(tutorialFocus455?.isConnected)tutorialFocus455.focus();explorerLayout455()}
 help455.onclick=openLesson455;document.getElementById('learnClose455').onclick=closeLesson455;
-addEventListener('keydown',e=>{if(tutorialOpen455&&dialogue18.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeLesson455()}},true);
+UIManager.register('tutorial455',{initial:()=>document.getElementById('learnNext455'),back:()=>closeLesson455()});
 document.getElementById('learnPrev455').onclick=()=>{tutorialPage455=Math.max(0,tutorialPage455-1);renderLesson455()};
 document.getElementById('learnNext455').onclick=()=>{if(tutorialPage455===lessonCards455().length-1)closeLesson455();else{tutorialPage455++;renderLesson455()}};
-learn455.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeLesson455()}if(e.key==='Tab'){const bs=[...learn455.querySelectorAll('button:not(:disabled)')],first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 function explorerLayout455(){const visible=playing&&level<2&&!portraitPaused&&!moonDeath&&!won&&!window.stardustSettingsPaused&&!forestJournalOpen&&!moonJournalOpen&&!tutorialOpen455;dock455.hidden=!visible;document.body.classList.toggle('learning455',tutorialOpen455);forestJournalButton.textContent='地图 · M';moonJournalButton.textContent='地图 · M';help455.textContent=tutorialRead455?'怎么玩 · F1':'怎么玩 · 新 · F1';if(visible&&level===1){const cell=Math.floor(cam/400)+':'+Math.floor(camY/350)+':'+Math.round(W/scale)+':'+Math.round(H/scale);if(lastMapCamera455!==cell){lastMapCamera455=cell;for(let x=Math.floor(cam/400);x<=Math.floor((cam+W/scale)/400);x++)for(let y=Math.floor(camY/350);y<=Math.floor((camY+H/scale)/350);y++)explored455.add(x+':'+y);guideStore455('stardust_explored455',[...explored455].slice(-1200))}}}
 const oldSupply455=supplyHud452;supplyHud452=function(){oldSupply455();explorerLayout455()};
 const oldCue455=forestDrawRouteCue448;forestDrawRouteCue448=function(next){if(guideCues455)oldCue455(next)};
@@ -113,7 +112,6 @@ const oldRender455=forestRenderJournal;forestRenderJournal=function(){oldRender4
 };
 
 // Milestone sound effects: generated locally; no additional media download or BGM replacement.
-let milestoneSound456=guideRead455('stardust_milestoneSound456',true)!==false;
 let lastMilestone456=-100;
 const milestoneVoices456=new Set();
 function stopMilestone456(){for(const n of milestoneVoices456){try{n.stop()}catch{}}milestoneVoices456.clear()}
@@ -179,7 +177,7 @@ function drawMilestoneFx63(){
 }
 {const prevM63=typeof srOverlay21==='function'?srOverlay21:null;if(prevM63)srOverlay21=function(){prevM63();drawMilestoneFx63()}}
 function playMilestone456(kind){
- if(!milestoneSound456||muted||!music||music.state!=='running'||tutorialOpen455||window.stardustSettingsPaused)return false;
+ if(muted||!music||music.state!=='running'||tutorialOpen455||window.stardustSettingsPaused)return false;
  if(music.currentTime-lastMilestone456<.45)return false;lastMilestone456=music.currentTime;
  if(kind==='bell'){
   triggerMilestoneFx63('bell',4330,-2000);
@@ -204,12 +202,6 @@ function playMilestone456(kind){
  }
  return true;
 }
-const soundButton456=document.createElement('button');soundButton456.id='milestoneSound456';soundButton456.type='button';
-function soundLabel456(){soundButton456.textContent='♬ 机关音效'+(milestoneSound456?'开':'关');soundButton456.setAttribute('aria-pressed',String(milestoneSound456))}
-soundLabel456();soundButton456.onclick=()=>{milestoneSound456=!milestoneSound456;guideStore455('stardust_milestoneSound456',milestoneSound456);if(!milestoneSound456)stopMilestone456();soundLabel456()};
-const mountSound456=()=>document.getElementById('gameSettingsBar')?.appendChild(soundButton456);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mountSound456,0),{once:true});else setTimeout(mountSound456,0);
-const originalMute456=muteBtn.onclick;muteBtn.onclick=()=>{originalMute456();if(muted)stopMilestone456()};
 const interactBefore456=forestInteract;forestInteract=function(){
  const before={sigil:forestState.sigil,windLift:forestState.windLift,crownBell:forestState.crownBell,echo:forestState.echo},t=forestTarget;
  interactBefore456();
@@ -229,27 +221,13 @@ const oldDrawPlatform456=forestDrawPlatform;forestDrawPlatform=function(b){
 // Tutorials explain controls and tools; place-specific objectives remain in the journal.
 const baseCards456=lessonCards455;lessonCards455=function(){return baseCards456().map((c,i)=>i===5?['看懂工具，再自由探索','地图上的金点是你，菱形是星灯；暗处表示尚未记录。遇到锁住的门，靠近看提示；可以先走别的路。线索放在地图里，不用背教程。','● 你　◆ 星灯　▰ 平台','工具']:c)};
 
-const moonDuelMusic457=new Audio('assets/audio/moon-warden.mp3');moonDuelMusic457.loop=true;moonDuelMusic457.preload='none';moonDuelMusic457.setAttribute('playsinline','');bgms.push(moonDuelMusic457);
-let moonDuelEnabled457=guideRead455('stardust_moonDuel43',false)===true;
-const originalActive457=activeBgm451;activeBgm451=function(){return level===0&&boss?.alive&&boss.engaged451&&moonDuelEnabled457?moonDuelMusic457:originalActive457()};
-const duelChoice457=document.createElement('button');duelChoice457.id='moonDuelChoice457';duelChoice457.type='button';
-function duelLabel457(){duelChoice457.textContent=moonDuelEnabled457?'♪ 守望者：月轮之誓':'♪ 守望者：随第一章配乐';duelChoice457.setAttribute('aria-pressed',String(moonDuelEnabled457))}
-duelLabel457();duelChoice457.onclick=()=>{moonDuelEnabled457=!moonDuelEnabled457;guideStore455('stardust_moonDuel43',moonDuelEnabled457);duelLabel457();stopBgm();musicCurrent451=null;if(playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!moonJournalOpen&&!portraitPaused)startBgm()};
-const mountDuel457=()=>document.getElementById('gameSettingsBar')?.appendChild(duelChoice457);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mountDuel457,0),{once:true});else setTimeout(mountDuel457,0);
-
 // Forest music uses original acoustic recordings (exploration, warden, root hymn).
 let fade458=null,rootCueEnd458=0;
 const forestExplore53=new Audio('assets/audio/forest-exploration.mp3'),forestBoss458=new Audio('assets/audio/forest-warden.mp3'),rootHymn458=new Audio('assets/audio/root-hymn.mp3'),nestTrialBgm62=new Audio('assets/audio/nest-trial.mp3');
 forestExplore53.loop=true;forestBoss458.loop=true;nestTrialBgm62.loop=true;
 for(const a of [forestExplore53,forestBoss458,rootHymn458,nestTrialBgm62]){a.preload='none';a.setAttribute('playsinline','');bgms.push(a)}
-let forestMusic458=true;
-try{forestMusic458=localStorage.getItem('stardust_forest_music458')!=='off'}catch{}
-const priorMusic458=activeBgm451;
-activeBgm451=function(){if(level===1&&forestMusic458){if(forestBattle&&boss?.alive)return forestBoss458;if(typeof nestTrialActive62==='function'&&nestTrialActive62())return nestTrialBgm62;if(time<rootCueEnd458)return rootHymn458;return forestExplore53}return priorMusic458()};
 const priorRootInteract458=forestRootInteract454;
 forestRootInteract454=function(...args){const before=forestState.rootBloom454;const result=priorRootInteract458(...args);if(!before&&forestState.rootBloom454){rootHymn458.currentTime=0;rootCueEnd458=time+13}return result};
-function initForestMusic458(){const b=document.createElement('button');b.type='button';b.id='forestMusic458';const sync=()=>b.textContent=forestMusic458?'♪ 森林配乐 · 新曲':'♪ 森林配乐 · 原曲';b.onclick=()=>{forestMusic458=!forestMusic458;try{localStorage.setItem('stardust_forest_music458',forestMusic458?'on':'off')}catch{}sync();if(level===1&&playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!forestJournalOpen&&!portraitPaused){stopBgm();musicCurrent451=null;startBgm()}};sync();document.getElementById('gameSettingsBar').appendChild(b)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(initForestMusic458,0),{once:true});else setTimeout(initForestMusic458,0);
 // Terrain edges form a readable rising path at the entrance, without floating route text.
 const priorPlatform458=forestDrawPlatform;
 forestDrawPlatform=function(b){priorPlatform458(b);if(['step1','step2','hub'].includes(b.id)&&!forestState.sigil){g.save();g.strokeStyle='#e0deb2';g.lineWidth=3;g.beginPath();g.moveTo(b.x+12,b.y+2);g.lineTo(b.x+b.w-12,b.y+2);g.stroke();g.restore()}};

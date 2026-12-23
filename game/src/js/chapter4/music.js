@@ -16,5 +16,5 @@ function windMusicKey24(){
  const cur=WIND_ZONES24.find(z=>z[0]===windMusicKey24v&&x>z[1]-120&&x<z[2]+120);if(cur&&windMusicKey24v!=='belly')return windMusicKey24v;
  const z=WIND_ZONES24.find(z=>x>=z[1]&&x<z[2]);return windMusicKey24v=z?z[0]:'street';
 }
-{const ab=activeBgm451;activeBgm451=function(){if(level===3&&typeof wind23!=='undefined'&&wind23)return WIND_MUSIC24[windMusicKey24()];return ab()}}
+
 

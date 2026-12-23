@@ -185,6 +185,30 @@
  border: 1px solid rgba(238, 208, 144, 0.2);
 }
 
+/* Shared volume controls in the title and in-game settings. */
+.volume69 {
+ grid-column: 1 / -1;
+ display: grid;
+ grid-template-columns: 5em minmax(0, 1fr) 4em;
+ align-items: center;
+ gap: 10px;
+ width: 100%;
+ min-width: 0;
+ min-height: 32px;
+ color: var(--sr64-ivory);
+ font: 14px system-ui;
+}
+.volume69 input {
+ width: 100%;
+ min-width: 0;
+ margin: 0;
+ accent-color: var(--sr64-gold);
+ cursor: pointer;
+ touch-action: pan-y;
+}
+.volume69 input:focus-visible { outline: 2px solid var(--sr64-gold);outline-offset: 3px; }
+.volume69 output { text-align: right; font-variant-numeric: tabular-nums; }
+
 /* 主菜单游戏设置书页 (#sheetOptions) */
 #menuSettings {
  display: grid;

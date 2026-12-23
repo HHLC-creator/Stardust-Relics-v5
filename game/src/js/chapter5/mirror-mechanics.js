@@ -180,7 +180,7 @@ function mirrorPanel55(id,title,items){
   dialog.appendChild(btn);
  }
  dialog.oncancel=e=>{e.preventDefault();dialog.close();dialog.remove();playing=true};
- document.body.appendChild(dialog);playing=false;dialog.showModal();
+ resetButtons();document.body.appendChild(dialog);playing=false;dialog.showModal();
 }
 function mirrorRest55(l,warp){
  const m=M55;
@@ -216,16 +216,16 @@ function mirrorInteract55(){
  }
  mirrorTarget55();
 }
-window.addEventListener('keydown',e=>{
- if(e.code==='Escape'){
-  const panel=document.getElementById('mirrorWarp55');
-  if(panel){e.preventDefault();e.stopImmediatePropagation();panel.close();panel.remove();playing=true}
-  return;
- }
+for(const id of ['mirrorWarp55','mirrorEnd55']){
+ UIManager.register(id,{
+  priority:75,back:()=>document.getElementById(id).dispatchEvent(new Event('cancel',{cancelable:true}))
+ });
+}
+UIManager.game(e=>{
  if(e.repeat||!mirrorReady55()||e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.code==='KeyR')mirrorInteract55();
- if(e.code==='KeyE')mirrorEchoTrigger55();
-},true);
+ if(e.code==='KeyR'){mirrorInteract55();return true}
+ if(e.code==='KeyE'){mirrorEchoTrigger55();return true}
+});
 mirrorActionEl55.onclick=mirrorInteract55;
 
 function mirrorTick55(dt){

@@ -1,6 +1,7 @@
 let menu21=null;const c=document.querySelector('canvas');let g=c.getContext('2d',{alpha:false});const menu=document.querySelector('#frontEnd'),stats=document.querySelector('#stats'),hpEl=document.querySelector('#hp'),status=document.querySelector('#status');let selectedAvatar='classic';
-let W=0,H=0,scale=1,cam=0,camVelocity=0,camY=0,playing=false,last=0,time=0,shake=0,won=false;let WORLD=4700;let saws=[],lasers=[],meteorites=[],combatTexts=[],hitRings=[],combatHitstop=0,bouncePads=[],windZones=[],bossMarks=[];const GROUND=610;let level=0,selectedLevel=0,shots=[],enemyShots=[],boss=null,levelName=["第一章：月影遗迹","第二章：幽蓝深林","第三章：烬星熔城","第四章：风下长街","第五章：镜海回廊","第六章：霜星穹顶","第七章：黎明天阶"],levelTint=[0,1,2,3,4,5,6];let keys={},touch={},just={},jumpBuffer=0,coyote=0,slashParries=0,particles=[],stars=[],collect=[],enemies=[],platforms=[],spikes=[],checkpoint=0,player,score=0,total=0;let music=null,musicTimer=0,musicStep=0,muted=false;const originalBgm=document.querySelector('#realbgm');const bgms=[originalBgm,...document.querySelectorAll('audio[data-track]')];const bossNames=['月痕守望者','古林荆冠鹿神','星核执律者','永夜王冠','潮汐观测者','霜晶守门人','破晓司辰'];const trackNames=['经典 · 星屑旧梦','幽林 · 萤火之歌','星核 · 水晶回声','永夜 · 黎明之前','镜海 · 潮汐回声','霜星 · 冰晶摇篮','天阶 · 破晓之歌'];let trackIndex=0;const trackBtn=document.createElement('button');trackBtn.id='trackBtn';trackBtn.textContent='♪ 经典 · 星屑旧梦';trackBtn.style.cssText='position:fixed;right:12px;top:91px;z-index:7;border:1px solid #9ceaff66;border-radius:15px;background:#142c4eea;color:#d4f6ff;padding:7px 10px;font-size:12px';document.body.appendChild(trackBtn);trackBtn.onclick=()=>{trackIndex=(trackIndex+1)%7;trackBtn.textContent='♪ '+trackNames[trackIndex];if(playing)startBgm()};
-const MUTE_KEY='stardust_muted';
+let W=0,H=0,scale=1,cam=0,camVelocity=0,camY=0,playing=false,last=0,time=0,shake=0,won=false;let WORLD=4700;let saws=[],lasers=[],meteorites=[],combatTexts=[],hitRings=[],combatHitstop=0,bouncePads=[],windZones=[],bossMarks=[];const GROUND=610;let level=0,selectedLevel=0,shots=[],enemyShots=[],boss=null,levelName=["第一章：月影遗迹","第二章：幽蓝深林","第三章：烬星熔城","第四章：风下长街","第五章：镜海回廊","第六章：霜星穹顶","第七章：黎明天阶"],levelTint=[0,1,2,3,4,5,6];let keys={},touch={},just={},jumpBuffer=0,coyote=0,slashParries=0,particles=[],stars=[],collect=[],enemies=[],platforms=[],spikes=[],checkpoint=0,player,score=0,total=0;let music=null,muted=settings69.get().muted;
+const bgms=[];
+const bossNames=['月痕守望者','古林荆冠鹿神','星核执律者','永夜王冠','潮汐观测者','霜晶守门人','破晓司辰'];
 const LOWER_VIEW_SPLIT={0:800,3:1000};
 let lowerView=false,undergroundBlend=0;
 function shaftEase(from,to,value){
@@ -24,18 +25,40 @@ function stepShaftView(p,dt){
  const maxStep=1000*dt;
  camY+=Math.max(-maxStep,Math.min(maxStep,delta));
 }
-try{muted=localStorage.getItem(MUTE_KEY)==='1'}catch{}
-const muteBtn=document.createElement('button');muteBtn.id='muteBtn';muteBtn.textContent=muted?'♫ 音乐关':'♫ 音乐开';muteBtn.style.cssText='position:fixed;right:14px;top:48px;z-index:5;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bbd;color:#c9f6ff;padding:7px 12px;font-size:12px';document.body.appendChild(muteBtn);muteBtn.onclick=()=>{
- muted=!muted;
- if(muted)C30.snd?.stop();
- try{localStorage.setItem(MUTE_KEY,muted?'1':'0')}catch{}
- muteBtn.textContent=muted?'♫ 音乐关':'♫ 音乐开';if(music&&music.state==='suspended')music.resume();bgms.forEach(a=>a.muted=muted);syncTitleBgm43();if(!muted&&playing&&!window.stardustSettingsPaused&&!tutorialOpen455&&!portraitPaused)resumeMusicAtPosition()};
 const titleBgm43=document.getElementById('titlebgm');
 const titleAudioHint43=document.getElementById('titleAudioHint');
 const titleAudioUnlock43=new AbortController();
 const titleVolume43=.52;
 let uiAudioResume43,titleFade43=0;
-titleBgm43.volume=titleVolume43;
+// Store the unscaled envelope. Changing a slider during a fade or a duck must
+// never feed the already scaled HTML volume back into the next frame.
+const bgmLevels69=new Map();
+let duckGain69=1,duckTimer69=0;
+function setBgmLevel69(audio,levelGain){
+ const prefs=settings69.get();
+ const duck=audio===titleBgm43?1:duckGain69;
+ bgmLevels69.set(audio,levelGain);
+ audio.muted=prefs.muted;
+ audio.volume=prefs.muted?0:Math.min(1,levelGain*duck*prefs.masterVolume*prefs.bgmVolume);
+}
+function refreshBgm69(){
+ for(const [audio,gain] of bgmLevels69)setBgmLevel69(audio,gain);
+}
+function sfxOutput69(prefs){
+ return prefs.muted?0:prefs.masterVolume*prefs.sfxVolume;
+}
+settings69.subscribe((prefs,previous)=>{
+ muted=prefs.muted;
+ if(music)music.sfxBus.gain.value=sfxOutput69(prefs);
+ if(prefs.sfxVolume===0)clearDuck69();
+ refreshBgm69();
+ if(muted===previous.muted)return;
+ if(muted){C30.snd?.stop();stopMilestone456()}
+ else if(music?.state==='suspended')music.resume().catch(()=>{});
+ syncTitleBgm43();
+ if(!muted&&playing&&(!window.stardustSettingsPaused||window.stardustOptionsOpen)&&!tutorialOpen455&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen)resumeMusicAtPosition();
+});
+setBgmLevel69(titleBgm43,titleVolume43);
 function wantsTitleBgm43(){return !muted&&!playing&&!menu.classList.contains('hide')&&menu.dataset.screen!=='farewellScreen'}
 function dismissTitleAudioHint43(){
  if(titleAudioHint43.hidden||titleAudioHint43.classList.contains('is-dismissing'))return;
@@ -50,10 +73,10 @@ function syncTitleBgm43(){
   titleAudioHint43.hidden=true;
   if(!titleBgm43.paused&&menu.dataset.screen==='farewellScreen'&&!muted){
    if(titleFade43)return;
-   const started=performance.now(),volume=titleBgm43.volume;
+   const started=performance.now(),volume=bgmLevels69.get(titleBgm43);
    const fade=now=>{
     const remaining=Math.max(0,Math.min(1,1-(now-started)/1200));
-    titleBgm43.volume=volume*remaining;
+    setBgmLevel69(titleBgm43,volume*remaining);
     if(remaining)titleFade43=requestAnimationFrame(fade);
     else{titleBgm43.pause();titleFade43=0}
    };
@@ -65,7 +88,7 @@ function syncTitleBgm43(){
   return;
  }
  cancelAnimationFrame(titleFade43);titleFade43=0;
- titleBgm43.volume=titleVolume43;
+ setBgmLevel69(titleBgm43,titleVolume43);
  if(!titleBgm43.paused)return;
  return titleBgm43.play().then(dismissTitleAudioHint43).catch(error=>{
   if(error.name==='NotAllowedError'&&wantsTitleBgm43()&&titleBgm43.paused){
@@ -93,9 +116,14 @@ function initAudio(){
  if(music)return;
  music=new (window.AudioContext||window.webkitAudioContext)();
  const comp=music.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=12;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.12;
- const master=music.createGain();master.gain.value=.28;master.connect(comp);comp.connect(music.destination);music.master=master;music.comp=comp;
+ // Keep the original device trim and compression separate from the user's
+ // post-compressor output gain. Ambient water also joins the final SFX bus.
+ const master=music.createGain(),sfxBus=music.createGain();
+ master.gain.value=mobile05IsPhone()?.27:.19;
+ sfxBus.gain.value=sfxOutput69(settings69.get());
+ master.connect(comp);comp.connect(sfxBus);sfxBus.connect(music.destination);
+ music.master=master;music.sfxBus=sfxBus;
  preloadSfx50(music);
- musicStep=0;musicTimer=setInterval(()=>{if(true)return;if(!playing||muted||!music||music.state!=='running')return;const step=musicStep++,bar=step%16,root=[220,174.61,196,164.81][Math.floor(step/16)%4];if(bar%4===0){tone(root/2,.8,'sine',.15);tone(root,.7,'triangle',.07)}const melody=[0,7,12,7,4,7,11,7,0,7,12,14,11,7,4,7];if(bar%2===0)tone(root*Math.pow(2,melody[bar]/12),.31,'sine',.065);if(bar%4===2)tone(root*2,.17,'triangle',.04)},240);
 }
 function tone(freq,dur,type='sine',vol=.07){if(!music||muted||music.state!=='running')return;let t=music.currentTime,o=music.createOscillator(),a=music.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(music.master);o.start(t);o.stop(t+dur+.02)}
 // 毛毡般的起音、低音石钟共鸣。每个提示的所有声部都经过同一低通。
@@ -150,7 +178,7 @@ function playUiStone43(cue){
  else uiAudioResume43?.then(play,()=>{});
 }
 // 采样与合成回退共用冷却、压限和配乐闪避。
-const sfxState48={white:null,pink:null,last:Object.create(null),collectCombo:0,collectAt:-Infinity,duckTimer:0,duckBase:null};
+const sfxState48={white:null,pink:null,last:Object.create(null),collectCombo:0,collectAt:-Infinity};
 const sfxCool48={slash:45,impact:40,impact_armor:45,impact_boss:45,pogo:45,parry:45,hurt:140,land:65,jump:55,double_jump:55,collect:38,enemy_die:45,ranged:60};
 const sfxPent48=[0,2,4,7,9];
 const sfxBuffers50=new Map();
@@ -211,6 +239,7 @@ function triggerSfxHaptic50(kind){
  if(!cue)return;
  const [pattern,weakMagnitude,strongMagnitude,duration,shakeFloor]=cue;
  if(shakeFloor)shake=Math.max(shake,shakeFloor);
+ if(!settings69.get().vibration)return;
  try{navigator.vibrate?.(pattern)}catch{}
  let pads;
  try{pads=navigator.getGamepads?.()}catch{}
@@ -234,19 +263,19 @@ function sfxEnsureNoise48(ctx){
  }
  sfxState48.white=wb;sfxState48.pink=pb;
 }
+function clearDuck69(){
+ clearTimeout(duckTimer69);
+ duckTimer69=0;
+ if(duckGain69===1)return;
+ duckGain69=1;
+ refreshBgm69();
+}
 function duckBgm48(factor,ms){
- const a=typeof musicCurrent451!=='undefined'?musicCurrent451:null;
- if(!a||a.paused||muted)return;
- if(sfxState48.duckTimer)clearTimeout(sfxState48.duckTimer);
- if(sfxState48.duckBase===null)sfxState48.duckBase=a.volume;
- const base=sfxState48.duckBase;
- a.volume=Math.max(0,Math.min(1,base*factor));
- sfxState48.duckTimer=setTimeout(()=>{
-  sfxState48.duckTimer=0;
-  const cur=typeof musicCurrent451!=='undefined'?musicCurrent451:null;
-  if(cur===a&&!muted)a.volume=base;
-  sfxState48.duckBase=null;
- },ms);
+ if(!musicCurrent451||musicCurrent451.paused||muted||!settings69.get().sfxVolume)return;
+ clearTimeout(duckTimer69);
+ duckGain69=factor;
+ refreshBgm69();
+ duckTimer69=setTimeout(clearDuck69,ms);
 }
 function sfxNoise48(ctx,now,buf,dur,ftype,f0,f1,q,vol,att=.002,delay=0){
  const at=now+delay,src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
@@ -388,43 +417,64 @@ function playSynthSfx48(kind,opts){
   sfxNoise48(ctx,now,P,.46,'lowpass',460,180,.8,.22,.04,0);
  }
 }
-// 四套原创程序合成背景曲：各章不同调性、旋律、节奏与配器
-const scores=[
- {bpm:104,root:220,mode:[0,2,3,5,7,8,10],mel:[0,2,4,7,4,2,3,2,0,-2,0,3,5,4,2,0],chords:[0,5,3,4],wave:'sine'},
- {bpm:118,root:196,mode:[0,2,4,5,7,9,11],mel:[0,4,2,5,7,5,4,2,3,5,7,9,7,4,2,0],chords:[0,3,5,4],wave:'triangle'},
- {bpm:134,root:174.61,mode:[0,2,3,5,7,8,11],mel:[0,7,5,3,4,7,9,7,5,3,2,4,7,5,3,0],chords:[0,4,5,3],wave:'sawtooth'},
- {bpm:90,root:164.81,mode:[0,1,3,5,7,8,10],mel:[0,3,7,8,7,3,1,-2,0,5,8,10,8,7,3,1],chords:[0,5,1,4],wave:'triangle'}
-];
-let bgmLoop=null,bgmIndex=0,bgmStep=0;
-function bgmNote(f,d,vol,wave,at){if(!music||muted||music.state!=='running')return;
- const osc=music.createOscillator(),env=music.createGain();osc.type=wave;osc.frequency.value=f;
- env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),at+.025);
- env.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(env);env.connect(music.master);osc.start(at);osc.stop(at+d+.02);
+function stopBgm(){
+ for(const a of bgms)a.pause();
+ for(const sting of FORGE_STING35)if(sting)sting.pause();
+ fade458=null;forgeMusicCue16=null;
+ clearDuck69();
 }
-function stopBgm(){if(bgmLoop){clearInterval(bgmLoop);bgmLoop=null}for(const a of bgms)a.pause();fade458=null;forgeMusicCue16=null}
 function startBgm(){
  stopBgm();
- if(level===0&&musicStyle451==='new'&&battleMusic451.readyState<2&&!battleMusic451.loading458){
+ if(level===0&&battleMusic451.readyState<2&&!battleMusic451.loading458){
   battleMusic451.loading458=true;
   battleMusic451.preload='auto';
   battleMusic451.load();
  }
- if(level===1&&typeof forestExplore53!=='undefined'&&forestMusic458&&forestExplore53.readyState<2&&!forestExplore53.loading458){
+ if(level===1&&forestExplore53.readyState<2&&!forestExplore53.loading458){
   forestExplore53.loading458=true;
   forestExplore53.preload='auto';
   forestExplore53.load();
  }
- const a=activeBgm451();musicCurrent451=a;a.currentTime=0;a.muted=muted;a.volume=forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:(typeof forestExplore53!=='undefined'&&a===forestExplore53)?.62:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);trackBtn.textContent='♪ '+trackNames[trackIndex];playBgm18(a);}
-let musicStyle451='new',musicCurrent451=null;
-try{musicStyle451=localStorage.getItem('stardust_music43')==='classic'?'classic':'new'}catch{}
+ const a=activeBgm451();
+ musicCurrent451=a;
+ a.currentTime=0;
+ setBgmLevel69(a,bgmGain69(a));
+ playBgm18(a);
+}
+let musicCurrent451=null;
 const exploreMusic451=new Audio('assets/audio/exploration.mp3'),battleMusic451=new Audio('assets/audio/battle.mp3');
 for(const a of [exploreMusic451,battleMusic451]){a.loop=true;a.preload='none';a.setAttribute('playsinline','');bgms.push(a)}
-function activeBgm451(){return level===0&&musicStyle451==='new'?(boss?.alive&&boss.engaged451?battleMusic451:exploreMusic451):bgms[trackIndex]}
+// All score selectors are evaluated after the chapter modules have loaded.
+function activeBgm451(){
+ switch(level){
+  case 0:
+   if(moonArena22.state==='fight'&&!moonDeath)return arenaMusic24;
+   return boss?.alive&&boss.engaged451?battleMusic451:exploreMusic451;
+  case 1:
+   if(forestBattle&&boss?.alive)return forestBoss458;
+   if(nestTrialActive62())return nestTrialBgm62;
+   return time<rootCueEnd458?rootHymn458:forestExplore53;
+  case 2:
+   if(forgeWarden17)return forgeWardenMusic17;
+   if(forgeRun09?.kind==='combat')return forgeCombatMusic14;
+   if(forgeRun09?.kind==='escape')return forgeEscapeMusic14;
+   return forgeExploration14[forgeMusicStage14()];
+  case 3:return WIND_MUSIC24[windMusicKey24()];
+  case 4:return MIRROR_MUSIC55[mirrorMusicKey55()];
+  case 5:return MIRROR_MUSIC55.sea;
+  default:return exploreMusic451;
+ }
+}
+function bgmGain69(a){
+ if(a===exploreMusic451)return .60;
+ if(a===battleMusic451||a===rootHymn458)return .66;
+ if(a===forestExplore53||a===forestBoss458)return .62;
+ return forgeMusicGain14.get(a)??.74;
+}
 function adaptiveMusicTick451(dt){
  let target=activeBgm451();
  if(fade458&&(forgeMusicGain14.has(target)||forgeMusicGain14.has(musicCurrent451)))target=musicCurrent451;
- if(!musicCurrent451){musicCurrent451=target;return}
- const gain=a=>forgeMusicGain14.get(a)??(a===exploreMusic451?.60:a===battleMusic451?.66:(typeof forestExplore53!=='undefined'&&a===forestExplore53)?.62:a===forestBoss458?.62:a===rootHymn458?.66:trackIndex===0?.86:.74);
+ if(!musicCurrent451)return; // The spear ritual intentionally suspends the score.
  if(target!==musicCurrent451){
   // Keep the outgoing recording until incoming audio can actually play.
   if(target.readyState<2){if(!target.loading458){target.loading458=true;target.preload="auto";target.load()}return}
@@ -432,10 +482,10 @@ function adaptiveMusicTick451(dt){
   if(!forgeAtMusicCue16(old,target))return;
   const aligned=forgeAlignMusic14(old,target);
   musicCurrent451=target;
-  fade458={old,target,t:0,volume:old.volume,aligned,length:forgeFadeLength16(target,aligned)};
-  target.volume=0;target.muted=muted;
+  const transition=fade458={old,target,t:0,volume:bgmLevels69.get(old),aligned,length:forgeFadeLength16(target,aligned)};
+  setBgmLevel69(target,0);
   for(const a of bgms)if(a!==old&&a!==target)a.pause();
-  target.play().catch(()=>{if(musicCurrent451===target){target.pause();musicCurrent451=old;old.volume=gain(old);fade458=null;playBgm18(old)}});
+  target.play().catch(()=>{if(fade458===transition){target.pause();musicCurrent451=old;setBgmLevel69(old,bgmGain69(old));fade458=null;playBgm18(old)}});
  } else forgeMusicCue16=null;
  if(fade458){
   const f=fade458;
@@ -443,13 +493,10 @@ function adaptiveMusicTick451(dt){
   if(forgeMusicGain14.has(f.target)&&(f.target.paused || f.target.seeking || f.target.readyState<2))return;
   f.t=Math.min(1,f.t+dt/f.length);
   const mix=f.aligned?f.t*f.t*(3-2*f.t):f.t;
-  f.old.volume=f.volume*(f.aligned?1-mix:Math.cos(mix*Math.PI/2));
-  f.target.volume=gain(f.target)*(f.aligned?mix:Math.sin(mix*Math.PI/2));
+  setBgmLevel69(f.old,f.volume*(f.aligned?1-mix:Math.cos(mix*Math.PI/2)));
+  setBgmLevel69(f.target,bgmGain69(f.target)*(f.aligned?mix:Math.sin(mix*Math.PI/2)));
   if(f.t===1){f.old.pause();fade458=null}
  }
- else target.volume=Math.min(gain(target),target.volume+dt*.5);
 }
-function initMusicChoice451(){const b=document.createElement('button');b.id='musicStyle451';b.type='button';const sync=()=>b.textContent=musicStyle451==='new'?'♪ 第一章配乐':'♪ 原版配乐';b.onclick=()=>{musicStyle451=musicStyle451==='new'?'classic':'new';try{localStorage.setItem('stardust_music43',musicStyle451)}catch{}stopBgm();musicCurrent451=null;sync();if(playing&&!window.stardustSettingsPaused)startBgm()};sync();document.getElementById('gameSettingsBar').appendChild(b)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(initMusicChoice451,0),{once:true});else setTimeout(initMusicChoice451,0);
 
 let seed=9317;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function resize(){W=innerWidth;H=innerHeight;const dpr=Math.min(devicePixelRatio||1,level===0?1.55:1.5,Math.sqrt(3300000/Math.max(1,W*H)));c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';scale=Math.min(W/1080,H/720);if(scale<.26)scale=.26}addEventListener('resize',resize);resize();for(let i=0;i<125;i++)stars.push({x:rand()*WORLD,y:rand()*460,r:rand()*1.8+.5,p:rand()*6.28});

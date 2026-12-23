@@ -8,14 +8,14 @@ function m37Chrome(){
  else{const n=[0,1,2,3,4].filter(c=>M37V[c]?.size).length;pct='已踏足 '+n+' / 5 地'}
  cart.querySelector('p').textContent=pct;
  const touch=document.body.classList.contains('mobile-ui05')||document.body.classList.contains('touch37');
- m37.querySelector('.m37-keys').innerHTML=T?(touch?'点星门选择 · 再点一次出发':'<kbd>A</kbd><kbd>D</kbd> 选择 · <kbd>J</kbd> 出发 · <kbd>Esc</kbd> 留下'):touch?'拖动查看 · 双指缩放':
-  '<kbd>W A S D</kbd> 移动 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Esc</kbd> 关闭';
+ m37.querySelector('.m37-keys').innerHTML=T?(touch?'点星门选择 · 再点一次出发':'<kbd>A</kbd><kbd>D</kbd> 选择 · <kbd>K</kbd> 出发 · <kbd>Esc</kbd> 留下'):touch?'拖动查看 · 双指缩放':
+  '<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Q</kbd>/<kbd>B</kbd> 切换手账 · <kbd>Esc</kbd> 关闭';
  m37.querySelector('[data-m37="world"]').innerHTML=(M37.world?'本章':'全图')+' <kbd>Tab</kbd>';
  m37.querySelector('[data-m37="journal"]').hidden=!!T||level>2;
  m37.classList.toggle('travel',!!T);
  const tv=m37.querySelector('.m37-travel');tv.hidden=!T;
  if(T){const o=T.opts[M37.sel];const otherReady=T.opts.some(x=>x.ok&&!x.here);tv.querySelector('small').textContent=T.title;tv.querySelector('h3').textContent=o?o.name:'';
-  tv.querySelector('p').textContent=o?(o.here?(otherReady?'你就在这里 · 按 A/D 切换其他星门':'你就在这里 · 先探索并唤醒另一座星门即可双向传送'):o.ok?(o.note||'可以前往 · 按 J / Enter / R 出发'):'尚未唤醒 · 要先自己走到'):'';
+  tv.querySelector('p').textContent=o?(o.here?(otherReady?'你就在这里 · 按 A/D 切换其他星门':'你就在这里 · 先探索并唤醒另一座星门即可双向传送'):o.ok?(o.note||'可以前往 · 按 K / J / Enter 出发'):'尚未唤醒 · 要先自己走到'):'';
   tv.querySelector('[data-m37="go"]').disabled=!o||o.here||!o.ok}
 }
 function m37Sfx(kind){try{
@@ -27,14 +27,15 @@ function m37Sfx(kind){try{
 function map37Open(opts={}){
  if(M37.open||!playing||level>4||!player||portraitPaused||window.stardustSettingsPaused)return false;
  if(typeof bagOpen459!=='undefined'&&bagOpen459)return false;
- m37Resize();M37.open=true;M37.going=false;M37.openedAt=performance.now();M37.keys.clear();
+ m37.hidden=false;document.body.classList.add('map37-open');m37Resize();
+ M37.open=true;M37.going=false;M37.openedAt=performance.now();M37.keys.clear();
  tutorialOpen455=true;try{resetButtons()}catch(e){}keys={};just={};
  M37.ch=level;M37.world=false;M37.travel=opts.travel?m37TravelSetup(opts.travel):null;
  m37Mark(level,player.x+player.w/2,player.y+player.h/2);m37Seed(level);
  const z=m37RegionZ(level);
  if(M37.travel&&M37.sel>=0){const o=M37.travel.opts[M37.sel];m37Focus(level,o.x,o.y,z*.95,true);M37.z*=.9}
  else{m37Focus(level,player.x+player.w/2,player.y+player.h/2,z,true);M37.z*=.9}
- m37.hidden=false;document.body.classList.add('map37-open');M37.fade=1;m37Chrome();
+ M37.fade=1;m37Chrome();
  (m37.querySelector(M37.travel?'[data-m37="go"]':'[data-m37="close"]'))?.focus({preventScroll:true});
  m37Sfx('open');m37Save();
  return true;
@@ -112,24 +113,43 @@ function m37Go(){
 }
 
 /* ---------------- 输入 ---------------- */
-m37.addEventListener('click',e=>{const b=e.target.closest('[data-m37]');if(!b)return;const a=b.dataset.m37;
+m37.addEventListener('click',e=>{
+ const go=e.target.closest('[data-folio-go]');
+ if(go){map37Close(true);if(go.dataset.folioGo==='bag')openBag459();else if(go.dataset.folioGo==='forge')growthOpen30();return}
+ const b=e.target.closest('[data-m37]');if(!b)return;const a=b.dataset.m37;
  if(a==='close'||a==='stay')map37Close();else if(a==='go')m37Go();else if(a==='world')m37SetWorld(!M37.world);
  else if(a==='center'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome()}
  else if(a==='in'){M37.tz*=1.45;m37Clamp()}else if(a==='out'){M37.tz/=1.45;m37Clamp()}
- else if(a==='journal')m37Journal();
+ else if(a==='journal'&&level<=2)m37Journal();
 });
-function m37Journal(){map37Close(true);M37.bypass=true;try{if(level===0)moonSetJournal(true);else if(level===1)forestOpenJournal();else if(level===2)forgeShowMap460(true)}catch(e){}M37.bypass=false}
-addEventListener('keydown',e=>{
- if(stardustCapture)return;
- if(!M37.open){
-  if(M37.going){if(!e.repeat&&!['F5','F11','F12'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}return}
-  if((e.code==='KeyM'||e.code==='Tab')&&!e.repeat&&playing&&level<=4&&!tutorialOpen455&&!srPaused21&&!(typeof bagOpen459!=='undefined'&&bagOpen459)&&!window.stardustSettingsPaused&&!portraitPaused&&!e.target.closest?.('input,textarea,select')){
-   if(performance.now()-M37.openedAt<250)return;
-   if(map37Open()){e.preventDefault();e.stopImmediatePropagation()}}
-  return}
- e.preventDefault();e.stopImmediatePropagation();
- if(performance.now()-M37.openedAt<180&&['KeyM','Tab'].includes(e.code))return;
- const T=M37.travel,c=e.code;
+function m37Journal(){if(level>2)return;map37Close(true);M37.bypass=true;try{if(level===0)moonSetJournal(true);else if(level===1)forestOpenJournal();else if(level===2)forgeShowMap460(true)}catch(e){}M37.bypass=false}
+UIManager.game(e=>{
+ if(M37.going)return true;
+ if((e.code==='KeyM'||e.code==='Tab')&&playing&&level<=4&&!tutorialOpen455&&!window.stardustSettingsPaused&&!portraitPaused){
+  if(!e.repeat&&performance.now()-M37.openedAt>=250)map37Open();
+  return true;
+ }
+},30);
+UIManager.register('map37',{
+ visible:()=>M37.open,back:()=>map37Close(),
+ onKey(e){mapKey37(e);return true}
+});
+function mapKey37(e){
+ const c=e.code,T=M37.travel,act=document.activeElement;
+ if(!T&&act?.closest?.('.sr69-folio-head')){
+  if(['KeyA','ArrowLeft','KeyD','ArrowRight'].includes(c)){
+   const btns=[...m37.querySelectorAll('.sr69-folio-head button')];
+   const i=btns.indexOf(act);
+   btns[(i+(['KeyA','ArrowLeft'].includes(c)?-1:1)+btns.length)%btns.length]?.focus();
+   return;
+  }
+  if(['KeyK','KeyJ','Enter','Space'].includes(c)){act.click();return}
+  if(['KeyS','ArrowDown'].includes(c)){m37.querySelector('.m37-tools button:not([hidden])')?.focus();return}
+ }
+ if(!T&&!M37.world&&['KeyQ','KeyB'].includes(c)){
+  map37Close(true);if(c==='KeyQ')openBag459();else growthOpen30();return;
+ }
+ if(performance.now()-M37.openedAt<180&&['KeyM','Tab'].includes(c))return;
  if(['Escape','Backspace','KeyM'].includes(c)){if(!e.repeat)map37Close();return}
  if(T){
   if(e.repeat&&!['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(c))return;
@@ -139,26 +159,28 @@ addEventListener('keydown',e=>{
   return}
  if(c==='Tab'){if(!e.repeat)m37SetWorld(!M37.world);return}
  if(c==='KeyC'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome();return}
- if(c==='KeyN'&&!e.repeat){m37Journal();return}
+ if(c==='KeyN'&&!e.repeat&&level<=2){m37Journal();return}
  if(M37.world&&['KeyJ','KeyK','Enter','Space'].includes(c)){const r=M37.hoverRegion>=0?M37.hoverRegion:m37RegionAt(M37.cx,M37.cy);if(r>=0){M37.ch=r;m37SetWorld(false)}return}
  if(M37.world&&['KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ','KeyE'].includes(c)&&!e.repeat){const order=[0,1,3,4,2];let i=order.indexOf(M37.hoverRegion);i=(i+(['KeyA','ArrowLeft','KeyQ'].includes(c)?-1:1)+order.length)%order.length;M37.hoverRegion=order[i];const R=M37_REG[order[i]];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;m37Sfx('tick');return}
  M37.keys.add(c);
-},true);
+}
 addEventListener('keyup',e=>{M37.keys.delete(e.code)},true);
 addEventListener('blur',()=>M37.keys.clear());
-m37cv.addEventListener('wheel',e=>{if(!M37.open)return;e.preventDefault();const f=Math.pow(1.0018,-e.deltaY);const S=m37W/2,T=m37H/2;
- const mx=(e.clientX-S)/M37.z+M37.cx,my=(e.clientY-T)/M37.z+M37.cy;M37.tz=Math.max(m37MinZ(),Math.min(m37MaxZ(M37.ch),M37.tz*f));
- M37.tcx=mx-(e.clientX-S)/M37.tz;M37.tcy=my-(e.clientY-T)/M37.tz;m37Clamp()},{passive:false});
-m37cv.addEventListener('pointerdown',e=>{if(!M37.open)return;m37cv.setPointerCapture(e.pointerId);M37.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()});
+function m37Local(e){const r=m37cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+m37cv.addEventListener('wheel',e=>{if(!M37.open)return;e.preventDefault();const f=Math.pow(1.0018,-e.deltaY),S=m37W/2,T=m37H/2,pt=m37Local(e);
+ const mx=(pt.x-S)/M37.z+M37.cx,my=(pt.y-T)/M37.z+M37.cy;M37.tz=Math.max(m37MinZ(),Math.min(m37MaxZ(M37.ch),M37.tz*f));
+ M37.tcx=mx-(pt.x-S)/M37.tz;M37.tcy=my-(pt.y-T)/M37.tz;m37Clamp()},{passive:false});
+m37cv.addEventListener('pointerdown',e=>{if(!M37.open)return;m37cv.setPointerCapture(e.pointerId);const pt=m37Local(e);M37.ptr.set(e.pointerId,{x:pt.x,y:pt.y,x0:pt.x,y0:pt.y,t:performance.now()});
  if(M37.ptr.size===2){const [a,b]=[...M37.ptr.values()];M37.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:M37.tz}}});
 m37cv.addEventListener('pointermove',e=>{
- if(M37.world&&M37.ptr.size===0){const mx=(e.clientX-m37W/2)/M37.z+M37.cx,my=(e.clientY-m37H/2)/M37.z+M37.cy;let h=-1;for(const k in M37_REG){const R=M37_REG[k];if(mx>R.mx0-200&&mx<R.mx1+200&&my>R.my0-300&&my<R.my1+200)h=+k}M37.hoverRegion=h}
- const p=M37.ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ const pt=m37Local(e);
+ if(M37.world&&M37.ptr.size===0){const mx=(pt.x-m37W/2)/M37.z+M37.cx,my=(pt.y-m37H/2)/M37.z+M37.cy;let h=-1;for(const k in M37_REG){const R=M37_REG[k];if(mx>R.mx0-200&&mx<R.mx1+200&&my>R.my0-300&&my<R.my1+200)h=+k}M37.hoverRegion=h}
+ const p=M37.ptr.get(e.pointerId);if(!p)return;const dx=pt.x-p.x,dy=pt.y-p.y;p.x=pt.x;p.y=pt.y;
  if(M37.ptr.size===2&&M37.pinch){const [a,b]=[...M37.ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);M37.tz=Math.max(m37MinZ(),Math.min(m37MaxZ(M37.ch),M37.pinch.z*d/M37.pinch.d));M37.z=M37.tz;return}
  if(!M37.travel||true){M37.tcx-=dx/M37.z;M37.tcy-=dy/M37.z;M37.cx=M37.tcx;M37.cy=M37.tcy;m37Clamp()}});
 const m37Up=e=>{const p=M37.ptr.get(e.pointerId);M37.ptr.delete(e.pointerId);if(M37.ptr.size<2)M37.pinch=null;if(!p||!M37.open)return;
- const moved=Math.hypot(e.clientX-p.x0,e.clientY-p.y0);if(moved>6)return;
- const mx=(e.clientX-m37W/2)/M37.z+M37.cx,my=(e.clientY-m37H/2)/M37.z+M37.cy;
+ const pt=m37Local(e),moved=Math.hypot(pt.x-p.x0,pt.y-p.y0);if(moved>6)return;
+ const mx=(pt.x-m37W/2)/M37.z+M37.cx,my=(pt.y-m37H/2)/M37.z+M37.cy;
  if(M37.travel){const T=M37.travel;let best=-1,bd=30;T.opts.forEach((o,i)=>{const d=Math.hypot((m37X(T.ch,o.x)-mx)*M37.z,(m37Y(T.ch,o.y-50)-my)*M37.z);if(d<bd){bd=d;best=i}});
   if(best>=0){if(best===M37.sel)m37Go();else{M37.sel=best;m37Chrome();m37Sfx('tick')}}return}
  if(M37.world){const r=m37RegionAt(mx,my);if(r>=0){M37.ch=r;m37SetWorld(false)}}};
@@ -172,9 +194,6 @@ addEventListener('resize',()=>{if(!m37.hidden){m37Resize();m37Clamp()}});
 {const o=forestOpenJournal;forestOpenJournal=function(){if(!M37.bypass){map37Open();return}return o.apply(this,arguments)}}
 {const o=forgeShowMap460;forgeShowMap460=function(open,travel){if(open&&!M37.bypass){if(travel){map37Open({travel:{kind:'forge'}})}else map37Open();return}return o.apply(this,arguments)}}
 {const o=srGateUse22;srGateUse22=function(gate){if(!srGateAwake22(gate.id))return o(gate);map37Open({travel:{kind:'forest',from:gate.id}})}}
-// 暂停菜单的「地图」：第四章也能打开
-{const o=srPause21;srPause21=function(open){o(open);if(open)pause21.querySelector('[data-pause21="map"]').hidden=false}}
-{const o=srPauseAct21;srPauseAct21=function(act){if(act==='map'){srPause21(false);setTimeout(()=>map37Open(),30);return}o(act)}}
 {const b=document.getElementById('mobileMap05');if(b)b.addEventListener('click',e=>{if(level===3||level===4){e.stopImmediatePropagation();map37Open()}},true)}
 
 {const st=document.createElement('style');st.id='map37css';st.textContent=`

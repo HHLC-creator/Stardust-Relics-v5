@@ -294,7 +294,7 @@ $('rotateGateFs').onclick=async()=>{
  if(!portraitMq21.matches){gateCheck21();return}
  el.gateMsg.textContent=ok?'已全屏。请把手机横过来；画面没转的话，先关闭竖屏锁定。':'这个浏览器没有开放全屏，直接把手机横过来也能继续。';
 };
-el.gate.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('rotateGateCancel').click()}});
+UIManager.register('rotateGate',{priority:70,back:()=>$('rotateGateCancel').click()});
 
 /* ---- 重新开始：先说清影响 ---- */
 function confirm21(ch){
@@ -307,7 +307,7 @@ function confirm21(ch){
  if(ch===1)items.push('第二章的旅途装备随进度一起重来。');
  items.push('其他章节的存档不受影响。');
  $('confirmList').replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
- openSheet21('confirmRestart',el.restart,$('confirmKeep'));
+ openSheet21('confirmRestart',el.restart,$('confirmCancel'));
 }
 $('confirmKeep').onclick=()=>go21({chapter:selectedLevel,resume:true});
 $('confirmRestartGo').onclick=()=>go21({chapter:selectedLevel,resume:false});
@@ -419,9 +419,13 @@ el.slotCards.addEventListener('click',e=>{
    }
   } else {
    const ask=button.hasAttribute('data-slot-ask-wipe');
+   if(ask){
+    const other=wipeRoot21();
+    if(other)other.querySelector('[data-slot-cancel]').click();
+   }
    card.querySelector('.sr-archive-confirm').hidden=!ask;
    card.querySelector('.sr-archive-actions').hidden=ask;
-   card.querySelector(ask?'[data-slot-wipe]':'[data-slot-ask-wipe]').focus({preventScroll:true});
+   card.querySelector(ask?'[data-slot-cancel]':'[data-slot-ask-wipe]').focus({preventScroll:true});
   }
  } catch(error){showToast21(error.message,'warn');}
 });
@@ -436,7 +440,16 @@ $('slotExport').onclick=()=>{
   el.slotIoStatus.textContent='已导出档案 '+ROMAN_SLOTS21[backupSlot21];
  } catch(error){el.slotIoStatus.textContent=error.message;}
 };
+const importDialog21=$('slotImportConfirm');
 $('slotImport').onclick=()=>{
+ if(!el.slotBackupBox.value.trim()){el.slotIoStatus.textContent='请先粘贴存档 JSON。';el.slotBackupBox.focus();return}
+ $('slotImportQuestion').textContent='将备份导入档案 '+ROMAN_SLOTS21[backupSlot21]+'（槽位 '+backupSlot21+'）？该槽位的原进度会被覆盖。';
+ importDialog21.showModal();
+ $('slotImportCancel').focus();
+};
+$('slotImportCancel').onclick=()=>importDialog21.close();
+$('slotImportApply').onclick=()=>{
+ importDialog21.close();
  try {
   const active=backupSlot21===srSaveSlots.getActiveSlot();
   srSaveSlots.importSlot(backupSlot21,el.slotBackupBox.value,{intent:{action:'openSaves',imported:backupSlot21}});
@@ -447,33 +460,38 @@ $('slotImport').onclick=()=>{
   }
  } catch(error){el.slotIoStatus.textContent='导入失败：'+error.message;}
 };
-menu.addEventListener('keydown',e=>{
- const open=activeSheet21;
- if(e.key==='Escape'){
-  const confirm=e.target.closest('.sr-archive-confirm');
-  if(open)closeSheets21();
-  else if(confirm)confirm.querySelector('[data-slot-cancel]').click();
-  else if(!el.archive.hidden)$('saveSelectBack').click();
+const wipeRoot21=()=>el.slotCards.querySelector('.sr-archive-confirm:not([hidden])');
+UIManager.register('wipeConfirm21',{
+ priority:80,root:wipeRoot21,
+ initial:()=>wipeRoot21().querySelector('[data-slot-cancel]'),
+ back:()=>wipeRoot21().querySelector('[data-slot-cancel]').click()
+});
+UIManager.register('slotImportConfirm',{
+ priority:80,initial:()=>$('slotImportCancel'),back:()=>importDialog21.close()
+});
+for(const sheet of menu.querySelectorAll('.sr-sheet')){
+ UIManager.register(sheet.id,{
+  priority:sheet.getAttribute('role')==='alertdialog'||sheet.id==='exitConfirm'?70:30,
+  back:()=>closeSheets21()
+ });
+}
+UIManager.register('frontEnd',{
+ priority:1,visible:()=>!menu.classList.contains('hide'),
+ back(){
+  if(!el.archive.hidden)$('saveSelectBack').click();
   else if(!el.lobby.hidden)$('lobbyBack').click();
   else if(!el.farewell.hidden)$('wakeMenu').click();
-  else return;
-  e.preventDefault();e.stopPropagation();return;
- }
- if(open&&e.key==='Tab'){
-  const focusable=[...open.querySelectorAll('button:not(:disabled),input,textarea,select,[tabindex]:not([tabindex="-1"])')].filter(node=>node.getClientRects().length);
-  const first=focusable[0],last=focusable.at(-1);
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
-  return;
- }
- const nav=e.target.closest('.sr-title-nav');
- if(nav&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
-  const buttons=[...nav.querySelectorAll('button')];
-  const next=buttons.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
-  e.preventDefault();buttons[(next+buttons.length)%buttons.length].focus();
+ },
+ onKey(e){
+  if(frontBusy21||launching21||menu.inert||menu.querySelector('.sr-sheet.is-leaving'))return true;
+  if(e.code==='F9'){devTools.hotkey(e);return true}
+  const dir=UIManager.directions[e.code];
+  if(!dir||!e.code.startsWith('Arrow')||!el.saves.contains(document.activeElement))return false;
+  const list=[...el.saves.children],i=list.indexOf(document.activeElement);
+  const next=list[(i+(['up','left'].includes(dir)?-1:1)+list.length)%list.length];
+  next.click();el.saves.querySelector('[data-save="'+next.dataset.save+'"]')?.focus();return true;
  }
 });
-el.saves.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const bs=[...el.saves.children],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+bs.length)%bs.length];n.click();el.saves.querySelector('[data-save="'+n.dataset.save+'"]')?.focus()});
 startBtn.addEventListener('click',primary21);
 el.restart.addEventListener('click',()=>confirm21(selectedLevel));
 function keysFor21(action){const all=Object.keys(km).filter(k=>km[k]===action);const k=all.find(c=>c.startsWith('Key'))||all[0];return k?stardustReadable(k):''}
@@ -515,7 +533,7 @@ const coach21=(()=>{
   raf=requestAnimationFrame(tick);
  }
  document.addEventListener('click',e=>{if(active&&e.target.closest('#moonInteract,#forestAction,#forgeAction460'))mark('interact')},true);
- addEventListener('keydown',e=>{if(active&&(e.code==='KeyR'||km[e.code]==='interact')&&prompt())mark('interact')},true);
+ UIManager.game(e=>{if(active&&e.code==='KeyR'&&prompt())mark('interact')},5);
  $('coachSkip').onclick=()=>{guideStore455('stardust_tutorial455',true);hide()};
  return {start(){if(tutorialRead455)return;clearTimeout(doneTimer);done={};x0=player.x;since=performance.now();el.coach.classList.remove('sr-coach-done');
    el.coach.querySelector('.sr-coach-steps').replaceChildren(steps.move,steps.jump,steps.interact);$('coachSkip').hidden=false;label();paint();el.coach.hidden=false;active=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)},hide};

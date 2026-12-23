@@ -1,8 +1,14 @@
 // v4.6.0 preview05: native touch actions, compact phone HUD and high-density canvas.
 // Keep the original nodes/data-key identities so saved layouts and the editor still work.
 const mobile05Pointers=new Map();
-let mobile05MoreOpen=false,mobile05Mounted=false,mobile05Quality='clear';
-try{if(localStorage.getItem('stardust_mobile_quality05')==='battery')mobile05Quality='battery'}catch{}
+let mobile05MoreOpen=false,mobile05Mounted=false,mobile05Quality=settings69.get().mobileQuality;
+settings69.subscribe((next,prev)=>{
+ if(next.mobileQuality===prev.mobileQuality)return;
+ mobile05Quality=next.mobileQuality;
+ resize();
+ if(playing&&player)draw();
+ mobile05Sync();
+});
 function mobile05IsPhone(){return matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>0&&innerWidth<=1100)}
 function mobile05CanAct(){return playing&&!portraitPaused&&!window.stardustSettingsPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustLayoutEditing449&&!bagOpen459&&!moonDeath&&!won}
 function mobile05Clear(){
@@ -26,7 +32,6 @@ function mobile05Pointer(e){
   if(action==='attack'&&!touch.attack){attackBufferTime=0;attackBufferTouch=false;touchAttackQueued=false;resetAimVisual();}
  }
 }
-addEventListener('keydown',e=>{if(!mobile05MoreOpen)return;e.preventDefault();e.stopImmediatePropagation();const panel=document.getElementById('mobileMore05'),bs=[...panel.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.code==='Escape'){mobile05CloseMore();return}if(e.code==='Tab'||['ArrowDown','ArrowUp','KeyS','KeyW'].includes(e.code)){const prev=e.shiftKey||['ArrowUp','KeyW'].includes(e.code);bs[(i+(prev?-1:1)+bs.length)%bs.length].focus()}else if(['Enter','Space','KeyJ','KeyK'].includes(e.code))document.activeElement?.click();},true);
 for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,mobile05Pointer,{capture:true,passive:false});
 addEventListener('blur',mobile05Clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)mobile05Clear()});
 const mobile05ResetBefore=resetButtons;
@@ -85,8 +90,8 @@ function mobile05Mount(){
  document.getElementById('mobileLayout05').onclick=()=>{mobile05CloseMore();document.getElementById('touchWorkshopOpen').click()};
  document.getElementById('mobileSettings05').onclick=()=>{mobile05CloseMore();document.getElementById('gameOptions448').click()};
  document.getElementById('mobileDirection05').onclick=()=>{window.stardustSetDirectionMode449(window.stardustDirectionMode449==='stick'?'cross':'stick',true);mobile05Sync()};
- document.getElementById('mobileQuality05').onclick=()=>{mobile05Quality=mobile05Quality==='clear'?'battery':'clear';try{localStorage.setItem('stardust_mobile_quality05',mobile05Quality)}catch{}resize();if(playing&&player)draw();mobile05Sync()};
- more.onclick=e=>{if(e.target===more)mobile05CloseMore()};more.addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();mobile05CloseMore()}if(e.code==='Tab'){const bs=[...more.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.shiftKey&&i===0||!e.shiftKey&&i===bs.length-1){e.preventDefault();bs[e.shiftKey?bs.length-1:0].focus()}}});
+ document.getElementById('mobileQuality05').onclick=()=>settings69.set({mobileQuality:mobile05Quality==='clear'?'battery':'clear'});
+ more.onclick=e=>{if(e.target===more)mobile05CloseMore()};
  const beforeSync=window.stardustSyncSettings;window.stardustSyncSettings=function(){beforeSync?.();if(mobile05MoreOpen){window.stardustSettingsPaused=true;document.dispatchEvent(new Event('stardust-settings-state'));}};
  const beforeHud=supplyHud452;supplyHud452=function(){beforeHud();mobile05Sync()};
  const beforeUpdate=update;update=function(dt){const result=beforeUpdate(dt);mobile05Sync();return result;};

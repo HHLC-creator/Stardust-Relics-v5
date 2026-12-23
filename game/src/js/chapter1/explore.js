@@ -167,18 +167,17 @@ function moonSetJournal(open){
  moonJournalButton.setAttribute('aria-expanded',String(moonJournalOpen));
  moonInteract.classList.add('hide');
  resetButtons();
- if(moonJournalOpen){moonJournalRender();document.getElementById('moonJournalNotes').insertAdjacentHTML('beforeend','<p>'+rewardDescription452()+'</p>');for(const a of bgms)a.pause();fade458=null;document.getElementById('moonJournalClose').focus()}
+ if(moonJournalOpen){moonJournalRender();document.getElementById('moonJournalNotes').insertAdjacentHTML('beforeend','<p>'+rewardDescription452()+'</p>');stopBgm();document.getElementById('moonJournalClose').focus()}
  else if(playing&&!portraitPaused)resumeMusicAtPosition();
 }
 moonInteract.addEventListener('click',moonExploreInteract);
 moonJournalButton.addEventListener('click',()=>{if(level===0&&playing&&!portraitPaused&&!moonDeath)moonSetJournal(!moonJournalOpen)});
 document.getElementById('moonJournalClose').addEventListener('click',()=>{moonSetJournal(false);moonJournalButton.focus()});
-document.addEventListener('keydown',e=>{
- if(window.stardustSettingsPaused||!playing||level!==0||e.repeat)return;
- if(e.code==='KeyM'){e.preventDefault();if(!portraitPaused&&!moonDeath)moonSetJournal(!moonJournalOpen)}
- if(e.code==='KeyR'){e.preventDefault();moonExploreInteract()}
- if(e.code==='Escape'&&moonJournalOpen){e.preventDefault();e.stopImmediatePropagation();moonSetJournal(false)}
-},true);
+UIManager.game(e=>{
+ if(playing&&level===0&&!portraitPaused&&!window.stardustSettingsPaused&&e.code==='KeyR'){
+  if(!e.repeat)moonExploreInteract();return true;
+ }
+});
 function moonDrawExploration(){
  // World-space decorations align to the actual walkable ledges.
  g.save();

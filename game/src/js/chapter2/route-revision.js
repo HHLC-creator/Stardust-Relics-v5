@@ -11,7 +11,7 @@ function srGateAwake22(id){
 }
 function srGateLabel22(gate){return srGateAwake22(gate.id)?'星门 · 选择目的地':'唤醒星门 · '+gate.name}
 const gatePanel22=document.createElement('section');gatePanel22.id='gatePanel22';gatePanel22.hidden=true;gatePanel22.setAttribute('role','dialog');gatePanel22.setAttribute('aria-modal','true');gatePanel22.setAttribute('aria-labelledby','gateTitle22');
-document.body.appendChild(gatePanel22);KB_PANELS22.unshift('gatePanel22');
+document.body.appendChild(gatePanel22);
 function srGateClose22(){gatePanel22.hidden=true;srFreeze22=false;keys={};just={}}
 function srGardenOption66(fromId=''){
  const s=forestState;
@@ -55,7 +55,6 @@ gatePanel22.addEventListener('click',e=>{
  if(id==='garden'){const gOpt=srGardenOption66(gatePanel22.dataset.from||'');if(gOpt)return srGateTravel22(gOpt.x,gOpt.y,gOpt.name);return}
  const g=FOREST_GATES22.find(x=>x.id===id);if(g)srGateTravel22(g.x,g.y,g.name);
 });
-gatePanel22.addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='Backspace'){e.preventDefault();e.stopPropagation();srGateClose22()}});
 
 /* 星门：两根缠绕的树根拱起，顶上叶冠；唤醒后门内是缓缓旋转的星光薄膜 */
 function forestDrawPortal448(gate){

@@ -376,8 +376,4 @@ forgeWardenMusic17.setAttribute('playsinline', '');
 forgeMusicGain14.set(forgeWardenMusic17, .86);
 forgeTempo16.set(forgeWardenMusic17, 60 / 126);
 bgms.push(forgeWardenMusic17);
-const forgeWardenBgm17 = activeBgm451;
-activeBgm451 = function () {
- return level === 2 && forgeWarden17 && forgeScoreEnabled14 ? forgeWardenMusic17 : forgeWardenBgm17();
-};
 

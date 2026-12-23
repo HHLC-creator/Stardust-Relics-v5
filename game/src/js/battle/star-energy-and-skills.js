@@ -416,9 +416,9 @@ function drawMend58() {
 }
 
 mendButton41.onclick = startMend41;
-addEventListener('keydown', e => {
+UIManager.game(e=>{
  if (e.code === 'KeyF' && !km.KeyF && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey &&
-     !e.target.closest?.('input,textarea,select,[contenteditable="true"]')) startMend41();
+     !e.target.closest?.('input,textarea,select,[contenteditable="true"]')){startMend41();return true}
 });
 
 function g30ChargeTick(dt){
@@ -495,9 +495,9 @@ function castSpear60(){
  }
 }
 spearButton60.onclick=castSpear60;
-addEventListener('keydown',e=>{
+UIManager.game(e=>{
  if(e.code==='KeyI'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&
-    !e.target.closest?.('input,textarea,select,[contenteditable="true"]'))castSpear60();
+    !e.target.closest?.('input,textarea,select,[contenteditable="true"]')){castSpear60();return true}
 });
 function tickSpear60(dt){
  const known=g30SkillEquipped('spear');

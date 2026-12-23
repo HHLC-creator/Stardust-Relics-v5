@@ -749,21 +749,28 @@ let m37MarkT=0,m37SeededFor=-1;
 
 /* ---------------- 界面 ---------------- */
 const M37={open:false,alpha:0,fade:0,ch:0,cx:0,cy:0,z:.1,tcx:0,tcy:0,tz:.1,world:false,travel:null,sel:-1,keys:new Set(),openedAt:0,bypass:false,areaCache:{},ptr:new Map(),pinch:null,hoverRegion:-1,going:false};
-const m37=document.createElement('section');m37.id='map37';m37.hidden=true;m37.setAttribute('role','dialog');m37.setAttribute('aria-modal','true');m37.setAttribute('aria-label','地图');
-m37.innerHTML='<canvas class="m37-canvas"></canvas>'
+const m37=document.createElement('section');m37.id='map37';m37.hidden=true;m37.setAttribute('role','dialog');m37.setAttribute('aria-modal','true');m37.setAttribute('aria-label','羊皮地图');
+m37.innerHTML='<article class="m37-shell sr69-folio">'
+ +'<header class="sr69-folio-head"><div><small>STARDUST · 星屑遗迹</small><h2>羊皮地图</h2></div>'
+ +'<nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" data-folio-go="bag">星纹行囊<kbd>Q</kbd></button><button type="button" data-folio-go="forge">星针锻造<kbd>B</kbd></button><button type="button" aria-current="page">羊皮地图<kbd>M</kbd></button></nav>'
+ +'<button type="button" class="sr69-folio-close" data-m37="close">返回 <kbd>Esc</kbd></button></header>'
+ +'<div class="m37-stage"><canvas class="m37-canvas"></canvas>'
  +'<div class="m37-cart"><small></small><h2></h2><p></p></div>'
- +'<div class="m37-keys"></div>'
- +'<nav class="m37-tools" aria-label="地图操作"><button type="button" data-m37="world">全图 <kbd>Tab</kbd></button><button type="button" data-m37="center">定位 <kbd>C</kbd></button><button type="button" data-m37="in" aria-label="放大">＋</button><button type="button" data-m37="out" aria-label="缩小">－</button><button type="button" data-m37="journal">手记 <kbd>N</kbd></button><button type="button" data-m37="close">关闭 <kbd>Esc</kbd></button></nav>'
- +'<div class="m37-travel" hidden><small></small><h3></h3><p></p><div class="m37-travel-btns"><button type="button" data-m37="go">出发 <kbd>J</kbd></button><button type="button" data-m37="stay">留在这里 <kbd>Esc</kbd></button></div></div>';
+ +'<nav class="m37-tools" aria-label="地图操作"><button type="button" data-m37="world">全图 <kbd>Tab</kbd></button><button type="button" data-m37="center">定位 <kbd>C</kbd></button><button type="button" data-m37="in" aria-label="放大">＋</button><button type="button" data-m37="out" aria-label="缩小">－</button><button type="button" data-m37="journal">手记 <kbd>N</kbd></button></nav>'
+ +'<div class="m37-travel" hidden><small></small><h3></h3><p></p><div class="m37-travel-btns"><button type="button" data-m37="go">出发 <kbd>K</kbd></button><button type="button" data-m37="stay">留在这里 <kbd>Esc</kbd></button></div></div></div>'
+ +'<footer class="sr69-folio-foot"><div class="m37-keys"></div></footer></article>';
 document.body.appendChild(m37);
-const m37cv=m37.querySelector('canvas'),m37g=m37cv.getContext('2d');
+const m37stage=m37.querySelector('.m37-stage'),m37cv=m37.querySelector('canvas'),m37g=m37cv.getContext('2d');
 const m37Fog=document.createElement('canvas'),m37Ink=document.createElement('canvas');
 let m37W=0,m37H=0,m37D=1,m37Paper=null,m37Edge=null;
 const m37Veil=document.createElement('div');m37Veil.id='veil37';document.body.appendChild(m37Veil);
 
 function m37Rand(n){n=Math.sin(n*12.9898+78.233)*43758.5453;return n-Math.floor(n)}
 function m37Resize(){
- const d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;
+ const rect=m37stage?.getBoundingClientRect();
+ const d=Math.min(2,devicePixelRatio||1);
+ const w=Math.max(320,Math.round(rect?.width>40?rect.width:Math.min(1240,innerWidth*.92)));
+ const h=Math.max(240,Math.round(rect?.height>40?rect.height:Math.min(740,innerHeight*.86)-116));
  if(w!==m37W||h!==m37H||d!==m37D||!m37Paper){
   m37W=w;m37H=h;m37D=d;
   m37cv.width=Math.round(w*d);m37cv.height=Math.round(h*d);

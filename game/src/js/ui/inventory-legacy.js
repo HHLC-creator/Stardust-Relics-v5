@@ -48,7 +48,6 @@ function openBag459(){if(!playing||tutorialOpen455||portraitPaused||window.stard
 function closeBag459(){bagOpen459=false;tutorialOpen455=false;bag459.classList.add('hide');resetButtons();if(playing&&!portraitPaused&&!window.stardustSettingsPaused)resumeMusicAtPosition();bagFocus459?.focus()}
 const beforeCloseLesson459=closeLesson455;closeLesson455=function(){if(bagOpen459)closeBag459();else beforeCloseLesson459()};
 document.getElementById('bagClose459').onclick=closeBag459;
-bag459.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeBag459()}if(e.key==='Tab'){const bs=[...bag459.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===bs[0]){e.preventDefault();bs.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===bs.at(-1)){e.preventDefault();bs[0].focus()}}});
 const bagButton459=document.createElement('button');bagButton459.textContent='收藏 / 能力';bagButton459.onclick=openBag459;dock455.appendChild(bagButton459);
 // Put the optional tree excursion on the outgoing main path, with a two-way shortcut.
 const oldRootInteract459=forestRootInteract454;
@@ -71,7 +70,7 @@ const lore4510={
 };
 function sigilIcon4510(id){const x=lore4510[id]||lore4510.fan;let p={fan:'<path d="M25 73 16 28M50 76V17M75 73 84 28"/><path d="m10 40 6-12 11 8M42 27l8-10 8 10m15 9 11-8 6 12"/>',double:'<path d="M20 34h57m-9-9 10 9-10 9M20 65h57m-9-9 10 9-10 9"/><circle cx="16" cy="34" r="4"/><circle cx="16" cy="65" r="4"/>',moon:'<path d="M70 18a34 34 0 1 0 3 63A31 31 0 0 1 70 18Z"/>',seed:'<path d="M50 82V46M50 57C12 61 11 29 18 24c21-2 36 9 32 33Zm0-7c36 3 37-25 33-30-22-2-34 8-33 30Z"/>',leaf:'<path d="M21 80C5 41 35 19 82 17 81 65 64 89 21 80ZM22 78l47-47M41 57V36m0 21 24 1"/>',book:'<path d="M50 23c-12-10-26-9-36-5v55c11-5 26-3 36 5 10-8 25-10 36-5V18c-10-4-24-5-36 5v55M23 32h15m-15 10h15m24-10h15m-15 10h15"/>',lens:'<circle cx="50" cy="47" r="27"/><circle cx="50" cy="47" r="15"/><path d="m18 77 16-14m32 0 16 14M36 79h28"/>',lamp:'<path d="m50 13 26 29-9 38H33l-9-38Zm0 20-12 22 12 18 12-18Z"/><path d="M39 13c0-15 22-15 22 0M32 87h36"/>'}[x.shape];return '<svg viewBox="0 0 100 100" aria-hidden="true" style="color:'+x.color+'"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="43" stroke-width="1" opacity=".4"/><path d="M46 6 50 1 54 6M46 94l4 5 4-5" stroke-width="1"/>'+p+'</g></svg>'}
 let tab4510=0,selected4510='fan';const groups4510=[['武器星纹',['fan','double']],['旅途纪念',['moonfragment','seed','fragment']],['探索馈赠',['leaf','lantern']]];
-bag459.innerHTML='<article class="folio4510"><header><div><small>STARDUST · 星屑遗迹</small><h2>星纹行囊</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" aria-current="page">星纹行囊<kbd>Q</kbd></button><button type="button" data-folio-go="forge">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="bagClose459">返回 <kbd>Esc</kbd></button></header><nav id="bagTabs4510" aria-label="行囊分类"></nav><div class="folioBody4510"><aside id="loadout4510"></aside><section class="tray4510"><p id="trayTitle4510"></p><div id="orbSlots459"></div></section><section id="detail4510" aria-live="polite"></section></div><footer><span><kbd>Q / E</kbd> 分类</span><span><kbd>W A S D</kbd> 选择</span><span><kbd>J / K</kbd> 装备 / 卸下</span><span><kbd>Tab</kbd> 切换按钮</span></footer></article>';
+bag459.innerHTML='<article class="folio4510 sr69-folio"><header class="sr69-folio-head"><div><small>STARDUST · 星屑遗迹</small><h2>星纹行囊</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" aria-current="page">星纹行囊<kbd>Q</kbd></button><button type="button" data-folio-go="forge">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="bagClose459" class="sr69-folio-close">返回 <kbd>Esc</kbd></button></header><nav id="bagTabs4510" aria-label="行囊分类"></nav><div class="folioBody4510"><aside id="loadout4510"></aside><section class="tray4510"><p id="trayTitle4510"></p><div id="orbSlots459"></div></section><section id="detail4510" aria-live="polite"></section></div><footer class="sr69-folio-foot"><span><kbd>W A S D</kbd> 导航（顶栏可切手账）</span><span><kbd>K</kbd> 装备 / 卸下</span><span><kbd>Q</kbd><kbd>B</kbd><kbd>M</kbd> 切页</span><span><kbd>Esc</kbd> 返回</span></footer></article>';
 document.getElementById('bagClose459').onclick=closeBag459;
 bag459.querySelector('[data-folio-go="forge"]').onclick=()=>{closeBag459();if(typeof growthOpen30==='function')growthOpen30()};
 bag459.querySelector('[data-folio-go="map"]').onclick=()=>{closeBag459();if(typeof map37Open==='function')map37Open()};
@@ -79,7 +78,6 @@ style459.textContent+=`#bag459{background:radial-gradient(ellipse at 25% 70%,#28
 renderBag459=function(){collectionTick459();const ids=visibleBagIds18();if(!ids.includes(selected4510))selected4510=ids[0];const tabs=document.getElementById('bagTabs4510');tabs.replaceChildren();groups4510.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-selected',String(tab4510===i));b.onclick=()=>{tab4510=i;selected4510=groups4510[i][1][0];renderBag459()};tabs.appendChild(b)});const equipped=relics459.equip,slot=document.getElementById('loadout4510');slot.innerHTML='<small>武器星纹 · 单装备槽</small><div class="equipped4510">'+(equipped==='none'?'<span class="empty4510">◇</span>':sigilIcon4510(equipped))+'</div><p>'+(equipped==='none'?'原初星弹':lore4510[equipped].name)+'</p><small>单槽 · 不叠加 · 本轮旅程</small>';document.getElementById('trayTitle4510').textContent=groups4510[tab4510][0]+' / '+ids.filter(forgeBagOwns15).length+' 已收录';const grid=document.getElementById('orbSlots459');grid.replaceChildren();for(const id of ids){const owned=forgeBagOwns15(id),b=document.createElement('button');b.className='relic4510'+(owned?'':' locked4510');b.setAttribute('aria-label',lore4510[id].name+(owned?'':' · 未获得'));b.setAttribute('aria-selected',String(id===selected4510));b.dataset.relic=id;b.innerHTML=sigilIcon4510(id)+'<small>'+(equipped===id?'已装备':owned?lore4510[id].name:'未获得')+'</small>';b.onclick=()=>{selected4510=id;renderBag459()};grid.appendChild(b)}const detail=document.getElementById('detail4510');if(!selected4510){detail.replaceChildren();const empty=document.createElement('p');empty.className='emptyShelf18';empty.textContent='旅途中获得的物品会收录在这里。';grid.replaceChildren(empty);return;}const info=lore4510[selected4510],owned=true;detail.innerHTML=sigilIcon4510(selected4510)+'<small>'+info.kind+' · '+(owned?'已获得':'未获得')+'</small><h3>'+info.name+'</h3><p>'+(owned?info.story:'取得后查看详情。')+'</p><p class="effect4510">'+(owned?info.effect:'')+'</p><p class="trade4510">'+(owned?info.trade:'')+'</p><small>来源 · '+info.source+'</small>';if(tab4510===0){const b=document.createElement('button');b.id='equip4510';b.disabled=!owned;b.innerHTML=(equipped===selected4510?'卸下星纹':'装备星纹')+' <kbd>J / K</kbd>';b.onclick=()=>{relics459.equip=equipped===selected4510?'none':selected4510;saveRelics459();renderBag459()};detail.appendChild(b)}};
 bagButton459.textContent='行囊 · Q';help455.textContent='怎么玩 · F1';
 // Native confirmation still applies to category, close and equipment buttons.
-bag459.addEventListener('keydown',e=>{if(e.code==='Enter'&&e.target.tagName==='BUTTON'&&!e.target.matches('[data-relic],#equip4510'))e.stopPropagation()},true);
 // Every existing button remains usable by Tab/Shift+Tab and native Enter/Space.
 const beforeGate4510=forestDrawPlatform;
 forestDrawPlatform=function(b){if(!b.forestArenaWall)return beforeGate4510(b);g.save();g.fillStyle='#315344ee';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle='#b8d9a4';g.lineWidth=2;g.strokeRect(b.x,b.y,b.w,b.h);for(let y=b.y+10;y<b.y+b.h;y+=32){g.strokeStyle='#92b38a';g.beginPath();g.moveTo(b.x,y);g.lineTo(b.x+b.w,y+18);g.stroke()}if(Math.abs(player.x-b.x)<180){g.fillStyle='#dce9bf';g.font='12px system-ui';g.textAlign='center';g.fillText('根栅封门 · 击败守卫后开启',b.x+12,FOREST_FLOOR-180)}g.restore()};
@@ -95,21 +93,56 @@ relics459.equip=journeyBag4511.equip;syncJourney4511(false);
 saveRelics459=function(){syncJourney4511()};
 const startBefore4511=startBtn.onclick;
 startBtn.onclick=function(...args){const chapter=selectedLevel,resuming=chapter===0?moonSaveToResume:forestResume;if(!resuming&&chapter<2){if(chapter===0)journeyBag4511.moon=[];journeyBag4511.forest=[];if(!devTools?.testUnlocks)relics459.equip='none';devTools?.addTestRelics();syncJourney4511()}const result=startBefore4511.apply(this,args);collectionTick459();return result};
-// Current screenshot already matches the combat defaults; page controls use its Q/Tab conventions.
-stardustReserved.add('KeyQ');
-if(Object.values(stardustCustom).includes('KeyQ')){try{localStorage.setItem('stardust443_keymap_before4511',JSON.stringify(stardustCustom))}catch{}for(const action of Object.keys(stardustCustom))if(stardustCustom[action]==='KeyQ')delete stardustCustom[action];stardustApply()}
 function stepBag4511(code){const ids=groups4510[tab4510][1];const step={KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1,KeyW:-2,ArrowUp:-2,KeyS:2,ArrowDown:2}[code]||0;selected4510=ids[(ids.indexOf(selected4510)+step+ids.length*2)%ids.length];renderBag459()}
 function confirmBag4511(){const b=document.getElementById('equip4510');if(b&&!b.disabled)b.click()}
-addEventListener('keydown',e=>{
- if(stardustCapture||window.stardustKeyOpen||e.target.closest?.('input,textarea,select'))return;
- if(bagOpen459){if(e.code==='KeyM'){e.preventDefault();e.stopImmediatePropagation();return}const nav=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'];if([...nav,'KeyQ','KeyE','KeyJ','KeyK'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(tab4510===groups4510.length&&e.code!=='KeyQ'&&e.code!=='KeyE'){srLampKey21(e.code);return}if(e.code==='KeyJ'||e.code==='KeyK')confirmBag4511();else if(e.code==='KeyQ'||e.code==='KeyE'){tab4510=(tab4510+(e.code==='KeyQ'?-1:1)+groups4510.length+1)%(groups4510.length+1);selected4510=groups4510[tab4510]?.[1][0]??selected4510;renderBag459()}else stepBag4511(e.code)}return}
+UIManager.register('bag459',{
+ back:()=>closeBag459(),
+ onKey(e){
+  const node=document.activeElement,code=e.code;
+  if(code==='KeyB'||code==='KeyM'){
+   if(code==='KeyM'&&level>4)return true;
+   closeBag459();if(code==='KeyB')growthOpen30();else map37Open();return true;
+  }
+  if(code==='KeyQ'){if(!e.repeat)closeBag459();return true}
+  if(code==='BracketLeft'||code==='BracketRight'){bagTabStep37(code==='BracketLeft'?-1:1);return true}
+  const dir=UIManager.directions[code],ok=UIManager.confirm(code);
+  if(!dir&&!ok)return false;
+  if(node.closest('.sr69-folio-head')){
+   const headBtns=[...bag459.querySelectorAll('.sr69-folio-head button')];
+   if(dir==='left'||dir==='right'){
+    const i=headBtns.indexOf(node);
+    headBtns[(i+(dir==='left'?-1:1)+headBtns.length)%headBtns.length]?.focus();
+    bagZone37='folio';bag459.dataset.zone37='folio';bagTick37();return true;
+   }
+   if(dir==='down'){bagZone37='tabs';bagFocus37();bagTick37();return true}
+   if(ok){node.click();return true}
+   return true;
+  }
+  if(node.closest('#bagTabs4510')){
+   if(dir==='up'){
+    bagZone37='folio';bag459.dataset.zone37='folio';
+    (bag459.querySelector('.sr69-folio-head [aria-current="page"]')||bag459.querySelector('.sr69-folio-head button'))?.focus();
+    bagTick37();return true;
+   }
+   if(ok&&node.getAttribute('aria-selected')!=='true'){node.click();return true}
+   return bagZoneKey37(ok?'KeyK':code);
+  }
+  if(!node.matches('[data-relic],.lamp21-item')){
+   if(dir==='down'){bagZone37='tabs';bagFocus37();return true}
+   return false;
+  }
+  if(node!==bagCurItem37()){node.click();return true}
+  if(tab4510===groups4510.length)srLampKey21(ok?'KeyK':code);
+  else if(ok)confirmBag4511();
+  else stepBag4511(code);
+  return true;
+ }
+});
+UIManager.game(e=>{
  if(!playing||portraitPaused||window.stardustSettingsPaused||tutorialOpen455)return;
- if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)openBag459()}
- else if(e.code==='Tab'&&level!==2&&!forestJournalOpen&&!moonJournalOpen){e.preventDefault();e.stopImmediatePropagation();if(level===1)forestOpenJournal();else if(level===0)moonSetJournal(true)}
- else if(e.code==='F1'){e.preventDefault();e.stopImmediatePropagation();openLesson455()}
-},true);
-// Dialog navigation follows the same movement hand; native Tab/Enter still work.
-addEventListener('keydown',e=>{if(stardustCapture||bagOpen459||e.target.closest?.('input,textarea,select'))return;const root=window.stardustKeyOpen?document.getElementById('stardustKeyPanel'):tutorialOpen455?learn455:forestJournalOpen?forestJournal:moonJournalOpen?document.getElementById('moonJournal'):window.stardustSettingsPaused?document.getElementById('gameSettingsBar'):null;if(!root)return;if(['KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK'].includes(e.code)){const bs=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>b.getClientRects().length);if(!bs.length)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='KeyJ'||e.code==='KeyK'){if(bs.includes(document.activeElement))document.activeElement.click();else bs[0].focus()}else{const i=bs.indexOf(document.activeElement),dir=e.code==='KeyW'||e.code==='KeyA'?-1:1;bs[(i+dir+bs.length)%bs.length].focus()}}},true);
+ if(e.code==='KeyQ'){if(!e.repeat)openBag459();return true}
+ if(e.code==='F1'){if(!e.repeat)openLesson455();return true}
+});
 bagButton459.textContent='行囊 · Q';
 const oldRenderBag4511=renderBag459;renderBag459=function(){oldRenderBag4511();document.getElementById('trayTitle4510').textContent+=' · 本轮旅程';document.getElementById('equip4510')?.querySelector('kbd')?.replaceChildren(document.createTextNode('J / K'))};
 

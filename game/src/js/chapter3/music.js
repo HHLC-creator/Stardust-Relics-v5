@@ -11,20 +11,12 @@ for (const audio of forgeMusicGain14.keys()) {
  audio.setAttribute('playsinline', '');
  bgms.push(audio);
 }
-let forgeScoreEnabled14 = guideRead455('stardust_forge_score14', true);
 let forgeExplorationTime14 = 0;
 function forgeMusicStage14() {
  if (forge460.power) return forge460.guard ? 4 : 3;
  if (forge460.wheel) return 2;
  return forge460.chain ? 1 : 0;
 }
-const forgeActiveBgmBefore14 = activeBgm451;
-activeBgm451 = function () {
- if (level !== 2 || !forgeScoreEnabled14) return forgeActiveBgmBefore14();
- if (forgeRun09?.kind === 'combat') return forgeCombatMusic14;
- if (forgeRun09?.kind === 'escape') return forgeEscapeMusic14;
- return forgeExploration14[forgeMusicStage14()];
-};
 function forgeAlignMusic14(old, target) {
  const oldExploration = forgeExploration14.includes(old);
  const nextExploration = forgeExploration14.includes(target);
@@ -35,25 +27,6 @@ function forgeAlignMusic14(old, target) {
  }
  else if (forgeMusicGain14.has(target)) target.currentTime = 0;
  return oldExploration && nextExploration;
-}
-const forgeSettingsMusic14 = document.createElement('button');
-forgeSettingsMusic14.type = 'button';
-function forgeScoreLabel14() {
- forgeSettingsMusic14.textContent = forgeScoreEnabled14 ? '♪ 熔城配乐 · 开' : '♪ 熔城配乐 · 旧曲';
- forgeSettingsMusic14.setAttribute('aria-pressed', String(forgeScoreEnabled14));
-}
-forgeScoreLabel14();
-forgeSettingsMusic14.onclick = () => {
- forgeScoreEnabled14 = !forgeScoreEnabled14;
- guideStore455('stardust_forge_score14', forgeScoreEnabled14);
- forgeScoreLabel14();
- if (level === 2 && playing && !window.stardustSettingsPaused && !tutorialOpen455 && !portraitPaused) startBgm();
-};
-const mountForgeMusic14 = () => document.getElementById('gameSettingsBar')?.appendChild(forgeSettingsMusic14);
-if (document.readyState === 'loading') {
- document.addEventListener('DOMContentLoaded', () => setTimeout(mountForgeMusic14, 0), {once: true});
-} else {
- setTimeout(mountForgeMusic14, 0);
 }
 const forgeFailBefore14 = forgeFail09;
 forgeFail09 = function (reason) {

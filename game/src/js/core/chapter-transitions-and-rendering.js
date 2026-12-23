@@ -80,7 +80,8 @@ function emberTick23(dt){
  if(cx>EMBER_GATE23-60&&feet<F+10){
   if(ember23.out)return void(ember23.hint||(ember23.hint=1,forestToast('城门的信号灯要用火种点 · 回去引火',2.6)));
   ember23.done=true;burst(EMBER_GATE23,F-200,'#ffd08a',50);shake=Math.max(shake,6);tone(330,.5,'triangle',.05);setTimeout(()=>tone(494,.6,'sine',.04),260);
-  forestToast('城门的信号灯亮了 · 前面就是烬星熔城',3);setTimeout(()=>{if(level===1){forestState.vista=true;forestComplete()}},1600);
+  const run=ember23;
+  forestToast('城门的信号灯亮了 · 前面就是烬星熔城',3);setTimeout(()=>{if(playing&&level===1&&ember23===run){forestState.vista=true;forestComplete()}},1600);
  }
 }
 function emberSky23(view,h){
@@ -125,8 +126,14 @@ function transTick23(dt){ffTick23(dt);emberTick23(dt)}
 // 这里把它们画到一张缩小的离屏画布上，再一次性放大贴回主画布：画面几乎看不出差别，
 // 像素填充量降到原来的 1/3～1/6。人物、平台、怪物、文字仍按原分辨率绘制，保持清晰。
 const PERF24_TIERS=[{bg:1,dpr:1.5,wall:1,label:'高'},{bg:.72,dpr:1.25,wall:.8,label:'中'},{bg:.5,dpr:1,wall:.6,label:'低'}];
-const perf24={auto:true,tier:0,test:null,win:[],winT:0,slowWins:0,since:0,lastT:0,lastLevel:-1,playingSince:0};
-try{const v=localStorage.getItem('stardust_perf24');if(v!==null){const t=+v;if(t>=0&&t<PERF24_TIERS.length)perf24.tier=t|0}}catch(e){}
+const perf24={auto:settings69.get().qualityAuto,tier:settings69.get().quality,test:null,win:[],winT:0,slowWins:0,since:0,lastT:0,lastLevel:-1,playingSince:0};
+settings69.subscribe((next,prev)=>{
+ if(next.quality===prev.quality&&next.qualityAuto===prev.qualityAuto)return;
+ perf24.tier=next.quality;
+ perf24.auto=next.qualityAuto;
+ perf24.slowWins=0;
+ resize();
+});
 const BG24=document.createElement('canvas'),BG24x=BG24.getContext('2d',{alpha:false});
 function lowres24(fn,cap=1){
  if(Math.min(cap,PERF24_TIERS[perf24.tier].bg)>=1&&!perf24.test){fn();return}
@@ -150,8 +157,7 @@ function moonStoneShadow24(b,x,y,w,h){
  g.drawImage(s.c,x-s.pad,y-s.pad,w+s.pad*2,h+s.pad*2);
 }
 // 自适应：前三章里连续两段（每段约 2 秒）平均帧间隔超过 21ms（低于约 48 帧），自动降一档画质并记住。
-function perf24Apply(){try{localStorage.setItem('stardust_perf24',String(perf24.tier))}catch(e){}resize()}
-function perf24SetTier(t){t=Math.max(0,Math.min(PERF24_TIERS.length-1,t|0));if(t===perf24.tier)return;perf24.tier=t;perf24Apply();perf24.sync&&perf24.sync()}
+function perf24SetTier(t){settings69.set({quality:Math.max(0,Math.min(PERF24_TIERS.length-1,t|0))})}
 function perf24Frame(now){
  requestAnimationFrame(perf24Frame);
  const dt=now-(perf24.lastT||now);perf24.lastT=now;
@@ -172,12 +178,7 @@ requestAnimationFrame(perf24Frame);
    if(cur>cap+.01){c.width=Math.round(W*cap);c.height=Math.round(H*cap);g.setTransform(cap,0,0,cap,0,0)}
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low'}
  }}
-window.stardustPerf24={get tier(){return perf24.tier},set:perf24SetTier,tiers:PERF24_TIERS,set auto(v){perf24.auto=!!v},get auto(){return perf24.auto}};
-// 设置里加一个画质按钮（只影响前三章）：高 / 中 / 低，手动选择后不再自动降档
-function perf24Button(){const bar=document.getElementById('gameSettingsBar');if(!bar||document.getElementById('perf24Btn'))return;const b=document.createElement('button');b.id='perf24Btn';b.type='button';
- const sync=()=>b.textContent='▣ 画质 · '+PERF24_TIERS[perf24.tier].label+(perf24.auto?'（自动）':'');
- b.onclick=()=>{perf24.auto=false;perf24SetTier((perf24.tier+PERF24_TIERS.length-1)%PERF24_TIERS.length);sync()};sync();perf24.sync=sync;bar.appendChild(b)}
-addEventListener('load',()=>{perf24Button();setTimeout(perf24Button,1200)});setTimeout(perf24Button,0);
+window.stardustPerf24={get tier(){return perf24.tier},set:perf24SetTier,tiers:PERF24_TIERS,set auto(v){settings69.set({qualityAuto:!!v})},get auto(){return perf24.auto}};
 // 全屏暗角在中/低档省掉（每帧一次全屏混合）
 {const fg24=forgeGrade21;forgeGrade21=function(view,h){if(perf24.tier===0)fg24(view,h)}}
 // ===== 显卡识别 + 性能自检 =====
@@ -187,9 +188,17 @@ function perf24Gpu(){try{const cv=document.createElement('canvas'),gl=cv.getCont
  const soft=/swiftshader|basic render|llvmpipe|software|microsoft basic/i.test(name),igpu=/intel|iris|uhd graphics|radeon\(tm\) graphics|radeon graphics|vega|adreno|apple/i.test(name)&&!/nvidia|geforce|rtx|radeon rx/i.test(name);
  return {name,soft,igpu}}catch(e){return {name:'未知',soft:false,igpu:false}}}
 const PERF24_GPU=perf24Gpu();
-try{if(localStorage.getItem('stardust_perf24')===null&&PERF24_GPU.soft)perf24.tier=2}catch(e){}
-function perf24Panel(html){let el=document.getElementById('perf24Panel');if(!el){el=document.createElement('div');el.id='perf24Panel';el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;max-width:min(560px,92vw);background:#0d1f2bf2;color:#e6f6ff;border:1px solid #9ceaff88;border-radius:14px;padding:16px 18px;font:13px/1.7 system-ui;box-shadow:0 8px 30px #0008';document.body.appendChild(el)}
- el.innerHTML=html+'<div style="text-align:right;margin-top:10px"><button type="button" style="font:inherit;padding:5px 14px;border-radius:9px;border:1px solid #9ceaff88;background:#173b53;color:#e6fbff" onclick="this.closest(\'#perf24Panel\').remove()">关闭</button></div>';return el}
+if(!settings69.hasSavedQuality&&perf24.auto&&PERF24_GPU.soft)perf24SetTier(2);
+UIManager.register('perf24Panel',{priority:85,back:()=>document.getElementById('perf24Panel').remove()});
+function perf24Panel(html,id='perf24Panel'){
+ let el=document.getElementById(id);
+ if(!el){el=document.createElement('div');el.id=id;el.setAttribute('role',id==='perf24Panel'?'dialog':'status');el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;max-width:min(560px,92vw);max-height:85vh;overflow:auto;background:#0d1f2bf2;color:#e6f6ff;border:1px solid #9ceaff88;border-radius:14px;padding:16px 18px;font:13px/1.7 system-ui;box-shadow:0 8px 30px #0008';document.body.appendChild(el)}
+ el.innerHTML=html+'<div style="text-align:right;margin-top:10px"><button type="button" style="font:inherit;padding:5px 14px;border-radius:9px;border:1px solid #9ceaff88;background:#173b53;color:#e6fbff">关闭</button></div>';
+ const close=el.querySelector('button');
+ close.onclick=()=>el.remove();
+ if(id==='perf24Panel')close.focus();
+ return el;
+}
  function perf24Browser(ua){
   if(/\bEdg(?:A|iOS)?\//.test(ua))return {name:'Microsoft Edge',saving:'关闭 Microsoft Edge 的「效率模式」'};
   if(/\b(?:Chrome|CriOS)\//.test(ua)&&!/\b(?:Edge|OPR|OPiOS|Opera)\//.test(ua))return {name:'Google Chrome',saving:'关闭 Google Chrome 的「节能模式」'};
@@ -202,31 +211,39 @@ function perf24Panel(html){let el=document.getElementById('perf24Panel');if(!el)
   if(G.igpu)return '<b style="color:#ffd58a">浏览器用的是核显</b>，没用独立显卡。Windows 设置 → 系统 → 屏幕 → 显示卡（图形）→ 把 '+B+' 设为「高性能」，然后重启浏览器。';
  return '浏览器用的是独立显卡。'}
 // 自检：在当前章节里依次测 4 种情况各 2 秒，看卡在哪一步。结果截图发给开发者即可。
+let perfRunning69=false;
 async function perf24SelfTest(){
+ if(perfRunning69)return;
+ document.getElementById('perf24Tip')?.remove();
  if(!playing||level>2){perf24Panel('请先进入第一、二或三章，再点「性能自检」。');return}
- const was={tier:perf24.tier,auto:perf24.auto};perf24.auto=false;
+ perfRunning69=true;const was={tier:perf24.tier,auto:perf24.auto};perf24.auto=false;
  const measure=ms=>new Promise(res=>{let n=0,js=0,t0=performance.now();const d0=draw;draw=function(){const a=performance.now();d0.apply(this,arguments);js+=performance.now()-a};
-  const f=()=>{n++;if(performance.now()-t0<ms)requestAnimationFrame(f);else{draw=d0;res({fps:n*1000/(performance.now()-t0),js:js/n})}};requestAnimationFrame(f)});
- const P=perf24Panel('正在自检，大约 10 秒，请不要操作……');P.style.pointerEvents='none';
- const rows=[];const run=async(label,setup,undo)=>{setup();await new Promise(r=>setTimeout(r,400));const m=await measure(2000);undo();rows.push([label,m])};
+  const f=()=>{n++;if(P.isConnected&&performance.now()-t0<ms)requestAnimationFrame(f);else{draw=d0;res({fps:n*1000/(performance.now()-t0),js:js/n})}};requestAnimationFrame(f)});
+ const P=perf24Panel('正在自检，大约 10 秒，请不要操作……');
+ const rows=[];
+ const run=async(label,setup,undo)=>{
+  if(!P.isConnected)return;
+  try{
+   setup();await new Promise(r=>setTimeout(r,400));
+   if(P.isConnected)rows.push([label,await measure(2000)]);
+  }finally{undo()}
+ };
+ try{
  const oDI=CanvasRenderingContext2D.prototype.drawImage;
  await run('当前设置',()=>{},()=>{});
  await run('关掉背景层',()=>{perf24.test='nobg'},()=>{perf24.test=null});
  await run('不画大图片',()=>{CanvasRenderingContext2D.prototype.drawImage=function(im){if(im&&im.naturalWidth*im.naturalHeight>65536)return;return oDI.apply(this,arguments)}},()=>{CanvasRenderingContext2D.prototype.drawImage=oDI});
  await run('画质「低」',()=>{perf24.tier=2;resize()},()=>{perf24.tier=was.tier;resize()});
- perf24.auto=was.auto;
- const hz=rows[0].m?0:0;
+ }finally{perfRunning69=false;perf24.auto=was.auto}
+ if(!P.isConnected)return;
  perf24Panel('<b>性能自检结果</b>（截图发给开发者）<br>章节：第'+(level+1)+'章　画布：'+c.width+'×'+c.height+'　屏幕缩放：'+(devicePixelRatio||1)+'<br>显卡：'+PERF24_GPU.name+'<br>'+perf24GpuTip()+
   '<table style="width:100%;margin-top:8px;border-collapse:collapse">'+rows.map(([l,m])=>'<tr><td style="padding:2px 6px">'+l+'</td><td style="padding:2px 6px;text-align:right">'+m.fps.toFixed(0)+' 帧</td><td style="padding:2px 6px;text-align:right;color:#9fc3d6">脚本 '+m.js.toFixed(1)+' ms</td></tr>').join('')+'</table>'+
    '<div style="color:#9fc3d6;margin-top:6px">笔记本请插上电源，并'+PERF24_BROWSER.saving+'后再测。</div>');
 }
-function perf24TestButton(){const bar=document.getElementById('gameSettingsBar');if(!bar||document.getElementById('perf24Test'))return;const b=document.createElement('button');b.id='perf24Test';b.type='button';b.textContent='⏱ 性能自检';
- b.onclick=()=>{window.stardustCloseOptions448?.();setTimeout(perf24SelfTest,400)};bar.appendChild(b)}
-addEventListener('load',()=>{perf24TestButton();setTimeout(perf24TestButton,1200)});setTimeout(perf24TestButton,0);
 // 首次进入前三章时，如果发现没用显卡/用的是核显，提示一次
 let perf24Tipped=false;
 function perf24MaybeTip(){if(perf24Tipped||!playing||level>2)return;perf24Tipped=true;if(!(PERF24_GPU.soft||PERF24_GPU.igpu))return;try{if(localStorage.getItem('stardust_perf24_tip'))return;localStorage.setItem('stardust_perf24_tip','1')}catch(e){}
- setTimeout(()=>{const el=perf24Panel('<b>画面可能会卡</b><br>显卡：'+PERF24_GPU.name+'<br>'+perf24GpuTip()+'<br>也可以在设置里把「画质」调低。');el.style.top='86px';el.style.transform='translateX(-50%)';el.style.pointerEvents='none';el.querySelector('button').style.pointerEvents='auto';setTimeout(()=>el.remove(),14000)},1500)}
+ setTimeout(()=>{if(!playing||perfRunning69)return;const el=perf24Panel('<b>画面可能会卡</b><br>显卡：'+PERF24_GPU.name+'<br>'+perf24GpuTip()+'<br>也可以在设置里把「画质」调低。','perf24Tip');el.style.top='86px';el.style.zIndex='18';el.style.transform='translateX(-50%)';el.style.pointerEvents='none';el.querySelector('button').remove();setTimeout(()=>el.remove(),14000)},1500)}
 // ===== 预览25 · 横向重复纹理改为分段贴图 =====
 // 「只横向重复」（repeat-x）的图案填充在显卡上要走很慢的模拟路径（Codex 在 RTX 5070 上实测：第二章去掉苔草条 34 → 157 帧）。
 // 这里按原图案的对齐方式（世界坐标 x=0 起铺，顶边与原来相同，超出图高的部分透明）逐段 drawImage。

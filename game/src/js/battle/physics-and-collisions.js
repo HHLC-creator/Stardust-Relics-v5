@@ -26,7 +26,7 @@ function stopEnemyShot(b,ox,oy){
  burst(b.x,b.y,'#c7d9ff',4);
  return true;
 }
-function update(dt){collectionTick459(dt);rewardTick452();if(tap('heal'))useFlask452();adaptiveMusicTick451(dt);if(combatHitstop>0){combatHitstop=Math.max(0,combatHitstop-dt);dt*=.12}time+=dt;
+function update(dt){collectionTick459(dt);rewardTick452();if(tap('heal'))useFlask452();adaptiveMusicTick451(dt);if(combatHitstop>0){combatHitstop=Math.max(0,combatHitstop-dt);if(settings69.get().hitstop)dt*=.12}time+=dt;
 if(level===0&&moonDeath){moonDeathTime+=dt;
  for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);
  if(moonDeathTime>=1.05){moonDeath=0;moonRespawn()}

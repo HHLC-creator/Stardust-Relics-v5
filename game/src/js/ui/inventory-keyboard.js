@@ -64,11 +64,13 @@ function bagZoneKey37(code){
  bagLastTab37=tab4510;bagFromBar37=false;bagFocus37()}}
 {const old=openBag459;openBag459=function(){bagLastTab37=-1;old.apply(this,arguments);if(!bagOpen459)return;bagLastTab37=tab4510;bagZone37=bagItems37().length?'items':'tabs';bagFocus37()}}
 bag459.addEventListener('focusin',e=>{
- if(bagFocusing37)return;const t=e.target;if(t.closest?.('#bagTabs4510')){bagZone37='tabs';bagFromBar37=true}else if(t.matches?.('[data-relic],.lamp21-item'))bagZone37='items';else return;
+ if(bagFocusing37)return;const t=e.target;
+ if(t.closest?.('.sr69-folio-head')){bagZone37='folio'}
+ else if(t.closest?.('#bagTabs4510')){bagZone37='tabs';bagFromBar37=true}
+ else if(t.matches?.('[data-relic],.lamp21-item'))bagZone37='items';
+ else return;
  bag459.dataset.zone37=bagZone37;
 });
-// 重新绘制时按钮会被换掉，焦点掉回 body 后 Tab 会跑出行囊；这里兜住。
-document.addEventListener('keydown',e=>{if(!bagOpen459||e.key!=='Tab')return;if(!bag459.contains(document.activeElement)){e.preventDefault();bagFocus37()}},true);
 {const st=document.createElement('style');st.textContent=`
 #bag459[data-zone37="tabs"] #orbSlots459 .relic4510[aria-selected="true"],#bag459[data-zone37="tabs"] #lampPanel21 .lamp21-item[aria-selected="true"]{border-color:#e3cf9a66;box-shadow:none}
 #bag459[data-zone37="items"] #bagTabs4510 button[aria-selected="true"]{box-shadow:none}
@@ -76,4 +78,4 @@ document.addEventListener('keydown',e=>{if(!bagOpen459||e.key!=='Tab')return;if(
 #bag459 #bagTabs4510 button{position:relative}
 #bag459[data-zone37="tabs"] #bagTabs4510 button[aria-selected="true"]::after{content:'';position:absolute;left:50%;bottom:-9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#f1dc9c;box-shadow:0 0 8px #f1dc9c}
 `;document.head.appendChild(st)}
-{const hint=[...bag459.querySelectorAll('footer span')].find(x=>x.textContent.includes('W A S D'));if(hint)hint.lastChild.textContent=' 选择 · 顶排按 W 回到分类'}
+{const hint=[...bag459.querySelectorAll('footer span')].find(x=>x.textContent.includes('W A S D'));if(hint)hint.lastChild.textContent=' 导航（按 W 可直达顶栏）'}

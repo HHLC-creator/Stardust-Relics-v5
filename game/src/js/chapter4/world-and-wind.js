@@ -589,7 +589,11 @@ function windUi23(){
  if(!windAction23El)return;const t=level===3&&playing&&!tutorialOpen455&&!wind23?.ride?windTargets23()[0]:null;
  windAction23El.classList.toggle('hide',!t);if(t)windAction23El.textContent=t.label+' · R';
 }
-addEventListener('keydown',e=>{if(level!==3||!playing||e.repeat||window.stardustSettingsPaused||tutorialOpen455)return;if(e.code==='KeyR'){e.preventDefault();windInteract23()}},true);
+UIManager.game(e=>{
+ if(playing&&level===3&&!portraitPaused&&!window.stardustSettingsPaused&&!tutorialOpen455&&e.code==='KeyR'){
+  if(!e.repeat)windInteract23();return true;
+ }
+});
 // ---------- 索道：车开过来、坐车回程 ----------
 function windRopeTick23(dt){
  const p=player;

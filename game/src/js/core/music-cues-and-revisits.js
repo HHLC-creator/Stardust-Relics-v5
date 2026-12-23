@@ -2,7 +2,7 @@ const FORGE_STING35=[null,...['assets/audio/forge-sting-1.mp3','assets/audio/for
  const a=new Audio();a.preload='none';a.setAttribute('playsinline','');a.src=src;return a;
 })];
 let forgeStingLast35=-1;
-{const t=srTick21;srTick21=function(dt){t(dt);if(level!==2||!playing){forgeStingLast35=-1;return}const st=forgeMusicStage14();if(forgeStingLast35<0){forgeStingLast35=st;return}if(st>forgeStingLast35){const a=FORGE_STING35[Math.min(3,st)];if(a&&!muted){a.currentTime=0;a.volume=.45;a.play().catch(()=>{})}}forgeStingLast35=st}}
+{const t=srTick21;srTick21=function(dt){t(dt);if(level!==2||!playing){forgeStingLast35=-1;return}const st=forgeMusicStage14();if(forgeStingLast35<0){forgeStingLast35=st;return}if(st>forgeStingLast35){const a=FORGE_STING35[Math.min(3,st)];if(a&&!muted){a.currentTime=0;setBgmLevel69(a,.45);a.play().catch(()=>{})}}forgeStingLast35=st}}
 
 // ===== 预览33 · 跨章节回访：风羽带回前三章 + 会招手的 NPC =====
 // 原则：不在屏幕上写「去哪里」。只给三种若有若无的线索——

@@ -1,5 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.9.5 开发预览68《根脉落地》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
-@media(orientation:landscape){.hud{top:6px;font-size:12px;gap:9px}.hud span{white-space:nowrap}.controls{bottom:6px;left:9px;right:9px}.btn{height:49px;width:53px;border-radius:12px}.right .btn{width:54px;height:49px;font-size:11px}.return-btn{top:29px;left:9px;padding:5px 8px!important}#trackBtn{top:61px!important;right:9px!important;padding:5px 8px!important} }
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.10.0 开发预览69《星仪澄境》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
+@media(orientation:landscape){.hud{top:6px;font-size:12px;gap:9px}.hud span{white-space:nowrap}.controls{bottom:6px;left:9px;right:9px}.btn{height:49px;width:53px;border-radius:12px}.right .btn{width:54px;height:49px;font-size:11px}.return-btn{top:29px;left:9px;padding:5px 8px!important} }
 
 
 
@@ -56,14 +56,14 @@
   padding:7px 10px;min-width:76px;border:1px solid #9ceaff66;border-radius:17px;
   background:#132b4bd9;color:#c9f6ff;font-size:12px;cursor:pointer;
 }
-#trackBtn{top:50px!important;right:12px!important;max-width:180px; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important}
-#muteBtn{top:10px!important;right:12px!important;font-size:11px!important}
+
+
 @media (orientation:landscape){
   .hud{top:8px;font-size:12px}
   .return-btn{top:44px;padding:6px 10px}
   .pad-settings{top:44px;left:122px;padding:6px 9px}
-  #trackBtn{top:44px!important;padding:6px 9px!important}
-  #muteBtn{top:8px!important;padding:5px 9px!important}
+  
+  
 }
 @media (max-width:1000px) and (orientation:landscape){
   .hud #status{display:none}
@@ -86,7 +86,7 @@
 }
 @media (orientation:portrait){
  .pad-settings{top:92px;left:12px}
- #trackBtn{top:92px!important}
+ 
 }
 
 </style>
@@ -105,13 +105,13 @@ body{overflow:hidden}
 
 
 
-body:has(#frontEnd:not(.hide)) #controls,body:has(#frontEnd:not(.hide)) .hud,body:has(#frontEnd:not(.hide)) #muteBtn,body:has(#frontEnd:not(.hide)) #trackBtn,body:has(#frontEnd:not(.hide)) #returnChapters,body:has(#frontEnd:not(.hide)) #padSize{display:none!important}
+body:has(#frontEnd:not(.hide)) #controls,body:has(#frontEnd:not(.hide)) .hud,body:has(#frontEnd:not(.hide)) #returnChapters,body:has(#frontEnd:not(.hide)) #padSize{display:none!important}
 
 .hud{pointer-events:none!important;display:flex!important;align-items:flex-start!important}
 .hud #status{display:none!important}
 .hud #stats{margin-right:160px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#trackBtn{display:none!important}
-#muteBtn{top:12px!important;right:12px!important}
+
+
 .controls{--u:clamp(62px,13vh,104px)!important}
 .controls.pad-extra{--u:clamp(74px,15vh,120px)!important}
 .controls.pad-compact{--u:clamp(54px,11vh,88px)!important}
@@ -127,7 +127,7 @@ body:has(#frontEnd:not(.hide)) #controls,body:has(#frontEnd:not(.hide)) .hud,bod
  
  .controls{--u:clamp(60px,15vw,84px)!important}
  .hud #stats{white-space:normal!important;margin-right:0!important;font-size:12px}
- #muteBtn{top:53px!important}
+ 
  
 }
 </style>
@@ -186,7 +186,7 @@ body:has(#frontEnd:not(.hide)) #controls,body:has(#frontEnd:not(.hide)) .hud,bod
 .portrait-primary{background:#9bdbf5;color:#10283f}
 .portrait-secondary{background:#193654;color:#e2f7ff}
 .portrait-card .portrait-help{font-size:11px;color:#8eafc5;margin:16px 0 0}
-body.portrait-paused #controls,body.portrait-paused .hud,body.portrait-paused #returnChapters,body.portrait-paused #padSize,body.portrait-paused #muteBtn,body.portrait-paused #trackBtn{display:none!important}
+body.portrait-paused #controls,body.portrait-paused .hud,body.portrait-paused #returnChapters,body.portrait-paused #padSize{display:none!important}
 body.portrait-paused #game{filter:brightness(.4) blur(3px)}
 @media(orientation:landscape){.portrait-guard{display:none!important}}
 @media (orientation:landscape){#padSize{left:154px!important}}
@@ -218,7 +218,7 @@ body.portrait-paused #game{filter:brightness(.4) blur(3px)}
  text-shadow:0 0 23px #75bdff,0 3px 10px #0c183b;opacity:0;transition:opacity 1s}
 body.moon-playing .hud{font-size:clamp(15px,1.25vw,21px)!important;top:15px!important;left:30px!important;right:30px!important}
 body.moon-playing .hud #hp{font-size:clamp(23px,2.1vw,31px)!important;color:#ff667c;text-shadow:0 3px 5px #060f31}
-body.moon-playing #muteBtn{font-size:clamp(12px,1vw,15px)!important;padding:8px 16px!important}
+
 body.moon-playing #controls.controls{--u:clamp(70px,14vh,100px)!important}
 body.moon-playing #controls.controls.pad-extra{--u:clamp(82px,16.5vh,118px)!important}
 body.moon-playing #controls.controls.pad-compact{--u:clamp(57px,11.5vh,82px)!important}
@@ -380,10 +380,10 @@ body.portrait-paused #moonInteract,body.portrait-paused #moonJournalButton,body.
 #controls.controls.pad-edit .left-pad,#controls.controls.pad-edit .right-pad{outline:2px dashed #a7f4ff;outline-offset:4px;border-radius:12px;background:#9aefff16;pointer-events:auto;touch-action:none}
 #controls.controls.pad-edit .btn{pointer-events:none!important}
 #visibilityBtn{position:fixed;top:91px;left:14px;z-index:7;border:1px solid #9ceaff88;border-radius:12px;background:#102944dd;color:#d5f6ff;padding:7px 10px;font-size:12px;cursor:pointer}
-#visibilityPanel{position:fixed;top:125px;left:14px;z-index:8;width:min(300px,75vw);background:#0e2038f2;border:1px solid #9ceaff88;border-radius:14px;padding:12px;color:#e4f6ff;font:12px system-ui;box-shadow:0 12px 32px #0008}
+#visibilityPanel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:135;width:min(300px,75vw);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;background:#0e2038f2;border:1px solid #9ceaff88;border-radius:14px;padding:12px;color:#e4f6ff;font:12px system-ui;box-shadow:0 12px 32px #0008}
 #visibilityPanel label{display:block;margin:9px 0 5px}#visibilityPanel input{width:100%;accent-color:#7fe4ff}#visibilityPanel button{background:#244b68;color:#e7f8ff;border:1px solid #8cdbff88;border-radius:9px;padding:7px;margin:4px 3px 0 0}
 body:has(#frontEnd:not(.hide)) #visibilityBtn,body:has(#frontEnd:not(.hide)) #visibilityPanel,body.portrait-paused #visibilityBtn,body.portrait-paused #visibilityPanel{display:none!important}
-@media(orientation:landscape){#visibilityBtn{top:61px;left:9px;padding:5px 8px;font-size:11px}#visibilityPanel{top:88px;left:9px;max-height:calc(100dvh - 96px);overflow:auto}}
+@media(orientation:landscape){#visibilityBtn{top:61px;left:9px;padding:5px 8px;font-size:11px}}
 </style><style id="v435-compact-right">
 /* Right-hand thumb cluster: compact, no overlapping touch targets; preserves existing data-key bindings. */
 #controls.controls .right-pad,#controls.controls.combo-pad .right-pad{
@@ -487,7 +487,6 @@ html,body,#game,#controls,#controls *{-webkit-user-select:none!important;user-se
 @media (orientation:landscape){
  .return-btn{top:clamp(56px,11.4vh,83px)!important;left:clamp(10px,1.5vw,24px)!important;}
  #visibilityBtn{top:clamp(97px,18.2vh,127px)!important;left:clamp(10px,1.5vw,24px)!important;}
- #visibilityPanel{top:clamp(132px,24vh,164px)!important;left:clamp(10px,1.5vw,24px)!important;max-height:calc(100dvh - 170px);}
  .pad-settings{top:clamp(56px,11.4vh,83px)!important;left:clamp(228px,24vw,350px)!important;}
 }
 </style>
@@ -508,7 +507,7 @@ body.layout-editing #controls#controls.controls,body.layout-measuring #controls#
 body.layout-measuring #controls#controls.controls{visibility:hidden!important}
 body.layout-editing #controls#controls.controls{visibility:visible!important}
 body.layout-editing #game{filter:none!important}
-#touchStage449{position:fixed;inset:0;z-index:140;pointer-events:none;background:linear-gradient(#10274199,#0b263eaa),#102b40}
+#touchStage449{position:fixed;inset:0;z-index:140;background:linear-gradient(#10274199,#0b263eaa),#102b40}
 #touchStage449::after{content:"布局预览 · 拖动左侧方向区和右侧每个按键";position:absolute;left:12px;right:12px;top:45%;text-align:center;color:#c8eafa;font:13px/1.8 system-ui;text-shadow:0 2px 4px #000}
 #touchStage449[hidden]{display:none!important}
 body.layout-editing #touchWorkshop{max-height:36dvh;font-size:11px}
@@ -895,7 +894,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
  #lampEngrave21{padding:8px 10px;margin-top:6px}}
 
 /* 暂停 */
-#pause21{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0b1a20b8,#03080bee);backdrop-filter:blur(3px)}
+#pause21[data-covered]{visibility:hidden;pointer-events:none}#pause21{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0b1a20b8,#03080bee);backdrop-filter:blur(3px)}
 #pause21[hidden]{display:none}
 #pause21 .pause21-card{width:min(420px,88vw);max-height:calc(100dvh - 24px);overflow:auto;padding:20px 26px 16px;border-radius:16px;background:#0d1f25f2;border:1px solid #a7bc9b55;box-shadow:0 0 0 5px #0b1a20,0 20px 60px #000a;color:#dde6d6;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 #pause21 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -932,7 +931,16 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
     <button class="btn btn-jump" data-key="jump" aria-label="跳跃"><span class="glyph">K</span><span class="key-label">跳跃</span></button>
     <button class="btn btn-shoot" data-key="shoot" aria-label="切换近战和远程模式"><span class="glyph">U</span><span class="key-label">近战</span></button>
   </div>
-</div><button id="visibilityBtn" class="hide" type="button">◌ 视野设置</button><div id="visibilityPanel" class="hide"><strong>低遮挡操作 · v4.3.10</strong><label>按钮背景透明度 <span id="alphaText"></span></label><input id="alphaRange" type="range" min="0.08" max="0.8" step="0.02"><label><input id="safeCamera" type="checkbox" style="width:auto"> 智能镜头避让</label><button id="editPad" type="button">拖动布局</button><button id="resetPad" type="button">恢复默认</button><button id="closeVisibility" type="button">完成</button><div style="opacity:.8;margin-top:5px">编辑时拖动左右按键组；完成后恢复正常触控。设置自动保存在本机。</div></div><button id="combatLayout" class="hide" type="button" aria-label="查看攻击操作说明" title="普通攻击跟随移动朝向，左侧上／下配合攻击">◈ 移动定向</button>
+</div><button id="visibilityBtn" class="hide" type="button">✥ 触控设置</button>
+<div id="visibilityPanel" class="hide" role="dialog" aria-modal="true" aria-label="触控设置">
+  <strong>触控设置</strong>
+  <label for="alphaRange">按钮背景透明度 <span id="alphaText"></span></label>
+  <input id="alphaRange" type="range" min="0.08" max="0.8" step="0.02">
+  <label><input id="safeCamera" type="checkbox" style="width:auto"> 智能镜头避让</label>
+  <button id="editPad" type="button">编辑位置与大小</button><button id="resetPad" type="button">恢复默认</button>
+  <button id="closeVisibility" type="button">保存</button><button id="cancelVisibility" type="button">取消</button>
+  <div style="opacity:.8;margin-top:5px">保存布局也会保存当前触控设置。按 Esc 取消本页调整。</div>
+</div><button id="combatLayout" class="hide" type="button" aria-label="查看攻击操作说明" title="普通攻击跟随移动朝向，左侧上／下配合攻击">◈ 移动定向</button>
 <button id="padSize" class="pad-settings hide" type="button" title="切换触控按钮大小">◉ 按键：大</button><button id="returnChapters" class="return-btn hide" type="button" title="退出全屏并返回章节菜单">↩ 退出横屏 / 章节</button><div id="portraitGuard" class="portrait-guard hide" role="dialog" aria-modal="true" aria-labelledby="portraitTitle">
   <section class="portrait-card">
     <div class="portrait-symbol">↻</div>
@@ -959,7 +967,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
  <header class="sr-head">
   <div class="sr-head-tools" id="titleTools"><span id="menuFsSlot"></span></div>
  </header>
- <footer class="sr-build">v5.9.5 开发预览68 · 根脉落地</footer>
+ <footer class="sr-build">v5.10.0 开发预览69 · 星仪澄境</footer>
  <div id="titleAudioHint" role="status" hidden>✦ 轻触或按键开启月下星音</div>
  /* @include ui-foreground.svg */
  <main class="sr-title-stage">
@@ -1029,7 +1037,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
    <nav class="sr-quick" aria-label="更多选项">
     <button type="button" data-sheet="sheetAvatar"><b>角色</b><small id="avatarQuick">经典小白</small></button>
     <button type="button" data-sheet="sheetControls"><b>操作说明</b><small>移动、跳跃、互动</small></button>
-    <button type="button" data-sheet="sheetOptions"><b>游戏设置</b><small>触控布局、键位</small></button>
+    <button type="button" data-sheet="sheetOptions"><b>游戏设置</b><small>声音、画面与操控</small></button>
    </nav>
   </aside>
  </main>
@@ -1076,6 +1084,13 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
   <button type="button" id="slotExport">导出 JSON</button>
   <button type="button" id="slotImport">导入并覆盖本档</button>
  </div>
+ <dialog id="slotImportConfirm" class="sr-sheet-card" aria-labelledby="slotImportQuestion">
+  <p id="slotImportQuestion"></p>
+  <div class="sr-backup-actions">
+   <button type="button" id="slotImportCancel" autofocus>取消</button>
+   <button type="button" id="slotImportApply">确认覆盖</button>
+  </div>
+ </dialog>
  <p class="sr-note" id="slotIoStatus" role="status"></p>
 </div></section>
 <section id="sheetChapters" class="sr-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetChaptersTitle" hidden><div class="sr-sheet-card sr-sheet-wide">
@@ -1135,10 +1150,10 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
  <label class="sr-check"><input type="checkbox" id="coachAgain"><span>下次进入游戏时，再显示一次新手提示（移动、跳跃、互动）。</span></label>
  <p class="sr-note">游戏里随时可以点底部「怎么玩」或按 F1 查看图文教程（第一、二章）；键位可在「设置 → 电脑键位」修改。</p>
 </div></section>
-<section id="sheetOptions" class="sr-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetOptionsTitle" hidden><div class="sr-sheet-card">
- <header><h2 id="sheetOptionsTitle">游戏设置</h2><p>触控布局与键位都只保存在这台设备上。</p><button type="button" class="sr-close" data-close>完成</button></header>
+<section id="sheetOptions" class="sr-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetOptionsTitle" hidden><div class="sr-sheet-card sr69-settings-modal">
+ <header class="sr69-folio-head"><div><small>STARDUST · 星仪设置</small><h2 id="sheetOptionsTitle">游戏设置</h2></div><button type="button" class="sr-close sr69-folio-close" data-close>完成 <kbd>Esc</kbd></button></header>
  <div id="menuSettings"></div>
- <p class="sr-note">全屏是可选的：手机上不开全屏也能横屏游玩。音乐、按键大小和返回菜单在游戏右上角「☰ 设置」里。</p>
+ <footer class="sr69-folio-foot"><span><kbd>Q</kbd><kbd>E</kbd> 或顶栏切页</span><span><kbd>W</kbd><kbd>S</kbd> 选择</span><span><kbd>A</kbd><kbd>D</kbd> 调数值</span><span><kbd>K</kbd> 切换</span><span><kbd>Esc</kbd> 返回</span></footer>
 </div></section>
 <section id="confirmRestart" class="sr-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" hidden><div class="sr-sheet-card sr-confirm">
  <header><h2 id="confirmTitle">从头开始这一章？</h2></header>
@@ -1161,26 +1176,40 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
 <div id="coach" role="status" aria-live="polite" hidden><div class="sr-coach-steps"><span class="sr-step" data-step="move"></span><span class="sr-step" data-step="jump"></span><span class="sr-step" data-step="interact"></span></div><button type="button" id="coachSkip">跳过提示</button></div>
 <script>/* @include js/ui/startup.js */</script>
 <!-- @sfx-data -->
-<!-- 音乐元素必须先于脚本创建，避免空引用 --><audio id="titlebgm" preload="auto" loop playsinline src="assets/audio/title-menu.mp3"></audio><audio id="realbgm" preload="none" loop playsinline src="assets/audio/menu.mp3"></audio><audio id="bgm1" data-track="1" preload="none" loop playsinline src="assets/audio/classic-1.mp3"></audio>
-<audio id="bgm2" data-track="2" preload="none" loop playsinline src="assets/audio/classic-2.mp3"></audio>
-<audio id="bgm3" data-track="3" preload="none" loop playsinline src="assets/audio/classic-3.mp3"></audio>
-<audio id="bgm4" data-track="4" preload="none" loop src="assets/audio/classic-4.mp3"></audio><audio id="bgm5" data-track="5" preload="none" loop src="assets/audio/classic-5.mp3"></audio><audio id="bgm6" data-track="6" preload="none" loop src="assets/audio/classic-6.mp3"></audio><script>
-(()=>{'use strict';/* @include js/ui/save-slots.js *//* @include js/core/runtime.js *//* @include js/chapter1/explore.js *//* @include js/chapter2/world.js *//* @include js/battle/chapter1-2-bosses.js *//* @include js/battle/supplies-and-root-bloom.js *//* @include js/core/world-entry.js *//* @include js/core/attack-input.js *//* @include js/battle/physics-and-collisions.js *//* @include js/chapter1/drawing.js *//* @include js/core/world-drawing.js *//* @include js/ui/controls.js *//* @include js/ui/pause-explore-and-tutorial.js *//* @include js/ui/inventory-legacy.js *//* @include js/chapter3/world.js *//* @include js/chapter3/scenery.js *//* @include js/ui/mobile-input.js *//* @include js/chapter3/route-and-machinery.js *//* @include js/chapter3/power-and-trials.js *//* @include js/chapter3/pressure-and-platforms.js *//* @include js/chapter3/industrial-art.js *//* @include js/chapter3/workshop.js *//* @include js/chapter3/lift-train-and-locks.js *//* @include js/chapter3/music.js *//* @include js/chapter3/boss-agnes.js *//* @include js/chapter3/boss-agnes-art.js *//* @include js/core/dialogue-audio-and-rewards.js *//* @include js/chapter3/pressure-shaft.js *//* @include js/chapter3/boss-entrance-and-relays.js *//* @include js/ui/main-menu.js *//* @include js/ui/engravings.js *//* @include js/ui/star-guide-and-pause.js *//* @include js/chapter2/scenes.js *//* @include js/chapter3/scene-layers.js *//* @include js/chapter2/route-revision.js *//* @include js/chapter3/escape-and-enemies.js *//* @include js/chapter1/three-tier-map.js *//* @include js/chapter1/scene-layers.js *//* @include js/core/chapter-transitions-and-rendering.js *//* @include js/battle/pogo.js *//* @include js/chapter3/escape-shaft.js *//* @include js/chapter4/world-and-wind.js *//* @include js/chapter4/encounters.js *//* @include js/chapter4/boss-and-rendering.js *//* @include js/chapter4/music.js *//* @include js/core/characters.js *//* @include js/battle/growth.js *//* @include js/ui/forge-panel.js *//* @include js/battle/star-energy-and-skills.js *//* @include js/chapter4/town-expansion.js *//* @include js/core/music-cues-and-revisits.js *//* @include js/ui/inventory-keyboard.js *//* @include js/ui/hud-and-wall-rendering.js *//* @include js/ui/parchment-map.js *//* @include js/ui/map-travel-and-input.js *//* @include js/core/starmap-companion.js *//* @include js/ui/inventory-star-ring.js *//* @include js/chapter2/giant-tree.js *//* @include js/chapter2/vine-gate.js *//* @include js/chapter2/spore-forest.js *//* @include js/chapter2/forest-ecology.js *//* @include js/chapter2/boss-warden54.js *//* @include js/chapter2/emerald-abyss.js *//* @include js/chapter5/world.js *//* @include js/chapter5/mirror-renderer.js *//* @include js/chapter5/mirror-mechanics.js *//* @include js/chapter5/enemies.js *//* @include js/chapter5/boss-tide.js *//* @include js/chapter5/transition-and-music.js */srLoadLamp21();setup();moonJournalButton.classList.add('hide');menu21.init();
+<!-- 音乐元素必须先于脚本创建，避免空引用 --><audio id="titlebgm" preload="auto" loop playsinline src="assets/audio/title-menu.mp3"></audio>
+<script>
+(()=>{'use strict';/* @include js/ui/save-slots.js *//* @include js/ui/settings-model.js *//* @include js/core/runtime.js *//* @include js/ui/ui-manager.js *//* @include js/chapter1/explore.js *//* @include js/chapter2/world.js *//* @include js/battle/chapter1-2-bosses.js *//* @include js/battle/supplies-and-root-bloom.js *//* @include js/core/world-entry.js *//* @include js/core/attack-input.js *//* @include js/battle/physics-and-collisions.js *//* @include js/chapter1/drawing.js *//* @include js/core/world-drawing.js *//* @include js/ui/controls.js *//* @include js/ui/pause-explore-and-tutorial.js *//* @include js/ui/inventory-legacy.js *//* @include js/chapter3/world.js *//* @include js/chapter3/scenery.js *//* @include js/ui/mobile-input.js *//* @include js/chapter3/route-and-machinery.js *//* @include js/chapter3/power-and-trials.js *//* @include js/chapter3/pressure-and-platforms.js *//* @include js/chapter3/industrial-art.js *//* @include js/chapter3/workshop.js *//* @include js/chapter3/lift-train-and-locks.js *//* @include js/chapter3/music.js *//* @include js/chapter3/boss-agnes.js *//* @include js/chapter3/boss-agnes-art.js *//* @include js/core/dialogue-audio-and-rewards.js *//* @include js/chapter3/pressure-shaft.js *//* @include js/chapter3/boss-entrance-and-relays.js *//* @include js/ui/main-menu.js *//* @include js/ui/engravings.js *//* @include js/ui/star-guide-and-pause.js *//* @include js/chapter2/scenes.js *//* @include js/chapter3/scene-layers.js *//* @include js/chapter2/route-revision.js *//* @include js/chapter3/escape-and-enemies.js *//* @include js/chapter1/three-tier-map.js *//* @include js/chapter1/scene-layers.js *//* @include js/core/chapter-transitions-and-rendering.js *//* @include js/battle/pogo.js *//* @include js/chapter3/escape-shaft.js *//* @include js/chapter4/world-and-wind.js *//* @include js/chapter4/encounters.js *//* @include js/chapter4/boss-and-rendering.js *//* @include js/chapter4/music.js *//* @include js/core/characters.js *//* @include js/battle/growth.js *//* @include js/ui/forge-panel.js *//* @include js/battle/star-energy-and-skills.js *//* @include js/chapter4/town-expansion.js *//* @include js/core/music-cues-and-revisits.js *//* @include js/ui/inventory-keyboard.js *//* @include js/ui/hud-and-wall-rendering.js *//* @include js/ui/parchment-map.js *//* @include js/ui/map-travel-and-input.js *//* @include js/core/starmap-companion.js *//* @include js/ui/inventory-star-ring.js *//* @include js/chapter2/giant-tree.js *//* @include js/chapter2/vine-gate.js *//* @include js/chapter2/spore-forest.js *//* @include js/chapter2/forest-ecology.js *//* @include js/chapter2/boss-warden54.js *//* @include js/chapter2/emerald-abyss.js *//* @include js/chapter5/world.js *//* @include js/chapter5/mirror-renderer.js *//* @include js/chapter5/mirror-mechanics.js *//* @include js/chapter5/enemies.js *//* @include js/chapter5/boss-tide.js *//* @include js/chapter5/transition-and-music.js */srLoadLamp21();setup();moonJournalButton.classList.add('hide');menu21.init();
 /* @include js/ui/dev-tools.js */
 /* @include js/dev/qa-bridge.js */
 })();
 </script><script>/* @include js/ui/touch-selection.js */</script><style id="stardust4311-styles">
-#stardustKeysOpen{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(88px + env(safe-area-inset-top));z-index:19;border:1px solid #81dfffa8;background:#102b49df;color:#dcf7ff;border-radius:12px;padding:7px 10px;font:600 12px system-ui;cursor:pointer}
-#stardustKeyPanel[hidden]{display:none!important}#stardustKeyPanel{position:fixed;inset:0;z-index:110;background:#031122d9;display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));overflow:auto}
-#stardustKeyInner{width:min(94vw,470px);max-height:85dvh;overflow:auto;background:linear-gradient(150deg,#132c4c,#091a31);border:1px solid #78d9ff7c;border-radius:18px;padding:18px;color:#dff5ff;box-shadow:0 20px 70px #0009}#stardustKeyInner h3{margin:0 0 8px}#stardustKeyInner p{font-size:12px;color:#aac9de;line-height:1.5}#stardustKeyList{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stardustKeyPanel button{min-height:38px;background:#193e60;color:#e3f9ff;border:1px solid #7cd7ff66;border-radius:10px;cursor:pointer}#stardustKeyPanel .stardust-footer{display:flex;gap:8px;margin-top:12px}#stardustKeyPanel .stardust-footer button{flex:1}
-@media (pointer:coarse){#stardustKeysOpen{display:none!important}}
-@media (max-height:440px){#stardustKeyInner{max-height:91dvh;padding:12px}#stardustKeyList{gap:5px}#stardustKeyPanel button{min-height:31px}}
-/* Keep the chapter menu within short landscape screens and display cutout safe areas. */
-
-
+#stardustKeysOpen{display:none!important}
+#stardustKeyPanel[hidden]{display:none!important}
 </style>
 <button id="stardustKeysOpen" type="button" aria-label="设置键位与手机布局">⚙ 键位工坊</button>
-<div id="stardustKeyPanel" hidden role="dialog" aria-modal="true" aria-label="电脑键位设置"><div id="stardustKeyInner"><h3>✦ 星仪键位工坊</h3><p>点击任意操作后按新键位即可改绑，冲突时不会误覆。默认：A / D 或方向键移动；K 跳跃，L 冲刺，J 近战，U 远程，I 穿刺星矛，F 凝息，H 星露瓶；W / ↑ 与 S / ↓ 上下劈；Q 行囊、B 锻造、M 地图、G 星引、Esc 暂停。手机触控请使用「触控布局」。</p><div id="stardustKeyList"></div><div class="stardust-footer"><button id="stardustKeysReset" type="button">恢复默认</button><button id="stardustKeysClose" type="button">完成</button></div></div></div>
+<div id="stardustKeyPanel" hidden role="dialog" aria-modal="true" aria-label="星仪键位工坊">
+ <div id="stardustKeyInner" class="sr69-key-stage">
+  <header class="sr69-key-head">
+   <div class="sr69-ornament" aria-hidden="true"><span></span><i>☾ ✦ ☽</i><span></span></div>
+   <h3>星仪键位工坊</h3>
+   <p id="stardustKeyMsg" role="status">选中任意可自定义操作后按 K 或点击即可改绑；冲突时不会误覆盖。</p>
+  </header>
+  <div class="sr69-key-columns">
+   <section class="sr69-key-col">
+    <h4>移动与战斗 · 可自定义</h4>
+    <div id="stardustKeyList"></div>
+   </section>
+   <section class="sr69-key-col">
+    <h4>星技与探索 · 固定快捷</h4>
+    <div id="stardustKeyFixed"></div>
+   </section>
+  </div>
+  <div class="stardust-footer">
+   <button id="stardustKeysReset" type="button" class="sr69-ghost-btn">恢复默认</button>
+   <button id="stardustKeysClose" type="button" class="sr69-primary-btn">完成 <kbd>Esc</kbd></button>
+  </div>
+ </div>
+</div>
 <script>/* @include js/ui/key-settings.js */</script>
 <style>/* v4.3.12: one wrapping toolbar reserves its own space on narrow screens. */
 #gameSettingsBar{position:fixed;z-index:19;top:calc(32px + env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;gap:5px;align-items:center;pointer-events:none}
@@ -1189,7 +1218,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
 body:has(#frontEnd:not(.hide)) #gameSettingsBar{display:none!important}
 .hud{top:calc(7px + env(safe-area-inset-top))!important;left:max(10px,env(safe-area-inset-left))!important;right:max(10px,env(safe-area-inset-right))!important;min-height:20px}
 .hud #stats{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0!important}.hud #status{display:none!important}
-#visibilityPanel{position:fixed!important;top:calc(94px + env(safe-area-inset-top))!important;left:max(8px,env(safe-area-inset-left))!important;max-height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;overflow:auto!important;z-index:40!important;touch-action:pan-y!important}
+body:has(#visibilityPanel:not(.hide)) #gameOptionsOverlay448 article,body.layout-editing #gameOptionsOverlay448{visibility:hidden}
 #stardustKeyPanel,#stardustKeyInner{touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
 
 
@@ -1208,7 +1237,7 @@ body.layout-measuring #controls.controls{display:block!important;visibility:hidd
 /* Fixed action buttons must not inherit a transformed containing block. */
 #controls.controls .right-pad{transform:none!important}
 #stardustKeyPanel{z-index:180!important}#stardustKeyInner{max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
-@media(max-width:560px){#gameSettingsBar>button{font-size:10px!important;padding:5px 7px!important}#gameSettingsBar #trackBtn{max-width:115px!important}}
+@media(max-width:560px){#gameSettingsBar>button{font-size:10px!important;padding:5px 7px!important}}
 </style><style>#forestAction,#forestJournalButton{position:fixed;z-index:15;border:1px solid #a9efd98c;border-radius:14px;background:#113638ed;color:#e2fff0;font:600 12px system-ui;padding:9px 14px;touch-action:manipulation;left:50%;transform:translateX(-50%);max-width:45vw}
 #forestAction{bottom:max(58px,calc(40px + env(safe-area-inset-bottom)))}#forestJournalButton{bottom:max(10px,env(safe-area-inset-bottom));font-size:11px}
 #forestNotice{position:fixed;z-index:16;left:50%;top:calc(105px + env(safe-area-inset-top));transform:translateX(-50%);max-width:70vw;padding:9px 16px;background:#082b35e8;border:1px solid #79bea35c;border-radius:12px;color:#def7df;font:13px system-ui;opacity:0;pointer-events:none;transition:opacity .2s}#forestNotice.shown{opacity:1}
@@ -1250,7 +1279,7 @@ body .hud #stats{font-size:clamp(11px,1.1vw,15px)!important;line-height:27px!imp
 #gameOptionsOverlay448 p{font:12px/1.7 system-ui;color:#b4d3c8}#gameOptionsOverlay448 .options-help{margin-bottom:0}
 #gameOptionsOverlay448 #gameSettingsBar{position:static!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;max-width:none!important;max-height:none!important;gap:9px!important;margin:12px 0!important;padding:0!important;pointer-events:auto!important}
 #gameOptionsOverlay448 #gameSettingsBar>button{width:100%!important;max-width:none!important;min-height:43px!important;white-space:normal!important;font-size:13px!important;line-height:1.4!important;border-radius:11px!important;background:#173f4f!important}
-#gameOptionsOverlay448 #gameSettingsBar #returnChapters{grid-column:1/-1!important;order:20;color:#ffe2c4!important;border-color:#dbb48d77!important;background:#3b3d3b!important}
+#gameOptionsOverlay448 #gameSettingsBar #returnChapters{grid-column:1/-1!important;color:#ffe2c4!important;border-color:#dbb48d77!important;background:#3b3d3b!important}
 body #forestGuide447{top:calc(45px + env(safe-area-inset-top))!important;left:max(10px,env(safe-area-inset-left));width:min(410px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:6px 10px;background:#0b2c36d9;box-shadow:none}
 #forestGuide447 small{font:10px/1.4 system-ui;color:#9bcab9;margin-right:8px}#forestGuide447 strong{font:650 12px/1.5 system-ui}#forestGuide447 span{font:11px/1.5 system-ui;margin-top:2px;color:#bdd6c9}
 body #forestNotice{top:auto!important;bottom:calc(112px + env(safe-area-inset-bottom));max-width:min(520px,60vw)!important}
@@ -1278,4 +1307,4 @@ body.learning455 #forestAction,body.learning455 #moonInteract,body.learning455 #
 #tutorial455 h2{font:700 23px/1.4 system-ui;margin:12px 0}#tutorial455 p{font:16px/1.8 system-ui;margin:10px 0 18px}#learnPicture455{font:700 30px system-ui;color:#e7dfa5;padding:20px 0 10px;text-align:center}#learnTabs455{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}#learnTabs455 button{padding:6px 8px;font-size:12px}
 #exploration455 svg{display:block;width:100%;max-height:49dvh}#mapTabs455{display:flex;gap:6px;margin:12px 0}#exploration455 p{font-size:13px;line-height:1.7;margin:9px 0}#exploration455 details{margin:16px 0;padding:12px;border-top:1px solid #8fbcaa66}#exploration455 summary{cursor:pointer;color:#e0eacb}#forestJournal #rootJournal454{display:none!important}
 @media(max-height:500px){body #forestNotice{top:76px!important;font-size:11px!important;max-height:44px;padding:5px 9px!important;display:block!important}body #forestNotice:not(.shown){opacity:0!important}#explorerDock455{padding:3px;gap:3px;bottom:max(5px,env(safe-area-inset-bottom))}body #explorerDock455 button{font-size:11px!important;padding:7px 8px!important}body #forestAction,body #moonInteract{bottom:52px!important;padding:5px 9px!important;font-size:11px!important}#tutorial455 article{padding:12px}#learnPicture455{padding:5px;font-size:24px}#tutorial455 h2{font-size:19px;margin:6px 0}#tutorial455 p{font-size:14px;margin:6px 0 10px;line-height:1.6}#learnTabs455{margin-bottom:8px}#exploration455 svg{max-height:60dvh}}
-</style><style id="sr64-luxury-ui">/* @include css/stardust-ui-luxury.css */</style></body></html>
+</style><style id="sr64-luxury-ui">/* @include css/stardust-ui-luxury.css */</style><style id="sr69-clarity-ui">/* @include css/ui-v69-clarity.css */</style></body></html>

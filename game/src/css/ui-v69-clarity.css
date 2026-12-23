@@ -1,0 +1,1092 @@
+/* ==========================================================================
+   《星屑遗迹》v5.10.0 预览69《星仪澄境》 · 全套星夜无框澄澈 UI 体系
+   融合《空洞骑士：丝之歌》去框星饰指针、《双人成行》顶栏分页与底部说明、
+   《ATRI》恒定大画幅稳态切页，同时完整保留《星屑遗迹》香槟金 × 深靛星夜气质。
+   严格 60fps 克制原则：不叠加高半径动态模糊动画，用留白、细金线与星芒撑起高级感。
+   ========================================================================== */
+:root {
+ --sr69-ink-0: #060c18;
+ --sr69-ink-1: #0b1528;
+ --sr69-ink-2: #12203b;
+ --sr69-gold: #f3d796;
+ --sr69-gold-hi: #fff3cf;
+ --sr69-gold-dim: rgba(243, 215, 150, 0.32);
+ --sr69-gold-hair: rgba(243, 215, 150, 0.16);
+ --sr69-ivory: #f4efe4;
+ --sr69-mist: #a6b7d0;
+ --sr69-mint: #91e6c9;
+ --sr69-rose: #ebb0a0;
+ --sr69-folio-w: min(1220px, 92vw);
+ --sr69-folio-h: min(740px, 88vh);
+ --sr69-set-w: min(980px, 90vw);
+ --sr69-set-h: min(640px, 86vh);
+}
+
+@keyframes sr69FadeIn {
+ from { opacity: 0; transform: translateY(4px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+
+/* 通用纤细星月饰线 ☾ ─── ✦ ─── ☽ */
+.sr69-ornament {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 16px;
+ width: min(380px, 76vw);
+ margin: 0 auto 14px;
+ color: var(--sr69-gold);
+}
+.sr69-ornament span {
+ flex: 1;
+ height: 1px;
+ background: linear-gradient(90deg, transparent, rgba(243, 215, 150, 0.58), transparent);
+}
+.sr69-ornament i {
+ font-style: normal;
+ font-size: 12px;
+ letter-spacing: 0.28em;
+ opacity: 0.9;
+}
+.sr69-ornament-foot {
+ margin: 22px auto 12px;
+ width: min(300px, 64vw);
+ opacity: 0.72;
+}
+.sr69-ptr {
+ font-style: normal;
+ font-size: 11px;
+ color: var(--sr69-gold);
+ opacity: 0;
+ transform: scale(0.65);
+ transition: opacity 0.16s ease, transform 0.16s ease;
+ text-shadow: 0 0 10px rgba(243, 215, 150, 0.75);
+}
+
+/* 通用精装按钮与自定义星光滑杆（彻底消灭浏览器原生蓝条） */
+.sr69-primary-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ padding: 10px 24px;
+ border-radius: 999px;
+ border: 1px solid rgba(243, 215, 150, 0.72) !important;
+ background: linear-gradient(135deg, rgba(108, 84, 38, 0.76), rgba(30, 48, 78, 0.94)) !important;
+ color: #fff8e2 !important;
+ font-size: 14px;
+ font-weight: 600;
+ letter-spacing: 0.1em;
+ cursor: pointer;
+ transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+.sr69-primary-btn:hover,
+.sr69-primary-btn:focus-visible {
+ border-color: var(--sr69-gold-hi) !important;
+ box-shadow: 0 0 22px -4px rgba(243, 215, 150, 0.55);
+ outline: none;
+}
+.sr69-ghost-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ padding: 10px 20px;
+ border-radius: 999px;
+ border: 1px solid rgba(243, 215, 150, 0.28) !important;
+ background: rgba(14, 26, 48, 0.65) !important;
+ color: var(--sr69-ivory) !important;
+ font-size: 13.5px;
+ letter-spacing: 0.08em;
+ cursor: pointer;
+ transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+.sr69-ghost-btn:hover,
+.sr69-ghost-btn:focus-visible {
+ border-color: var(--sr69-gold) !important;
+ background: rgba(243, 215, 150, 0.12) !important;
+ color: var(--sr69-gold-hi) !important;
+ outline: none;
+}
+
+input[type="range"].sr69-range {
+ -webkit-appearance: none;
+ appearance: none;
+ width: 100%;
+ height: 24px;
+ background: transparent;
+ cursor: pointer;
+ margin: 0;
+}
+input[type="range"].sr69-range:focus-visible {
+ outline: none;
+}
+input[type="range"].sr69-range::-webkit-slider-runnable-track {
+ height: 3px;
+ border-radius: 999px;
+ background: linear-gradient(90deg, var(--sr69-gold) 0%, var(--sr69-gold) var(--val, 80%), rgba(166, 183, 208, 0.24) var(--val, 80%), rgba(166, 183, 208, 0.24) 100%);
+}
+input[type="range"].sr69-range::-webkit-slider-thumb {
+ -webkit-appearance: none;
+ width: 14px;
+ height: 14px;
+ margin-top: -5.5px;
+ border-radius: 50%;
+ background: radial-gradient(circle at 35% 30%, #ffffff, #fff2cc 55%, #e5be6a);
+ border: 1.5px solid #fff8e4;
+ box-shadow: 0 0 12px rgba(243, 215, 150, 0.72);
+ transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+input[type="range"].sr69-range:hover::-webkit-slider-thumb,
+input[type="range"].sr69-range:focus-visible::-webkit-slider-thumb {
+ transform: scale(1.22);
+ box-shadow: 0 0 18px rgba(255, 243, 207, 0.95);
+}
+input[type="range"].sr69-range::-moz-range-track {
+ height: 3px;
+ border-radius: 999px;
+ background: rgba(166, 183, 208, 0.24);
+}
+input[type="range"].sr69-range::-moz-range-progress {
+ height: 3px;
+ border-radius: 999px;
+ background: var(--sr69-gold);
+}
+input[type="range"].sr69-range::-moz-range-thumb {
+ width: 14px;
+ height: 14px;
+ border-radius: 50%;
+ background: #fff4d2;
+ border: 1.5px solid #fff8e4;
+ box-shadow: 0 0 12px rgba(243, 215, 150, 0.72);
+}
+.sr69-range-val {
+ min-width: 44px;
+ text-align: right;
+ font-variant-numeric: tabular-nums;
+ font-size: 13.5px;
+ color: var(--sr69-gold-hi);
+ letter-spacing: 0.04em;
+}
+
+/* 分段胶囊切换（十字按键 | 摇杆轮盘） */
+.sr69-seg {
+ display: inline-flex;
+ padding: 3px;
+ gap: 4px;
+ border-radius: 999px;
+ background: rgba(7, 14, 28, 0.78);
+ border: 1px solid rgba(243, 215, 150, 0.26);
+}
+.sr69-seg button {
+ padding: 6px 14px;
+ border-radius: 999px;
+ border: 1px solid transparent !important;
+ background: transparent !important;
+ color: var(--sr69-mist) !important;
+ font-size: 13px;
+ letter-spacing: 0.06em;
+ cursor: pointer;
+ transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.sr69-seg button:hover {
+ color: var(--sr69-ivory) !important;
+}
+.sr69-seg button.is-active {
+ background: linear-gradient(135deg, rgba(96, 74, 34, 0.72), rgba(28, 46, 76, 0.94)) !important;
+ border-color: rgba(243, 215, 150, 0.65) !important;
+ color: #fff8e2 !important;
+ font-weight: 600;
+}
+
+/* ==========================================================================
+   1. 暂停菜单 (#pause21) —— 丝之歌式无框星夜舞台（彻底卸下厚黑卡壳与按钮边框）
+   ========================================================================== */
+#pause21 {
+ background: radial-gradient(ellipse at 50% 44%, rgba(8, 16, 32, 0.62) 0%, rgba(4, 9, 18, 0.86) 100%) !important;
+ backdrop-filter: none !important;
+ animation: sr69FadeIn 0.16s ease-out;
+}
+#pause21[data-covered] {
+ opacity: 0;
+ pointer-events: none;
+}
+#pause21 .pause21-card {
+ width: min(560px, 92vw) !important;
+ padding: 28px 24px 20px !important;
+ background: transparent !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ box-shadow: none !important;
+ text-align: center;
+}
+#pause21 .pause21-card::before {
+ display: none !important;
+}
+#pause21 header {
+ border-bottom: 0 !important;
+ padding-bottom: 12px !important;
+ gap: 6px !important;
+}
+#pause21 header::before {
+ display: none !important;
+}
+#pause21 h2 {
+ font-family: var(--sr-serif) !important;
+ font-size: clamp(34px, 4.2vw, 44px) !important;
+ font-weight: 500 !important;
+ letter-spacing: 0.34em !important;
+ margin: 0 -0.34em 2px 0 !important;
+ color: #fff6dc !important;
+ text-shadow: 0 4px 26px rgba(0, 0, 0, 0.9), 0 0 28px rgba(243, 215, 150, 0.25) !important;
+}
+#pauseWhere21 {
+ margin: 4px 0 0 !important;
+ color: var(--sr69-gold) !important;
+ font-size: 13.5px !important;
+ letter-spacing: 0.18em !important;
+ text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+#pauseStats21 {
+ display: block !important;
+ margin: 4px 0 0 !important;
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important;
+ font-size: 12.5px !important;
+ color: var(--sr69-mist) !important;
+ letter-spacing: 0.08em;
+ text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+#pauseGoal21 {
+ margin: 10px auto 0 !important;
+ padding: 4px 14px !important;
+ max-width: 440px;
+ border: 0 !important;
+ border-radius: 999px !important;
+ background: rgba(16, 30, 54, 0.65) !important;
+ color: var(--sr69-rose) !important;
+ font-size: 12px !important;
+ letter-spacing: 0.06em;
+}
+#pause21 .pause21-actions {
+ display: flex !important;
+ flex-direction: column;
+ align-items: center;
+ gap: 6px !important;
+ margin-top: 22px;
+}
+#pause21 .pause21-actions button {
+ position: relative;
+ display: inline-flex !important;
+ align-items: center;
+ justify-content: center;
+ gap: 14px;
+ min-width: 260px;
+ padding: 11px 28px !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ background: transparent !important;
+ box-shadow: none !important;
+ color: rgba(244, 239, 228, 0.82) !important;
+ font-family: var(--sr-serif), system-ui, sans-serif;
+ font-size: 21px !important;
+ font-weight: 500 !important;
+ letter-spacing: 0.16em !important;
+ text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+ cursor: pointer;
+ transition: color 0.15s ease, transform 0.14s ease;
+}
+#pause21 .pause21-actions button::after {
+ content: "";
+ position: absolute;
+ left: 18%;
+ right: 18%;
+ bottom: 2px;
+ height: 1px;
+ background: linear-gradient(90deg, transparent, rgba(243, 215, 150, 0.72), transparent);
+ opacity: 0;
+ transform: scaleX(0.5);
+ transition: opacity 0.16s ease, transform 0.18s ease;
+}
+#pause21 .pause21-actions button:hover,
+#pause21 .pause21-actions button:focus-visible,
+#pause21 .pause21-actions button:focus {
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ color: #fff8e2 !important;
+ transform: scale(1.035);
+ outline: none !important;
+}
+#pause21 .pause21-actions button:hover::after,
+#pause21 .pause21-actions button:focus-visible::after,
+#pause21 .pause21-actions button:focus::after {
+ opacity: 1;
+ transform: scaleX(1);
+}
+#pause21 .pause21-actions button:hover .sr69-ptr,
+#pause21 .pause21-actions button:focus-visible .sr69-ptr,
+#pause21 .pause21-actions button:focus .sr69-ptr {
+ opacity: 1;
+ transform: scale(1);
+}
+#pause21 .pause21-actions button[data-pause21="resume"] {
+ background: transparent !important;
+ border: 0 !important;
+ color: var(--sr69-gold-hi) !important;
+ font-weight: 600 !important;
+}
+#pause21 .pause21-actions button[data-pause21="exit"] {
+ border: 0 !important;
+ color: rgba(235, 176, 160, 0.82) !important;
+}
+#pause21 .pause21-actions button[data-pause21="exit"]:hover,
+#pause21 .pause21-actions button[data-pause21="exit"]:focus {
+ color: #ffd9cc !important;
+}
+#pause21 .pause21-actions kbd {
+ position: absolute;
+ right: -12px;
+ padding: 1px 6px !important;
+ border-radius: 4px !important;
+ background: rgba(7, 14, 28, 0.55) !important;
+ border: 1px solid rgba(243, 215, 150, 0.24) !important;
+ color: rgba(243, 215, 150, 0.72) !important;
+ font-family: system-ui, sans-serif;
+ font-size: 10.5px !important;
+ letter-spacing: 0.02em;
+ opacity: 0.72;
+}
+#pause21 footer {
+ border-top: 0 !important;
+ margin-top: 6px !important;
+ padding-top: 0 !important;
+ color: rgba(166, 183, 208, 0.78) !important;
+ font-size: 12px !important;
+ letter-spacing: 0.08em;
+ text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   2. 统一大画幅分页设置中心（#gameOptionsOverlay448 & #sheetOptions 完全同构）
+   ========================================================================== */
+#gameOptions448 {
+ display: none !important;
+}
+#gameOptionsOverlay448,
+#sheetOptions {
+ background: radial-gradient(ellipse at 50% 40%, rgba(10, 20, 38, 0.78), rgba(4, 8, 18, 0.92)) !important;
+ backdrop-filter: none !important;
+}
+.sr69-settings-modal,
+#gameOptionsOverlay448 article.sr69-settings-modal,
+#frontEnd #sheetOptions .sr-sheet-card.sr69-settings-modal {
+ width: var(--sr69-set-w) !important;
+ max-width: 94vw !important;
+ height: var(--sr69-set-h) !important;
+ max-height: 88dvh !important;
+ padding: 0 !important;
+ display: flex !important;
+ flex-direction: column;
+ overflow: hidden !important;
+ border-radius: 12px !important;
+ background: linear-gradient(168deg, rgba(13, 24, 46, 0.96), rgba(7, 14, 28, 0.98)) !important;
+ border: 1px solid rgba(243, 215, 150, 0.34) !important;
+ box-shadow: 0 32px 84px -18px rgba(0, 0, 0, 0.88) !important;
+ animation: sr69FadeIn 0.16s ease-out;
+}
+.sr69-settings-modal::before {
+ display: none !important;
+}
+#gameOptionsOverlay448 #optionsItems448,
+#gameOptionsOverlay448 #gameSettingsBar,
+#sheetOptions #menuSettings,
+#optionsItems448,
+#menuSettings,
+#gameSettingsBar {
+ position: static !important;
+ inset: auto !important;
+ width: 100% !important;
+ max-width: none !important;
+ flex: 1 1 auto !important;
+ min-height: 0 !important;
+ display: flex !important;
+ flex-direction: column !important;
+ grid-template-columns: none !important;
+ gap: 0 !important;
+ pointer-events: auto !important;
+ margin: 0 !important;
+ padding: 0 !important;
+}
+.sr69-legacy-bin {
+ display: none !important;
+}
+.sr69-settings-shell {
+ width: 100% !important;
+ flex: 1 1 auto !important;
+ min-height: 0;
+ display: flex;
+ flex-direction: column;
+}
+.sr69-stabs {
+ display: flex !important;
+ flex-wrap: nowrap;
+ justify-content: center;
+ align-items: center;
+ gap: 18px;
+ width: 100%;
+ padding: 14px 28px 12px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.16);
+}
+.sr69-stabs button {
+ position: relative;
+ display: inline-flex !important;
+ align-items: center;
+ justify-content: center;
+ flex: 0 0 auto !important;
+ width: auto !important;
+ white-space: nowrap !important;
+ gap: 8px;
+ padding: 8px 22px !important;
+ min-height: 38px !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ background: transparent !important;
+ box-shadow: none !important;
+ color: var(--sr69-mist) !important;
+ font-family: var(--sr-serif), system-ui, sans-serif;
+ font-size: 16px !important;
+ letter-spacing: 0.14em !important;
+ cursor: pointer;
+ transition: color 0.15s ease;
+}
+.sr69-stabs button::after {
+ content: "";
+ position: absolute;
+ left: 16%;
+ right: 16%;
+ bottom: -11px;
+ height: 2px;
+ background: linear-gradient(90deg, transparent, var(--sr69-gold), transparent);
+ opacity: 0;
+ transition: opacity 0.16s ease;
+}
+.sr69-stabs button:hover,
+.sr69-stabs button:focus-visible {
+ color: var(--sr69-ivory) !important;
+ outline: none;
+}
+.sr69-stabs button[aria-selected="true"] {
+ color: var(--sr69-gold-hi) !important;
+ font-weight: 600;
+}
+.sr69-stabs button[aria-selected="true"]::after {
+ opacity: 1;
+}
+.sr69-stabs button[aria-selected="true"] .sr69-ptr,
+.sr69-stabs button:focus-visible .sr69-ptr {
+ opacity: 1;
+ transform: scale(1);
+}
+.sr69-spanels {
+ flex: 1;
+ min-height: 0;
+ overflow-y: auto;
+ padding: 20px clamp(24px, 5vw, 64px) 16px;
+}
+.sr69-spanel {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ animation: sr69FadeIn 0.14s ease-out;
+}
+.sr69-spanel[hidden] {
+ display: none !important;
+}
+.sr69-srow {
+ display: grid;
+ grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+ align-items: center;
+ gap: 20px;
+ min-height: 52px;
+ padding: 8px 16px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.08);
+ border-radius: 6px;
+ transition: background 0.14s ease;
+}
+.sr69-srow:hover,
+.sr69-srow:focus-within {
+ background: linear-gradient(90deg, rgba(243, 215, 150, 0.08), rgba(243, 215, 150, 0.02) 72%, transparent);
+}
+.sr69-srow:hover .sr69-ptr,
+.sr69-srow:focus-within .sr69-ptr {
+ opacity: 1;
+ transform: scale(1);
+}
+.sr69-srow-label {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ color: var(--sr69-ivory);
+ font-size: 15.5px;
+ letter-spacing: 0.08em;
+}
+.sr69-srow:focus-within .sr69-srow-label {
+ color: var(--sr69-gold-hi);
+}
+.sr69-slider-wrap {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 50px;
+ align-items: center;
+ gap: 14px;
+}
+.sr69-choice-btn {
+ justify-self: end;
+ min-width: 148px;
+ padding: 7px 18px !important;
+ min-height: 36px !important;
+ border-radius: 999px !important;
+ border: 1px solid rgba(243, 215, 150, 0.26) !important;
+ background: rgba(11, 21, 40, 0.72) !important;
+ color: var(--sr69-mist) !important;
+ font-size: 13.5px !important;
+ letter-spacing: 0.08em;
+ cursor: pointer;
+ justify-content: center !important;
+ box-shadow: none !important;
+ transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+.sr69-choice-btn.is-on {
+ border-color: rgba(243, 215, 150, 0.56) !important;
+ color: var(--sr69-gold-hi) !important;
+ background: rgba(243, 215, 150, 0.11) !important;
+}
+.sr69-choice-btn:hover,
+.sr69-choice-btn:focus-visible {
+ border-color: var(--sr69-gold-hi) !important;
+ background: rgba(243, 215, 150, 0.18) !important;
+ color: #fff8e2 !important;
+ outline: none;
+}
+.sr69-srow .sr69-seg {
+ justify-self: end;
+}
+.sr69-key-summary {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+ gap: 10px 18px;
+ padding: 6px 8px 18px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.12);
+}
+.sr69-ks-chip {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 7px 4px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.08);
+ color: var(--sr69-ivory);
+ font-size: 13.5px;
+ letter-spacing: 0.06em;
+}
+.sr69-ks-chip kbd {
+ padding: 2px 9px;
+ border-radius: 5px;
+ background: rgba(16, 30, 56, 0.9);
+ border: 1px solid rgba(243, 215, 150, 0.42);
+ color: var(--sr69-gold-hi);
+ font-size: 12px;
+ font-family: system-ui, sans-serif;
+}
+.sr69-action-row {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 14px;
+ padding-top: 18px;
+}
+.sr69-sdesc {
+ margin: 0 !important;
+ padding: 10px 28px !important;
+ border-top: 1px solid rgba(243, 215, 150, 0.12);
+ background: rgba(6, 12, 24, 0.48);
+ color: var(--sr69-mist) !important;
+ font-size: 12.5px !important;
+ text-align: center;
+ letter-spacing: 0.04em;
+ min-height: 38px;
+}
+
+/* ==========================================================================
+   3. 全屏双列「星仪键位工坊」(#stardustKeyPanel) —— 告别 470px 小黑盒
+   ========================================================================== */
+#stardustKeyPanel {
+ position: fixed;
+ inset: 0;
+ z-index: 120;
+ display: grid;
+ place-items: center;
+ padding: 20px;
+ background: radial-gradient(ellipse at 50% 40%, rgba(10, 20, 38, 0.88), rgba(4, 8, 18, 0.96)) !important;
+ backdrop-filter: none !important;
+}
+#stardustKeyInner.sr69-key-stage {
+ width: min(980px, 92vw) !important;
+ max-height: 88dvh !important;
+ overflow-y: auto;
+ padding: 28px clamp(24px, 4.5vw, 52px) 24px !important;
+ background: linear-gradient(168deg, rgba(13, 24, 46, 0.95), rgba(7, 14, 28, 0.98)) !important;
+ border: 1px solid rgba(243, 215, 150, 0.34) !important;
+ border-radius: 12px !important;
+ box-shadow: 0 32px 84px -18px rgba(0, 0, 0, 0.9) !important;
+ animation: sr69FadeIn 0.16s ease-out;
+}
+.sr69-key-head {
+ text-align: center;
+ margin-bottom: 20px;
+}
+.sr69-key-head h3 {
+ margin: 0 0 8px !important;
+ font-family: var(--sr-serif) !important;
+ font-size: 28px !important;
+ font-weight: 500 !important;
+ letter-spacing: 0.24em !important;
+ color: var(--sr69-gold-hi) !important;
+}
+#stardustKeyMsg {
+ margin: 0 !important;
+ font-size: 13px !important;
+ color: var(--sr69-mist) !important;
+ letter-spacing: 0.05em;
+}
+.sr69-key-columns {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 28px 44px;
+ align-items: start;
+}
+.sr69-key-col h4 {
+ margin: 0 0 10px;
+ padding-bottom: 8px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.22);
+ font-family: var(--sr-serif), system-ui, sans-serif;
+ font-size: 14px;
+ font-weight: 500;
+ letter-spacing: 0.16em;
+ color: var(--sr69-gold);
+}
+#stardustKeyList,
+#stardustKeyFixed {
+ display: flex !important;
+ flex-direction: column !important;
+ gap: 2px !important;
+}
+#stardustKeyPanel button.stardust-key,
+.sr69-key-static {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ width: 100%;
+ min-height: 40px !important;
+ padding: 6px 12px !important;
+ border: 0 !important;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.08) !important;
+ border-radius: 6px !important;
+ background: transparent !important;
+ color: var(--sr69-ivory) !important;
+ font-size: 14.5px;
+ letter-spacing: 0.06em;
+ transition: background 0.14s ease, color 0.14s ease;
+}
+#stardustKeyPanel button.stardust-key:hover,
+#stardustKeyPanel button.stardust-key:focus-visible,
+#stardustKeyPanel button.stardust-key.is-capturing {
+ background: linear-gradient(90deg, rgba(243, 215, 150, 0.12), rgba(243, 215, 150, 0.03) 78%, transparent) !important;
+ color: var(--sr69-gold-hi) !important;
+ outline: none;
+}
+#stardustKeyPanel button.stardust-key:hover .sr69-ptr,
+#stardustKeyPanel button.stardust-key:focus-visible .sr69-ptr,
+#stardustKeyPanel button.stardust-key.is-capturing .sr69-ptr {
+ opacity: 1;
+ transform: scale(1);
+}
+.sr69-key-name {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+}
+.sr69-key-static .sr69-key-name {
+ color: var(--sr69-mist);
+ padding-left: 16px;
+}
+.sr69-key-caps {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+}
+.sr69-key-caps kbd {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-width: 34px;
+ padding: 3px 10px;
+ border-radius: 6px;
+ background: linear-gradient(180deg, rgba(30, 48, 78, 0.94), rgba(14, 25, 46, 0.98));
+ border: 1px solid rgba(243, 215, 150, 0.52);
+ box-shadow: 0 2px 0 rgba(243, 215, 150, 0.2), 0 4px 10px -4px rgba(0, 0, 0, 0.7);
+ color: var(--sr69-gold-hi);
+ font-family: system-ui, sans-serif;
+ font-size: 12.5px;
+ font-weight: 600;
+}
+.sr69-key-caps kbd.is-fixed {
+ background: rgba(14, 24, 42, 0.72);
+ border-color: rgba(166, 183, 208, 0.28);
+ box-shadow: none;
+ color: var(--sr69-mist);
+}
+.sr69-key-caps kbd.is-wait {
+ background: rgba(120, 88, 32, 0.85);
+ border-color: #fff2cc;
+ color: #fffaf0;
+}
+.sr69-key-sep {
+ font-size: 11px;
+ color: rgba(166, 183, 208, 0.55);
+}
+#stardustKeyPanel .stardust-footer {
+ display: flex;
+ justify-content: center;
+ gap: 16px;
+ margin-top: 22px;
+ padding-top: 16px;
+ border-top: 1px solid rgba(243, 215, 150, 0.14);
+}
+#stardustKeyPanel .stardust-footer button {
+ flex: 0 1 200px !important;
+}
+
+/* ==========================================================================
+   4. 全屏星夜实景「触控布局工坊」(#touchWorkshop) —— 悬浮玻璃胶囊，零原生控件
+   ========================================================================== */
+#touchStage449 {
+ position: fixed;
+ inset: 0;
+ z-index: 102;
+ pointer-events: none;
+}
+.sr69-touch-guides {
+ position: absolute;
+ inset: 14px;
+ border: 1px dashed rgba(243, 215, 150, 0.16);
+ border-radius: 16px;
+}
+.sr69-touch-guides span {
+ position: absolute;
+ left: 50%;
+ top: 18%;
+ bottom: 8%;
+ width: 1px;
+ background: linear-gradient(180deg, transparent, rgba(243, 215, 150, 0.18), transparent);
+}
+#touchWorkshop {
+ position: fixed !important;
+ top: max(12px, env(safe-area-inset-top)) !important;
+ left: 50% !important;
+ right: auto !important;
+ transform: translateX(-50%);
+ z-index: 130 !important;
+ width: min(960px, calc(100vw - 24px)) !important;
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important;
+}
+.sr69-touch-capsule {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ padding: 12px 18px;
+ border-radius: 16px;
+ background: linear-gradient(165deg, rgba(14, 26, 48, 0.92), rgba(8, 16, 32, 0.95));
+ border: 1px solid rgba(243, 215, 150, 0.42);
+ box-shadow: 0 18px 46px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 244, 210, 0.1);
+}
+.sr69-touch-row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px 14px;
+}
+.sr69-touch-title {
+ font-family: var(--sr-serif), system-ui, sans-serif;
+ font-size: 14px;
+ font-weight: 600;
+ letter-spacing: 0.14em;
+ color: var(--sr69-gold-hi);
+ white-space: nowrap;
+}
+.sr69-touch-targets {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 5px;
+}
+.sr69-touch-targets button {
+ padding: 5px 12px;
+ border-radius: 999px;
+ border: 1px solid rgba(243, 215, 150, 0.22);
+ background: rgba(8, 16, 32, 0.72);
+ color: var(--sr69-mist);
+ font-size: 12.5px;
+ letter-spacing: 0.04em;
+ cursor: pointer;
+ transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+.sr69-touch-targets button:hover {
+ color: var(--sr69-ivory);
+ border-color: rgba(243, 215, 150, 0.48);
+}
+.sr69-touch-targets button.is-active {
+ background: rgba(243, 215, 150, 0.18);
+ border-color: var(--sr69-gold);
+ color: #fff8e2;
+ font-weight: 600;
+}
+.sr69-touch-scale-lbl {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ min-width: 220px;
+ flex: 0 1 260px;
+ font-size: 12.5px;
+ color: var(--sr69-ivory);
+}
+.sr69-touch-scale-lbl span {
+ white-space: nowrap;
+ color: var(--sr69-mist);
+}
+#touchMessage {
+ flex: 1 1 200px;
+ font-size: 12px;
+ color: var(--sr69-mist);
+ text-align: center;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+.sr69-touch-btns {
+ display: flex;
+ flex-shrink: 0;
+ gap: 8px;
+}
+.sr69-touch-btns button {
+ padding: 6px 14px !important;
+ font-size: 12.5px !important;
+}
+body.layout-editing #controls {
+ z-index: 125 !important;
+}
+body.layout-editing #controls .layout-selected {
+ box-shadow: 0 0 0 2px #fff2cc, 0 0 26px rgba(243, 215, 150, 0.72) !important;
+}
+
+/* ==========================================================================
+   5. 恒定大画幅「三联手账壳」(#bag459 ⇄ #growth30 ⇄ #map37) —— 切页零尺寸跳变
+   ========================================================================== */
+#bag459,
+#growth30,
+#map37 {
+ position: fixed !important;
+ inset: 0 !important;
+ display: grid !important;
+ place-items: center !important;
+ padding: 0 !important;
+ background: radial-gradient(ellipse at 50% 42%, rgba(10, 20, 38, 0.78), rgba(4, 8, 18, 0.92)) !important;
+ backdrop-filter: none !important;
+}
+#bag459.hide,
+#growth30.hide,
+#map37[hidden] {
+ display: none !important;
+}
+.sr69-folio,
+#bag459 .folio4510.sr69-folio,
+#growth30 .g30folio.sr69-folio,
+#map37 .m37-shell.sr69-folio {
+ width: var(--sr69-folio-w) !important;
+ max-width: 94vw !important;
+ height: var(--sr69-folio-h) !important;
+ min-height: 0 !important;
+ max-height: 90dvh !important;
+ margin: 0 !important;
+ padding: 0 !important;
+ display: flex !important;
+ flex-direction: column !important;
+ overflow: hidden !important;
+ position: relative;
+ border-radius: 12px !important;
+ background: linear-gradient(168deg, rgba(13, 24, 46, 0.96), rgba(7, 14, 28, 0.98)) !important;
+ border: 1px solid rgba(243, 215, 150, 0.36) !important;
+ box-shadow: 0 32px 84px -18px rgba(0, 0, 0, 0.88) !important;
+}
+.sr69-folio::before,
+#growth30 .g30folio.sr69-folio::before {
+ display: none !important;
+}
+.sr69-folio-head {
+ flex: 0 0 68px;
+ display: flex !important;
+ align-items: center !important;
+ justify-content: space-between !important;
+ gap: 16px;
+ padding: 0 26px !important;
+ margin: 0 !important;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.2) !important;
+ background: rgba(6, 12, 24, 0.42);
+}
+.sr69-folio-head small {
+ display: block;
+ font-size: 10px;
+ letter-spacing: 0.28em;
+ color: rgba(243, 215, 150, 0.68);
+}
+.sr69-folio-head h2 {
+ margin: 2px 0 0 !important;
+ font-family: var(--sr-serif) !important;
+ font-size: 22px !important;
+ font-weight: 500 !important;
+ letter-spacing: 0.2em !important;
+ color: var(--sr69-gold-hi) !important;
+}
+.sr69-folio-close {
+ padding: 7px 16px !important;
+ border-radius: 999px !important;
+ border: 1px solid rgba(243, 215, 150, 0.36) !important;
+ background: rgba(12, 22, 42, 0.78) !important;
+ color: var(--sr69-gold-hi) !important;
+ font-size: 12.5px !important;
+ letter-spacing: 0.08em;
+ cursor: pointer;
+}
+.sr69-folio-close:hover,
+.sr69-folio-close:focus-visible {
+ border-color: var(--sr69-gold-hi) !important;
+ background: rgba(243, 215, 150, 0.16) !important;
+ outline: none;
+}
+.sr69-folio-foot {
+ flex: 0 0 42px;
+ display: flex !important;
+ align-items: center !important;
+ justify-content: center !important;
+ flex-wrap: wrap;
+ gap: 18px !important;
+ padding: 0 22px !important;
+ margin: 0 !important;
+ border-top: 1px solid rgba(243, 215, 150, 0.16) !important;
+ background: rgba(6, 12, 24, 0.5);
+ color: var(--sr69-mist) !important;
+ font-size: 12px !important;
+}
+.sr69-folio-foot kbd,
+.sr69-folio-close kbd {
+ padding: 1px 5px;
+ margin: 0 3px;
+ border-radius: 4px;
+ border: 1px solid rgba(243, 215, 150, 0.34);
+ background: rgba(14, 26, 48, 0.85);
+ color: var(--sr69-gold);
+ font-size: 11px;
+ font-family: system-ui, sans-serif;
+}
+
+/* 顶栏手账切换胶囊强化键盘聚焦高亮 */
+.sr64-folio-switch button:focus-visible {
+ outline: none !important;
+ border-color: #fff3cf !important;
+ box-shadow: 0 0 0 2px rgba(243, 215, 150, 0.45), 0 0 16px rgba(243, 215, 150, 0.42);
+ color: #fff8e2 !important;
+}
+#bag459[data-zone37="folio"] .sr64-folio-switch {
+ border-color: rgba(243, 215, 150, 0.72);
+ box-shadow: 0 0 20px -6px rgba(243, 215, 150, 0.45);
+}
+
+/* 行囊 & 锻造主体区域在恒定壳内自适应滚动，切页微淡入 */
+#bag459 #bagTabs4510 {
+ flex: 0 0 auto;
+ margin: 12px 24px 8px !important;
+}
+#bag459 .folioBody4510,
+#growth30 .g30body {
+ flex: 1;
+ min-height: 0;
+ overflow-y: auto;
+ padding: 8px 26px 14px !important;
+ animation: sr69FadeIn 0.14s ease-out;
+}
+#growth30 .g30body {
+ padding-top: 18px !important;
+}
+
+/* 羊皮纸地图完美内嵌至恒定手账壳（.m37-stage 承托画布与相对坐标） */
+#map37 .m37-stage {
+ position: relative;
+ flex: 1;
+ min-height: 0;
+ width: 100%;
+ overflow: hidden;
+ background: #141a24;
+ animation: sr69FadeIn 0.14s ease-out;
+}
+#map37 .m37-canvas {
+ position: absolute;
+ inset: 0;
+ display: block;
+}
+#map37 .m37-cart {
+ left: 28px !important;
+ top: 20px !important;
+}
+#map37 .m37-tools {
+ right: 24px !important;
+ top: 18px !important;
+}
+#map37 .m37-keys {
+ position: static !important;
+ transform: none !important;
+ opacity: 1 !important;
+ color: var(--sr69-mist) !important;
+ font-size: 12px !important;
+}
+#map37 .m37-travel {
+ bottom: 22px !important;
+}
+
+/* 响应式适配：1280×720 / 手机横屏 844×390 */
+@media (max-width: 860px) {
+ .sr69-key-columns { grid-template-columns: 1fr; gap: 18px; }
+ .sr69-srow { grid-template-columns: 1fr; gap: 8px; }
+ .sr69-choice-btn, .sr69-srow .sr69-seg { justify-self: start; }
+}
+@media (max-height: 520px) {
+ :root {
+  --sr69-folio-h: 94dvh;
+  --sr69-set-h: 94dvh;
+ }
+ .sr69-folio-head { flex-basis: 50px; padding: 0 16px !important; }
+ .sr69-folio-head h2 { font-size: 17px !important; }
+ .sr69-folio-foot { flex-basis: 32px; font-size: 11px !important; gap: 10px !important; }
+ #pause21 h2 { font-size: 28px !important; }
+ #pause21 .pause21-actions { margin-top: 10px; gap: 2px !important; }
+ #pause21 .pause21-actions button { padding: 7px 20px !important; font-size: 17px !important; }
+ .sr69-touch-capsule { padding: 8px 12px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ #pause21, .sr69-settings-modal, .sr69-spanel, #stardustKeyInner.sr69-key-stage,
+ #bag459 .folioBody4510, #growth30 .g30body, #map37 .m37-stage {
+  animation: none !important;
+ }
+}

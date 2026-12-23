@@ -294,112 +294,87 @@ function srOverlay21(){
  }
 }
 
-/* ---------- 暂停（Esc）：全键盘入口，也是设置、全屏、地图这些按钮的键盘通道 ---------- */
+/* ---------- 暂停（Esc）：丝之歌式无框星夜舞台 ---------- */
 let srPaused21=false,srFsQuiet21=0;
 const pause21=document.createElement('section');pause21.id='pause21';pause21.hidden=true;pause21.setAttribute('role','dialog');pause21.setAttribute('aria-modal','true');pause21.setAttribute('aria-labelledby','pauseTitle21');
-pause21.innerHTML='<div class="pause21-card"><header><h2 id="pauseTitle21">暂停</h2><p id="pauseWhere21"></p></header><p id="pauseGoal21"></p><div id="pauseStats21"></div><nav class="pause21-actions" aria-label="暂停菜单">'
- +[['resume','继续','Esc'],['guide','召唤星引','G'],['bag','行囊与星灯刻印','Q'],['map','地图','M'],['help','怎么玩','F1'],['options','设置与按键',''],['fullscreen','全屏',''],['devtools','制作人测试','F9'],['exit','保存并返回章节','']].map(([a,t,k])=>'<button type="button" data-pause21="'+a+'"><span>'+t+'</span>'+(k?'<kbd>'+k+'</kbd>':'')+'</button>').join('')
- +'</nav><footer>↑ ↓ 或 W S 选择 · Enter / J 确认 · Esc 继续</footer></div>';
+pause21.innerHTML='<div class="pause21-card">'
+ +'<header><div class="sr69-ornament" aria-hidden="true"><span></span><i>☾ ✦ ☽</i><span></span></div><h2 id="pauseTitle21">暂 停</h2><p id="pauseWhere21"></p><p id="pauseStats21"></p><p id="pauseGoal21" hidden></p></header>'
+ +'<nav class="pause21-actions" aria-label="暂停菜单">'
+ +[['resume','继续游戏','Esc'],['options','游戏设置',''],['help','操作说明','F1'],['devtools','制作人测试','F9'],['exit','保存并返回主菜单','']].map(([a,t,k])=>'<button type="button" data-pause21="'+a+'"><i class="sr69-ptr" aria-hidden="true">✦</i><span>'+t+'</span><i class="sr69-ptr" aria-hidden="true">✦</i>'+(k?'<kbd>'+k+'</kbd>':'')+'</button>').join('')
+ +'</nav><div class="sr69-ornament sr69-ornament-foot" aria-hidden="true"><span></span><i>✦</i><span></span></div>'
+ +'<footer><kbd>W</kbd><kbd>S</kbd> 选择 · <kbd>K</kbd> 确认 · <kbd>Q</kbd> 行囊 · <kbd>B</kbd> 锻造 · <kbd>M</kbd> 地图 · <kbd>Esc</kbd> 继续</footer></div>';
 document.body.appendChild(pause21);
 function srCanPause21(){return playing&&!won&&!portraitPaused&&!bagOpen459&&!tutorialOpen455&&!moonJournalOpen&&!forestJournalOpen&&!forgeMap460&&dialogue18.hidden&&!window.stardustSettingsPaused&&!forgeRide12&&!mobile05MoreOpen&&!forgeRun09?.failed}
 function srPause21(open){
  if(open&&!srCanPause21())return;
  srPaused21=open;pause21.hidden=!open;keys={};just={};srToastEl21.classList.remove('on');
  if(!open)return;
-  const trial=level>=4,t=srGuideTarget21();
-  document.getElementById('pauseWhere21').textContent=levelName[level]||'';
-  document.getElementById('pauseGoal21').textContent=[t?'下一步 · '+t.text:'',trial?'试玩关卡不存档，返回后本次进度不会保留':''].filter(Boolean).join('。');
-  pause21.querySelector('[data-pause21="exit"] span').textContent=trial?'返回章节':'保存并返回章节';
- document.getElementById('pauseStats21').innerHTML='<span>本章星屑 <b>'+score+' / '+total+'</b></span><span>持有星屑 <b>✦ '+G30.stardust+'</b></span><span>生命 <b>'+player.hp+' / '+growthMaxHp30()+'</b></span>';
- pause21.querySelector('[data-pause21="map"]').hidden=level>4;
- pause21.querySelector('[data-pause21="fullscreen"] span').textContent=document.fullscreenElement?'退出全屏':'全屏';
+ const practice=devTools?.practice,trial=level>=5;
+ document.getElementById('pauseWhere21').textContent=levelName[level]||'';
+ const note=[practice?'练习模式 · 返回主菜单后不保留本次练习进度':trial?'早期试玩章节 · 返回后不保存进度':''].filter(Boolean).join(' · ');
+ const goalEl=document.getElementById('pauseGoal21');goalEl.textContent=note;goalEl.hidden=!note;
+ pause21.querySelector('[data-pause21="exit"] span').textContent=practice||trial?'返回主菜单':'保存并返回主菜单';
+ document.getElementById('pauseStats21').textContent='本章星屑 '+score+' / '+total+'   ·   持有 ✦ '+G30.stardust+'   ·   生命 '+player.hp+' / '+growthMaxHp30();
  pause21.querySelector('[data-pause21="resume"]').focus();
 }
 function srPauseAct21(act){
+ // Keep pause mounted underneath child pages so Back restores the selection.
+ if(act==='bag')return openBag459();
+ if(act==='map')return map37Open();
+ if(act==='needle')return growthOpen30();
+ if(act==='help')return openLesson455();
+ if(act==='options')return document.getElementById('gameOptions448').click();
+ if(act==='devtools')return devTools.show(true);
  srPause21(false);
- const key=code=>document.dispatchEvent(new KeyboardEvent('keydown',{code,key:code.replace('Key','').toLowerCase(),bubbles:true}));
  if(act==='guide')srGuide21();
- else if(act==='bag')(level===2?document.getElementById('forgeBag460'):bagButton459).click();
- else if(act==='map')key('KeyM');
- else if(act==='help')help455.click();
- else if(act==='options')document.getElementById('gameOptions448').click();
  else if(act==='fullscreen'){srFsQuiet21=performance.now()+1500;document.getElementById('gameFullscreen').click()}
- else if(act==='devtools')devTools.show(true);
  else if(act==='exit')returnToChapters();
 }
 pause21.addEventListener('click',e=>{const b=e.target.closest('[data-pause21]');if(b)srPauseAct21(b.dataset.pause21);else if(e.target===pause21)srPause21(false)});
-addEventListener('keydown',e=>{
- if(e.code==='F9'){devTools?.hotkey(e);return}
- if(srPaused21){
-  const bs=[...pause21.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
-  e.preventDefault();e.stopImmediatePropagation();if(e.repeat&&!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;
-  if(['Escape','Backspace','KeyP'].includes(e.code))srPause21(false);
-  else if(['ArrowDown','KeyS'].includes(e.code)||e.code==='Tab'&&!e.shiftKey)bs[(i+1)%bs.length].focus();
-  else if(['ArrowUp','KeyW'].includes(e.code)||e.code==='Tab'&&e.shiftKey)bs[(i-1+bs.length)%bs.length].focus();
-  else if(['Enter','Space','KeyJ','KeyK'].includes(e.code))(bs[i]||bs[0]).click();
-  else if(e.code==='KeyG')srPauseAct21('guide');
-  else if(e.code==='KeyQ')srPauseAct21('bag');
-  else if(e.code==='KeyM')srPauseAct21('map');
-  else if(e.code==='F1')srPauseAct21('help');
-  return;
+UIManager.register('pause21',{
+ priority:10,initial:()=>pause21.querySelector('[data-pause21=resume]'),back:()=>srPause21(false),
+ onKey(e){
+  const action={KeyG:'guide',KeyQ:'bag',KeyM:'map',KeyB:'needle',F1:'help',F9:'devtools',KeyP:'resume'}[e.code];
+  if(action){srPauseAct21(action);return true}
+  const dir=UIManager.directions[e.code];
+  if(dir==='up'||dir==='down'){
+   const list=[...pause21.querySelectorAll('button:not([hidden])')];
+   list[(list.indexOf(document.activeElement)+(dir==='up'?-1:1)+list.length)%list.length].focus();
+   return true;
+  }
  }
- if(e.code==='KeyG'&&!km.KeyG&&!e.repeat&&srCanPause21()&&!stardustCapture){e.preventDefault();srGuide21()}
-},true);
+});
+UIManager.game(e=>{
+ if(e.code==='F9'){devTools.hotkey(e);return true}
+ if(e.code==='KeyG'&&!km.KeyG&&!e.repeat&&srCanPause21()){srGuide21();return true}
+});
 // 全屏时 Esc 先被浏览器拿去退出全屏；退出后自动暂停，避免人已经松手、游戏还在跑。
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&playing&&!srPaused21&&performance.now()>srFsQuiet21)setTimeout(()=>srPause21(true),60)});
 const srGuideBtn21=document.createElement('button');srGuideBtn21.type='button';srGuideBtn21.id='srGuideBtn21';srGuideBtn21.textContent='星引 · G';srGuideBtn21.setAttribute('aria-label','召唤星引，飞向下一个目标');srGuideBtn21.onclick=()=>srGuide21();
 // 手机：放进顶部快捷栏（地图、工具旁边），一次点按就能召唤
 const srGuideM21=document.createElement('button');srGuideM21.type='button';srGuideM21.id='srGuideM21';srGuideM21.textContent='星引';srGuideM21.setAttribute('aria-label','召唤星引，飞向下一个目标');srGuideM21.onclick=()=>srGuide21();
 
-// ================= 预览22：全键盘层 =================
-// 主菜单、各弹层、章节结算、游戏内面板：WASD / 方向键按空间位置移动焦点，J / K 确认（与游戏内一致），Enter / 空格照常。
-const KB_PANELS22=['confirmRestart','rotateGate','forgeRetryPanel09','forgeRidePanel12','stardustKeyPanel','more','tutorial455'];
-function kbVisible22(el){
- if(!el||el.hidden||el.closest('.hide,[hidden]'))return false;
- const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return false;
- const r=el.getBoundingClientRect();return r.width>0&&r.height>0;
+// Existing dialogs keep their own close semantics.
+const KB_DIR22=UIManager.directions;
+const KB_PANELS22={
+ forgeRetryPanel09:()=>forgeRetry09(true),forgeRide12:()=>forgeEndRide12(),
+ mobileMore05:()=>mobile05CloseMore(),gatePanel22:()=>srGateClose22()
+};
+for(const [id,back] of Object.entries(KB_PANELS22))UIManager.register(id,{priority:60,back});
+for(const id of ['moonJournal','forestJournal']){
+ const back=()=>document.dispatchEvent(new Event('stardust-close-journals4410'));
+ UIManager.register(id,{back,onKey:e=>{if(e.code==='KeyM'){back();return true}}});
 }
-function kbScope22(){
- for(const id of KB_PANELS22){const el=document.getElementById(id);if(kbVisible22(el))return el}
- if(!playing&&kbVisible22(menu))return [...document.querySelectorAll('.sr-sheet')].find(kbVisible22)||menu;
- return null;
-}
-function kbFocusables22(scope){return [...scope.querySelectorAll('button,a[href],input:not([type=hidden]),select,[tabindex]:not([tabindex="-1"])')].filter(n=>!n.disabled&&kbVisible22(n))}
-function kbMove22(scope,dir){
- const list=kbFocusables22(scope);if(!list.length)return;
- const cur=list.includes(document.activeElement)?document.activeElement:null;
- if(!cur){list[0].focus();return}
- const r=cur.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,h=dir==='left'||dir==='right';
- let best=null,bs=Infinity;
- for(const n of list){
-  if(n===cur)continue;const q=n.getBoundingClientRect(),dx=q.x+q.width/2-cx,dy=q.y+q.height/2-cy;
-  const along=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,across=h?Math.abs(dy):Math.abs(dx);
-  if(along<=4)continue;const score=along+across*2.4;if(score<bs){bs=score;best=n}
- }
- if(!best){const i=list.indexOf(cur);best=list[(i+(dir==='left'||dir==='up'?-1:1)+list.length)%list.length]}
- best.focus();best.scrollIntoView?.({block:'nearest',inline:'nearest'});
-}
-const KB_DIR22={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-addEventListener('keydown',e=>{
- if(stardustCapture)return;
- const scope=kbScope22();if(!scope)return;
- const t=e.target;
- if(t.closest?.('textarea,select')||t.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button])'))return;
- const dir=KB_DIR22[e.code];
- if(dir){
-  // 存档条本身用方向键切换并选中，保持原行为；WASD 统一做焦点移动。
-  if(e.code.startsWith('Arrow')&&t.closest?.('#saveList'))return;
-  if(scope.id==='tutorial455'&&(e.code==='KeyA'||e.code==='KeyD'||e.code==='ArrowLeft'||e.code==='ArrowRight'))return;
-  e.preventDefault();e.stopImmediatePropagation();kbMove22(scope,dir);return;
- }
- if(e.code==='KeyJ'||e.code==='KeyK'){
-  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
-  const list=kbFocusables22(scope);
-  if(list.includes(document.activeElement))document.activeElement.click();
-  else if(scope===menu)startBtn.click();
-  else list[0]?.focus();
- }
-},true);
+UIManager.register('portraitGuard',{priority:40});
+UIManager.register('devTools46',{
+ priority:45,back:()=>devTools.show(false),
+ onKey:e=>{if(e.code==='F9'){devTools.show(false);return true}}
+});
+const devConfirm69=()=>document.querySelector('#devTools46 [data-clear]');
+UIManager.register('devConfirm69',{
+ priority:80,root:devConfirm69,initial:()=>devConfirm69().querySelector('[data-dev=cancelClear]'),
+ back:()=>devConfirm69().querySelector('[data-dev=cancelClear]').click()
+});
 
 // 行囊：A / D 在物品之间移动，走到头就换到相邻分类（包括最后的星灯刻印页），左右可以一路走完整个收藏。
 function srBagTab22(dir){

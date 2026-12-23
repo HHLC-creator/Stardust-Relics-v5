@@ -525,7 +525,6 @@ const forgeCloseRide12=closeLesson455;closeLesson455=function(){if(forgeRide12){
 const forgeMapRide12=forgeShowMap460;forgeShowMap460=function(open,travel=false){if(forgeRide12)return;forgeMapRide12(open,travel);if(!open||!travel||!forgeTravel460)return;
  for(const b of document.querySelectorAll('#forgeTravel460 button')){const id=forgeRooms460.find(q=>b.textContent==='搭车：'+q.name)?.id;if(id!==undefined){b.onclick=()=>forgeStartRide12(id);b.textContent='乘车 → '+forgeRooms460[id].name;}}
 };
-addEventListener('keydown',e=>{if(!forgeRide12)return;if(['Enter','KeyK','KeyJ','Escape'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)forgeEndRide12();}},true);
 
 // The clutch is a gameplay event. The sequence runs on the game clock so
 // pausing the world also pauses the belt, pistons and their sound cues.

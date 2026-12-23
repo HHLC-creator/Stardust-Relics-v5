@@ -12,6 +12,8 @@ const srSaveSlots = (() => {
  const preferences = new Set([
   'stardust4312_touch_layout', 'stardust449_direction_mode', 'stardust-combat-layout',
   'stardust-v434-visibility', 'stardust_avatar_v421', 'stardust_mobile_quality05',
+  'stardust_settings_v1',
+  // Accept obsolete preference names in flat backups only. importSlot discards them.
   'stardust_muted', 'stardust_music43', 'stardust_moonDuel43', 'stardust_forest_music458',
   'stardust_forge_score14', 'stardust_milestoneSound456', 'stardust_tutorial455', 'stardust_guide21'
  ]);
@@ -275,7 +277,13 @@ const srSaveSlots = (() => {
     lastWrite = Date.now();
    } else window.localStorage.setItem(key, value);
   },
-  removeItem: key => window.localStorage.removeItem(key)
+  removeItem(key) {
+   if (isProgressKey(key)) {
+    if (replacing || practice) return;
+    if (ready) assertCurrent();
+   }
+   window.localStorage.removeItem(key);
+  }
  };
  try {
   const store = window.localStorage, raw = store.getItem(META);
