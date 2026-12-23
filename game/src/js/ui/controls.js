@@ -1,8 +1,13 @@
-// v4.3.12: rebuild from immutable aliases and validate the entire effective map.
+// v5.10.1 预览70：全动作支持「主键 + 副键」双槽位独立改绑（改 A 不丢 ←，改 D 不丢 →），兼容旧版单键存档迁移。
 const stardustBase={...km};
 const stardustKeyDefaults={left:'KeyA',right:'KeyD',jump:'KeyK',dash:'KeyL',attack:'KeyJ',ranged:'KeyU',heal:'KeyH',aimUp:'KeyW',aimDown:'KeyS'};
+const stardustDefaultSlots={
+ left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],
+ aimUp:['KeyW','ArrowUp'],aimDown:['KeyS','ArrowDown'],
+ jump:['KeyK',null],dash:['KeyL',null],attack:['KeyJ',null],ranged:['KeyU',null],heal:['KeyH',null]
+};
 const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
-const stardustCustom={},stardustHeld=new Set();
+const stardustSlots={},stardustCustom={},stardustHeld=new Set();
 const stardustReserved={
  KeyB:'星针锻造',KeyE:'镜影步',KeyF:'凝息',KeyG:'星引',KeyI:'穿刺星矛',
  KeyM:'地图',KeyQ:'行囊',KeyR:'互动',Tab:'地图',Escape:'暂停',Backspace:'返回',Enter:'确认',F1:'教程',F9:'制作人测试'
@@ -10,31 +15,83 @@ const stardustReserved={
 function stardustBindable(code){
  return typeof code==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right))$/.test(code)&&!stardustReserved[code];
 }
-let stardustCapture=null;
+let stardustCapture=null; // {action, slot: 0 | 1} | null
 function stardustReadable(code){return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
-function stardustMap(custom){const map={...stardustBase};for(const action of Object.keys(custom))for(const k of Object.keys(map))if(map[k]===action)delete map[k];for(const [action,code] of Object.entries(custom))map[code]=action;return map}
-function stardustApply(){for(const k of Object.keys(km))delete km[k];Object.assign(km,stardustMap(stardustCustom));keys={};just={};stardustHeld.clear();attackBufferTime=0;stardustSyncKeyLabels449();}
+function stardustResetSlotTable(){
+ for(const [action,pair] of Object.entries(stardustDefaultSlots))stardustSlots[action]=[pair[0],pair[1]];
+}
+function stardustMap(){
+ const map={};
+ for(const [code,act] of Object.entries(stardustBase)){
+  if(!stardustDefaultSlots[act])map[code]=act;
+ }
+ for(const [action,pair] of Object.entries(stardustSlots)){
+  if(pair[0])map[pair[0]]=action;
+  if(pair[1]&&pair[1]!==pair[0])map[pair[1]]=action;
+ }
+ return map;
+}
+function stardustApply(){
+ for(const k of Object.keys(km))delete km[k];
+ Object.assign(km,stardustMap());
+ for(const k of Object.keys(stardustCustom))delete stardustCustom[k];
+ for(const [action,pair] of Object.entries(stardustSlots)){
+  if(pair[0]&&pair[0]!==stardustKeyDefaults[action])stardustCustom[action]=pair[0];
+ }
+ keys={};just={};stardustHeld.clear();attackBufferTime=0;
+ stardustSyncKeyLabels449();
+}
 function stardustSyncKeyLabels449(){
- for(const b of document.querySelectorAll('#controls .right-pad [data-key]')){const action=b.dataset.key==='shoot'?'ranged':b.dataset.key,code=stardustCustom[action]||stardustKeyDefaults[action];const label=stardustReadable(code);b.querySelector('.glyph').textContent=({ShiftLeft:'⇧左',ShiftRight:'⇧右'}[code]||(code.startsWith('Digit')?code.slice(5):label));b.title=stardustKeyNames[action]+'：'+label;if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='远程';}
+ for(const b of document.querySelectorAll('#controls .right-pad [data-key]')){
+  const action=b.dataset.key==='shoot'?'ranged':b.dataset.key;
+  const code=stardustSlots[action]?.[0]||stardustKeyDefaults[action];
+  const label=stardustReadable(code);
+  b.querySelector('.glyph').textContent=({ShiftLeft:'⇧左',ShiftRight:'⇧右'}[code]||(code.startsWith('Digit')?code.slice(5):label));
+  b.title=stardustKeyNames[action]+'：'+label;
+  if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='远程';
+ }
  document.dispatchEvent(new Event('stardust-key-labels'));
 }
+function stardustSaveSlots(){
+ const out={};
+ for(const [action,pair] of Object.entries(stardustSlots)){
+  const def=stardustDefaultSlots[action];
+  if(pair[0]!==def[0]||pair[1]!==def[1])out[action]=[pair[0],pair[1]];
+ }
+ if(Object.keys(out).length)localStorage.setItem('stardust443_keymap',JSON.stringify(out));
+ else localStorage.removeItem('stardust443_keymap');
+}
 function stardustLoad(){
+ stardustResetSlotTable();
  let saved;
  try{saved=JSON.parse(localStorage.getItem('stardust443_keymap'))}catch{}
- // Validate the whole map so an exchange survives reload regardless of key order.
- for(const action of Object.keys(stardustKeyDefaults)){
-  const code=saved?.[action]??(action==='ranged'?saved?.shoot:null);
-  if(stardustBindable(code)&&!Object.values(stardustCustom).includes(code))stardustCustom[action]=code;
- }
- // A rejected binding restores its original aliases, which can invalidate a dependent binding.
- let changed;
- do{
-  changed=false;
-  for(const [action,code] of Object.entries(stardustCustom)){
-   const owner=stardustBase[code];
-   if(owner&&owner!==action&&!stardustCustom[owner]){delete stardustCustom[action];changed=true}
+ if(saved&&typeof saved==='object'){
+  // 优先解析双槽数组，同时无缝兼容旧版单键字符串存档（只替换主键，保留默认副键若不冲突）
+  const used=new Set();
+  const next={};
+  for(const action of Object.keys(stardustDefaultSlots)){
+   const raw=saved[action]??(action==='ranged'?saved.shoot:undefined);
+   const def=stardustDefaultSlots[action];
+   if(Array.isArray(raw)){
+    const p0=stardustBindable(raw[0])?raw[0]:def[0];
+    const p1=raw[1]===null?null:(stardustBindable(raw[1])?raw[1]:def[1]);
+    next[action]=[p0,p1===p0?null:p1];
+   }else if(typeof raw==='string'&&stardustBindable(raw)){
+    next[action]=[raw,def[1]===raw?null:def[1]];
+   }else{
+    next[action]=[def[0],def[1]];
+   }
   }
- }while(changed);
+  for(const action of Object.keys(stardustDefaultSlots)){
+   const [p0,p1]=next[action];
+   const def=stardustDefaultSlots[action];
+   const ok0=p0&&!used.has(p0)?p0:(!used.has(def[0])?def[0]:null);
+   if(ok0)used.add(ok0);
+   const ok1=p1&&p1!==ok0&&!used.has(p1)?p1:null;
+   if(ok1)used.add(ok1);
+   if(ok0)stardustSlots[action]=[ok0,ok1];
+  }
+ }
  stardustApply();
 }
 const stardustFixedKeyTable=[
@@ -49,16 +106,37 @@ function stardustRenderKeys(){
  const list=document.getElementById('stardustKeyList');
  if(list){
   for(const [action,label] of Object.entries(stardustKeyNames)){
-   let b=list.querySelector('[data-bind="'+action+'"]');
-   if(!b){
-    b=document.createElement('button');b.type='button';b.className='stardust-key';b.dataset.bind=action;
-    b.onclick=()=>{stardustCapture=action;stardustRenderKeys();b.focus();window.UIManager.sync()};list.appendChild(b);
+   let row=list.querySelector('[data-bind-row="'+action+'"]');
+   if(!row){
+    row=document.createElement('div');row.className='sr69-key-row';row.dataset.bindRow=action;
+    row.innerHTML='<span class="sr69-key-name"><i class="sr69-ptr" aria-hidden="true">✦</i>'+label+'</span>'
+     +'<span class="sr69-key-slots">'
+      +'<button type="button" class="stardust-key-slot" data-bind="'+action+'" data-slot="0"></button>'
+      +'<button type="button" class="stardust-key-slot is-sec" data-bind="'+action+'" data-slot="1"></button>'
+     +'</span>';
+    row.querySelectorAll('button').forEach(btn=>{
+     btn.onclick=()=>{
+      stardustCapture={action,slot:Number(btn.dataset.slot)};
+      stardustRenderKeys();btn.focus();
+      stardustFeedback('正在设置「'+label+'」的'+(btn.dataset.slot==='0'?'主键':'副键')+'：请按新键（Esc 取消'+(btn.dataset.slot==='1'?'，Backspace/Delete 清空副键':'')+'）。');
+      window.UIManager.sync();
+     };
+    });
+    list.appendChild(row);
    }
-   const bindings=Object.keys(km).filter(code=>km[code]===action).map(stardustReadable);
-   const waiting=stardustCapture===action;
-   b.classList.toggle('is-capturing',waiting);
-   b.innerHTML='<span class="sr69-key-name"><i class="sr69-ptr" aria-hidden="true">✦</i>'+label+'</span>'
-    +'<span class="sr69-key-caps">'+(waiting?'<kbd class="is-wait">请按新键… Esc取消</kbd>':bindings.map(k=>'<kbd>'+k+'</kbd>').join('<span class="sr69-key-sep">/</span>'))+'</span>';
+   const pair=stardustSlots[action]||stardustDefaultSlots[action];
+   const [b0,b1]=row.querySelectorAll('button');
+   const cap0=stardustCapture&&stardustCapture.action===action&&stardustCapture.slot===0;
+   const cap1=stardustCapture&&stardustCapture.action===action&&stardustCapture.slot===1;
+   row.classList.toggle('is-capturing',!!(cap0||cap1));
+   b0.classList.toggle('is-capturing',!!cap0);
+   b1.classList.toggle('is-capturing',!!cap1);
+   b0.classList.toggle('is-empty',!pair[0]);
+   b1.classList.toggle('is-empty',!pair[1]);
+   b0.innerHTML=cap0?'<kbd class="is-wait">请按新键…</kbd>':'<kbd>'+stardustReadable(pair[0])+'</kbd>';
+   b1.innerHTML=cap1?'<kbd class="is-wait">请按副键…</kbd>':(pair[1]?'<kbd>'+stardustReadable(pair[1])+'</kbd>':'<kbd class="is-add">＋ 副键</kbd>');
+   b0.setAttribute('aria-label',label+' 主键：'+(pair[0]?stardustReadable(pair[0]):'未设置'));
+   b1.setAttribute('aria-label',label+' 副键：'+(pair[1]?stardustReadable(pair[1]):'点击添加副键'));
   }
  }
  const fixed=document.getElementById('stardustKeyFixed');
@@ -70,16 +148,35 @@ function stardustOpenKeys(){
  document.getElementById('stardustKeyPanel').hidden=false;window.stardustKeyOpen=true;
  window.stardustSyncSettings?.();resetButtons();stardustRenderKeys();
 }
-function stardustCancelCapture(){stardustCapture=null;stardustRenderKeys()}
+function stardustCancelCapture(){stardustCapture=null;stardustRenderKeys();stardustFeedback('已取消改键。')}
 function stardustRecordKey(e){
  if(e.repeat)return true;
  if(e.code==='Escape'){stardustCancelCapture();return true}
- const action=stardustCapture;stardustCapture=null;
+ const {action,slot}=stardustCapture;
+ stardustCapture=null;
+ const label=stardustKeyNames[action];
+ // 副键槽支持按 Backspace / Delete 清空副键，主键不受影响
+ if(slot===1&&(e.code==='Backspace'||e.code==='Delete')){
+  stardustSlots[action][1]=null;stardustApply();
+  try{stardustSaveSlots();stardustFeedback('已清空「'+label+'」的副键，主键保留不变。')}catch{stardustFeedback('已清空本次副键。')}
+  stardustRenderKeys();return true;
+ }
  const conflict=km[e.code];
  if(stardustReserved[e.code])stardustFeedback(stardustReadable(e.code)+' 已保留给「'+stardustReserved[e.code]+'」，请换一个键。');
  else if(!stardustBindable(e.code)||e.ctrlKey||e.altKey||e.metaKey||(e.shiftKey&&!e.code.startsWith('Shift')))stardustFeedback('此键或组合键不可用，请选字母、数字、方向、空格或 Shift。');
  else if(conflict&&conflict!==action)stardustFeedback('冲突：'+stardustReadable(e.code)+' 已用于「'+stardustKeyNames[conflict]+'」。请先将该操作改到空闲键。');
- else{stardustCustom[action]=e.code;stardustApply();try{localStorage.setItem('stardust443_keymap',JSON.stringify(stardustCustom));stardustFeedback('已保存到当前浏览器。')}catch{stardustFeedback('本次已生效，但浏览器不允许保存。')} }
+ else{
+  const pair=stardustSlots[action];
+  const other=slot===0?1:0;
+  if(pair[other]===e.code){
+   // 如果把主键设成与副键相同，直接互换避免丢键
+   pair[other]=pair[slot];
+  }
+  pair[slot]=e.code;
+  stardustApply();
+  try{stardustSaveSlots();stardustFeedback('已更新「'+label+'」的'+(slot===0?'主键':'副键')+'为 '+stardustReadable(e.code)+'，另一键槽完整保留。')}
+  catch{stardustFeedback('本次已生效，但浏览器不允许保存。')}
+ }
  stardustRenderKeys();return true;
 }
 window.UIManager.register('stardustKeyPanel',{
@@ -89,13 +186,13 @@ window.UIManager.register('stardustKeyPanel',{
 window.UIManager.register('stardustKeyCapture',{
  priority:100,root:()=>document.getElementById('stardustKeyPanel'),
  visible:()=>!!(window.stardustKeyOpen&&stardustCapture),
- initial:()=>document.querySelector('#stardustKeyList [data-bind="'+stardustCapture+'"]'),
+ initial:()=>stardustCapture&&document.querySelector('#stardustKeyList [data-bind="'+stardustCapture.action+'"][data-slot="'+stardustCapture.slot+'"]'),
  back:stardustCancelCapture,onKey:stardustRecordKey
 });
 stardustLoad();
 document.addEventListener('stardust-open-keys',stardustOpenKeys);
 document.addEventListener('stardust-close-keys',()=>{stardustCapture=null;window.stardustKeyOpen=false;document.getElementById('stardustKeyPanel').hidden=true;window.stardustSyncSettings?.();resetButtons()});
-document.addEventListener('stardust-reset-keys',()=>{for(const k of Object.keys(stardustCustom))delete stardustCustom[k];stardustCapture=null;stardustApply();try{localStorage.removeItem('stardust443_keymap');stardustFeedback('已恢复默认，游戏进度保留。')}catch{stardustFeedback('本次已恢复默认，但浏览器不允许保存。')}stardustRenderKeys()});
+document.addEventListener('stardust-reset-keys',()=>{stardustResetSlotTable();stardustCapture=null;stardustApply();try{localStorage.removeItem('stardust443_keymap');stardustFeedback('已恢复默认主/副双键位，游戏进度保留。')}catch{stardustFeedback('本次已恢复默认，但浏览器不允许保存。')}stardustRenderKeys()});
 
 window.UIManager.game(e=>{
  if(!playing||portraitPaused||window.stardustSettingsPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455)return;

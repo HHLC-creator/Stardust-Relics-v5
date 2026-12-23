@@ -16,38 +16,45 @@
     socketIn(kind) {
       if (!v42EnsureAudio()) return;
       try {
-        g30Voice(kind === 'double' ? 523.3 : 587.3, 0, 0.22, 0.014, [1, 2], [1, 0.28], 0.015, 'sine');
-        g30Noise(0.01, 0.14, 0.008, 2200, 1.4, 'bandpass');
-        g30Noise(0.135, 0.055, 0.042, 3800, 4.2, 'bandpass');
-        g30Voice(1318.5, 0.135, 0.42, 0.024, [1, 2.76, 5.4], [1, 0.42, 0.14], 0.002, 'sine');
-        g30Voice(196, 0.135, 0.14, 0.032, [1, 2], [1, 0.22], 0.002, 'triangle');
-        const chord = kind === 'double' ? [587.3, 880, 1174.7, 1760] : [659.3, 987.8, 1318.5, 1975.5];
+        // v5.10.1 预览70：大幅增强星纹/星技镶嵌质感与清晰响度（约 2.8x，受游戏音效总滑杆控制）
+        g30Voice(kind === 'spear' ? 659.3 : kind === 'double' ? 523.3 : 587.3, 0, 0.28, 0.044, [1, 2], [1, 0.32], 0.012, 'sine');
+        g30Noise(0.008, 0.14, 0.024, 2400, 1.5, 'bandpass');
+        g30Noise(0.115, 0.06, 0.105, 3900, 4.0, 'bandpass');
+        g30Voice(kind === 'spear' ? 1568 : 1318.5, 0.115, 0.52, 0.072, [1, 2.76, 5.4], [1, 0.44, 0.16], 0.002, 'sine');
+        g30Voice(kind === 'spear' ? 246.9 : 196, 0.115, 0.18, 0.088, [1, 2], [1, 0.25], 0.002, 'triangle');
+        const chord = kind === 'spear'
+          ? [659.3, 987.8, 1318.5, 1975.5]
+          : kind === 'double'
+            ? [587.3, 880, 1174.7, 1760]
+            : [659.3, 987.8, 1318.5, 1975.5];
         chord.forEach((f, idx) => {
-          g30Voice(f, 0.17 + idx * 0.035, 1.25 - idx * 0.14, 0.015, [1, 2], [1, 0.22], 0.012, 'sine');
+          g30Voice(f, 0.15 + idx * 0.035, 1.35 - idx * 0.12, 0.044, [1, 2], [1, 0.24], 0.01, 'sine');
         });
       } catch {}
     },
     socketOut() {
       if (!v42EnsureAudio()) return;
       try {
-        g30Noise(0, 0.12, 0.012, 1700, 1.8, 'bandpass');
-        g30Voice(784, 0, 0.24, 0.016, [1, 2], [1, 0.2], 0.005, 'sine');
-        g30Voice(523.3, 0.07, 0.34, 0.014, [1, 2], [1, 0.16], 0.01, 'sine');
+        g30Noise(0, 0.13, 0.036, 1800, 1.8, 'bandpass');
+        g30Voice(880, 0, 0.26, 0.052, [1, 2], [1, 0.22], 0.004, 'sine');
+        g30Voice(523.3, 0.065, 0.38, 0.046, [1, 2], [1, 0.18], 0.008, 'sine');
       } catch {}
     },
+    equip(kind) { this.socketIn(kind); },
+    unequip() { this.socketOut(); },
     engrave() {
       if (!v42EnsureAudio()) return;
       try {
-        g30Noise(0, 0.07, 0.03, 4400, 3.8, 'bandpass');
+        g30Noise(0, 0.08, 0.078, 4400, 3.8, 'bandpass');
         [523.3, 659.3, 784, 1046.5, 1568].forEach((f, i) => {
-          g30Voice(f, i * 0.045, 1.35, 0.018, [1, 2, 3], [1, 0.28, 0.08], 0.01, 'sine');
+          g30Voice(f, i * 0.045, 1.45, 0.048, [1, 2, 3], [1, 0.28, 0.1], 0.01, 'sine');
         });
       } catch {}
     },
     tick() {
       if (!v42EnsureAudio()) return;
       try {
-        g30Voice(1661.2, 0, 0.065, 0.0055, [1, 2], [1, 0.15], 0.003, 'sine');
+        g30Voice(1661.2, 0, 0.075, 0.016, [1, 2], [1, 0.16], 0.003, 'sine');
       } catch {}
     }
   };
@@ -224,7 +231,8 @@
   function v42PlaySocketAnim(mode, relicId, originEl) {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const col = (lore4510[relicId] && lore4510[relicId].color) || '#f1dc9c';
-    const targetNode = document.querySelector('#loadout4510 .crest42-node.ranged');
+    const slotKey = relicId === 'spear' ? 'art1' : 'ranged';
+    const targetNode = document.querySelector('#loadout4510 [data-crest42="' + slotKey + '"]');
 
     if (mode === 'in') V42S.socketIn(relicId);
     else V42S.socketOut();
@@ -246,8 +254,8 @@
     }
 
     const triggerImpact = () => {
-      const node = document.querySelector('#loadout4510 .crest42-node.ranged');
-      const line = document.querySelector('#loadout4510 .crest42-conduit[data-c="ranged"]');
+      const node = document.querySelector('#loadout4510 [data-crest42="' + slotKey + '"]');
+      const line = document.querySelector('#loadout4510 .crest42-conduit[data-c="' + slotKey + '"]');
       if (node) {
         node.classList.remove('socket-slam');
         void node.offsetWidth;
@@ -323,9 +331,10 @@
       const tbtn = document.getElementById('toggleSpear63');
       if (tbtn) tbtn.onclick = () => {
         const nowOn = g30ToggleSkill('spear');
-        V42S[nowOn ? 'equip' : 'unequip']();
+        v42PlaySocketAnim(nowOn ? 'in' : 'out', 'spear', tbtn);
         renderBag459();
         v42RenderNodeDetail('art1');
+        srToast21(nowOn ? '已镶嵌「穿刺星矛」至主动星技槽 I' : '已卸下「穿刺星矛」· I 键与快捷按钮已收起', 2200);
       };
     } else if (kind === 'ranged') {
       const eq = relics459.equip, eqInfo = eq !== 'none' ? lore4510[eq] : null;
@@ -337,7 +346,11 @@
         (eqInfo?'<button type="button" id="unequipRanged63">卸下当前远射星纹</button>':'');
       const ubtn = document.getElementById('unequipRanged63');
       if (ubtn) ubtn.onclick = () => {
-        relics459.equip = 'none'; saveRelics459(); V42S.unequip(); renderBag459(); v42RenderNodeDetail('ranged');
+        const prev = relics459.equip;
+        relics459.equip = 'none'; saveRelics459();
+        v42PlaySocketAnim('out', prev, ubtn);
+        renderBag459(); v42RenderNodeDetail('ranged');
+        srToast21('已卸下「' + (lore4510[prev]?.name || '远射星纹') + '」· 恢复原初星豆', 2000);
       };
     } else if (kind === 'art1' || kind === 'art2') {
       const label = kind === 'art1' ? '自由星技槽 · I' : '自由星技槽 · II';
@@ -428,7 +441,17 @@
       btn.onclick = () => {
         const key = btn.dataset.crest42;
         V42S.tick();
-        if (key === 'ranged') {
+        if (key === 'art1' && G30.skills.includes('spear')) {
+          v42InspectNode = null;
+          tab4510 = 0;
+          selected4510 = 'spear';
+          renderBag459();
+        } else if (key === 'ranged' && relics459.equip !== 'none') {
+          v42InspectNode = null;
+          tab4510 = 0;
+          selected4510 = relics459.equip;
+          renderBag459();
+        } else if (key === 'ranged') {
           v42InspectNode = 'ranged';
           renderBag459();
           v42RenderNodeDetail('ranged');
@@ -450,7 +473,7 @@
     });
   }
 
-  // 4) 包装 renderBag459
+  // 4) 包装 renderBag459：在「武器与星技」页改用丝之歌式分级分区栏目（上：主动星技，下：远射星纹）
   const oldRender42 = renderBag459;
   renderBag459 = function () {
     const prevTab = tab4510;
@@ -463,10 +486,55 @@
     v42RenderCrest();
 
     const eq = relics459.equip;
+    const isItemEquipped = id => id === 'spear' ? g30SkillEquipped('spear') : id === eq;
+
+    // Tab 0 丝之歌式分级分区渲染：主动星技 ── 分隔饰线 ── 远射星纹
+    const grid = document.getElementById('orbSlots459');
+    if (tab4510 === 0 && grid) {
+      const existing = new Map([...grid.querySelectorAll('.relic4510')].map(b => [b.dataset.relic, b]));
+      if (existing.size) {
+        grid.classList.add('is-tiered70');
+        grid.replaceChildren();
+        const tiers = [
+          { key: 'active', icon: '✦', title: '主动星技', sub: '独立槽位 · 自由装卸', ids: ['spear'], empty: '尚未习得主动星技 · 深入幽蓝深林探索' },
+          { key: 'ranged', icon: '◈', title: '远射星纹', sub: '互斥单槽 · 随时切换', ids: ['fan', 'double'], empty: '击败章节守卫即可收录远射星纹' }
+        ];
+        for (const tier of tiers) {
+          const sec = document.createElement('section');
+          sec.className = 'sr70-crest-tier';
+          sec.dataset.tier = tier.key;
+          sec.innerHTML =
+            '<div class="sr70-tier-divider" aria-label="' + tier.title + '">'
+              + '<span></span><b><i>' + tier.icon + '</i>' + tier.title + '</b><small>' + tier.sub + '</small><span></span>'
+            + '</div><div class="sr70-tier-grid"></div>';
+          const row = sec.querySelector('.sr70-tier-grid');
+          let count = 0;
+          for (const id of tier.ids) {
+            const btn = existing.get(id);
+            if (!btn) continue;
+            count++;
+            row.appendChild(btn);
+          }
+          if (!count) {
+            row.innerHTML = '<p class="sr70-tier-empty">' + tier.empty + '</p>';
+          }
+          grid.appendChild(sec);
+        }
+      } else {
+        grid.classList.remove('is-tiered70');
+      }
+    } else if (grid) {
+      grid.classList.remove('is-tiered70');
+    }
+
     document.querySelectorAll('#orbSlots459 .relic4510').forEach(btn => {
       const id = btn.dataset.relic;
-      const isEq = id === eq;
+      const isEq = isItemEquipped(id);
       btn.classList.toggle('is-equipped', isEq);
+      const small = btn.querySelector('small');
+      if (small && tab4510 === 0) {
+        small.textContent = isEq ? '已镶嵌' : (lore4510[id]?.name || small.textContent);
+      }
       const svg = btn.querySelector('svg');
       if (svg && !svg.parentElement.classList.contains('relic42-orb')) {
         const orb = document.createElement('span');
@@ -493,31 +561,49 @@
       }
       const eqBtn = document.getElementById('equip4510');
       if (eqBtn && selected4510) {
-        const isUnequip = eq === selected4510;
-        const isSwap = !isUnequip && eq !== 'none';
-        eqBtn.classList.toggle('is-unequip', isUnequip);
-        eqBtn.innerHTML = (isUnequip ? '卸下星纹' : isSwap ? '替换镶嵌到远射槽' : '镶嵌到远射槽') + ' <kbd>J / K</kbd>';
         const targetId = selected4510;
-        eqBtn.onclick = () => {
-          const originBtn = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]');
-          const willEquip = relics459.equip !== targetId;
-          relics459.equip = willEquip ? targetId : 'none';
-          saveRelics459();
-          v42InspectNode = null;
-          renderBag459();
-          const newOrigin = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]') || originBtn;
-          v42PlaySocketAnim(willEquip ? 'in' : 'out', targetId, newOrigin);
-          if (willEquip) {
-            srToast21('已镶嵌「' + lore4510[targetId].name + '」至远射星纹槽', 2200);
-          } else {
-            srToast21('已卸下「' + lore4510[targetId].name + '」· 恢复原初星弹', 2000);
-          }
-        };
+        if (targetId === 'spear') {
+          const isUnequip = g30SkillEquipped('spear');
+          eqBtn.classList.toggle('is-unequip', isUnequip);
+          eqBtn.innerHTML = (isUnequip ? '卸下穿刺星矛' : '镶嵌穿刺星矛') + ' <kbd>J / K</kbd>';
+          eqBtn.onclick = () => {
+            const originBtn = document.querySelector('#orbSlots459 .relic4510[data-relic="spear"]');
+            const nowOn = g30ToggleSkill('spear');
+            v42InspectNode = null;
+            renderBag459();
+            const newOrigin = document.querySelector('#orbSlots459 .relic4510[data-relic="spear"]') || originBtn;
+            v42PlaySocketAnim(nowOn ? 'in' : 'out', 'spear', newOrigin);
+            srToast21(nowOn ? '已镶嵌「穿刺星矛」至主动星技槽 I' : '已卸下「穿刺星矛」· I 键与快捷按钮已收起', 2200);
+          };
+        } else {
+          const isUnequip = eq === targetId;
+          const isSwap = !isUnequip && eq !== 'none';
+          eqBtn.classList.toggle('is-unequip', isUnequip);
+          eqBtn.innerHTML = (isUnequip ? '卸下星纹' : isSwap ? '替换镶嵌到远射槽' : '镶嵌到远射槽') + ' <kbd>J / K</kbd>';
+          eqBtn.onclick = () => {
+            const originBtn = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]');
+            const willEquip = relics459.equip !== targetId;
+            relics459.equip = willEquip ? targetId : 'none';
+            saveRelics459();
+            v42InspectNode = null;
+            renderBag459();
+            const newOrigin = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]') || originBtn;
+            v42PlaySocketAnim(willEquip ? 'in' : 'out', targetId, newOrigin);
+            if (willEquip) {
+              srToast21('已镶嵌「' + lore4510[targetId].name + '」至远射星纹槽', 2200);
+            } else {
+              srToast21('已卸下「' + lore4510[targetId].name + '」· 恢复原初星豆', 2000);
+            }
+          };
+        }
       }
     }
 
     if (v42InspectNode && prevTab === tab4510) {
       v42RenderNodeDetail(v42InspectNode);
+    }
+    if (tab4510 === 0 && typeof bagFocus37 === 'function' && (!document.activeElement || document.activeElement === document.body || !bag459.contains(document.activeElement))) {
+      bagFocus37();
     }
   };
 

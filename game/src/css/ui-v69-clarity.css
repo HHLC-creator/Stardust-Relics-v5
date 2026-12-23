@@ -1090,3 +1090,234 @@ body.layout-editing #controls .layout-selected {
   animation: none !important;
  }
 }
+
+/* ==========================================================================
+   v5.10.1 预览70《星环澄朗》 · 双键槽键位 / 丝之歌分级星纹 / 地图顶栏聚焦 / 大厅构图舒展
+   ========================================================================== */
+
+/* 1. 键位工坊：每项主 / 副双槽位独立鎏金键帽 */
+.sr69-key-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ min-height: 42px;
+ padding: 4px 10px;
+ border-bottom: 1px solid rgba(243, 215, 150, 0.08);
+ border-radius: 6px;
+ transition: background 0.14s ease;
+}
+.sr69-key-row:hover,
+.sr69-key-row:focus-within,
+.sr69-key-row.is-capturing {
+ background: linear-gradient(90deg, rgba(243, 215, 150, 0.11), rgba(243, 215, 150, 0.02) 78%, transparent);
+}
+.sr69-key-row:hover .sr69-ptr,
+.sr69-key-row:focus-within .sr69-ptr,
+.sr69-key-row.is-capturing .sr69-ptr {
+ opacity: 1;
+ transform: scale(1);
+}
+.sr69-key-row .sr69-key-name {
+ color: var(--sr69-ivory);
+ font-size: 14.5px;
+ letter-spacing: 0.06em;
+}
+.sr69-key-slots {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+}
+#stardustKeyPanel button.stardust-key-slot {
+ display: inline-flex !important;
+ align-items: center;
+ justify-content: center;
+ min-height: 30px !important;
+ min-width: 58px;
+ padding: 0 !important;
+ border: 0 !important;
+ background: transparent !important;
+ box-shadow: none !important;
+ cursor: pointer;
+}
+#stardustKeyPanel button.stardust-key-slot kbd {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-width: 56px;
+ padding: 4px 10px;
+ border-radius: 6px;
+ background: linear-gradient(180deg, rgba(30, 48, 78, 0.94), rgba(14, 25, 46, 0.98));
+ border: 1px solid rgba(243, 215, 150, 0.54);
+ box-shadow: 0 2px 0 rgba(243, 215, 150, 0.18), 0 4px 10px -4px rgba(0, 0, 0, 0.65);
+ color: var(--sr69-gold-hi);
+ font-family: system-ui, sans-serif;
+ font-size: 12.5px;
+ font-weight: 600;
+ transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+#stardustKeyPanel button.stardust-key-slot.is-sec kbd {
+ border-color: rgba(243, 215, 150, 0.34);
+ color: #e4decb;
+}
+#stardustKeyPanel button.stardust-key-slot kbd.is-add {
+ background: rgba(12, 22, 40, 0.52);
+ border: 1px dashed rgba(166, 183, 208, 0.34);
+ box-shadow: none;
+ color: rgba(166, 183, 208, 0.68);
+ font-weight: 500;
+ font-size: 11.5px;
+}
+#stardustKeyPanel button.stardust-key-slot:hover kbd,
+#stardustKeyPanel button.stardust-key-slot:focus-visible kbd {
+ border-color: #fff3cf;
+ box-shadow: 0 0 0 2px rgba(243, 215, 150, 0.35), 0 0 14px rgba(243, 215, 150, 0.42);
+ color: #fffaf0;
+ transform: translateY(-1px);
+}
+#stardustKeyPanel button.stardust-key-slot:focus-visible {
+ outline: none;
+}
+#stardustKeyPanel button.stardust-key-slot kbd.is-wait {
+ background: rgba(126, 92, 34, 0.92);
+ border-color: #fff6dc;
+ color: #fffaf0;
+}
+
+/* 2. 羊皮地图 Esc 退回顶栏选择态高亮 */
+#map37.is-topbar-focus .sr64-folio-switch {
+ border-color: rgba(243, 215, 150, 0.85);
+ box-shadow: 0 0 24px -4px rgba(243, 215, 150, 0.55);
+}
+
+/* 3. 武器与星技页：丝之歌式分级分区栏目（上：主动星技 / 下：远射星纹） */
+#bag459 #orbSlots459.is-tiered70,
+#orbSlots459.is-tiered70 {
+ display: flex !important;
+ flex-direction: column !important;
+ grid-template-columns: none !important;
+ width: 100% !important;
+ gap: 22px !important;
+ margin: 14px 0 8px !important;
+}
+.sr70-crest-tier {
+ width: 100%;
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+}
+.sr70-tier-divider {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ color: var(--sr69-gold);
+}
+.sr70-tier-divider span {
+ flex: 1;
+ height: 1px;
+ background: linear-gradient(90deg, transparent, rgba(243, 215, 150, 0.44), transparent);
+}
+.sr70-tier-divider b {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ font-family: var(--sr-serif), system-ui, sans-serif;
+ font-size: 13.5px;
+ font-weight: 600;
+ letter-spacing: 0.14em;
+ color: var(--sr69-gold-hi);
+ white-space: nowrap;
+}
+.sr70-tier-divider b i {
+ font-style: normal;
+ font-size: 12px;
+ color: var(--sr69-gold);
+}
+.sr70-tier-divider small {
+ font-size: 11px;
+ color: var(--sr69-mist);
+ letter-spacing: 0.05em;
+ white-space: nowrap;
+}
+.sr70-tier-grid {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(92px, 108px));
+ gap: 14px 18px;
+ justify-content: start;
+}
+.sr70-tier-empty {
+ grid-column: 1 / -1;
+ margin: 4px 0 2px;
+ font-size: 12.5px;
+ color: rgba(166, 183, 208, 0.65);
+ letter-spacing: 0.04em;
+}
+@media (max-width: 960px) {
+ .sr70-tier-grid { grid-template-columns: repeat(2, minmax(84px, 1fr)); gap: 10px; }
+}
+
+/* 4. 主菜单大厅 (#lobby)：宽广舒展 × 黄金比例保留静谧满月城堡天际线 */
+@media (min-width: 901px) and (min-height: 540px) {
+ #lobby .sr-wrap {
+  max-width: min(1280px, 91vw) !important;
+  grid-template-rows: auto 1fr !important;
+  gap: 0 !important;
+  padding: calc(20px + var(--sr-safe-t)) clamp(28px, 3.6vw, 48px) calc(28px + var(--sr-safe-b)) !important;
+ }
+ #lobby .sr-head {
+  align-items: flex-end !important;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(243, 215, 150, 0.2);
+ }
+ #lobby .sr-head .sr-title {
+  font-size: clamp(32px, 3.4vw, 42px) !important;
+  letter-spacing: 0.14em !important;
+  text-shadow: 0 4px 24px rgba(4, 10, 22, 0.85), 0 0 26px rgba(243, 215, 150, 0.22);
+ }
+ #lobby .sr-lobby-tools {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+ }
+ #lobby .sr-main {
+  grid-template-columns: minmax(0, 1.44fr) minmax(300px, 0.68fr) !important;
+  gap: clamp(24px, 3.2vw, 48px) !important;
+  align-items: end !important;
+  padding-top: clamp(56px, 13vh, 148px) !important;
+  padding-bottom: clamp(6px, 1.8vh, 20px) !important;
+ }
+ #lobby .sr-journey {
+  background: linear-gradient(172deg, rgba(13, 24, 46, 0.78), rgba(7, 14, 28, 0.88)) !important;
+  border: 1px solid rgba(243, 215, 150, 0.34) !important;
+  box-shadow: 0 28px 72px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 244, 210, 0.1) !important;
+  backdrop-filter: blur(8px) !important;
+ }
+ #lobby .sr-art {
+  aspect-ratio: 2.38 / 1;
+ }
+ #lobby .sr-journey-body {
+  padding: clamp(18px, 2.4vh, 26px) clamp(24px, 2.8vw, 34px) clamp(20px, 2.5vh, 28px) !important;
+ }
+ #lobby .sr-side {
+  max-width: 356px !important;
+  gap: 14px !important;
+ }
+ #lobby .sr-mascot-photo {
+  max-height: clamp(160px, 28vh, 250px) !important;
+ }
+ #lobby .sr-bubble {
+  background: linear-gradient(162deg, rgba(13, 24, 46, 0.78), rgba(7, 14, 28, 0.88)) !important;
+  border: 1px solid rgba(243, 215, 150, 0.28) !important;
+  backdrop-filter: blur(8px);
+ }
+ #lobby .sr-quick {
+  padding-top: 8px;
+  border-top: 1px solid rgba(243, 215, 150, 0.22) !important;
+ }
+ #lobby .sr-quick button {
+  padding: 11px 14px !important;
+  border-radius: 8px;
+ }
+}
+

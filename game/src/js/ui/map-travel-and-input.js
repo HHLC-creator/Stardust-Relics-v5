@@ -9,7 +9,9 @@ function m37Chrome(){
  cart.querySelector('p').textContent=pct;
  const touch=document.body.classList.contains('mobile-ui05')||document.body.classList.contains('touch37');
  m37.querySelector('.m37-keys').innerHTML=T?(touch?'点星门选择 · 再点一次出发':'<kbd>A</kbd><kbd>D</kbd> 选择 · <kbd>K</kbd> 出发 · <kbd>Esc</kbd> 留下'):touch?'拖动查看 · 双指缩放':
-  '<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Q</kbd>/<kbd>B</kbd> 切换手账 · <kbd>Esc</kbd> 关闭';
+  (m37.classList.contains('is-topbar-focus')
+   ?'<kbd>A</kbd><kbd>D</kbd> 切换手账 · <kbd>K</kbd> 进入 · <kbd>S</kbd> 回到地图 · <kbd>Esc</kbd> 关闭手账'
+   :'<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Esc</kbd> 返回顶栏 / 再按关闭');
  m37.querySelector('[data-m37="world"]').innerHTML=(M37.world?'本章':'全图')+' <kbd>Tab</kbd>';
  m37.querySelector('[data-m37="journal"]').hidden=!!T||level>2;
  m37.classList.toggle('travel',!!T);
@@ -35,8 +37,8 @@ function map37Open(opts={}){
  const z=m37RegionZ(level);
  if(M37.travel&&M37.sel>=0){const o=M37.travel.opts[M37.sel];m37Focus(level,o.x,o.y,z*.95,true);M37.z*=.9}
  else{m37Focus(level,player.x+player.w/2,player.y+player.h/2,z,true);M37.z*=.9}
- M37.fade=1;m37Chrome();
- (m37.querySelector(M37.travel?'[data-m37="go"]':'[data-m37="close"]'))?.focus({preventScroll:true});
+ M37.fade=1;m37.classList.remove('is-topbar-focus');m37Chrome();
+ (m37.querySelector(M37.travel?'[data-m37="go"]':'.m37-tools button:not([hidden])'))?.focus({preventScroll:true});
  m37Sfx('open');m37Save();
  return true;
 }
@@ -136,21 +138,38 @@ UIManager.register('map37',{
 });
 function mapKey37(e){
  const c=e.code,T=M37.travel,act=document.activeElement;
- if(!T&&act?.closest?.('.sr69-folio-head')){
+ const inTop=!!(!T&&act?.closest?.('.sr69-folio-head'));
+ if(inTop){
+  if(['Escape','Backspace'].includes(c)){if(!e.repeat)map37Close();return}
   if(['KeyA','ArrowLeft','KeyD','ArrowRight'].includes(c)){
    const btns=[...m37.querySelectorAll('.sr69-folio-head button')];
    const i=btns.indexOf(act);
    btns[(i+(['KeyA','ArrowLeft'].includes(c)?-1:1)+btns.length)%btns.length]?.focus();
-   return;
+   m37Sfx('tick');return;
   }
   if(['KeyK','KeyJ','Enter','Space'].includes(c)){act.click();return}
-  if(['KeyS','ArrowDown'].includes(c)){m37.querySelector('.m37-tools button:not([hidden])')?.focus();return}
+  if(['KeyS','ArrowDown'].includes(c)){
+   m37.classList.remove('is-topbar-focus');
+   m37.querySelector('.m37-tools button:not([hidden])')?.focus();
+   m37Chrome();m37Sfx('tick');return;
+  }
  }
  if(!T&&!M37.world&&['KeyQ','KeyB'].includes(c)){
   map37Close(true);if(c==='KeyQ')openBag459();else growthOpen30();return;
  }
  if(performance.now()-M37.openedAt<180&&['KeyM','Tab'].includes(c))return;
- if(['Escape','Backspace','KeyM'].includes(c)){if(!e.repeat)map37Close();return}
+ if(c==='KeyM'){if(!e.repeat)map37Close();return}
+ if(['Escape','Backspace'].includes(c)){
+  if(e.repeat)return;
+  if(!T){
+   // 第一下 Esc 从地图画布退回顶栏手账切换栏，再按一次 Esc 关闭手账
+   M37.keys.clear();
+   m37.classList.add('is-topbar-focus');
+   (m37.querySelector('.sr69-folio-head [aria-current="page"]')||m37.querySelector('.sr69-folio-head button'))?.focus();
+   m37Chrome();m37Sfx('tick');return;
+  }
+  map37Close();return;
+ }
  if(T){
   if(e.repeat&&!['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(c))return;
   if(c==='KeyA'||c==='ArrowLeft')m37Pick(-1,0);else if(c==='KeyD'||c==='ArrowRight')m37Pick(1,0);
@@ -170,7 +189,7 @@ function m37Local(e){const r=m37cv.getBoundingClientRect();return {x:e.clientX-r
 m37cv.addEventListener('wheel',e=>{if(!M37.open)return;e.preventDefault();const f=Math.pow(1.0018,-e.deltaY),S=m37W/2,T=m37H/2,pt=m37Local(e);
  const mx=(pt.x-S)/M37.z+M37.cx,my=(pt.y-T)/M37.z+M37.cy;M37.tz=Math.max(m37MinZ(),Math.min(m37MaxZ(M37.ch),M37.tz*f));
  M37.tcx=mx-(pt.x-S)/M37.tz;M37.tcy=my-(pt.y-T)/M37.tz;m37Clamp()},{passive:false});
-m37cv.addEventListener('pointerdown',e=>{if(!M37.open)return;m37cv.setPointerCapture(e.pointerId);const pt=m37Local(e);M37.ptr.set(e.pointerId,{x:pt.x,y:pt.y,x0:pt.x,y0:pt.y,t:performance.now()});
+m37cv.addEventListener('pointerdown',e=>{if(!M37.open)return;if(m37.classList.contains('is-topbar-focus')){m37.classList.remove('is-topbar-focus');m37Chrome()}m37cv.setPointerCapture(e.pointerId);const pt=m37Local(e);M37.ptr.set(e.pointerId,{x:pt.x,y:pt.y,x0:pt.x,y0:pt.y,t:performance.now()});
  if(M37.ptr.size===2){const [a,b]=[...M37.ptr.values()];M37.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:M37.tz}}});
 m37cv.addEventListener('pointermove',e=>{
  const pt=m37Local(e);

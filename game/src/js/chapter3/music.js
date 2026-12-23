@@ -407,6 +407,7 @@ groups4510.splice(1, 2,
 let bagForgeProgress15 = null;
 let bagForestProgress15 = null;
 function forgeBagOwns15(id) {
+ if (id === 'spear') return typeof G30 !== 'undefined' && Array.isArray(G30.skills) && G30.skills.includes('spear');
  if (id === 'moon-inscription') return relics459.owned.includes('moonfragment');
  if (id === 'gardener-note') return bagForestProgress15?.rootNote454 === true;
  if (id.startsWith('forge-note-')) return bagForgeProgress15?.notes.includes(Number(id.slice(11))) === true;
