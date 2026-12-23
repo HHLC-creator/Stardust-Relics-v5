@@ -149,7 +149,7 @@ function mirrorBossTick55(dt){
   b.engaged=true;m.echo=null;mirrorArena55(true,false);sfx('boss_roar');
  }
  b.age+=dt;b.wallGlow=Math.min(1,b.wallGlow+dt*1.8);b.flash=Math.max(0,b.flash-dt);
- p.x=Math.max(13866,Math.min(15980-p.w,p.x));
+ p.x=Math.max(13868,Math.min(15978-p.w,p.x));
  mirrorPhase55(b);
  if(b.phase===3){
   b.rise=Math.min(1,b.rise+dt*2);
@@ -163,11 +163,17 @@ function mirrorBossTick55(dt){
    // 第三幕单独结算落水，避免通用 hurt() 触发旧章节检查点。
    if(!devTools?.invincible&&p.inv<=0){
     p.hp--;hpEl.textContent=growthHpText30();sfx('hurt');
-    if(p.hp<=0)return;
+    if(p.hp<=0){mirrorRespawn55();return}
    }
-   mirrorPlace55(14960,center.y);p.inv=Math.max(1.25,p.inv);
-   mirrorSpawnRipple55(14960,center.y,1.3);
+   const safeY=center?center.y:418;
+   mirrorPlace55(14960,safeY);p.inv=Math.max(1.25,p.inv);
+   mirrorSpawnRipple55(14960,safeY,1.3);
   }
+ }else if(p.y+p.h>445){
+  // 第一/二幕观潮镜台整面实体化：兜底防止任何受击/边界穿底落入水下卡死
+  const safeX=Math.max(14080,Math.min(15720,p.x+p.w/2));
+  mirrorPlace55(safeX,420);
+  mirrorSpawnRipple55(safeX,420,1.1);
  }
  for(const s of shots){
   if(s.life>0&&Math.hypot(s.x-b.x,s.y-b.y)<49+(s.r||0)){

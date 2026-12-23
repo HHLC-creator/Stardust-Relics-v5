@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-23 16:36 · 对应目录：`development-v5.10.1-preview70/src/`（共 86 个文件，31179 行）
+> 自动生成于 2026-12-23 22:47 · 对应目录：`development-v5.10.2-preview71/src/`（共 86 个文件，31203 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -34,7 +34,7 @@
 - **`js/ui/hud-and-wall-rendering.js`** (21.7KB, 261L)：`side37`:8, `count37`:11, `area37`:12, `menu37`:13, `HUD37`:15, `hudArea37`:16, `hudAreaName37`:21, `hudTick37`:27, `w37h`:97, `W37_RUNE`:100, `w37Roots`:101, `w37Label`:131, `W37_GONE`:138, `w37ForestKey`:139 …(+5)
 - **`js/ui/parchment-map.js`** (70.9KB, 1064L ⚠超长行:245,524,682)：`MAP37_GEO`:8, `M37C`:699, `M37_REG`:700, `m37X`:710, `m37Area`:711, `M37_LINKS`:713, `M37V`:716, `m37Save`:718, `m37Mark`:725, `m37MarkRect`:729, `m37Seed`:731, `m37MarkT`:742, `M37`:751, `m37`:752 …(+37)
 - **`js/ui/map-travel-and-input.js`** (19.7KB, 249L)：`m37Chrome`:2, `m37Sfx`:23, `map37Open`:29, `m37FinishClose`:45, `map37Close`:49, `m37Tick`:55, `m37TravelSetup`:78, `m37Pick`:95, `m37Go`:101, `m37Journal`:127, `mapKey37`:139, `m37Local`:188, `m37Up`:200
-- **`js/ui/inventory-star-ring.js`** (29.5KB, 634L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `v42RenderNodeDetail`:302, `v42RenderCrest`:367
+- **`js/ui/inventory-star-ring.js`** (30.4KB, 652L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `v42RenderNodeDetail`:302, `v42RenderCrest`:376
 - **`js/ui/dev-tools.js`** (37.9KB, 741L)：`beginPractice`:29, `discardPractice`:38, `addTestRelics`:70, `applyGifts`:76, `setFeather`:98, `unlockLampSkills`:112, `unlockAll`:117, `equip`:125, `launch`:149, `moonGate`:162, `moonSeal`:167, `moonBoss`:172, `moonTargets`:178, `forestGuardians`:201 …(+37)
 - **`js/ui/touch-selection.js`** (15.3KB, 249L)：`stardustInitTouch`:5, `clearInput`:83, `clean`:84, `measure`:89, `defaults`:94, `topEdge`:95, `render`:96, `choose`:122, `start`:135, `finish`:148, `appearance`:191, `snapshot`:199, `restore`:200, `commitPreferences`:201 …(+2)
 - **`js/ui/key-settings.js`** (0.3KB, 4L)
@@ -44,7 +44,7 @@
 
 ## 核心引擎、物理绘图与音频 (`js/core`)
 - **`js/core/runtime.js`** (26.5KB, 502L)：`LOWER_VIEW_SPLIT`:5, `shaftEase`:7, `resetShaftView`:11, `stepShaftView`:16, `titleBgm43`:28, `titleAudioHint43`:29, `titleAudioUnlock43`:30, `titleVolume43`:31, `setBgmLevel69`:37, `refreshBgm69`:44, `sfxOutput69`:47, `wantsTitleBgm43`:62, `dismissTitleAudioHint43`:63, `syncTitleBgm43`:71 …(+29)
-- **`js/core/world-entry.js`** (11.3KB, 136L ⚠超长行:1)：`setup`:1
+- **`js/core/world-entry.js`** (11.4KB, 136L ⚠超长行:1)：`setup`:1
 - **`js/core/attack-input.js`** (2.8KB, 57L)：`comboKeyAt`:7, `comboTravel`:16, `aimFromInput`:23, `resetAimVisual`:30, `attackArcHits`:31, `tapAssistAngle`:36, `queueTouchSlash`:37, `finishAttackPointer`:48
 - **`js/core/world-drawing.js`** (51.1KB, 667L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:543, `drawChibiSlime62`:579 …(+2)
 - **`js/core/dialogue-audio-and-rewards.js`** (35.3KB, 753L)：`showDialoguePage18`:17, `openDialogue18`:24, `closeDialogue18`:37, `keeperHint18`:59, `moonAqueductSetup18`:102, `moonReadAqueduct18`:111, `drawAqueduct18`:116, `drawForestEntrance18`:136, `makeWaterVoice18`:173, `updateWater18`:204, `playBgm18`:232, `retryBgm18`:239, `drawDashTrail18`:254, `rewardX18`:274 …(+10)
@@ -108,7 +108,7 @@
 - **`js/chapter5/mirror-renderer.js`** (31.5KB, 736L)：`CH5_ART`:4, `MC55`:16, `mirrorWaterY55`:48, `mirrorRegionWeights55`:55, `mirrorEnv55`:69, `mirrorBackdrop55`:239, `mirrorDrawPlatform55`:328, `mirrorWorld55`:436, `mirrorFront55`:630
 - **`js/chapter5/mirror-mechanics.js`** (19.3KB, 415L)：`mirrorBounce55`:3, `mirrorSetupMechanics55`:6, `mirrorTrace55`:19, `test`:28, `mirrorScatter55`:51, `mirrorParticles55`:58, `mirrorFoot55`:72, `mirrorTwin55`:97, `mirrorMelee55`:112, `mirrorReady55`:132, `mirrorEchoTrigger55`:135, `mirrorTarget55`:157, `mirrorPanel55`:172, `mirrorRest55`:185 …(+9)
 - **`js/chapter5/enemies.js`** (8.8KB, 209L)：`mirrorSpawnEnemies55`:2, `mirrorBreakShield55`:23, `mirrorDamage55`:27, `mirrorHitEnemies55`:37, `mirrorLaser55`:46, `mirrorLaserTick55`:51, `mirrorLaserDraw55`:56, `mirrorTickEnemies55`:63, `mirrorDrawEnemies55`:136
-- **`js/chapter5/boss-tide.js`** (11.8KB, 295L)：`mirrorArena55`:3, `mirrorCore55`:13, `mirrorBossInit55`:16, `mirrorBossReset55`:23, `mirrorComplete55`:28, `mirrorEndMove55`:35, `mirrorTideWin55`:39, `mirrorPhase55`:50, `mirrorTideHit55`:64, `mirrorBossMelee55`:75, `mirrorTideCast55`:89, `mirrorTideVolley55`:106, `mirrorTideMove55`:119, `mirrorBossTick55`:137 …(+2)
+- **`js/chapter5/boss-tide.js`** (12.1KB, 301L)：`mirrorArena55`:3, `mirrorCore55`:13, `mirrorBossInit55`:16, `mirrorBossReset55`:23, `mirrorComplete55`:28, `mirrorEndMove55`:35, `mirrorTideWin55`:39, `mirrorPhase55`:50, `mirrorTideHit55`:64, `mirrorBossMelee55`:75, `mirrorTideCast55`:89, `mirrorTideVolley55`:106, `mirrorTideMove55`:119, `mirrorBossTick55`:137 …(+2)
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 230L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
