@@ -217,4 +217,3 @@ const art_far=new Image();art_far.src="assets/img/moon-far.png";
 const art_mid=new Image();art_mid.src="assets/img/moon-mid.webp";
 const art_vines=new Image();art_vines.src="assets/img/moon-vines.png";
 window.stardustPreviewSky449=art_sky.src;
-const weaponModeButton=document.querySelector('.btn-shoot');

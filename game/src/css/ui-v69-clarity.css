@@ -891,6 +891,75 @@ body.layout-editing #controls {
 body.layout-editing #controls .layout-selected {
  box-shadow: 0 0 0 2px #fff2cc, 0 0 26px rgba(243, 215, 150, 0.72) !important;
 }
+/* 预览72 · 星纹与两枚独立星技键。未装备的按键只在工坊中可见。 */
+#controls .touch-special72 {
+ --unit72: calc(1px * var(--mobile-button-factor));
+ position: absolute;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ width: calc(48 * var(--unit72));
+ height: calc(48 * var(--unit72));
+ gap: 1px;
+ padding: 0;
+ pointer-events: auto;
+ touch-action: none;
+ border-radius: 50%;
+ border: 1px solid rgba(239, 208, 148, .78);
+ color: #f6dfad;
+ font: 600 10px/1.1 system-ui, sans-serif;
+ text-shadow: 0 1px 4px #021621;
+ background: radial-gradient(ellipse at 50% 16%, rgba(68, 114, 117, .64), rgba(8, 29, 39, calc(.38 + var(--pad-alpha, .24) * .68)) 82%);
+ box-shadow: inset 0 0 0 3px #102631b5, inset 0 0 0 4px #ebd39e3b;
+ opacity: .48;
+ transition: opacity .2s, border-color .2s;
+}
+#controls .touch-special72 span:first-child {font: 600 15px/1 var(--sr-serif), serif}
+#controls #touchCrest72 {left: calc(148 * var(--unit72)); bottom: calc(68 * var(--unit72))}
+#controls #touchCrest72 span:first-child {font: 18px/1 system-ui}
+#controls #touchArt172 {left: calc(6 * var(--unit72)); bottom: calc(72 * var(--unit72))}
+#controls #touchArt272 {left: calc(77 * var(--unit72)); bottom: calc(96 * var(--unit72))}
+body:not(.layout-editing):not(.layout-measuring) #controls .touch-special72[hidden] {display: none}
+body.layout-editing #controls .touch-special72,
+#controls .touch-special72.is-ready {opacity: 1}
+#controls .touch-special72:active {
+ border-color: #fff6d3;
+ background: radial-gradient(#3b797d, #163640);
+}
+@media (prefers-reduced-motion: no-preference) {
+ body:not(.layout-editing) #controls .touch-special72.is-ready span:first-child {
+  animation: touchGlow72 2.8s ease-in-out infinite alternate;
+ }
+ @keyframes touchGlow72 {
+  to {text-shadow: 0 0 7px #eec87c; color: #fff7d3}
+ }
+}
+
+/* 八项选择器在手机横屏下与缩放滑杆各占一行，预留拖动空间。 */
+#touchWorkshop .sr69-touch-capsule {align-items: stretch; flex-wrap: nowrap}
+#touchWorkshop .sr69-touch-row {gap: 6px}
+#touchWorkshop .sr69-touch-row button {
+ background: rgba(10, 22, 36, .72);
+ border: 1px solid #eacb873b;
+ color: var(--sr69-mist);
+ border-radius: 999px;
+}
+#touchWorkshop .sr69-touch-row button.is-active, #touchWorkshop #touchSave {
+ color: #fff3d0;
+ border-color: #f2d595ba;
+ background: linear-gradient(#36504e, #172e34) !important;
+}
+body.layout-editing #touchWorkshop #touchMessage {flex: 1 1 0}
+@media (max-width: 860px) {
+ #touchWorkshop .sr69-touch-title {display: none}
+ #touchWorkshop .sr69-touch-targets {gap: 3px}
+ #touchWorkshop .sr69-touch-top button {padding: 4px 6px; letter-spacing: normal}
+ #touchWorkshop .sr69-touch-btns {gap: 4px}
+ #touchWorkshop .sr69-touch-btns button {padding: 4px 8px !important}
+ #touchWorkshop .sr69-touch-scale-lbl {min-width: 178px; flex-basis: 178px; gap: 5px}
+ #touchWorkshop #touchScale {width: 96px}
+}
 
 /* ==========================================================================
    5. 恒定大画幅「三联手账壳」(#bag459 ⇄ #growth30 ⇄ #map37) —— 切页零尺寸跳变

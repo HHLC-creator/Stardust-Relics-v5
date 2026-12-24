@@ -109,12 +109,12 @@ const srSaveSlots = (() => {
   const wind = at('stardust_wind_v470');
   const mirror = at('stardust_mirror_v55');
   const windLamp = WIND_LAMPS23.find(lamp => lamp.id === wind?.lamp);
-  const mirrorLamp = typeof M55_LAMPS !== 'undefined' ? M55_LAMPS.find(lamp => lamp.id === mirror?.lamp) : null;
+  const mirrorLamp = typeof M55_LAMPS !== 'undefined' ? M55_LAMPS.find(lamp => lamp.id === (mirror?.lamp ?? 'shore')) : null;
   const hasMoon = (moon?.version === 42 || moon?.version === 43) && MOON_SAFE_X22.includes(moon.x);
   const hasForest = forest?.version === FOREST_SAVE_VERSION && isObject(forest.progress);
   const hasForge = forge?.region === 'factory04' && forge.schema === 4;
   const hasWind = wind?.v === 1 && !!windLamp;
-  const hasMirror = mirror?.v === 55 && !!mirrorLamp;
+  const hasMirror = !!mirror && !mirrorSaveIssue55(mirror);
   const furthestChapter = hasMirror ? 5 : hasWind ? 4 : hasForge ? 3 : hasForest ? 2 : hasMoon ? 1 : 0;
   const forestCp = forestCheckpoints.find(cp => cp.id === forest?.progress?.checkpoint);
   const forgeCp = forgeLampIds460.includes(forge?.checkpoint) ? forge.checkpoint : 0;
@@ -135,7 +135,7 @@ const srSaveSlots = (() => {
     (Array.isArray(forest.progress.visited) && forest.progress.visited.includes(cp.id))).length : 0) +
    (hasForge ? forgeLampIds460.filter(id => id === 0 || (Array.isArray(forge.lamps) && forge.lamps.includes(id))).length : 0) +
    (hasWind ? WIND_LAMPS23.filter(lamp => lamp === windLamp || wind.flags?.['lamp_' + lamp.id]).length : 0) +
-   (hasMirror && Array.isArray(mirror.lamps) ? mirror.lamps.length : 0);
+   (hasMirror ? new Set(['shore', mirrorLamp.id, ...(mirror.lamps || [])]).size : 0);
   const stamps = [updatedAt, moon?.stamp, forest?.stamp, forge?.stamp, wind?.stamp, mirror?.stamp]
    .concat(Object.values(recent?.at || {}));
   const lastPlayedAt = [recent?.at?.[currentChapter - 1], [null, moon, forest, forge, wind, mirror][currentChapter]?.stamp, updatedAt].find(isStamp);
@@ -165,7 +165,7 @@ const srSaveSlots = (() => {
  }
  function replaceActive(slot, snapshot, {intent, replaceSnapshot = false} = {}) {
   const store = window.localStorage;
-  const outgoing = Object.keys(liveData()).map(key => [store, key, null]);
+  const outgoing = Object.keys(liveData()).filter(key => !Object.hasOwn(snapshot.data, key)).map(key => [store, key, null]);
   const incoming = Object.entries(snapshot.data).map(([key, value]) => [store, key, value]);
   const changes = [...outgoing, ...incoming];
   if (replaceSnapshot) changes.push([store, slotKey(slot), Object.keys(snapshot.data).length ? JSON.stringify(snapshot) : null]);
@@ -219,44 +219,87 @@ const srSaveSlots = (() => {
     throw Error('旧版备份中有无法识别的存档键或值。');
    }
    snapshot = {v: 1, updatedAt: Date.now(), data: Object.fromEntries(entries.filter(([key]) => isProgressKey(key)))};
-   if (!Object.keys(snapshot.data).length) throw Error('旧版备份没有可导入的游戏进度。');
   }
   if (!validSnapshot(snapshot)) throw Error('存档格式不支持，或包含非进度键。');
+  if (!Object.keys(snapshot.data).length) throw Error('备份中没有可导入的游戏进度。');
   validateImportedProgress(snapshot.data);
   snapshot = {v: 1, updatedAt: snapshot.updatedAt, data: snapshot.data};
   const count = Object.keys(snapshot.data).length;
   if (slot === activeSlot) replaceActive(slot, snapshot, {intent, replaceSnapshot: true});
-  else applyChanges([[window.localStorage, slotKey(slot), count ? JSON.stringify(snapshot) : null]]);
+  else applyChanges([[window.localStorage, slotKey(slot), JSON.stringify(snapshot)]]);
   return count;
  }
  function validateImportedProgress(data) {
-  // Chapter loaders handle their own schema migrations. Check values used directly at boot.
-  const objects = [
-   'stardust_moon_journey_v43', 'stardust_moon_checkpoint_v42', 'stardust_forest_journey_v44',
-   'stardust_factory_layout04', 'stardust_wind_v470',
-   'stardust_growth30', 'stardust_lamp21', 'stardust_relics459', 'stardust_journey_bag4511',
-   'stardust_revisit33', 'stardust_map37', 'stardust_menu_recent', 'stardust_dev_unlocks46',
-   'stardust_moon22hint', 'stardust_mobs22'
-  ];
-  for (const key of objects) {
-   if (Object.hasOwn(data, key) && !isObject(parse(data[key]))) throw Error('存档内容无效 · ' + key);
-  }
-  if (Object.hasOwn(data, 'stardust_explored455') && !Array.isArray(parse(data.stardust_explored455))) {
-   throw Error('存档内容无效 · stardust_explored455');
-  }
-  const flasks = parse(data.stardust_forest_journey_v44)?.progress?.flasks452;
-  if (flasks != null && !Array.isArray(flasks) && typeof flasks !== 'string') {
-   throw Error('存档内容无效 · 第二章补给数据');
-  }
-  const lamp = parse(data.stardust_growth30)?.lamp;
-  if (lamp && (!isObject(lamp) || !Array.isArray(lamp.owned) || !Array.isArray(lamp.equipped) ||
-    !Array.isArray(lamp.best) || lamp.best.length < levelName.length ||
-    !Array.isArray(lamp.found) || lamp.found.length < levelName.length || !lamp.found.every(Array.isArray))) {
-   throw Error('存档内容无效 · 星灯成长数据');
-  }
-  const legacyLamp = parse(data.stardust_lamp21);
-  if (legacyLamp?.owned != null && !Array.isArray(legacyLamp.owned) && typeof legacyLamp.owned !== 'string') {
-   throw Error('存档内容无效 · 旧版星灯数据');
+  // 只读内存。不能调用会迁移或自动备份到当前槽的章节加载器。
+  const text = x => typeof x === 'string';
+  const flag = x => typeof x === 'boolean' || x === 0 || x === 1;
+  const uint = x => Number.isInteger(x) && x >= 0;
+  const list = test => a => Array.isArray(a) && a.every(test);
+  const strings = list(text);
+  const flags = x => isObject(x) && Object.values(x).every(flag);
+  const fields = (o, rules) => isObject(o) && Object.entries(rules).every(([k, test]) => !Object.hasOwn(o, k) || test(o[k]));
+  const supplies = x => fields(x, {bottles: uint, tiers: uint});
+  const switches = defaults => Object.fromEntries(Object.keys(defaults).filter(k => typeof defaults[k] === 'boolean').map(k => [k, flag]));
+  const room = i => uint(i) && i < forgeRooms460.length;
+  const forestRecord = v => v?.version === FOREST_SAVE_VERSION && fields(v.progress, {
+   ...switches(forestFresh()), checkpoint: text, visited: strings, gates22: strings, bossReward18: flag,
+   rootSeen454: uint, gloamLamps53: uint, flasks452: a => text(a) || strings(a), supplies452: supplies
+  }) && fields(v, {collected: strings, elapsed: Number.isFinite, stamp: Number.isFinite});
+  const chapter = x => uint(x) && x < levelName.length;
+  const lamp = x => isObject(x) && strings(x.owned) && strings(x.equipped) &&
+   list(uint)(x.best) && x.best.length >= levelName.length &&
+   list(list(id => text(id) || uint(id)))(x.found) && x.found.length >= levelName.length &&
+   (x.capacity === undefined || uint(x.capacity));
+  for (const [key, raw] of Object.entries(data)) {
+   const v = parse(raw);
+   const check = (ok, label) => { if (!ok) throw Error(label + '无效，请检查备份。原档未更改。'); };
+   if (key === MIRROR_SAVE55) {
+    const issue = mirrorSaveIssue55(v);
+    if (issue) throw Error('第五章镜海回廊存档' + (v === null ? '无法解析' : '：' + issue) + '。原档未更改。');
+   } else if (key === 'stardust_moon_journey_v43' || key === 'stardust_moon_checkpoint_v42') {
+    check([42,43].includes(v?.version) && MOON_SAFE_X22.includes(v.x) &&
+     fields(v, {collected: strings, progress: p => fields(p, {
+      ...switches(moonFreshProgress()), visited: list(uint), seals22: strings, nectarPicked453: strings,
+      bossDefeated4511: flag, bossReward18: flag, ff23: flag, aqueduct18: flag, supplies452: supplies
+     })}), '第一章月影遗迹存档');
+   } else if (key === 'stardust_forest_journey_v44') {
+    check(forestRecord(v), '第二章幽蓝深林存档');
+   } else if (key === 'stardust_forest_backup') {
+    check(list(b => isObject(b) && text(b.raw) && forestRecord(parse(b.raw)) &&
+     (b.stamp === undefined || isStamp(b.stamp)))(v), '第二章历史备份');
+   } else if (key === 'stardust_factory_layout04') {
+    check(v?.region === 'factory04' && v.schema === 4 && fields(v, {
+     checkpoint: room, stars: list(i => uint(i) && i < 500), lamps: list(room), supplies452: supplies,
+     seen: list(room), notes: list(room), nectar: list(room), relics: list(room), doorsSeen22: strings,
+     wheel: flag, chain: flag, power: flag, guard: flag, archive: flag, broken: flag, trial: flag, wardenDown17: flag
+    }), '第三章烬星熔城存档');
+   } else if (key === 'stardust_wind_v470') {
+    check(v?.v === 1 && WIND_LAMPS23.some(l => l.id === v.lamp) &&
+     fields(v, {stars: strings, flags, stamp: Number.isFinite, supplies452: supplies}), '第四章风下长街存档');
+   } else if (key === 'stardust_growth30') {
+    check(fields(v, {
+     v: uint, migrated: flag, skills: strings, equippedSkills: a => a === null || strings(a), shards: strings,
+     artSlots: a => list(id => id === null || (text(id) && Array.isArray(v.skills) && g30HasArt(id, v)))(a) &&
+      a.length === 2 && (!a[0] || a[0] !== a[1]),
+     cores: list(i => uint(i) && i < 5), needle: i => uint(i) && i >= 1 && i <= 5,
+     stardust: uint, stardustTotal: uint, ore: uint, oreTotal: uint, devHeartOffset: Number.isInteger,
+     lamp: x => x === null || lamp(x)
+    }), '成长或星灯数据');
+   } else if (key === 'stardust_lamp21') {
+    check(fields(v, {owned: a => text(a) || strings(a), best: list(uint), spent: uint}), '旧版星灯数据');
+   } else if (key === 'stardust_journey_bag4511' || key.startsWith('stardust_relics')) {
+    check(fields(v, {moon: strings, forest: strings, owned: strings, equip: text}), '旅途行囊数据');
+   } else if (key.startsWith('stardust_map37')) {
+    check(isObject(v) && Object.values(v).every(text), '手绘地图数据');
+   } else if (key === 'stardust_explored455') {
+    check(strings(v), '探索记录');
+   } else if (key === 'stardust_menu_recent') {
+    check(fields(v, {last: i => i === null || chapter(i), at: a => isObject(a) && Object.values(a).every(isStamp)}), '最近游玩章节');
+   } else if (key === 'stardust_twig22' || key === 'stardust_orb_migration4510') {
+    check(flag(v), '引导或迁移标记');
+   } else {
+    check(flags(v), '进度标记 ' + key + ' ');
+   }
   }
  }
  function consumeIntent() {

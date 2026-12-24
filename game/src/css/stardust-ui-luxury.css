@@ -304,7 +304,24 @@ body.moon-playing.hud37 .hud #hp {
  font-variant-numeric: tabular-nums;
  color: #ffe7a3;
 }
-:is(#mend41, #spear60) {
+body.mobile-ui05 #g30hud {gap: 6px !important}
+#g30hud .art-hud72:not([hidden]) {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ white-space: nowrap;
+}
+#g30hud .art-hud72 kbd {
+ border: 1px solid #dfbd784f;
+ border-radius: 6px;
+ padding: 2px 4px;
+ font: 600 10px/1 Georgia, serif;
+ color: #ffe3a6;
+}
+#g30hud .art-hud72 small { color: #e0c9a3; font-variant-numeric: tabular-nums }
+#g30hud .art-hud72 small:empty,
+body.mobile-ui05 #g30hud .art-hud72:not([hidden]) {display: none}
+:is(#mend41, .art-hud72) {
  min-height: 26px !important;
  padding: 3px 12px !important;
  border-radius: 999px !important;
@@ -315,7 +332,7 @@ body.moon-playing.hud37 .hud #hp {
  letter-spacing: 0.06em !important;
  box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.12) !important;
 }
-:is(#mend41, #spear60).mend-ready {
+:is(#mend41, .art-hud72).mend-ready {
  border-color: rgba(243, 215, 150, 0.82) !important;
  color: #fff8e2 !important;
  background: linear-gradient(135deg, rgba(32, 82, 86, 0.92), rgba(22, 48, 66, 0.92)) !important;

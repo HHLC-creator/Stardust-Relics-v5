@@ -5,8 +5,8 @@ document.addEventListener('contextmenu',e=>{if(document.getElementById('frontEnd
 function stardustInitTouch(){
  const root=document.getElementById('controls'),menu=document.getElementById('frontEnd');
  const trigger=document.getElementById('visibilityBtn'),panel=document.getElementById('visibilityPanel');
- const nodes=[root.querySelector('.left-pad'),...root.querySelectorAll('.right-pad .btn')];
- const names=['方向区','近战','冲刺','跳跃','远程'];
+ const nodes=[root.querySelector('.left-pad'),...root.querySelectorAll('.right-pad > button')];
+ const names=['方向区','近战','冲刺','跳跃','射击','星纹','星技 I','星技 II'];
  const storage='stardust4312_touch_layout';let saved=null,draft=null,editing=false,selected=0,drag=null;
  let bases=[],lastRects=[],panelBefore=null,layoutBefore=null;
 
@@ -20,7 +20,8 @@ function stardustInitTouch(){
  const clone=v=>JSON.parse(JSON.stringify(v));
  try{
   const v=JSON.parse(localStorage.getItem(storage)||'null');
-  if(v?.version===1&&v.items?.length===5&&v.items.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.s)&&p.s>=.65&&p.s<=1.5&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))saved=v;
+  if(Array.isArray(v?.items)&&((v.version===1&&v.items.length===5)||(v.version===2&&v.items.length===nodes.length))&&
+     v.items.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.s)&&p.s>=.65&&p.s<=1.5&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1))saved=v;
  }catch{}
 
  // 居中悬浮星夜磨砂玻璃胶囊工具条（零浏览器原生下拉/系统蓝条）
@@ -91,18 +92,32 @@ function stardustInitTouch(){
   bases=nodes.map(n=>{const r=n.getBoundingClientRect();return {w:r.width,h:r.height,x:r.left+r.width/2,y:r.top+r.height/2}});
   document.body.classList.remove('layout-measuring');
  }
- function defaults(){measure();return {version:1,items:bases.map(r=>({x:r.x/innerWidth,y:r.y/innerHeight,s:1}))}}
+ function defaults(){measure();return {version:2,items:bases.map(r=>({x:r.x/innerWidth,y:r.y/innerHeight,s:1}))}}
  function topEdge(){return editing?Math.max(96,toolbar.querySelector('.sr69-touch-capsule').getBoundingClientRect().bottom+12):72}
+ function overlap(a,b){return a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y}
  function render(model){
   if(!model)return;lastRects=[];
   const inset=typeof getComputedStyle==='function'?getComputedStyle(insetProbe):{};
   const left=10+(parseFloat(inset.paddingLeft)||0),right=10+(parseFloat(inset.paddingRight)||0),bottom=10+(parseFloat(inset.paddingBottom)||0);
-  model.items.forEach((p,i)=>{
-   const n=nodes[i],base=bases[i];
-   const fit=Math.min(1,(innerHeight-topEdge()-bottom)/(base.h*p.s),(innerWidth-left-right)/(base.w*p.s));
+  const top=topEdge();
+  nodes.forEach((n,i)=>{
+   const base=bases[i];
+   // 旧版五键布局保留原位。只为新增的按键寻找空位，主动保存时才升级存储。
+   let p=model.items[i];
+   if(!p){
+    const {w,h}=base,r={x:base.x-w/2,y:base.y-h/2,w,h};
+    if(lastRects.some(b=>overlap(r,b))){
+     search:for(let x=innerWidth-right-w;x>=left;x-=w+6)for(let y=innerHeight-bottom-h;y>=top;y-=h+6){
+      if(!lastRects.some(b=>overlap({x,y,w,h},b))){r.x=x;r.y=y;break search}
+     }
+    }
+    p={x:(r.x+w/2)/innerWidth,y:(r.y+h/2)/innerHeight,s:1};
+    if(editing)model.items[i]=p;
+   }
+   const fit=Math.min(1,(innerHeight-top-bottom)/(base.h*p.s),(innerWidth-left-right)/(base.w*p.s));
    const s=p.s*Math.max(.25,fit),w=base.w*s,h=base.h*s;
    const x=Math.max(left,Math.min(innerWidth-w-right,p.x*innerWidth-w/2));
-   const y=Math.max(topEdge(),Math.min(innerHeight-h-bottom,p.y*innerHeight-h/2));
+   const y=Math.max(top,Math.min(innerHeight-h-bottom,p.y*innerHeight-h/2));
    n.style.setProperty('position','fixed','important');n.style.setProperty('left',x+'px','important');n.style.setProperty('top',y+'px','important');
    n.style.setProperty('right','auto','important');n.style.setProperty('bottom','auto','important');
    n.style.setProperty('width',base.w+'px','important');n.style.setProperty('height',base.h+'px','important');
@@ -113,7 +128,7 @@ function stardustInitTouch(){
    let collision=false;
    for(let i=0;i<lastRects.length;i++)for(let j=i+1;j<lastRects.length;j++){
     const a=lastRects[i],b=lastRects[j];
-    if(a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y)collision=true;
+    if(overlap(a,b))collision=true;
    }
    if(collision){clean();trigger.title='当前屏幕暂用默认布局；已保存布局保留，请在横屏下编辑。'}
    else trigger.title='编辑触控位置与大小';
@@ -150,10 +165,11 @@ function stardustInitTouch(){
    const overlaps=[];
    for(let i=0;i<lastRects.length;i++)for(let j=i+1;j<lastRects.length;j++){
     const a=lastRects[i],b=lastRects[j];
-    if(a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y)overlaps.push(names[i]+' / '+names[j]);
+    if(overlap(a,b))overlaps.push(names[i]+' / '+names[j]);
    }
    if(overlaps.length){message.textContent='请分开这些触控区：'+overlaps.join('、');return}
    const candidate=clone(draft);
+   candidate.version=2;
    candidate.items.forEach((p,i)=>{const r=lastRects[i];p.x=(r.x+r.w/2)/innerWidth;p.y=(r.y+r.h/2)/innerHeight});
    try{localStorage.setItem(storage,JSON.stringify(candidate));saved=candidate}
    catch{message.textContent='浏览器不允许保存；可继续调整，或取消返回。';return}

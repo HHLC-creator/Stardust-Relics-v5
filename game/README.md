@@ -1,14 +1,16 @@
-# 星屑遗迹 · v5.9.5 开发预览68《根脉落地》
+# 星屑遗迹 · v5.11.0 开发预览72《星能归掌》
 
 代码改在 `src/`，音频与贴图放在 `assets/`。在本目录用本机 Python 3.12 运行以下命令。三种导出共用同一份源码。
 
-运行 `node check-preview61.cjs` 可在内存中检查深翠荆渊的坐标、净空、逐朵移除、三档帧率连跳、隐巢、星门、星引和 F9。测试替身只模拟页面、绘图、音频和存储接口，不能验收画面或音效。
+默认 U 免费连射。先按上（W / ↑）再点 U，耗 1 格星能向前释放已装备的远射星纹。先按住 U 再按上或下可免费竖射。手机点「星纹」强化远射。
+
+按 Q 选择已习得的主动星技，按 K 选槽，A / D 切换，K 确定，W / S 返回。星技槽 I、II 默认用 I、O 施放，支持在键位工坊分别改绑。试锋时若未装备穿刺星矛，可在藤网前按 R 或点「借矛试锋」。
 
 | 命令 | 输出 | 用途 |
 | --- | --- | --- |
 | `& D:/components/python/py312/python.exe build.py` | `dist/split/index.html` 和旁边的 `assets/` | 用浏览器打开 HTML 日常试玩。复制试玩版时带上整个 `split/`。 |
-| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.9.5_预览68_根脉落地.html` | 发给朋友离线试玩。 |
-| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览68.zip` | 发单个模块或整包代码给 AI。 |
+| `& D:/components/python/py312/python.exe build.py --mode single` | `dist/星屑遗迹_v5.11.0_预览72_星能归掌.html` | 发给朋友离线试玩。 |
+| `& D:/components/python/py312/python.exe build.py --mode ai` | `dist/ai/` 和 `dist/星屑遗迹_AI协作_预览72.zip` | 发单个模块或整包代码给 AI。 |
 | `& D:/components/python/py312/python.exe build.py --mode all` | 上面三种输出 | 一次更新所有产物。 |
 
 AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验证。需要让 AI 通读时可以发 ZIP。要直接读内容或修改少量逻辑，发下面对应的代码文件。
@@ -17,7 +19,7 @@ AI 返回的修改应用到 `src/` 下的对应文件，然后重建试玩版验
 | --- | --- |
 | 封面布局和启动音乐 | `css/frontend-screens.css`、`js/core/runtime.js` |
 | 星环、物品详情、镶嵌动效及音效 | `js/ui/inventory-star-ring.js`、`css/inventory-star-ring.css` |
-| 行囊装备和键盘分区 | `js/ui/inventory-legacy.js`、`js/ui/inventory-keyboard.js` |
+| 行囊装备和键盘分区 | `js/ui/inventory-legacy.js`、`js/ui/inventory-keyboard.js`、`js/ui/inventory-star-ring.js` |
 | 星能、凝息回血、蓄力斩 | `js/battle/star-energy-and-skills.js` |
 | 普攻、移动与碰撞 | `js/core/attack-input.js`、`js/battle/physics-and-collisions.js` |
 | 星灯技能和槽位扩容 | `js/ui/engravings.js`、`js/ui/inventory-legacy.js` |

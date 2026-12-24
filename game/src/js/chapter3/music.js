@@ -407,7 +407,7 @@ groups4510.splice(1, 2,
 let bagForgeProgress15 = null;
 let bagForestProgress15 = null;
 function forgeBagOwns15(id) {
- if (id === 'spear') return typeof G30 !== 'undefined' && Array.isArray(G30.skills) && G30.skills.includes('spear');
+ if (STAR_ARTS_REG[id]) return g30HasArt(id);
  if (id === 'moon-inscription') return relics459.owned.includes('moonfragment');
  if (id === 'gardener-note') return bagForestProgress15?.rootNote454 === true;
  if (id.startsWith('forge-note-')) return bagForgeProgress15?.notes.includes(Number(id.slice(11))) === true;
@@ -441,7 +441,7 @@ renderBag459 = function () {
  if (lampTab21) tab4510 = groups4510.length;
  srLampTab21(lampTab21);
 };
-stepBag4511 = function (code) {
+function stepBag4511(code) {
  if (srBagEdge22(code)) return;
  const ids = visibleBagIds18();
  if (!ids.length) return;

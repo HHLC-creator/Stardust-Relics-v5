@@ -12,11 +12,10 @@ settings69.subscribe((next,prev)=>{
 function mobile05IsPhone(){return matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>0&&innerWidth<=1100)}
 function mobile05CanAct(){return playing&&!portraitPaused&&!window.stardustSettingsPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustLayoutEditing449&&!bagOpen459&&!moonDeath&&!won}
 function mobile05Clear(){
- mobile05Pointers.clear();touch.attack=false;touch.ranged=false;touch.shoot=false;touchAttackQueued=false;attackBufferTouch=false;attackBufferTime=0;resetAimVisual();
+ mobile05Pointers.clear();touch.attack=false;touch.ranged=false;touchAttackQueued=false;attackBufferTouch=false;attackBufferTime=0;resetAimVisual();
  for(const b of document.querySelectorAll('#controls .btn-attack,#controls .btn-shoot'))b.classList.remove('on');
 }
-// Window capture runs before the legacy shoot-mode/attack handlers. Genuine pointer
-// ids own each action independently; release/cancel never releases another finger.
+// Free shots and melee can be held independently, including during a skill tap.
 function mobile05Pointer(e){
  const b=e.target.closest?.('#controls .btn-attack,#controls .btn-shoot')||mobile05Pointers.get(e.pointerId)?.node;
  if(!b||window.stardustLayoutEditing449)return;
@@ -24,7 +23,7 @@ function mobile05Pointer(e){
  if(e.type==='pointerdown'){
   e.preventDefault();e.stopImmediatePropagation();if(!mobile05CanAct())return;
   mobile05Pointers.set(e.pointerId,{action,node:b});b.setPointerCapture(e.pointerId);b.classList.add('on');
-  window.starRangedMode=false;touch.shoot=false;touch[action]=true;just[action]=true;
+  touch[action]=true;just[action]=true;
   if(action==='attack'){attackBufferTime=Math.max(attackBufferTime,.16);attackBufferTouch=false;attackAngle=aimFromInput();}
  }else if(mobile05Pointers.has(e.pointerId)){
   e.preventDefault();e.stopImmediatePropagation();mobile05Pointers.delete(e.pointerId);
@@ -48,6 +47,31 @@ resize=function(){
 };
 addEventListener('resize',()=>{resize();mobile05Sync()});addEventListener('orientationchange',()=>resetButtons());
 
+// 按固定顺序追加，供工坊在首次测量时一并取到。点按不写入连射或方向状态。
+function touchButton72(id,mark,label,act){
+ const b=document.createElement('button');
+ b.type='button';b.id=id;b.className='touch-special72';b.hidden=true;
+ b.innerHTML='<span>'+mark+'</span><span>'+label+'</span>';
+ b.onpointerdown=e=>{e.preventDefault();act()};
+ document.querySelector('#controls .right-pad').appendChild(b);
+ return b;
+}
+const touchCrest72=touchButton72('touchCrest72','✧','星纹',()=>fireCrest72());
+const touchArts72=['Ⅰ','Ⅱ'].map((mark,i)=>touchButton72('touchArt'+(i+1)+'72',mark,'星技',()=>castArt72(i)));
+function syncTouchSkills72(live){
+ const hideCrest=!live||!equippedCrest72();
+ if(touchCrest72.hidden!==hideCrest)touchCrest72.hidden=hideCrest;
+ touchCrest72.classList.toggle('is-ready',live&&g30En>=1);
+ touchArts72.forEach((b,i)=>{
+  const id=G30.artSlots[i],art=STAR_ARTS_REG[id];
+  const hide=!live||!art;
+  if(b.hidden!==hide)b.hidden=hide;
+  const name=art?art.shortName:'星技';
+  if(b.lastChild.textContent!==name)b.lastChild.textContent=name;
+  b.classList.toggle('is-ready',!!art&&g30En>=art.cost&&artCooldown72(id)<=0);
+ });
+}
+
 function mobile05CloseMore(){
  if(!mobile05MoreOpen)return;mobile05MoreOpen=false;document.body.classList.remove('mobile-more05');const p=document.getElementById('mobileMore05');if(p)p.hidden=true;
  window.stardustSyncSettings?.();resetButtons();if(playing&&!portraitPaused&&!tutorialOpen455)resumeMusicAtPosition();
@@ -60,6 +84,7 @@ function mobile05OpenMore(){
 function mobile05Sync(){
  if(!mobile05Mounted)return;const phone=mobile05IsPhone();document.body.classList.toggle('mobile-ui05',phone);
  const live=phone&&playing&&!portraitPaused&&!moonDeath&&!won&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused;
+ syncTouchSkills72(live);
  for(const id of ['mobileQuick05','mobileNotice05'])document.getElementById(id).hidden=!live;
  if(!phone||!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455){if(mobile05MoreOpen)mobile05CloseMore();}
  const heal=document.getElementById('mobileHeal05');heal.hidden=!live||level>3;
@@ -75,19 +100,17 @@ function mobile05Sync(){
 function mobile05Mount(){
  if(mobile05Mounted)return;mobile05Mounted=true;
  const icons={attack:'<path d="M6 23L22 7M16 7h6v6M5 19l5 5M4 25l4-4"/>',shoot:'<path d="M6 5q19 11 0 22M7 6v20M4 16h24M22 11l6 5-6 5"/>',jump:'<path d="M8 25V15l8-8 8 8v10M16 7v17"/>',dash:'<path d="M5 10h11M3 16h12M6 22h10M17 8l10 8-10 8M26 16H13"/>'};
- for(const b of document.querySelectorAll('#controls .right-pad .btn')){const a=b.dataset.key,label={attack:'近战',shoot:'射击',jump:'跳跃',dash:'冲刺'}[a];b.setAttribute('aria-label',label==='射击'?'远程射击，按住连续发射':label==='近战'?'近战攻击，按住连续连击':label);b.querySelector('.key-label').textContent=label;
+ for(const b of document.querySelectorAll('#controls .right-pad .btn')){const a=b.dataset.key,label={attack:'近战',shoot:'射击',jump:'跳跃',dash:'冲刺'}[a];b.setAttribute('aria-label',label==='射击'?'免费星弹，按住连续发射':label==='近战'?'近战攻击，按住连续连击':label);b.querySelector('.key-label').textContent=label;
   const icon=document.createElement('span');icon.className='mobile-icon05';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+icons[a]+'</svg>';b.appendChild(icon);
  }
- const keyHelp=document.querySelector('#stardustKeyInner>p');if(keyHelp)keyHelp.textContent=keyHelp.textContent.replace('U 切换近战 / 远程','U 远程射击');
- const picker=document.querySelector('#touchSelect option[value="4"]');if(picker)picker.textContent='射击';
  const quick=document.createElement('nav');quick.id='mobileQuick05';quick.hidden=true;quick.setAttribute('aria-label','手机快捷工具');quick.innerHTML='<span id="mobileStats05"></span><button id="mobileMap05" aria-label="打开区域地图">地图</button><button id="mobileMoreOpen05" aria-label="打开行囊和其他工具">工具</button>';document.body.appendChild(quick);
  const notice=document.createElement('div');notice.id='mobileNotice05';notice.hidden=true;notice.setAttribute('role','status');document.body.appendChild(notice);
  const heal=document.createElement('button');heal.id='mobileHeal05';heal.hidden=true;heal.type='button';heal.onclick=useFlask452;document.body.appendChild(heal);
- const more=document.createElement('section');more.id='mobileMore05';more.hidden=true;more.setAttribute('role','dialog');more.setAttribute('aria-modal','true');more.setAttribute('aria-label','手机探索工具');more.innerHTML='<article><header><b>探索工具</b><button id="mobileMoreClose05" aria-label="返回游戏">返回 ×</button></header><div class="mobile-tools05"><button id="mobileBag05">行囊与装备</button><button id="mobileHelp05">操作说明</button><button id="mobileLayout05">调整触控布局</button><button id="mobileDirection05">方向操作</button><button id="mobileQuality05">画质</button><button id="mobileSettings05">游戏设置</button></div><small>左手移动与瞄准；右侧近战、射击独立操作。</small></article>';document.body.appendChild(more);
+ const more=document.createElement('section');more.id='mobileMore05';more.hidden=true;more.setAttribute('role','dialog');more.setAttribute('aria-modal','true');more.setAttribute('aria-label','手机探索工具');more.innerHTML='<article><header><b>探索工具</b><button id="mobileMoreClose05" aria-label="返回游戏">返回 ×</button></header><div class="mobile-tools05"><button id="mobileBag05">行囊与装备</button><button id="mobileHelp05">操作说明</button><button id="mobileLayout05">调整触控布局</button><button id="mobileDirection05">方向操作</button><button id="mobileQuality05">画质</button><button id="mobileSettings05">游戏设置</button></div><small>按住射击连发免费星弹。点按星纹消耗 1 格星能，星技 I / II 随装备显示。</small></article>';document.body.appendChild(more);
  document.getElementById('mobileMap05').onclick=mobile05Map;document.getElementById('mobileMoreOpen05').onclick=mobile05OpenMore;document.getElementById('mobileMoreClose05').onclick=mobile05CloseMore;
  document.getElementById('mobileBag05').onclick=()=>{mobile05CloseMore();openBag459()};
  document.getElementById('mobileHelp05').onclick=()=>{mobile05CloseMore();openLesson455()};
- document.getElementById('mobileLayout05').onclick=()=>{mobile05CloseMore();document.getElementById('touchWorkshopOpen').click()};
+ document.getElementById('mobileLayout05').onclick=()=>{mobile05CloseMore();window.stardustTouchBridge69.openWorkshop()};
  document.getElementById('mobileSettings05').onclick=()=>{mobile05CloseMore();document.getElementById('gameOptions448').click()};
  document.getElementById('mobileDirection05').onclick=()=>{window.stardustSetDirectionMode449(window.stardustDirectionMode449==='stick'?'cross':'stick',true);mobile05Sync()};
  document.getElementById('mobileQuality05').onclick=()=>settings69.set({mobileQuality:mobile05Quality==='clear'?'battery':'clear'});
@@ -109,23 +132,23 @@ function mobile05Mount(){
  body.mobile-ui05 .hud #stats{display:none!important}
  body.mobile-ui05 #explorerDock455,body.mobile-ui05 #forgeHud460 nav{display:none!important}
  body.mobile-ui05 #forestGuide447{display:none!important}
- body.mobile-ui05 #controls#controls.controls{--mobile-button-factor:1;--u:calc(clamp(50px,14vh,64px)*var(--mobile-button-factor))!important;opacity:1!important}
- body.mobile-ui05 #controls#controls.controls.pad-extra{--mobile-button-factor:1.16}
- body.mobile-ui05 #controls#controls.controls.pad-compact{--mobile-button-factor:.88}
- body.mobile-ui05 #controls#controls.controls .left-pad{left:max(8px,env(safe-area-inset-left))!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:calc(var(--u)*2.48)!important;height:calc(var(--u)*2.48)!important;box-shadow:none!important;border-color:#a0d7d51c!important;background:transparent!important}
- body.mobile-ui05 #controls#controls.controls .left-pad .btn{background:rgba(16,43,57,var(--pad-alpha,.24))!important;border-width:1px!important;box-shadow:none!important;backdrop-filter:none!important}
- body.mobile-ui05 #controls#controls.controls .left-pad .glyph{font-size:21px!important}
- body.mobile-ui05 #controls#controls.controls .right-pad{position:fixed!important;right:max(10px,env(safe-area-inset-right))!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:calc(205px*var(--mobile-button-factor))!important;height:calc(151px*var(--mobile-button-factor))!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn{position:absolute!important;right:auto!important;top:auto!important;left:auto;bottom:auto;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border:1px solid #abd7d288!important;background:rgba(16,43,57,var(--pad-alpha,.24))!important;box-shadow:none!important;backdrop-filter:none!important;line-height:1!important;border-radius:50%!important;gap:1px!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn.on{background:#79bab85c!important;border-color:#d4f1e9!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn-attack{left:0!important;bottom:calc(3px*var(--mobile-button-factor))!important;width:calc(59px*var(--mobile-button-factor))!important;height:calc(59px*var(--mobile-button-factor))!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn-jump{left:calc(65px*var(--mobile-button-factor))!important;bottom:calc(20px*var(--mobile-button-factor))!important;width:calc(68px*var(--mobile-button-factor))!important;height:calc(68px*var(--mobile-button-factor))!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn-shoot{left:calc(145px*var(--mobile-button-factor))!important;bottom:calc(7px*var(--mobile-button-factor))!important;width:calc(54px*var(--mobile-button-factor))!important;height:calc(54px*var(--mobile-button-factor))!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .btn-dash{left:calc(142px*var(--mobile-button-factor))!important;bottom:calc(91px*var(--mobile-button-factor))!important;width:calc(50px*var(--mobile-button-factor))!important;height:calc(50px*var(--mobile-button-factor))!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .glyph{display:none!important}
- body.mobile-ui05 #controls#controls.controls .right-pad .mobile-icon05{display:block;order:0;width:24px;height:24px;pointer-events:none}
- body.mobile-ui05 .mobile-icon05 svg{display:block;width:100%;height:100%}
- body.mobile-ui05 #controls#controls.controls .right-pad .key-label{order:1;font:600 10px/1.1 system-ui!important;margin:0!important;color:#dceee7}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls{--mobile-button-factor:1;--u:calc(clamp(50px,14vh,64px)*var(--mobile-button-factor))!important;opacity:1!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls.pad-extra{--mobile-button-factor:1.16}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls.pad-compact{--mobile-button-factor:.88}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .left-pad{left:max(8px,env(safe-area-inset-left))!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:calc(var(--u)*2.48)!important;height:calc(var(--u)*2.48)!important;box-shadow:none!important;border-color:#a0d7d51c!important;background:transparent!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .left-pad .btn{background:rgba(16,43,57,var(--pad-alpha,.24))!important;border-width:1px!important;box-shadow:none!important;backdrop-filter:none!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .left-pad .glyph{font-size:21px!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad{position:fixed!important;right:max(10px,env(safe-area-inset-right))!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:calc(205px*var(--mobile-button-factor))!important;height:calc(174px*var(--mobile-button-factor))!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn{position:absolute!important;right:auto!important;top:auto!important;left:auto;bottom:auto;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border:1px solid #abd7d288!important;background:rgba(16,43,57,var(--pad-alpha,.24))!important;box-shadow:none!important;backdrop-filter:none!important;line-height:1!important;border-radius:50%!important;gap:1px!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn.on{background:#79bab85c!important;border-color:#d4f1e9!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn-attack{left:0!important;bottom:calc(3px*var(--mobile-button-factor))!important;width:calc(59px*var(--mobile-button-factor))!important;height:calc(59px*var(--mobile-button-factor))!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn-jump{left:calc(65px*var(--mobile-button-factor))!important;bottom:calc(20px*var(--mobile-button-factor))!important;width:calc(68px*var(--mobile-button-factor))!important;height:calc(68px*var(--mobile-button-factor))!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn-shoot{left:calc(145px*var(--mobile-button-factor))!important;bottom:calc(7px*var(--mobile-button-factor))!important;width:calc(54px*var(--mobile-button-factor))!important;height:calc(54px*var(--mobile-button-factor))!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .btn-dash{left:calc(144px*var(--mobile-button-factor))!important;bottom:calc(124px*var(--mobile-button-factor))!important;width:calc(50px*var(--mobile-button-factor))!important;height:calc(50px*var(--mobile-button-factor))!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .glyph{display:none!important}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .mobile-icon05{display:block;order:0;width:24px;height:24px;pointer-events:none}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) .mobile-icon05 svg{display:block;width:100%;height:100%}
+ body:is(.mobile-ui05,.layout-editing,.layout-measuring) #controls#controls.controls .right-pad .key-label{order:1;font:600 10px/1.1 system-ui!important;margin:0!important;color:#dceee7}
  body.mobile-ui05 #joystick449 .stick-label{font-size:9px}body.mobile-ui05 #joystick449 .stick-ring{border-width:1px;box-shadow:none}
  body.mobile-ui05 #mobileHeal05{display:block;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:24;min-width:65px;height:31px;padding:0 9px;font-size:12px;white-space:nowrap}
  body.mobile-ui05 #forestAction,body.mobile-ui05 #moonInteract{bottom:calc(48px + env(safe-area-inset-bottom))!important;max-width:min(38vw,calc(100vw - 440px))!important;max-height:50px!important;padding:6px 10px!important;font:600 11px/1.4 system-ui!important;border-radius:9px!important;overflow:hidden!important}

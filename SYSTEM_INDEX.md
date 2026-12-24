@@ -1,32 +1,32 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-23 22:47 · 对应目录：`development-v5.10.2-preview71/src/`（共 86 个文件，31203 行）
+> 自动生成于 2026-12-25 00:16 · 对应目录：`development-v5.11.0-preview72/src/`（共 86 个文件，31489 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
-- `index.html:1181` (3055 chars)、`js/core/world-entry.js:1` (2179 chars)、`js/ui/inventory-legacy.js:78` (3622 chars)、`js/ui/inventory-legacy.js:79` (2284 chars)、`js/chapter3/world.js:140` (2044 chars)、`js/chapter3/lift-train-and-locks.js:496` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:245` (4669 chars)、`js/ui/parchment-map.js:524` (6348 chars)、`js/ui/parchment-map.js:682` (4630 chars)
+- `index.html:1182` (3055 chars)、`js/core/world-entry.js:1` (2180 chars)、`js/ui/inventory-legacy.js:67` (3622 chars)、`js/ui/inventory-legacy.js:68` (2117 chars)、`js/chapter3/world.js:140` (2044 chars)、`js/chapter3/lift-train-and-locks.js:496` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:245` (4669 chars)、`js/ui/parchment-map.js:524` (6348 chars)、`js/ui/parchment-map.js:682` (4630 chars)
 
 ## 入口与内联主脚本 (`root`)
-- **`index.html`** (121.8KB, 1310L ⚠超长行:1181)
+- **`index.html`** (121.9KB, 1311L ⚠超长行:1182)
 - **`ui-foreground.svg`** (7.0KB, 56L)
 - **`ui-archive-art.svg`** (8.3KB, 89L)
 
 ## 样式表 (`css`)
 - **`css/frontend-screens.css`** (24.7KB, 366L)
-- **`css/inventory-star-ring.css`** (17.6KB, 599L)
-- **`css/stardust-ui-luxury.css`** (26.2KB, 760L)
-- **`css/ui-v69-clarity.css`** (36.5KB, 1323L)
+- **`css/inventory-star-ring.css`** (20.1KB, 659L)
+- **`css/stardust-ui-luxury.css`** (26.6KB, 777L)
+- **`css/ui-v69-clarity.css`** (39.4KB, 1392L)
 
 ## 菜单、地图、星环、星引与 HUD (`js/ui`)
 - **`js/ui/startup.js`** (0.2KB, 2L)
-- **`js/ui/save-slots.js`** (16.4KB, 334L)：`MAX_SLOTS`:3, `report`:30, `requireSlot`:34, `assertCurrent`:37, `liveData`:43, `validSnapshot`:48, `readSnapshot`:52, `applyChanges`:59, `saveLive`:81, `syncActive`:96, `summarize`:103, `list`:151, `stopOutgoingPage`:161, `replaceActive`:166 …(+8)
+- **`js/ui/save-slots.js`** (19.7KB, 377L)：`MAX_SLOTS`:3, `report`:30, `requireSlot`:34, `assertCurrent`:37, `liveData`:43, `validSnapshot`:48, `readSnapshot`:52, `applyChanges`:59, `saveLive`:81, `syncActive`:96, `summarize`:103, `list`:151, `stopOutgoingPage`:161, `replaceActive`:166 …(+8)
 - **`js/ui/settings-model.js`** (2.2KB, 63L)：`merge`:10, `read`:25, `persist`:44, `set`:49, `subscribe`:58
 - **`js/ui/ui-manager.js`** (5.8KB, 127L)：`focus`:11, `move`:16, `sync`:32, `register`:58, `game`:62, `adjust`:66, `standard`:75, `route`:92, `start`:114
-- **`js/ui/controls.js`** (25.3KB, 426L)：`stardustBindable`:15, `stardustReadable`:19, `stardustResetSlotTable`:20, `stardustMap`:23, `stardustApply`:34, `stardustSyncKeyLabels449`:44, `stardustSaveSlots`:55, `stardustLoad`:64, `stardustFeedback`:101, `stardustRenderKeys`:105, `stardustOpenKeys`:147, `stardustCancelCapture`:151, `stardustRecordKey`:152, `resetStick449`:226 …(+15)
+- **`js/ui/controls.js`** (26.4KB, 442L)：`stardustBindable`:16, `stardustReadable`:20, `artKey72`:22, `crestCombo72`:23, `crestHint72`:27, `stardustResetSlotTable`:28, `stardustMap`:31, `stardustApply`:42, `stardustSyncKeyLabels449`:52, `stardustSaveSlots`:64, `stardustLoad`:73, `stardustFeedback`:113, `stardustRenderKeys`:117, `stardustOpenKeys`:159 …(+18)
 - **`js/ui/pause-explore-and-tutorial.js`** (25.1KB, 234L)：`returnToChapters`:6, `readable455`:73, `lessonCards455`:74, `renderLesson455`:83, `openLesson455`:84, `closeLesson455`:85, `explorerLayout455`:90, `renderMap455`:94, `stopMilestone456`:117, `milestoneNote456`:118, `triggerMilestoneFx63`:123, `drawMilestoneFx63`:139, `playMilestone456`:179
-- **`js/ui/inventory-legacy.js`** (25.8KB, 149L ⚠超长行:78,79)：`relics459`:3, `saveRelics459`:5, `own459`:6, `volley459`:7, `fireOrb459`:8, `k30`:12, `orbBossDamage459`:29, `relicInfo459`:30, `collectionTick459`:39, `bagOpen459`:42, `bag459`:43, `style459`:45, `renderBag459`:46, `openBag459`:47 …(+18)
-- **`js/ui/mobile-input.js`** (20.1KB, 160L)：`mobile05IsPhone`:12, `mobile05CanAct`:13, `mobile05Clear`:14, `mobile05Pointer`:20, `mobile05CloseMore`:51, `mobile05Map`:55, `mobile05OpenMore`:56, `mobile05Sync`:60, `mobile05Mount`:75
-- **`js/ui/main-menu.js`** (35.3KB, 609L)：`CH21`:3, `MOON_AREA21`:12, `RECENT21`:13, `ROMAN_SLOTS21`:15, `readRecent21`:27, `writeRecent21`:28, `ago21`:29, `readSaves21`:32, `saveSentence21`:45, `pickDefault21`:49, `refresh21`:54, `renderActiveSlot21`:56, `renderSlots21`:70, `render21`:109 …(+38)
+- **`js/ui/inventory-legacy.js`** (21.8KB, 143L ⚠超长行:67,68)：`relics459`:3, `saveRelics459`:5, `own459`:6, `volley459`:7, `equippedCrest72`:8, `fireOrb459`:12, `orbBossDamage459`:30, `collectionTick459`:31, `bagOpen459`:34, `bag459`:35, `style459`:37, `openBag459`:38, `closeBag459`:39, `beforeCloseLesson459`:40 …(+15)
+- **`js/ui/mobile-input.js`** (21.6KB, 183L)：`mobile05IsPhone`:12, `mobile05CanAct`:13, `mobile05Clear`:14, `mobile05Pointer`:19, `touchButton72`:51, `syncTouchSkills72`:61, `mobile05CloseMore`:75, `mobile05Map`:79, `mobile05OpenMore`:80, `mobile05Sync`:84, `mobile05Mount`:100
+- **`js/ui/main-menu.js`** (36.0KB, 618L)：`CH21`:3, `MOON_AREA21`:12, `RECENT21`:13, `ROMAN_SLOTS21`:15, `readRecent21`:27, `writeRecent21`:28, `ago21`:29, `readSaves21`:32, `saveSentence21`:47, `pickDefault21`:52, `refresh21`:57, `renderActiveSlot21`:59, `renderSlots21`:73, `render21`:112 …(+37)
 - **`js/ui/engravings.js`** (13.7KB, 157L)：`srToast21`:7, `srHp21`:8, `SR_LAMP_KEY21`:11, `SR_CAPACITY_COSTS21`:12, `SR_MAX_CAPACITY21`:13, `SR_ENGRAVES21`:14, `srLoadLamp21`:32, `srLampSave21`:51, `srEquip21`:52, `srEngrave21`:60, `srExpand21`:69, `srSessionReset21`:75, `srLampPickup21`:77, `srVigil21`:91 …(+8)
 - **`js/ui/star-guide-and-pause.js`** (24.9KB, 391L)：`srForgeTarget21`:3, `srWindTarget21`:17, `srGuideTarget21`:59, `SR_GATHER21`:67, `srGuide21`:69, `srWispAnchor21`:76, `srWispLaunch21`:77, `srWispPos21`:83, `srWispTick21`:89, `srWispDraw21`:98, `srForgeExtras21`:123, `srArcTick21`:133, `srArcDraw21`:141, `srForestExtras21`:152 …(+11)
 - **`js/ui/forge-panel.js`** (13.1KB, 138L)：`g30Panel`:2, `g30Open`:8, `g30Cv`:9, `NPAL30`:10, `g30DrawNeedle`:16, `g30Stats`:45, `g30Render`:46, `growthOpen30`:69, `growthClose30`:70, `g30HoldStart`:74, `g30HoldEnd`:76, `g30Forge`:77, `g30Btn`:94
@@ -34,17 +34,17 @@
 - **`js/ui/hud-and-wall-rendering.js`** (21.7KB, 261L)：`side37`:8, `count37`:11, `area37`:12, `menu37`:13, `HUD37`:15, `hudArea37`:16, `hudAreaName37`:21, `hudTick37`:27, `w37h`:97, `W37_RUNE`:100, `w37Roots`:101, `w37Label`:131, `W37_GONE`:138, `w37ForestKey`:139 …(+5)
 - **`js/ui/parchment-map.js`** (70.9KB, 1064L ⚠超长行:245,524,682)：`MAP37_GEO`:8, `M37C`:699, `M37_REG`:700, `m37X`:710, `m37Area`:711, `M37_LINKS`:713, `M37V`:716, `m37Save`:718, `m37Mark`:725, `m37MarkRect`:729, `m37Seed`:731, `m37MarkT`:742, `M37`:751, `m37`:752 …(+37)
 - **`js/ui/map-travel-and-input.js`** (19.7KB, 249L)：`m37Chrome`:2, `m37Sfx`:23, `map37Open`:29, `m37FinishClose`:45, `map37Close`:49, `m37Tick`:55, `m37TravelSetup`:78, `m37Pick`:95, `m37Go`:101, `m37Journal`:127, `mapKey37`:139, `m37Local`:188, `m37Up`:200
-- **`js/ui/inventory-star-ring.js`** (30.4KB, 652L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `v42RenderNodeDetail`:302, `v42RenderCrest`:376
+- **`js/ui/inventory-star-ring.js`** (26.3KB, 602L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `renderArtActions`:310, `v42RenderNodeDetail`:338, `v42RenderCrest`:374
 - **`js/ui/dev-tools.js`** (37.9KB, 741L)：`beginPractice`:29, `discardPractice`:38, `addTestRelics`:70, `applyGifts`:76, `setFeather`:98, `unlockLampSkills`:112, `unlockAll`:117, `equip`:125, `launch`:149, `moonGate`:162, `moonSeal`:167, `moonBoss`:172, `moonTargets`:178, `forestGuardians`:201 …(+37)
-- **`js/ui/touch-selection.js`** (15.3KB, 249L)：`stardustInitTouch`:5, `clearInput`:83, `clean`:84, `measure`:89, `defaults`:94, `topEdge`:95, `render`:96, `choose`:122, `start`:135, `finish`:148, `appearance`:191, `snapshot`:199, `restore`:200, `commitPreferences`:201 …(+2)
+- **`js/ui/touch-selection.js`** (15.9KB, 265L)：`stardustInitTouch`:5, `clearInput`:84, `clean`:85, `measure`:90, `defaults`:95, `topEdge`:96, `overlap`:97, `render`:98, `choose`:137, `start`:150, `finish`:163, `appearance`:207, `snapshot`:215, `restore`:216 …(+3)
 - **`js/ui/key-settings.js`** (0.3KB, 4L)
 - **`js/ui/fullscreen.js`** (3.6KB, 39L)：`hint`:8, `unlock`:9, `lockJournal`:10, `enter`:16, `toggle`:21, `sync`:24, `init`:32
 - **`js/ui/hud-measure.js`** (0.9KB, 9L)
-- **`js/ui/options.js`** (17.9KB, 360L)：`mountDeviceSettings69`:2, `selectTab`:42, `makeRow`:53, `makeSlider`:66, `makeToggleBtn`:87, `renderKeySummary`:164, `init`:304
+- **`js/ui/options.js`** (17.8KB, 354L)：`mountDeviceSettings69`:2, `selectTab`:42, `makeRow`:53, `makeSlider`:66, `makeToggleBtn`:87, `renderKeySummary`:164, `init`:298
 
 ## 核心引擎、物理绘图与音频 (`js/core`)
 - **`js/core/runtime.js`** (26.5KB, 502L)：`LOWER_VIEW_SPLIT`:5, `shaftEase`:7, `resetShaftView`:11, `stepShaftView`:16, `titleBgm43`:28, `titleAudioHint43`:29, `titleAudioUnlock43`:30, `titleVolume43`:31, `setBgmLevel69`:37, `refreshBgm69`:44, `sfxOutput69`:47, `wantsTitleBgm43`:62, `dismissTitleAudioHint43`:63, `syncTitleBgm43`:71 …(+29)
-- **`js/core/world-entry.js`** (11.4KB, 136L ⚠超长行:1)：`setup`:1
+- **`js/core/world-entry.js`** (11.3KB, 136L ⚠超长行:1)：`setup`:1
 - **`js/core/attack-input.js`** (2.8KB, 57L)：`comboKeyAt`:7, `comboTravel`:16, `aimFromInput`:23, `resetAimVisual`:30, `attackArcHits`:31, `tapAssistAngle`:36, `queueTouchSlash`:37, `finishAttackPointer`:48
 - **`js/core/world-drawing.js`** (51.1KB, 667L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:543, `drawChibiSlime62`:579 …(+2)
 - **`js/core/dialogue-audio-and-rewards.js`** (35.3KB, 753L)：`showDialoguePage18`:17, `openDialogue18`:24, `closeDialogue18`:37, `keeperHint18`:59, `moonAqueductSetup18`:102, `moonReadAqueduct18`:111, `drawAqueduct18`:116, `drawForestEntrance18`:136, `makeWaterVoice18`:173, `updateWater18`:204, `playBgm18`:232, `retryBgm18`:239, `drawDashTrail18`:254, `rewardX18`:274 …(+10)
@@ -54,7 +54,7 @@
 - **`js/core/starmap-companion.js`** (6.2KB, 61L)：`STAR37`:5, `STAR37_LINES`:6, `star37Say`:7, `star37Sketch`:8, `star37Update`:10, `star37Draw`:21
 
 ## 第一章 · 月影遗迹 (`js/chapter1`)
-- **`js/chapter1/explore.js`** (18.6KB, 220L)：`MOON_SAVE`:2, `MOON_LEGACY_SAVE`:3, `moonLoad`:7, `moonWrite`:11, `moonSay`:15, `moonRespawn`:16, `moonLampActivate`:24, `moonHealCheck`:27, `moonInitMap`:32, `moonFreshProgress`:96, `moonInstallBridge`:97, `moonAddExploration`:100, `moonSaveExploration`:123, `moonExploreUpdate`:124 …(+4)
+- **`js/chapter1/explore.js`** (18.5KB, 219L)：`MOON_SAVE`:2, `MOON_LEGACY_SAVE`:3, `moonLoad`:7, `moonWrite`:11, `moonSay`:15, `moonRespawn`:16, `moonLampActivate`:24, `moonHealCheck`:27, `moonInitMap`:32, `moonFreshProgress`:96, `moonInstallBridge`:97, `moonAddExploration`:100, `moonSaveExploration`:123, `moonExploreUpdate`:124 …(+4)
 - **`js/chapter1/drawing.js`** (8.0KB, 146L)：`moonDrawLayer`:1, `moonDrawEnvironment`:8, `moonBuildStone`:63, `moonDrawStone`:99, `moonDrawLamps`:114, `moonDrawDeath`:137
 - **`js/chapter1/three-tier-map.js`** (28.0KB, 311L)：`MOON_UP22`:8, `MOON_LAMPS22`:9, `MOON_SAFE_X22`:10, `moonSafeY22`:11, `MOON_SEALS22`:12, `MOON_GATE22`:13, `moonPhaseT22`:14, `moonHintOnce22`:16, `moonSeals22`:17, `moonHasSeal22`:18, `moon22Build`:21, `moonInitMapBase22`:71, `moonTick22`:75, `moonArenaTick22`:114 …(+13)
 - **`js/chapter1/scene-layers.js`** (8.0KB, 97L)：`SC23_SRC`:1, `SC23`:6, `sc23Ok`:8, `moonStyleF23`:9, `sc23Strip`:10, `sc23Falls`:19, `moonFF23`:26, `moonFireflies23`:27, `moonEnv23`:35, `moonGrassPat23`:66, `moonGrass23`:67, `moonDecor23`:68, `moonFg23`:87, `moonFront23`:88
@@ -68,15 +68,15 @@
 - **`js/chapter2/spore-forest.js`** (19.0KB, 504L)：`SF54_BUDS_DEF`:4, `SF54_THORNS`:20, `SF54`:30, `sf54SpawnSpores`:40, `sf54SyncDynamicWorld`:57, `sf54BounceBud`:94, `sf54CheckPogoHit`:116, `sf54HitThorn`:129, `sf54DrawArchitecture`:302, `sf54DrawThorn`:341, `sf54DrawWorld`:412
 - **`js/chapter2/forest-ecology.js`** (5.0KB, 137L)：`ECO54_LANTERN_DEFS`:8, `ECO54`:24, `eco54DrawLanterns`:87
 - **`js/chapter2/boss-warden54.js`** (30.1KB, 678L)：`bossHint`:15, `clearCast`:22, `expose`:30, `prepare`:57, `volley`:80, `whip`:91, `bounce`:109, `hazard`:136, `erupt`:139, `active`:143, `oval`:234, `stroke`:237, `ring`:240, `lotusBloom`:243 …(+4)
-- **`js/chapter2/emerald-abyss.js`** (38.6KB, 895L)：`EA59_PLATFORMS`:2, `EA59_BRIDGE`:9, `EA59_WINDS`:11, `EA59_SAFE`:12, `EA61_RUNS`:17, `EA59_BUDS`:23, `EA61_LIPS`:24, `EA59_STARS`:44, `ea59AddStars`:46, `ea59Platform`:50, `ea59Wind`:54, `ea59Bridge`:57, `EA59_OBJECTS`:60, `nestTrialActive62`:67 …(+38)
+- **`js/chapter2/emerald-abyss.js`** (39.0KB, 903L)：`EA59_PLATFORMS`:2, `EA59_BRIDGE`:9, `EA59_WINDS`:11, `EA59_SAFE`:12, `EA61_RUNS`:17, `EA59_BUDS`:23, `EA61_LIPS`:24, `EA59_STARS`:44, `ea59AddStars`:46, `ea59Platform`:50, `ea59Wind`:54, `ea59Bridge`:57, `EA59_OBJECTS`:60, `nestTrialActive62`:67 …(+38)
 
 ## 战斗、星能、成长与一二章首领 (`js/battle`)
 - **`js/battle/chapter1-2-bosses.js`** (9.9KB, 122L)：`forestBatUpdate448`:2, `forestBossDamage448`:17, `forestBossUpdate`:31, `moonBossDamage451`:77, `moonBossUpdate451`:84, `moonBossDraw451`:110
 - **`js/battle/supplies-and-root-bloom.js`** (33.6KB, 424L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:58, `rootTree454`:59 …(+21)
-- **`js/battle/physics-and-collisions.js`** (25.0KB, 327L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `update`:29, `bossBullet`:281, `fireBossPattern`:285
+- **`js/battle/physics-and-collisions.js`** (24.7KB, 347L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `fireCrest72`:30, `shoot72`:33, `update`:51, `bossBullet`:301, `fireBossPattern`:305
 - **`js/battle/pogo.js`** (3.9KB, 54L)：`POGO24`:5, `pogoBox24`:6, `pogoBounce24`:7, `pogoStart24`:15, `pogoTick24`:24, `pogoDraw24`:45
-- **`js/battle/growth.js`** (31.0KB, 330L)：`g30Save`:17, `g30SkillEquipped`:18, `g30ToggleSkill`:19, `g30ChangeDust`:26, `growthMaxHp30`:31, `growthHpText30`:32, `NEEDLE30`:34, `CORES30`:41, `CH30`:48, `SHARDS30`:50, `g30Has`:67, `growthExpected30`:70, `growthNeedleK30`:71, `growthFinisher30`:72 …(+41)
-- **`js/battle/star-energy-and-skills.js`** (30.7KB, 717L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+9)
+- **`js/battle/growth.js`** (32.4KB, 354L)：`SPEAR_WINDUP62`:10, `STAR_ARTS_REG`:11, `g30HasArt`:20, `g30BridgeArts72`:32, `g30Save`:35, `g30SkillEquipped`:36, `g30SetArtSlot`:37, `g30LearnArt`:43, `g30ChangeDust`:50, `growthMaxHp30`:55, `growthHpText30`:56, `NEEDLE30`:58, `CORES30`:65, `CH30`:72 …(+46)
+- **`js/battle/star-energy-and-skills.js`** (31.6KB, 751L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+14)
 
 ## 第三章 · 烬星熔城 (`js/chapter3`)
 - **`js/chapter3/world.js`** (43.6KB, 260L ⚠超长行:140)：`FORGE460_KEY`:2, `FW460`:3, `forgeRoomData460`:4, `forgePalette460`:10, `forgeRooms460`:11, `forgeVertical460`:12, `forgeEdges460`:13, `forgeShaftOffset460`:16, `forgeStairOffset460`:17, `forgeLampIds460`:18, `forgeNotes460`:19, `forgeFresh460`:20, `forge460`:21, `forgeDoors460`:22 …(+43)
@@ -87,7 +87,7 @@
 - **`js/chapter3/industrial-art.js`** (27.7KB, 307L)：`forgeDiscArt12`:20, `forgeEllipseArt12`:23, `forgeCastArt12`:26, `forgeRivetsArt12`:34, `forgePipeArt12`:37, `forgeWheelArt12`:43, `forgeGaugeArt12`:49, `forgeWallLampArt12`:54, `forgeWallArt12`:59, `forgeCityApertureArt12`:85, `forgeHouseArt12`:108, `forgeRadiatorArt12`:114, `forgeStackArt12`:119, `forgeCoalArt12`:125 …(+2)
 - **`js/chapter3/workshop.js`** (12.6KB, 211L)：`forgeCanStartEscape12`:34, `forgeStageHint12`:35, `forgeSpawnPortals12`:56, `forgeChooseSpawn12`:70, `forgeQueueArrival12`:80, `forgeArrivalHold12`:85, `forgeDrawArrivals12`:195
 - **`js/chapter3/lift-train-and-locks.js`** (42.2KB, 755L ⚠超长行:496)：`forgePressureLanding13`:51, `forgeGrilleFromRight13`:54, `forgeGrilleHint13`:57, `forgeLiftStep13`:136, `forgeShuttleStep132`:177, `forgePressureJet13`:268, `forgePressureFront132`:275, `forgeNameplate12`:397, `forgeDrawLava12`:402, `forgeDrawVent12`:413, `forgeDrawControl12`:451, `forgeDrawBoarding12`:497, `forgeStartRide12`:508, `forgeRideTick12`:514 …(+7)
-- **`js/chapter3/music.js`** (23.1KB, 527L)：`forgeMusicStage14`:15, `forgeAlignMusic14`:20, `forgeBossReady14`:48, `forgePressureAlarm15`:226, `forgeGateNear15`:293, `forgePressureExitClosed15`:298, `forgeBagOwns15`:409, `forgeDrawArchiveLatch16`:459, `forgeAtMusicCue16`:502, `forgeFadeLength16`:520
+- **`js/chapter3/music.js`** (23.0KB, 527L)：`forgeMusicStage14`:15, `forgeAlignMusic14`:20, `forgeBossReady14`:48, `forgePressureAlarm15`:226, `forgeGateNear15`:293, `forgePressureExitClosed15`:298, `forgeBagOwns15`:409, `stepBag4511`:444, `forgeDrawArchiveLatch16`:459, `forgeAtMusicCue16`:502, `forgeFadeLength16`:520
 - **`js/chapter3/boss-agnes.js`** (15.3KB, 379L)：`forgeWardenReset17`:33, `forgeWardenStartFight17`:96, `forgeWardenSet17`:179, `forgeWardenPrepare17`:185, `forgeWardenEffect17`:202, `forgeWardenFire17`:206, `forgeWardenStrike17`:216, `forgeWardenTick17`:237, `forgeWardenDefeat17`:313, `forgeWardenDamage17`:333, `forgeWardenMelee17`:356, `forgeWardenShot17`:363
 - **`js/chapter3/boss-agnes-art.js`** (14.6KB, 300L)：`forgeDrawWardenHall17`:1, `forgeDrawWardenActor17`:40, `forgeDrawWardenEffects17`:126, `forgeWardenShake17`:208, `forgeDrawWardenWorld17`:213, `forgeDrawWardenHud17`:268
 - **`js/chapter3/pressure-shaft.js`** (18.1KB, 439L)：`shaftTiles19`:24, `shaftReplace19`:46, `shaftRestore19`:80, `steamColumn19`:135, `shaftJetPhase19`:143, `shaftTurretsStep19`:148, `drawShaftRoom19`:281, `shaftSection19`:304, `drawSteamColumn19`:325, `drawPressure19`:358
@@ -104,12 +104,12 @@
 - **`js/chapter4/town-expansion.js`** (45.7KB, 506L)：`WIND_FY31`:6, `WIND_ROOMS31`:7, `windLampStats31`:34, `windTalkLines31`:35, `windInspectLines31`:69, `WIND_KITES31`:103, `WIND_MILL31`:105, `windEastLayout31`:106, `WIND_GLASS31`:125, `windDoorSfx31`:131, `windEnterRoom31`:132, `windLeaveRoom31`:135, `windRoomAt31`:138, `windDoorOf31`:166 …(+7)
 
 ## js/chapter5 (`js/chapter5`)
-- **`js/chapter5/world.js`** (21.7KB, 439L)：`MIRROR_SAVE55`:3, `MIRROR_Y55`:4, `MIRROR_WORLD55`:5, `M55_ZONES`:9, `M55_LAMPS`:22, `M55_WELLS`:34, `mirrorFresh55`:46, `mirrorLoad55`:58, `mirrorWrite55`:77, `mirrorFlag55`:84, `mirrorSet55`:85, `mirrorZoneAt55`:87, `mirrorSay55`:107, `mirrorBuildLayout55`:115 …(+7)
+- **`js/chapter5/world.js`** (22.6KB, 449L)：`MIRROR_SAVE55`:3, `MIRROR_Y55`:4, `MIRROR_WORLD55`:5, `M55_ZONES`:9, `M55_LAMPS`:22, `M55_WELLS`:34, `mirrorFresh55`:45, `mirrorSaveIssue55`:58, `mirrorLoad55`:74, `mirrorWrite55`:86, `mirrorFlag55`:94, `mirrorSet55`:95, `mirrorZoneAt55`:97, `mirrorSay55`:117 …(+8)
 - **`js/chapter5/mirror-renderer.js`** (31.5KB, 736L)：`CH5_ART`:4, `MC55`:16, `mirrorWaterY55`:48, `mirrorRegionWeights55`:55, `mirrorEnv55`:69, `mirrorBackdrop55`:239, `mirrorDrawPlatform55`:328, `mirrorWorld55`:436, `mirrorFront55`:630
 - **`js/chapter5/mirror-mechanics.js`** (19.3KB, 415L)：`mirrorBounce55`:3, `mirrorSetupMechanics55`:6, `mirrorTrace55`:19, `test`:28, `mirrorScatter55`:51, `mirrorParticles55`:58, `mirrorFoot55`:72, `mirrorTwin55`:97, `mirrorMelee55`:112, `mirrorReady55`:132, `mirrorEchoTrigger55`:135, `mirrorTarget55`:157, `mirrorPanel55`:172, `mirrorRest55`:185 …(+9)
 - **`js/chapter5/enemies.js`** (8.8KB, 209L)：`mirrorSpawnEnemies55`:2, `mirrorBreakShield55`:23, `mirrorDamage55`:27, `mirrorHitEnemies55`:37, `mirrorLaser55`:46, `mirrorLaserTick55`:51, `mirrorLaserDraw55`:56, `mirrorTickEnemies55`:63, `mirrorDrawEnemies55`:136
 - **`js/chapter5/boss-tide.js`** (12.1KB, 301L)：`mirrorArena55`:3, `mirrorCore55`:13, `mirrorBossInit55`:16, `mirrorBossReset55`:23, `mirrorComplete55`:28, `mirrorEndMove55`:35, `mirrorTideWin55`:39, `mirrorPhase55`:50, `mirrorTideHit55`:64, `mirrorBossMelee55`:75, `mirrorTideCast55`:89, `mirrorTideVolley55`:106, `mirrorTideMove55`:119, `mirrorBossTick55`:137 …(+2)
-- **`js/chapter5/transition-and-music.js`** (9.6KB, 230L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
+- **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
 - **`js/dev/qa-bridge.js`** (9.9KB, 247L)：`qaTick`:223

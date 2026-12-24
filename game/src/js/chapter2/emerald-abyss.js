@@ -122,7 +122,7 @@ function nestWebHit62(sx,sy,dir,len){
  const init=forestInit;
  forestInit=function(){
   init();
-  if(forestState.abyssNest59)learnSpear60();
+  if(forestState.abyssNest59)g30LearnArt('spear');
   if(forestState.westHarp54&&!srLamp21.harp60)forestToast('根琴共鸣 · '+harpReward60(),5);
   if(forestState.abyssElite60)unlockGale60();
   ea59LastSwing=-1;ea59Nest=false;ea59LeafStart=-10;
@@ -214,7 +214,7 @@ function ea59Tick(dt=0){
   p.y=spearRitual62.baseY-lift;p.vx=0;p.vy=0;p.on=false;
   if(!spearRitual62.bloomed&&rt>=1.8){
    spearRitual62.bloomed=true;
-   s.abyssNest59=true;learnSpear60();
+   s.abyssNest59=true;g30LearnArt('spear');
    p.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
    if(typeof g30EnGain==='function')g30EnGain(8);
    nestWeb62={alive:true,shatterT:0};
@@ -226,7 +226,7 @@ function ea59Tick(dt=0){
   if(rt>=dur){
    p.y=spearRitual62.baseY;p.on=true;spearRitual62=null;
    if(typeof startBgm==='function'){musicCurrent451=null;startBgm()}
-   forestToast('✦ 穿刺星矛已铭入星环 · 向东按 I 一矛斩碎试锋枯藤巨网！',5.5);
+   forestToast('✦ 已习得穿刺星矛 · 向东'+trialHint72()+'，击碎藤网！',5.5);
   }
   return;
  }
@@ -277,6 +277,13 @@ function ea59Tick(dt=0){
   s.checkpoint='abyss';forestWrite();sfx('lamp');forestToast('荆渊初灯 · 已记录重生点',3);
  }
  let label,obj;
+ // 已满槽或主动卸下时只在网前借用一次，不改玩家配装。
+ if(nestWeb62.alive&&ea59Nest&&x>=6180&&x<6920&&y>=-830&&y<=-600&&!g30SkillEquipped('spear')){
+  forestTarget={kind:'trialSpear72'};
+  forestAction.textContent='借矛试锋 · R';
+  forestAction.classList.remove('hide');
+  return;
+ }
  if(ea59AtOpening(p))label='循萤火下探';
  else{
   obj=EA59_OBJECTS.find(([,ox,oy])=>Math.abs(ox-x)<60&&Math.abs(oy-y)<8);
@@ -296,6 +303,11 @@ function ea59Tick(dt=0){
  forestInteract=function(){
   if(level===1&&playing&&!portraitPaused&&!forestJournalOpen&&!window.stardustSettingsPaused&&!forestBattle&&player.x>4600){
    forestTick(0);
+   if(forestTarget?.kind==='trialSpear72'&&nestWeb62.alive){
+    player.face=1;
+    useArt72('spear');
+    return;
+   }
    if(forestTarget?.kind==='ea59'){
     if(forestTarget.obj)ea59Use(forestTarget.obj);
     else{
@@ -524,14 +536,10 @@ function ea59Details(){
  forestDrawWorld=function(){world();ea59Details()};
 }
 
-function learnSpear60(){
- let changed=false;
- if(!G30.skills.includes('spear')){G30.skills.push('spear');changed=true}
- if(changed){
-  if(!Array.isArray(G30.equippedSkills))G30.equippedSkills=[];
-  if(!G30.equippedSkills.includes('spear'))G30.equippedSkills.push('spear');
-  g30Save();
- }
+function trialHint72(){
+ const slot=G30.artSlots.indexOf('spear');
+ if(slot<0)return mobile05IsPhone()?'点「借矛试锋」':'按 R 借矛试锋';
+ return mobile05IsPhone()?'点「星矛」':'按 '+artKey72(slot)+' 释放星矛';
 }
 function unlockGale60(){
  if(!srOwn21('gale')){srLamp21.owned.push('gale');srLampSave21()}
@@ -712,7 +720,7 @@ function drawNestBarriers62(){
   g.restore();
   // 清晰柔和的深海圆角胶囊标牌（彻底告别黑糊残影描边！）
   if(nestWeb62.alive){
-   forestPillLabel65('试锋翠藤网 · 按 I 释放穿刺星矛斩开',6892,-868,6892,-620,'#fff4c2',260,180);
+   forestPillLabel65('试锋翠藤网 · '+trialHint72(),6892,-868,6892,-620,'#fff4c2',260,180);
   }
  }
 }
@@ -884,7 +892,7 @@ function drawSpearRitualOverlay62(){
   g.fillText('古林遗矛 · 承继',W/2,H*.24);
   g.font='14px system-ui,"PingFang SC",sans-serif';
   g.fillStyle='#c8ffe9';
-  g.fillText('穿刺星矛已铭入星环  ·  按 I 释放贯屏星辉（耗 2 格星能，行囊可自由装卸）',W/2,H*.295);
+  g.fillText('穿刺星矛  ·  '+trialHint72()+'（耗 2 格星能，行囊可自由装卸）',W/2,H*.295);
   g.restore();
  }
  g.restore();

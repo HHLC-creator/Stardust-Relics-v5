@@ -26,6 +26,28 @@ function stopEnemyShot(b,ox,oy){
  burst(b.x,b.y,'#c7d9ff',4);
  return true;
 }
+// 手机专键和键盘组合键只提交一次强化请求，普通连射永远不推断强化意图。
+function fireCrest72(){
+ if(combatReady72())just.crest72=true;
+}
+function shoot72(p){
+ const request=tap('crest72');
+ if(!(request||tap('ranged')||input('ranged'))||p.shootCD>0||!combatReady72())return;
+ let kind=request?equippedCrest72():null;
+ if(kind&&g30En<1){
+  kind=null;
+  g30Hud.querySelector('.g30en').animate([{filter:'brightness(4)',transform:'scale(1.12)'},{filter:'brightness(1)',transform:'scale(1)'}],320);
+ }
+ let angle=p.face>0?0:Math.PI;
+ if(!kind){
+  if(input('aimDown'))angle=Math.PI/2;
+  else if(input('aimUp'))angle=-Math.PI/2;
+ }
+ p.shootCD=.43;
+ fireOrb459(p,angle,kind);
+ if(!kind)burst(p.x+14+Math.cos(angle)*25,p.y+18+Math.sin(angle)*25,'#9dfaff',7);
+ sfx('ranged');
+}
 function update(dt){collectionTick459(dt);rewardTick452();if(tap('heal'))useFlask452();adaptiveMusicTick451(dt);if(combatHitstop>0){combatHitstop=Math.max(0,combatHitstop-dt);if(settings69.get().hitstop)dt*=.12}time+=dt;
 if(level===0&&moonDeath){moonDeathTime+=dt;
  for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);
@@ -41,7 +63,6 @@ if(level===0){
  moonExploreUpdate();
 }
 const p=player;p.dashCooldown21=Math.max(0,(p.dashCooldown21||0)-dt);p.dashSurge21=Math.max(0,(p.dashSurge21||0)-dt);let dir=Number(input('right'))-Number(input('left'));if(dir)p.face=dir;p.inv=Math.max(0,p.inv-dt);p.attack=Math.max(0,p.attack-dt);p.attackCD=Math.max(0,p.attackCD-dt);attackBufferTime=Math.max(0,attackBufferTime-dt);p.attackWindow=Math.max(0,p.attackWindow-dt);p.hitstop=Math.max(0,p.hitstop-dt);p.shootCD=Math.max(0,p.shootCD-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=Math.max(0,coyote-dt);if(p.on)coyote=.115;if(tap('jump'))jumpBuffer=comboEnabled?.175:.135;p.landPulse=Math.max(0,p.landPulse-dt);p.jumpPulse=Math.max(0,p.jumpPulse-dt);
-if(tap('shoot')){window.starRangedMode=!window.starRangedMode;attackBufferTime=0;touchAttackQueued=false;const b=weaponModeButton;b.classList.toggle('mode-ranged',window.starRangedMode);b.querySelector('.key-label').textContent=window.starRangedMode?'远程':'近战';b.setAttribute('aria-label',window.starRangedMode?'当前远程，点击切换近战':'当前近战，点击切换远程');}
 if(typeof spearRitualActive62==='function'&&spearRitualActive62()){
  p.vx=0;p.vy=0;p.dash=0;
  if(level===1)ea59Tick(dt);
@@ -56,9 +77,8 @@ if(typeof spearRitualActive62==='function'&&spearRitualActive62()){
  camY+=(targetY-camY)*(1-Math.exp(-5*dt));
  just={};return;
 }
-if((input('ranged')||tap('ranged')||(window.starRangedMode&&(touchAttackQueued||attackBufferTouch||touch.attack)))&&p.shootCD<=0){p.shootCD=.43;let shotAngle452=input('aimUp')?-Math.PI/2:input('aimDown')?Math.PI/2:(p.face>0?0:Math.PI);if(level===0&&boss?.engaged451&&boss.alive&&p.on&&p.y+p.h<GROUND-70&&!input('aimUp')&&!input('aimDown')&&Math.sign(boss.x-p.x)===p.face&&Math.abs(boss.x-p.x)<900)shotAngle452=Math.atan2(boss.y+45-p.y-18,boss.x-p.x-14);const emp62=fireOrb459(p,shotAngle452);burst(p.x+14+p.face*25,p.y+18,emp62?'#c5ffe5':'#9dfaff',emp62?14:7);sfx('ranged');if(!keys.attack)attackBufferTime=0;touchAttackQueued=false;}if((tap('attack')||touchAttackQueued||attackBufferTime>0||
-     false)
-    &&(!window.starRangedMode||input('attack'))&&p.attackCD<=0&&(!comboEnabled||p.dash<=.075)){
+shoot72(p);
+if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comboEnabled||p.dash<=.075)){
  const queuedTouchAim=touchAttackQueued||attackBufferTouch;
  if(comboEnabled&&touch.attack)attackGestureCommitted=true;
  if(comboEnabled&&p.dash>0)p.dash=0; // cancel only the ending frames of dash into an attack

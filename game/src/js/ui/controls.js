@@ -1,15 +1,16 @@
 // v5.10.1 预览70：全动作支持「主键 + 副键」双槽位独立改绑（改 A 不丢 ←，改 D 不丢 →），兼容旧版单键存档迁移。
 const stardustBase={...km};
-const stardustKeyDefaults={left:'KeyA',right:'KeyD',jump:'KeyK',dash:'KeyL',attack:'KeyJ',ranged:'KeyU',heal:'KeyH',aimUp:'KeyW',aimDown:'KeyS'};
 const stardustDefaultSlots={
  left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],
  aimUp:['KeyW','ArrowUp'],aimDown:['KeyS','ArrowDown'],
- jump:['KeyK',null],dash:['KeyL',null],attack:['KeyJ',null],ranged:['KeyU',null],heal:['KeyH',null]
+ jump:['KeyK',null],dash:['KeyL',null],attack:['KeyJ',null],ranged:['KeyU',null],heal:['KeyH',null],
+ art1:['KeyI',null],art2:['KeyO',null]
 };
-const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'远程攻击',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
+const stardustKeyDefaults=Object.fromEntries(Object.entries(stardustDefaultSlots).map(([k,pair])=>[k,pair[0]]));
+const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'免费星弹',art1:'星技槽 I',art2:'星技槽 II',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustSlots={},stardustCustom={},stardustHeld=new Set();
 const stardustReserved={
- KeyB:'星针锻造',KeyE:'镜影步',KeyF:'凝息',KeyG:'星引',KeyI:'穿刺星矛',
+ KeyB:'星针锻造',KeyE:'镜影步',KeyF:'凝息',KeyG:'星引',
  KeyM:'地图',KeyQ:'行囊',KeyR:'互动',Tab:'地图',Escape:'暂停',Backspace:'返回',Enter:'确认',F1:'教程',F9:'制作人测试'
 };
 function stardustBindable(code){
@@ -17,6 +18,13 @@ function stardustBindable(code){
 }
 let stardustCapture=null; // {action, slot: 0 | 1} | null
 function stardustReadable(code){return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
+window.stardustKeyLabel72=action=>stardustReadable(stardustSlots[action][0]);
+function artKey72(index){return window.stardustKeyLabel72('art'+(index+1))}
+function crestCombo72(){
+ const up=stardustSlots.aimUp[0]==='KeyW'&&stardustSlots.aimUp[1]==='ArrowUp'?'↑':window.stardustKeyLabel72('aimUp');
+ return up+'+'+window.stardustKeyLabel72('ranged');
+}
+function crestHint72(){return window.stardustKeyLabel72('ranged')+' 免费星弹｜'+crestCombo72()+' 耗 1 格星能释放强化星纹'}
 function stardustResetSlotTable(){
  for(const [action,pair] of Object.entries(stardustDefaultSlots))stardustSlots[action]=[pair[0],pair[1]];
 }
@@ -48,8 +56,9 @@ function stardustSyncKeyLabels449(){
   const label=stardustReadable(code);
   b.querySelector('.glyph').textContent=({ShiftLeft:'⇧左',ShiftRight:'⇧右'}[code]||(code.startsWith('Digit')?code.slice(5):label));
   b.title=stardustKeyNames[action]+'：'+label;
-  if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='远程';
+  if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='星弹';
  }
+ document.getElementById('crestKeys72').textContent=crestCombo72();
  document.dispatchEvent(new Event('stardust-key-labels'));
 }
 function stardustSaveSlots(){
@@ -85,17 +94,20 @@ function stardustLoad(){
   for(const action of Object.keys(stardustDefaultSlots)){
    const [p0,p1]=next[action];
    const def=stardustDefaultSlots[action];
-   const ok0=p0&&!used.has(p0)?p0:(!used.has(def[0])?def[0]:null);
-   if(ok0)used.add(ok0);
+   // 预览 71 允许把 O 绑给别的动作。保留旧绑定，为新槽选一个空键。
+   const ok0=!used.has(p0)?p0:!used.has(def[0])?def[0]:
+    [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map(c=>/\d/.test(c)?'Digit'+c:'Key'+c)
+     .find(code=>stardustBindable(code)&&!used.has(code)&&!Object.values(next).some(pair=>pair.includes(code)));
+   used.add(ok0);
    const ok1=p1&&p1!==ok0&&!used.has(p1)?p1:null;
    if(ok1)used.add(ok1);
-   if(ok0)stardustSlots[action]=[ok0,ok1];
+   stardustSlots[action]=[ok0,ok1];
   }
  }
  stardustApply();
 }
 const stardustFixedKeyTable=[
- ['穿刺星矛','I'],['凝息回血','F'],['互动 / 休息','R'],['镜影步（第五章）','E'],
+ ['凝息回血','F'],['互动 / 休息','R'],['镜影步（第五章）','E'],
  ['星纹行囊','Q'],['星针锻造','B'],['羊皮地图','M'],['召唤星引','G'],['暂停 / 返回','Esc']
 ];
 function stardustFeedback(msg){
@@ -147,6 +159,7 @@ function stardustRenderKeys(){
 function stardustOpenKeys(){
  document.getElementById('stardustKeyPanel').hidden=false;window.stardustKeyOpen=true;
  window.stardustSyncSettings?.();resetButtons();stardustRenderKeys();
+ stardustFeedback(crestHint72()+'。按 K 或点击改键，退格键清空副键。');
 }
 function stardustCancelCapture(){stardustCapture=null;stardustRenderKeys();stardustFeedback('已取消改键。')}
 function stardustRecordKey(e){
@@ -197,10 +210,13 @@ document.addEventListener('stardust-reset-keys',()=>{stardustResetSlotTable();st
 window.UIManager.game(e=>{
  if(!playing||portraitPaused||window.stardustSettingsPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455)return;
  const action=km[e.code];if(!action)return;
- if(e.repeat&&!stardustHeld.has(e.code))return true;
+ if(e.repeat)return true;
  stardustHeld.add(e.code);
  if(!keys[action]){
-  just[action]=true;
+  // 取按下瞬间的上键状态，不能在下一物理帧倒推按键先后。
+  if(action==='ranged'&&keys.aimUp&&!keys.aimDown)just.crest72=true;
+  if(action==='art1'||action==='art2')castArt72(action==='art1'?0:1);
+  else just[action]=true;
   if(action==='attack')attackBufferTime=Math.max(attackBufferTime,.15);
  }
  keys[action]=true;return true;
@@ -210,7 +226,7 @@ addEventListener('keyup',e=>{
  const action=km[e.code];
  keys[action]=Object.entries(km).some(([code,a])=>a===action&&stardustHeld.has(code));
 });
-for(const b of document.querySelectorAll('[data-key]')){let a=b.dataset.key;if(['attack','left','right','aimUp','aimDown'].includes(a))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!touch[a])just[a]=true;touch[a]=true;b.classList.add('on')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{touch[a]=false;b.classList.remove('on')})}// v4.3.6: continuous four-way thumb wheel, including the gaps between arrows.
+for(const b of document.querySelectorAll('[data-key]')){let a=b.dataset.key;if(['attack','shoot','left','right','aimUp','aimDown'].includes(a))continue;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!touch[a])just[a]=true;touch[a]=true;b.classList.add('on')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{touch[a]=false;b.classList.remove('on')})}// v4.3.6: continuous four-way thumb wheel, including the gaps between arrows.
 // Direction controls share the existing action names and support an independent
 // attack/jump finger. The original cross remains the default for old saves.
 const leftDirectionKeys=['left','right','aimUp','aimDown'];

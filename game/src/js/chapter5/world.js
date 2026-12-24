@@ -41,7 +41,6 @@ const M55_WELLS=[
 
 // 镜海全局实时态
 let M55=null;
-let mirrorResume55=true;
 
 function mirrorFresh55(){
  return {
@@ -55,27 +54,38 @@ function mirrorFresh55(){
  };
 }
 
+// 导入和现场读档使用同一套规则。可选字段沿用旧档默认值。
+function mirrorSaveIssue55(v){
+ const lamp=id=>M55_LAMPS.some(l=>l.id===id);
+ const list=(a,test)=>Array.isArray(a)&&a.every(test);
+ if(!v||v.v!==55)return '版本应为 55';
+ if(v.lamp!==undefined&&!lamp(v.lamp))return '当前星灯无法识别';
+ if(v.lamps!==undefined&&!list(v.lamps,lamp))return '点亮的星灯列表无效';
+ if(v.stars!==undefined&&!list(v.stars,i=>Number.isInteger(i)&&i>=0&&i<M55_STARS.length))return '星屑序号超出范围或不是整数';
+ if(v.flags!==undefined&&(!v.flags||typeof v.flags!=='object'||Array.isArray(v.flags)||
+    !Object.values(v.flags).every(f=>typeof f==='boolean'||f===0||f===1)))return '机关记录无效';
+ if(v.visited!==undefined&&!list(v.visited,id=>typeof id==='string'))return '探索区域列表无效';
+ if(v.cleared!==undefined&&typeof v.cleared!=='boolean')return '通关标记无效';
+ if(v.stamp!==undefined&&!Number.isFinite(v.stamp))return '存档时间无效';
+ return '';
+}
+
+// null 仅表示没有存档；读取失败时返回 undefined，禁止后续自动保存覆盖原文。
 function mirrorLoad55(){
  try{
   const raw=localStorage.getItem(MIRROR_SAVE55);
-  if(!raw)return null;
+  if(raw===null)return null;
   const v=JSON.parse(raw);
-  if(!v||typeof v!=='object')return null;
-  const f=mirrorFresh55();
-  return {
-   v:55,
-   lamp:typeof v.lamp==='string'?v.lamp:'shore',
-   lamps:Array.isArray(v.lamps)?[...new Set(['shore',...v.lamps])]:['shore'],
-   flags:v.flags&&typeof v.flags==='object'?{...v.flags}:{},
-   stars:Array.isArray(v.stars)?v.stars:[],
-   visited:Array.isArray(v.visited)?v.visited:['shore'],
-   cleared:!!v.cleared
-  };
- }catch(e){return null}
+  if(mirrorSaveIssue55(v))return;
+  const s={...mirrorFresh55(),...v};
+  s.lamps=[...new Set(['shore',...s.lamps,s.lamp])];
+  return s;
+ }catch{return undefined}
 }
 
 function mirrorWrite55(){
  if(!M55||devTools?.practice)return true;
+ if(M55.readOnly)return false;
  M55.s.stars=collect.map((c,i)=>c.got?i:-1).filter(i=>i>=0);
  M55.s.stamp=Date.now();
  try{localStorage.setItem(MIRROR_SAVE55,JSON.stringify(M55.s));return true}catch(e){return false}
@@ -343,13 +353,12 @@ function mirrorSyncWorldFlags55(){
 
 function mirrorInit55(){
  WORLD=MIRROR_WORLD55;
- const saved=mirrorResume55?mirrorLoad55():null;
- mirrorResume55=true;
+ const saved=mirrorLoad55();
  const s=saved||mirrorFresh55();
- if(!saved&&!devTools?.practice){try{localStorage.removeItem(MIRROR_SAVE55)}catch{}}
  if(typeof windAction23El!=='undefined'&&windAction23El)windAction23El.classList.add('hide');
  M55={
   s,
+  readOnly:saved===undefined,
   t:0,
   tide:0,         // 潮汐相位 -1..+1
   ripples:[],     // 镜面水波涟漪 {x,y,r,maxR,life,max,col}
@@ -401,7 +410,8 @@ function mirrorInit55(){
  M55.zoneId=mirrorZoneAt55(lp.x,lp.y).id;
  // 开局已有全局章节大标题 #g30banner，不再同屏重复叠出 zoneBanner 避免文字重影
  M55.zoneBanner={name:'',sub:'',t:0};
- mirrorSay55('✧ 镜海回廊 · 低头看看水面倒影，或许藏着通往高处的路',4.8);
+ if(M55.readOnly)mirrorSay55('镜海存档读取失败 · 已保留原档，本次不会写入第五章进度，请从备份恢复。',8);
+ else mirrorSay55('✧ 镜海回廊 · 低头看看水面倒影，或许藏着通往高处的路',4.8);
 }
 
 function mirrorSpawnRipple55(x,y,pow=1,col='#d8fcff'){

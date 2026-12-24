@@ -39,10 +39,13 @@ function readSaves21(){
  if(forge)out[2]={place:forgeRooms460[forge.checkpoint]?.name||'灰烬城门',stars:forge.stars.length,lamps:forge.lamps.length,stamp:recent.at[2]||null};
  const wind=windLoad23();
  if(wind)out[3]={place:(WIND_LAMPS23.find(l=>l.id===wind.lamp)||WIND_LAMPS23[0]).name,stars:wind.stars.length,stamp:Number(wind.stamp)||recent.at[3]||null};
- if(typeof mirrorLoad55==='function'){const mr=mirrorLoad55();if(mr)out[4]={place:(M55_LAMPS.find(l=>l.id===mr.lamp)||M55_LAMPS[0]).name,stars:mr.stars.length,lamps:mr.lamps.length,stamp:recent.at[4]||null}}
+ const mr=mirrorLoad55();
+ if(mr)out[4]={place:M55_LAMPS.find(l=>l.id===mr.lamp).name,stars:mr.stars.length,lamps:mr.lamps.length,stamp:recent.at[4]||null};
+ else if(mr===undefined)out[4]={place:'原档读取失败',readOnly:true};
  return out;
 }
 function saveSentence21(ch,s){
+ if(s.readOnly)return '镜海存档读取失败。原档已保留，建议从备份恢复。临时游玩不会写入第五章进度。';
  if(ch===2)return '停在「'+s.place+'」，点亮 '+s.lamps+' 盏星灯，收集 '+s.stars+' 枚星屑。';
  return '停在「'+s.place+'」'+(s.stars==null?'（旧版星灯记录）':s.stars?'，收集了 '+s.stars+' 枚星屑':'')+(ch===1&&s.minutes?'，探索了 '+s.minutes+' 分钟':'')+'。';
 }
@@ -113,8 +116,8 @@ function render21(){
  el.kicker.textContent=meta.no+(save&&save.stamp?' · 上次游玩 '+ago21(save.stamp):'');
  el.title.textContent=meta.name;
  el.detail.textContent=save?saveSentence21(ch,save):meta.line;
- el.label.textContent=save?'继续旅程':resultNext21===ch&&resultLabel21?resultLabel21:ch>=4?'开始试玩':'开始旅程';
- el.sub.textContent=(save?'从「'+save.place+'」继续 · ':'')+meta.no+' '+meta.name;
+ el.label.textContent=save?.readOnly?'临时游玩':save?'继续旅程':resultNext21===ch&&resultLabel21?resultLabel21:ch>=4?'开始试玩':'开始旅程';
+ el.sub.textContent=(save?.readOnly?'本章只读 · ':save?'从「'+save.place+'」继续 · ':'')+meta.no+' '+meta.name;
  startBtn.setAttribute('aria-label',el.label.textContent+'：'+el.sub.textContent);
  el.restart.hidden=!save;
  const list=Object.keys(saves21).map(Number).sort((a,b)=>a-b);
@@ -230,7 +233,8 @@ function home21(from,saved){
  try{srSaveSlots.syncActive()}catch{}
  showLobby21();
  const meta=CH21[from],s=saves21[from];
- if(saved===false)showToast21('这次没能写入存档。请先别关闭页面，稍后再试一次返回菜单。','warn');
+ if(s?.readOnly)showToast21('镜海原档已保留，本次临时进度未写入。','warn');
+ else if(saved===false)showToast21('这次没能写入存档。请先别关闭页面，稍后再试一次返回菜单。','warn');
  else if(saved===true&&s)showToast21('已保存 · '+meta.no+' '+meta.name+'，下次从「'+s.place+'」继续');
  else if(saved==='auto'&&s)showToast21(meta.no+'进度随时自动保存，下次从「'+s.place+'」继续');
 }
@@ -252,18 +256,23 @@ async function launch21(intent,opt={}){
  const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
-  selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;if(typeof mirrorResume55!=='undefined')mirrorResume55=ch===4&&intent.resume;
+  selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;
   clearResult21();
   if(hasVeil){
-   el.veilText.innerHTML='';el.veilText.append(meta.no+' · '+meta.name);const small=document.createElement('small');small.textContent=save?'从「'+save.place+'」继续':'新的旅程';el.veilText.appendChild(small);
+   el.veilText.innerHTML='';el.veilText.append(meta.no+' · '+meta.name);const small=document.createElement('small');small.textContent=save?.readOnly?'临时游玩 · 原档已保留':save?'从「'+save.place+'」继续':'新的旅程';el.veilText.appendChild(small);
    menu.inert=true;
    el.veil.classList.add('on');await afterMotion21(el.veil);
   }
   // 远景只在图层确实没解码完时等待；否则绘制会跳过它，开局几帧没有背景。
-  const art=artReady21(ch);
+  // 观风台滑翔结束时同步切关，避免等待贴图期间再次触发东跃。
+  const art=ch===4&&opt.direct?null:artReady21(ch);
   if(art){el.veilText.querySelector('small')?.replaceChildren(['正在展开月影遗迹的远景画面…','正在展开幽蓝深林的远景画面…','正在点亮烬星熔城的厂房…','正在吹开风下长街的云…','正在铺开镜海回廊的天空之镜…'][ch]||'正在准备画面…');await art}
-  writeRecent21(ch);
+  if(ch===4&&intent.confirmedRestart&&!devTools?.practice){
+   try{localStorage.removeItem(MIRROR_SAVE55)}
+   catch{showToast21('无法重开镜海，已保留原存档。请检查浏览器存储权限。','warn');return}
+  }
   launchChain21.call(startBtn);
+  writeRecent21(ch);
   menuDust21.stop();
   coach21.start();
  }finally{
@@ -301,7 +310,7 @@ function confirm21(ch){
  const meta=CH21[ch],s=saves21[ch];
  $('confirmTitle').textContent='从头开始「'+meta.no+' · '+meta.name+'」？';
  $('confirmText').textContent='这一章已有存档：'+saveSentence21(ch,s).replace(/。$/,'')+(s.stamp?'（'+ago21(s.stamp)+'）':'')+'。';
- const items=[ch===0?'从头开始后马上会自动存档，这份进度随即被覆盖。':'从头开始后，第一次自动存档就会覆盖这份进度。'];
+ const items=[ch===4?'确认出发后会立即清除镜海原档。建议先导出备份。':ch===0?'从头开始后马上会自动存档，这份进度随即被覆盖。':'从头开始后，第一次自动存档就会覆盖这份进度。'];
  if(ch===1)items.push('覆盖前会自动备份旧档，最多保留最近 3 份。');
  if(ch===0)items.push('第一章的旅途装备随进度一起重来；这一局也先不带第二章的装备，继续第二章存档时会按它的进度恢复。');
  if(ch===1)items.push('第二章的旅途装备随进度一起重来。');
@@ -310,7 +319,7 @@ function confirm21(ch){
  openSheet21('confirmRestart',el.restart,$('confirmCancel'));
 }
 $('confirmKeep').onclick=()=>go21({chapter:selectedLevel,resume:true});
-$('confirmRestartGo').onclick=()=>go21({chapter:selectedLevel,resume:false});
+$('confirmRestartGo').onclick=()=>go21({chapter:selectedLevel,resume:false,confirmedRestart:true});
 $('confirmCancel').onclick=()=>closeSheets21();
 
 /* ---- 次级面板 ---- */
@@ -494,7 +503,7 @@ UIManager.register('frontEnd',{
 });
 startBtn.addEventListener('click',primary21);
 el.restart.addEventListener('click',()=>confirm21(selectedLevel));
-function keysFor21(action){const all=Object.keys(km).filter(k=>km[k]===action);const k=all.find(c=>c.startsWith('Key'))||all[0];return k?stardustReadable(k):''}
+const keysFor21=window.stardustKeyLabel72;
 function guide21(){
  for(const dt of document.querySelectorAll('#guideKeys [data-act]')){const a=dt.dataset.act;dt.textContent=a==='move'?keysFor21('left')+' / '+keysFor21('right'):keysFor21(a)||dt.textContent}
  for(const s of document.querySelectorAll('#guideKeys [data-act-inline]'))s.textContent=keysFor21(s.dataset.actInline)||s.textContent;
@@ -566,7 +575,7 @@ function menuArt21(){
 /* 只读探针：给验收脚本读当前状态，不改任何东西。 */
 window.stardustProbe21=()=>({level,playing,portraitPaused,tutorialOpen455,won,selectedLevel,x:player?Math.round(player.x):null,y:player?Math.round(player.y):null,cam:Math.round(cam),score,menu:!menu.classList.contains('hide'),forgeMap:forgeMap460,bgm:musicCurrent451?{paused:musicCurrent451.paused,src:bgms.indexOf(musicCurrent451)}:null});
 
-menu21={launch:launch21,home:home21,result:result21,render:render21,
+menu21={launch:launch21,home:home21,result:result21,render:render21,writeRecent:writeRecent21,
  init(){
   const ready=()=>{
    menu.dataset.boot='ready';

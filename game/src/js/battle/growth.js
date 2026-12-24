@@ -6,22 +6,46 @@
 //    高于推荐打得更痛，低于推荐打得更慢——等于给每章敌人做了血量缩放，但不需要逐个改敌人。
 //  · 近战：每一下都一样（不再三段递增）。命中积攒「星能」；按住攻击蓄满再松开 = 蓄力斩（×2.5）。
 var G30_KEY='stardust_growth30';
-var G30=(function(){const d={v:2,skills:[],equippedSkills:null,shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
+// 只有登记在此处的技能才能进主动槽。剧情、补给标记仍随 skills 保存。
+const SPEAR_WINDUP62=.18,SPEAR_ACTIVE62=.22,SPEAR_AFTER62=.32,SPEAR_MAX62=780;
+const STAR_ARTS_REG=Object.assign(Object.create(null),{
+ spear:{
+  id:'spear',name:'穿刺星矛',shortName:'星矛',subtitle:'贯穿 · 破甲',cost:2,
+  cooldown:SPEAR_WINDUP62+SPEAR_ACTIVE62+SPEAR_AFTER62,cast:castSpear60,
+  source:'古林星矛圣座',color:'#96f5d4',story:'守林人埋于古树根心的最后一柄星矛，借星辉贯空破甲。',
+  desc:'短暂蓄势后向前贯出翡翠金星矛，穿透沿途敌人，破甲并击碎敌弹。',
+  iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M22 78 62 38M40 50 50 60"/><path d="M80 20 66 50 50 52 52 36Z" fill="currentColor" fill-opacity=".28"/></svg>'
+ }
+});
+function g30HasArt(id,state=G30){return !!STAR_ARTS_REG[id]&&state.skills.includes(id)}
+var G30=(function(){const d={v:3,skills:[],artSlots:[null,null],shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
   if(Array.isArray(v.skills))d.skills=[...new Set(v.skills.filter(x=>typeof x==='string'))];
-  if(Array.isArray(v.equippedSkills))d.equippedSkills=[...new Set(v.equippedSkills.filter(x=>typeof x==='string'&&d.skills.includes(x)))];
+  // 老档未记录装备时沿用旧版默认，明确的空数组则保留卸下意图。
+  const slots=Array.isArray(v.artSlots)?v.artSlots:
+   (Array.isArray(v.equippedSkills)?v.equippedSkills:d.skills).filter(id=>g30HasArt(id,d));
+  for(let i=0;i<2;i++)if(g30HasArt(slots[i],d)&&!d.artSlots.includes(slots[i]))d.artSlots[i]=slots[i];
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<5);
   d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
- if(!Array.isArray(d.equippedSkills))d.equippedSkills=[...d.skills];
- return d})();
+ return g30BridgeArts72(d)})();
+// 兼容旧接口与旧存档。紧凑列表只读派生，避免换槽后两份配置不一致。
+function g30BridgeArts72(state){
+ return Object.defineProperty(state,'equippedSkills',{enumerable:true,get(){return this.artSlots.filter(Boolean)}});
+}
 function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e){}}
-function g30SkillEquipped(id){return G30.skills.includes(id)&&Array.isArray(G30.equippedSkills)&&G30.equippedSkills.includes(id)}
-function g30ToggleSkill(id){
- if(!G30.skills.includes(id))return false;
- if(!Array.isArray(G30.equippedSkills))G30.equippedSkills=[...G30.skills];
- const i=G30.equippedSkills.indexOf(id);
- if(i>=0){G30.equippedSkills.splice(i,1);g30Save();return false}
- G30.equippedSkills.push(id);g30Save();return true;
+function g30SkillEquipped(id){return g30HasArt(id)&&G30.artSlots.includes(id)}
+function g30SetArtSlot(index,id){
+ if((index!==0&&index!==1)||(id!==null&&!g30HasArt(id)))return false;
+ if(id&&G30.artSlots[1-index]===id)G30.artSlots[1-index]=null;
+ G30.artSlots[index]=id;
+ g30Save();return true;
+}
+function g30LearnArt(id){
+ if(!STAR_ARTS_REG[id]||g30HasArt(id))return;
+ G30.skills.push(id);
+ const empty=G30.artSlots.indexOf(null);
+ if(empty<0)g30Save();
+ else g30SetArtSlot(empty,id);
 }
 function g30ChangeDust(amount){
  const before=G30.stardust;G30.stardust=Math.max(0,before+amount);
@@ -129,12 +153,12 @@ const G30S={
 const g30Css=document.createElement('style');g30Css.id='growth30css';g30Css.textContent=`
 #g30hud{position:fixed;z-index:4;display:flex;align-items:center;gap:10px;pointer-events:none;font:600 13px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4ead0;text-shadow:0 2px 4px #06101e;transition:opacity .3s}
 #g30hud.hide{opacity:0}
-:is(#mend41,#spear60){pointer-events:auto;touch-action:manipulation;min-width:58px;min-height:28px;padding:3px 11px;border:1px solid #96e4d244;border-radius:999px;color:#b8d7dd;font:600 12px/1.2 system-ui,"PingFang SC",sans-serif;letter-spacing:.4px;background:rgba(12,28,44,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .25s,color .25s,box-shadow .25s,transform .2s,background .25s;cursor:pointer}
-:is(#mend41,#spear60).mend-ready{border-color:#9af7dcbb;color:#eafff6;background:linear-gradient(135deg,rgba(24,78,86,.86),rgba(18,52,72,.84));box-shadow:0 0 12px rgba(120,242,208,.28),inset 0 1px 0 rgba(255,255,255,.22);animation:mendPulse58 2s ease-in-out infinite}
-:is(#mend41,#spear60).mend-casting{border-color:#e9fff6;color:#ffffff;background:linear-gradient(90deg,rgba(88,218,186,.62) var(--mend-progress,0%),rgba(14,38,54,.84) var(--mend-progress,0%));box-shadow:0 0 16px rgba(152,252,222,.46);animation:none}
+:is(#mend41,.art-hud72){pointer-events:auto;touch-action:manipulation;min-width:58px;min-height:28px;padding:3px 11px;border:1px solid #96e4d244;border-radius:999px;color:#b8d7dd;font:600 12px/1.2 system-ui,"PingFang SC",sans-serif;letter-spacing:.4px;background:rgba(12,28,44,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .25s,color .25s,box-shadow .25s,transform .2s,background .25s;cursor:pointer}
+:is(#mend41,.art-hud72).mend-ready{border-color:#9af7dcbb;color:#eafff6;background:linear-gradient(135deg,rgba(24,78,86,.86),rgba(18,52,72,.84));box-shadow:0 0 12px rgba(120,242,208,.28),inset 0 1px 0 rgba(255,255,255,.22);animation:mendPulse58 2s ease-in-out infinite}
+:is(#mend41,.art-hud72).mend-casting{border-color:#e9fff6;color:#ffffff;background:linear-gradient(90deg,rgba(88,218,186,.62) var(--mend-progress,0%),rgba(14,38,54,.84) var(--mend-progress,0%));box-shadow:0 0 16px rgba(152,252,222,.46);animation:none}
 @keyframes mendPulse58{0%,100%{box-shadow:0 0 10px rgba(120,242,208,.22)}50%{box-shadow:0 0 18px rgba(150,255,226,.52)}}
-body.mobile-ui05 :is(#mend41,#spear60){min-height:40px}
-body:has(#frontEnd:not(.hide)) :is(#mend41,#spear60),#g30hud.hide :is(#mend41,#spear60){display:none}
+body.mobile-ui05 :is(#mend41,.art-hud72){min-height:40px}
+body:has(#frontEnd:not(.hide)) :is(#mend41,.art-hud72),#g30hud.hide :is(#mend41,.art-hud72){display:none}
 #g30hud .g30en{display:flex;gap:3px;align-items:center}
 #g30hud .g30en i{width:9px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#9ceaff26;transition:background .2s,transform .2s,box-shadow .2s}
 #g30hud .g30en i.on{background:linear-gradient(160deg,#ffffff,#9ceaff 55%,#4fb8d6)}

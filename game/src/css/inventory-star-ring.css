@@ -173,7 +173,7 @@
   position:relative;
   width:258px;
   height:282px;
-  margin:4px auto 12px;
+  margin:18px auto 10px;
   user-select:none;
 }
 .crest42-svg{
@@ -254,13 +254,10 @@
 }
 .crest42-node:hover{transform:scale(1.08);border-color:#e3cf9a!important}
 .crest42-node svg{width:34px;height:34px;transition:transform .25s}
-.crest42-node .crest42-empty-dot{
-  width:9px;height:9px;border-radius:50%;
-  border:1.5px solid #86a89e88;
-  background:#0e242a;
-}
-.crest42-node .crest42-lock{
-  width:20px;height:20px;opacity:.45;color:#89a59d;
+.crest42-empty-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#cbe6d7;
+  box-shadow:0 0 5px #cbe6d799,0 0 16px 4px #8fe3c855;
 }
 /* 12 点位：远射星纹主槽 */
 .crest42-node.ranged{
@@ -288,8 +285,8 @@
   box-shadow:0 0 0 3px #0a191f,0 0 16px #b9dca433;
 }
 .crest42-node.gift:not(.lit){opacity:.55}
-/* 10 / 2 点位：预留星技槽 */
-.crest42-node.art-locked{
+/* 10 / 2 点位：主动星技空槽 */
+.crest42-node.art-empty{
   border-style:dashed!important;
   border-color:#78989455!important;
   background:radial-gradient(circle at 40% 35%,#11242a,#09171c 80%)!important;
@@ -533,6 +530,40 @@
   margin-left:6px;
 }
 
+/* 选槽时，左、右两枚按钮分别对应星环 10 点与 2 点的槽位。 */
+.art72-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0 6px;
+}
+#bag459 .art72-actions button{
+  display:grid;
+  place-items:center;
+  gap:4px;
+  padding:9px 3px;
+  border:1px solid #dfc79170;
+  border-radius:26px;
+  color:#efdcae;
+  background:linear-gradient(165deg,#1c353b,#0b1e25);
+  font-family:inherit;
+  line-height:1.4;
+  cursor:pointer;
+  transition:border-color .18s,box-shadow .18s;
+}
+.art72-actions button span{font-size:11px;color:#acc6bd}
+.art72-actions button strong{font-size:13px;font-weight:500}
+.art72-actions button kbd{margin-left:2px;color:#f2dfb3}
+#bag459 .art72-actions button[aria-pressed="true"]{
+  color:#a9e6d3;
+  border-color:#86d3ba88;
+  background:radial-gradient(ellipse at top,#20453f,#0f252b);
+}
+#bag459 .art72-actions button:is(:hover,:focus){
+  border-color:#f4db9c;
+  box-shadow:0 0 15px #edcc7744,inset 0 0 12px #f4db9c25;
+}
+
 /* 底部快捷键栏 */
 #bag459 .folio4510>footer{
   flex:none;
@@ -577,14 +608,40 @@
 @media (max-height:520px){
   #bag459{padding:1vh 2vw!important}
   #bag459 .folio4510{padding:8px 14px!important;max-height:96vh}
-  #bag459 .folio4510>header{padding-bottom:5px!important}
   #bag459 .folio4510>header small{display:none}
   #bag459 .folio4510 h2{font-size:18px!important;letter-spacing:3px!important}
   #bag459 #bagTabs4510{margin:6px 0 8px!important;gap:6px!important}
   #bag459 #bagTabs4510 button{padding:4px 11px!important;font-size:11.5px}
-  #bag459 .folioBody4510{grid-template-columns:206px 1fr 224px!important;gap:12px!important}
+  #bag459 .folio4510>header{min-height:0;flex-basis:52px;padding-bottom:0!important}
+  #bag459 .folio4510 .folioBody4510{
+    grid-template-columns:min(25vw,206px) minmax(0,1fr) min(32vw,250px)!important;
+    gap:10px!important;padding:6px 12px 10px!important;
+  }
+  #bag459 .folioBody4510>aside{
+    grid-column:auto;display:block;padding:0!important;border:none!important;
+  }
   .crest42-head{display:none}
-  .crest42-stage{transform:scale(.70);transform-origin:top center;margin:4px auto -80px}
+  .crest42-stage{left:50%;transform:translateX(-50%) scale(.7);transform-origin:top center;margin:8px 0 -80px}
+  #bag459 #trayTitle4510{display:none}
+  #bag459 .tray4510 #orbSlots459.is-tiered70{margin:2px 0!important;gap:10px!important}
+  #bag459 .sr70-crest-tier{gap:6px}
+  #bag459 .sr70-tier-divider small{display:none}
+  #bag459 .sr70-tier-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #bag459 .sr70-tier-grid .relic4510{min-height:72px;padding:5px 2px!important;gap:3px}
+  #bag459 .sr70-tier-grid .relic42-orb{width:40px;height:40px}
+  #bag459 .sr70-tier-grid .relic4510 svg{width:34px!important;height:34px!important}
+  #bag459[data-bag-category="0"] #detail4510:has(h3){
+    display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:9px;padding-left:10px!important;
+  }
+  #bag459[data-bag-category="0"] #detail4510 .det42-emblem{
+    grid-area:1 / 1 / 3 / 2;width:42px;height:42px;margin:4px auto;
+  }
+  #bag459[data-bag-category="0"] #detail4510>small:first-of-type{font-size:10px;letter-spacing:0}
+  #bag459[data-bag-category="0"] #detail4510>:is(p,small~small,.art72-actions,#equip4510){grid-column:1/-1}
+  #bag459 #detail4510 :is(.art72-actions,#equip4510){grid-row:3;margin:6px 0}
+  #bag459 .art72-actions button{padding:4px 0;gap:2px}
+  #bag459 .art72-actions button strong{font-size:12px}
+  #bag459 .crest42-tag{font-size:13px}
   .crest42-caption{margin-top:6px;font-size:12px}
   .crest42-sub{display:none}
   #bag459 #detail4510 .det42-emblem{width:54px;height:54px;margin:0 auto 6px}
@@ -593,6 +650,9 @@
   #bag459 #detail4510 p{font-size:12px!important;line-height:1.5!important}
   #bag459 #equip4510{padding:7px 10px!important;margin-top:6px!important;font-size:12px}
   #bag459 .folio4510>footer{display:none!important}
+}
+@media (max-height:520px) and (max-width:760px){
+  .crest42-stage{transform:translateX(-50%) scale(.62);margin-bottom:-98px}
 }
 @media (prefers-reduced-motion:reduce){
   .crest42-ring-spin,.crest42-ring-spin.rev,.crest42-node.socket-slam,.crest42-node.socket-out,.crest42-core.pulse,.crest42-conduit.pulse{animation:none!important}

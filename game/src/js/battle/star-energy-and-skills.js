@@ -121,7 +121,7 @@ document.addEventListener('stardust-key-labels', mendLabel41);
 
 function mendStill41() {
  return player.on && !player.dash && player.attack <= 0 && !player.climb45 &&
-  !['left','right','jump','dash','attack','ranged','shoot'].some(input);
+  !['left','right','jump','dash','attack','ranged'].some(input);
 }
 function startMend41() {
  if (!mobile05CanAct() || srPaused21 || srFreeze22 || mendCast41) return;
@@ -427,7 +427,7 @@ function g30ChargeTick(dt){
  if(p.charged30){
   if(p.attackId===C30.fireId+1&&!C30.lunged){C30.lunged=true;p.vx=p.face*420;shake=Math.max(shake,4)}
   if(C30.lunged&&p.attack<=0){p.charged30=false;C30.fireId=-1}}
- const held=input('attack')&&!window.starRangedMode&&!tutorialOpen455;
+ const held=input('attack')&&!tutorialOpen455;
  const can=held&&p.attack<=0&&p.dash<=0&&!p.climb45&&g30En>=C30_COST&&!p.charged30;
  if(held)C30.hold+=dt;
  if(can&&C30.hold>C30_DELAY){
@@ -455,22 +455,65 @@ function g30ChargeDraw(){
  if(C30.flash>0){g.globalAlpha=C30.flash*2.4;g.fillStyle='#ffffff';g.beginPath();g.arc(cx,cy,10+(.25-C30.flash)*90,0,7);g.globalAlpha=C30.flash*1.2;g.fill()}
  g.restore();
 }
-{const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt)}}}
+{const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt);tickArts72(dt)}}}
 {const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60()}}
 
 
-// 星屑遗迹 · 穿刺星矛 v5.8.3（0.18s 滞空蓄势 → 780px 贯屏星辉翠金5层复合特效 + 4层重低音真音效）
-const spearButton60=document.createElement('button');
-spearButton60.type='button';spearButton60.id='spear60';
-spearButton60.textContent='✦ 星矛 I';spearButton60.title='穿刺星矛 · 2 格星能';
-spearButton60.hidden=true;mendButton41.after(spearButton60);
+// 冷却随技能走，换槽或卸下再装备都不会重置。
 let spear60=null;
-const SPEAR_WINDUP62=.18,SPEAR_ACTIVE62=.22,SPEAR_AFTER62=.32,SPEAR_MAX62=780;
+const artTimers72=new Map();
+function resetArts72(){spear60=null;artTimers72.clear()}
+function artCooldown72(id){return artTimers72.get(id)||0}
+function combatReady72(){
+ return mobile05CanAct()&&player?.hp>0&&!UIManager.top()&&!srPaused21&&!srFreeze22&&
+  dialogue18.hidden&&!mobile05MoreOpen&&!spearRitualActive62()&&
+  !(level===2&&(forgeRide12||forgeRun09?.failed||forgeWarden17?.stage==='wake'))&&
+  !(level===4&&(M55.diveAnim>0||M55.boss.finale>0))&&
+  !(level===3&&(ch4To5Glide55||wind23.ride||wind23.zip||wind23.kite?.st==='intro'))&&
+  !(level===0&&boss?.engaged451&&boss.state451==='intro')&&
+  !(level===1&&forestBattle&&boss?.state==='intro');
+}
+function castArt72(index){
+ return useArt72(G30.artSlots[index]);
+}
+function useArt72(id){
+ if(!g30HasArt(id)||!combatReady72()||mendCast41||artCooldown72(id)>0)return false;
+ const art=STAR_ARTS_REG[id];
+ if(g30En<art.cost){srToast21(art.name+'需要 '+art.cost+' 格星能',1100);return false}
+ if(art.cast()===false)return false;
+ g30EnSpend(art.cost);
+ artTimers72.set(id,art.cooldown);
+ return true;
+}
+const artButtons72=[0,1].map(i=>{
+ const btn=document.createElement('button');
+ btn.type='button';btn.className='art-hud72';btn.hidden=true;
+ btn.innerHTML='<kbd></kbd><span></span><small></small>';
+ btn.onclick=()=>castArt72(i);
+ return btn;
+});
+mendButton41.after(...artButtons72);
+function tickArts72(dt){
+ for(const [id,left] of artTimers72){
+  if(left<=dt+1e-8)artTimers72.delete(id);
+  else artTimers72.set(id,left-dt);
+ }
+ for(let i=0;i<2;i++){
+  const btn=artButtons72[i],id=G30.artSlots[i],art=STAR_ARTS_REG[id];
+  if(btn.hidden!==!art)btn.hidden=!art;
+  if(!art)continue;
+  const key=artKey72(i),cd=artCooldown72(id);
+  if(btn.dataset.art!==id||btn.firstChild.textContent!==key){
+   btn.dataset.art=id;btn.firstChild.textContent=key;
+   btn.children[1].textContent=(i?'Ⅱ ':'Ⅰ ')+art.name;
+   btn.title='星技槽 '+(i?'II':'I')+' · '+art.name+' · '+art.cost+' 格星能';
+  }
+  const status=cd?Math.ceil(cd*10)/10+'s':g30En<art.cost?'缺能':'';
+  if(btn.lastChild.textContent!==status)btn.lastChild.textContent=status;
+  btn.classList.toggle('mend-ready',!status);
+ }
+}
 function castSpear60(){
- if(window.stardustKeyOpen||!g30SkillEquipped('spear')||!mobile05CanAct()||srPaused21||srFreeze22||mendCast41||spear60||!player)return;
- if(typeof spearRitualActive62==='function'&&spearRitualActive62())return;
- if(g30En<2){srToast21('穿刺星矛需要 2 格星能');return}
- g30EnSpend(2);
  const p=player,dir=p.face||1;
  const motes=[];
  for(let i=0;i<30;i++){
@@ -494,20 +537,11 @@ function castSpear60(){
   burst(p.x+p.w/2+Math.cos(a)*28,p.y+19+Math.sin(a)*20,'#c9ffea',2);
  }
 }
-spearButton60.onclick=castSpear60;
-UIManager.game(e=>{
- if(e.code==='KeyI'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&
-    !e.target.closest?.('input,textarea,select,[contenteditable="true"]')){castSpear60();return true}
-});
 function tickSpear60(dt){
- const known=g30SkillEquipped('spear');
- if(spearButton60.hidden!==!known)spearButton60.hidden=!known;
- spearButton60.classList.toggle('mend-ready',known&&g30En>=2&&!spear60);
- spearButton60.classList.toggle('mend-casting',!!spear60);
  const s=spear60;
  if(!s)return;
  const p=player;
- const totalDur=SPEAR_WINDUP62+SPEAR_ACTIVE62+SPEAR_AFTER62;
+ const totalDur=STAR_ARTS_REG.spear.cooldown;
  if(p!==s.owner||level!==s.ch||(s.t+=dt)>=totalDur-1e-8){spear60=null;return}
  // 阶段 1：0~0.18s 滞空定格压势，锚点紧随主角手心
  if(s.t<SPEAR_WINDUP62){

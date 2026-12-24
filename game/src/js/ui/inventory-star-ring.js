@@ -228,10 +228,9 @@
     v42StartFxLoop();
   }
 
-  function v42PlaySocketAnim(mode, relicId, originEl) {
+  function v42PlaySocketAnim(mode, relicId, originEl, slotKey = 'ranged') {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const col = (lore4510[relicId] && lore4510[relicId].color) || '#f1dc9c';
-    const slotKey = relicId === 'spear' ? 'art1' : 'ranged';
     const targetNode = document.querySelector('#loadout4510 [data-crest42="' + slotKey + '"]');
 
     if (mode === 'in') V42S.socketIn(relicId);
@@ -291,13 +290,50 @@
 
   // 3) 丝之歌式圆形星环纹章图标
   const V42_ICONS = {
-    spear:'<svg viewBox="0 0 40 40" width="32" height="32"><path d="M5 35L26 14" stroke="#afffe1" stroke-width="3"/><path d="M36 4L29 19L21 20L22 12Z" fill="#ffe096"/><path d="M36 4L21 20L22 12Z" fill="#8efad6"/></svg>',
     needle: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#f4e6bd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50L50 14"/><path d="M40 14h10v10"/><path d="M22 36l6 6"/><circle cx="15" cy="49" r="3" fill="#f4e6bd"/></g></svg>',
     mend: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#9cead2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14c8 10 12 18 0 34-12-16-8-24 0-34Z" fill="#9cead228"/><circle cx="32" cy="34" r="4" fill="#e6fff6"/></g></svg>',
-    lock: '<svg class="crest42-lock" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" opacity=".7"/></g></svg>'
   };
 
-  let v42InspectNode = null;
+  // 行囊与星环共用登记表，成长系统的非星技标记不会出现在这里。
+  const activeIds = Object.keys(STAR_ARTS_REG);
+  groups4510[0][1].unshift(...activeIds);
+  for (const id of activeIds) {
+    const art = STAR_ARTS_REG[id];
+    lore4510[id] = {
+      name: art.name, source: art.source || art.subtitle, story: art.story || art.subtitle, color: art.color,
+      kind: '主动星技 · ' + art.cost + ' 格星能', effect: art.desc,
+      trade: '按 K 选槽，A / D 切换，K 确定，W / S 返回。'
+    };
+  }
+
+  const slotName = i => '星技槽 ' + (i === 0 ? 'I' : 'II');
+  function renderArtActions(detail, id) {
+    const row = document.createElement('div');
+    row.className = 'art72-actions';
+    const slots = G30.artSlots;
+    const equipped = slots.indexOf(id);
+    const preferred = equipped >= 0 ? equipped : Math.max(0, slots.indexOf(null));
+    slots.forEach((current, i) => {
+      const remove = current === id;
+      const action = remove ? '卸下' : current ? '替换' : equipped >= 0 ? '移入' : '镶嵌';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.artSlot = i;
+      btn.toggleAttribute('data-default', i === preferred);
+      btn.setAttribute('aria-pressed', String(remove));
+      btn.innerHTML = '<span>' + slotName(i) + ' <kbd>' + artKey72(i) + '</kbd></span>' +
+        '<strong>' + action + (current ? ' · ' + STAR_ARTS_REG[current].shortName : '') + '</strong>';
+      btn.onclick = () => {
+        if (!g30SetArtSlot(i, remove ? null : id)) return;
+        bagZone37 = 'items';
+        renderBag459();
+        v42PlaySocketAnim(remove ? 'out' : 'in', id, bagCurItem37(), 'art' + (i + 1));
+        srToast21(slotName(i) + ' · 已' + (remove ? '卸下' : '镶嵌') + '「' + STAR_ARTS_REG[id].name + '」', 2000);
+      };
+      row.appendChild(btn);
+    });
+    detail.appendChild(row);
+  }
 
   function v42RenderNodeDetail(kind) {
     const detail = document.getElementById('detail4510');
@@ -321,55 +357,17 @@
         '<p>「停下脚步，把散在刃口上的星光收回胸口。」</p>' +
         '<p class="effect4510">落地站定 0.9 秒，消耗 4 格星能恢复 2 颗心（按 F 或点击星能旁的凝息键）。</p>' +
         '<p class="trade4510">与主动星技共享星能池，不占用星环上的任何装备槽位；移动或受击会中断。</p>';
-    } else if (kind === 'art1' || kind === 'art2') {
-      const slotIdx = kind === 'art1' ? 0 : 1;
-      const equippedActives = (Array.isArray(G30.equippedSkills) ? G30.equippedSkills : []).filter(id => G30.skills.includes(id));
-      const slottedId = equippedActives[slotIdx] || null;
-      if (slottedId && lore4510[slottedId]) {
-        const info = lore4510[slottedId];
-        detail.innerHTML =
-          '<div class="det42-emblem">' + (V42_ICONS[slottedId] || sigilIcon4510(slottedId)) + '</div>' +
-          '<small>主动星技槽 ' + (slotIdx === 0 ? 'I' : 'II') + ' · 已镶嵌</small>' +
-          '<h3>' + info.name + '</h3>' +
-          '<p>「' + info.story + '」</p>' +
-          '<p class="effect4510">' + info.effect + '</p>' +
-          '<p class="trade4510">' + info.trade + '</p>' +
-          '<button type="button" id="toggleActiveSlot71">卸下「' + info.name + '」</button>';
-        const tbtn = document.getElementById('toggleActiveSlot71');
-        if (tbtn) tbtn.onclick = () => {
-          g30ToggleSkill(slottedId);
-          v42PlaySocketAnim('out', slottedId, tbtn);
-          v42InspectNode = kind;
-          renderBag459();
-          v42RenderNodeDetail(kind);
-          srToast21('已从主动星技槽 ' + (slotIdx === 0 ? 'I' : 'II') + ' 卸下「' + info.name + '」', 2200);
-        };
-      } else {
-        const label = slotIdx === 0 ? '主动星技槽 · I' : '主动星技槽 · II';
-        detail.innerHTML =
-          '<div class="det42-emblem" style="border-color:#78989466"><span style="font-size:26px;color:#9cead2">◇</span></div>' +
-          '<small>自由星技槽 · 空槽</small>' +
-          '<h3>' + label + '</h3>' +
-          '<p>「星环侧翼的通用空座，可自由承托任意已习得的主动星技，不绑定特定技能。」</p>' +
-          '<p class="effect4510">在中间「主动星技」栏选中任意已习得星技（如穿刺星矛及后续版本新增星技），按 K 或点击按钮即可镶嵌至此空槽。</p>' +
-          '<p class="trade4510">与 12 点远射星纹槽相互独立，可随时自由装卸与更换。</p>';
-      }
     } else if (kind === 'ranged') {
-      const eq = relics459.equip, eqInfo = eq !== 'none' ? lore4510[eq] : null;
-      detail.innerHTML = '<div class="det42-emblem">'+(eqInfo?sigilIcon4510(eq):'<span style="font-size:28px;color:#9ceaff">◇</span>')+'</div>'+
-        '<small>12点远射槽 · '+(eqInfo?'已镶嵌':'空槽（免费基础小豆豆）')+'</small>'+
-        '<h3>'+(eqInfo?eqInfo.name:'原初星豆')+'</h3>'+
-        '<p>'+(eqInfo?eqInfo.story:'零星能消耗的基础轻灵星弹，随时可用。')+'</p>'+
-        '<p class="effect4510">'+(eqInfo?eqInfo.effect:'点按 U 随时发射基础星豆，保留 W/S 上下瞄准；装备月轮/苔光后可耗 1 格星能释放强化远程。')+'</p>'+
-        (eqInfo?'<button type="button" id="unequipRanged63">卸下当前远射星纹</button>':'');
-      const ubtn = document.getElementById('unequipRanged63');
-      if (ubtn) ubtn.onclick = () => {
-        const prev = relics459.equip;
-        relics459.equip = 'none'; saveRelics459();
-        v42PlaySocketAnim('out', prev, ubtn);
-        renderBag459(); v42RenderNodeDetail('ranged');
-        srToast21('已卸下「' + (lore4510[prev]?.name || '远射星纹') + '」· 恢复原初星豆', 2000);
-      };
+      detail.innerHTML =
+        '<div class="det42-emblem"><span class="crest42-empty-dot"></span></div>' +
+        '<small>远射星纹槽 · 空槽</small><h3>原初星弹</h3>' +
+        '<p>未镶嵌星纹时，仍可向前、向上或向下免费连射。</p>' +
+        '<p class="effect4510">' + crestHint72() + '</p>';
+    } else {
+      detail.innerHTML =
+        '<div class="det42-emblem"><span class="crest42-empty-dot"></span></div>' +
+        '<small>主动星技 · 空槽</small><h3>' + slotName(kind === 'art1' ? 0 : 1) + '</h3>' +
+        '<p>习得主动星技后，在「主动星技」栏选中它，即可选择镶嵌位置。</p>';
     }
   }
 
@@ -384,12 +382,16 @@
     const lv = (typeof G30 !== 'undefined' && G30.needle) ? G30.needle : 1;
     const roman = (typeof NEEDLE30 !== 'undefined' && NEEDLE30[lv - 1]) ? NEEDLE30[lv - 1].roman : 'I';
 
-    // 通用主动星技槽：只显示当前已镶嵌的技能；空槽始终保持通用无绑定空位，留给未来所有主动星技！
-    const equippedActives = (Array.isArray(G30.equippedSkills) ? G30.equippedSkills : []).filter(id => G30.skills.includes(id));
-    const slot1 = equippedActives[0] || null;
-    const slot2 = equippedActives[1] || null;
-    const slot1Info = slot1 ? lore4510[slot1] : null;
-    const slot2Info = slot2 ? lore4510[slot2] : null;
+    const [slot1, slot2] = G30.artSlots;
+    const artNodes = G30.artSlots.map((id, i) => {
+      const art = STAR_ARTS_REG[id];
+      const label = slotName(i) + (art ? ' · ' + art.name : ' · 空槽');
+      return `<button type="button" class="crest42-node ${art ? 'mend filled' : 'art-empty'}"
+        style="left:${i ? 218 : 40}px;top:91px;color:${art?.color || '#acc6bd'}" data-crest42="art${i + 1}" aria-label="${label}">
+        ${art ? art.iconSvg : '<span class="crest42-empty-dot"></span>'}
+        <span class="crest42-tag">${art ? art.name : slotName(i)}</span>
+      </button>`;
+    }).join('');
     // 12点远射(129,40), 10点星技I(40,91), 2点星技II(218,91), 8点晨叶(40,191), 4点提灯(218,191), 6点凝息(129,242)
     const svg = `
       <svg class="crest42-svg" viewBox="0 0 258 282" aria-hidden="true">
@@ -419,7 +421,7 @@
       '<div class="crest42-head"><small>星环纹章</small><span class="crest42-badge">自由镶嵌 · 通用槽位</span></div>' +
       '<div class="crest42-stage">' +
         svg +
-        '<button type="button" class="crest42-core' + (v42InspectNode === 'core' ? ' active-inspect' : '') + '" data-crest42="core" aria-label="星针核心 ' + roman + '">' +
+        '<button type="button" class="crest42-core" data-crest42="core" aria-label="星针核心 ' + roman + '">' +
           V42_ICONS.needle +
           '<span class="crest42-core-lv">星针 ' + roman + '</span>' +
         '</button>' +
@@ -427,14 +429,7 @@
           (eqInfo ? sigilIcon4510(eq) : '<span class="crest42-empty-dot"></span>') +
           '<span class="crest42-tag">' + (eqInfo ? eqInfo.name : '远射星纹槽') + '</span>' +
         '</button>' +
-        '<button type="button" class="crest42-node ' + (slot1 ? 'mend filled' : 'gift') + (v42InspectNode === 'art1' ? ' active-inspect' : '') + '" style="left:40px;top:91px" data-crest42="art1" aria-label="' + (slot1Info ? '主动星技槽 I：' + slot1Info.name + '（已镶嵌）' : '主动星技槽 I（空槽）') + '">' +
-          (slot1 ? (V42_ICONS[slot1] || sigilIcon4510(slot1)) : '<span class="crest42-empty-dot"></span>') +
-          '<span class="crest42-tag">' + (slot1Info ? slot1Info.name : '星技槽 I') + '</span>' +
-        '</button>' +
-        '<button type="button" class="crest42-node ' + (slot2 ? 'mend filled' : 'art-locked') + (v42InspectNode === 'art2' ? ' active-inspect' : '') + '" style="left:218px;top:91px" data-crest42="art2" aria-label="' + (slot2Info ? '主动星技槽 II：' + slot2Info.name + '（已镶嵌）' : '主动星技槽 II（空槽）') + '">' +
-          (slot2 ? (V42_ICONS[slot2] || sigilIcon4510(slot2)) : '<span class="crest42-empty-dot"></span>') +
-          '<span class="crest42-tag">' + (slot2Info ? slot2Info.name : '星技槽 II') + '</span>' +
-        '</button>' +
+        artNodes +
         '<button type="button" class="crest42-node gift' + (hasLeaf ? ' lit' : '') + '" style="left:40px;top:191px" data-crest42="leaf" aria-label="探索馈赠：晨叶徽记' + (hasLeaf ? '（已生效）' : '（未获得）') + '">' +
           (hasLeaf ? sigilIcon4510('leaf') : '<span class="crest42-empty-dot"></span>') +
           '<span class="crest42-tag">' + (hasLeaf ? '晨叶' : '馈赠') + '</span>' +
@@ -443,48 +438,36 @@
           (hasLantern ? sigilIcon4510('lantern') : '<span class="crest42-empty-dot"></span>') +
           '<span class="crest42-tag">' + (hasLantern ? '提灯' : '馈赠') + '</span>' +
         '</button>' +
-        '<button type="button" class="crest42-node mend' + (v42InspectNode === 'mend' ? ' active-inspect' : '') + '" style="left:129px;top:242px" data-crest42="mend" aria-label="凝息常驻核（4格星能回2心）">' +
+        '<button type="button" class="crest42-node mend" style="left:129px;top:242px" data-crest42="mend" aria-label="凝息常驻核（4格星能回2心）">' +
           V42_ICONS.mend +
           '<span class="crest42-tag">凝息 · 常驻</span>' +
         '</button>' +
       '</div>' +
-      '<small class="crest42-sub">' + (eqInfo ? '点击任意已镶嵌星纹或星技节点均可自由卸下' : '点击星环槽位可随时自由镶嵌或卸下星纹与星技') + '</small>';
+      '<small class="crest42-sub">选中主动星技，按 K 选择星技槽 I 或 II</small>';
 
     aside.querySelectorAll('[data-crest42]').forEach(btn => {
       btn.onclick = () => {
         const key = btn.dataset.crest42;
         V42S.tick();
-        if (key === 'art1' && slot1) {
-          v42InspectNode = null;
-          tab4510 = 0;
-          selected4510 = slot1;
-          renderBag459();
-        } else if (key === 'art2' && slot2) {
-          v42InspectNode = null;
-          tab4510 = 0;
-          selected4510 = slot2;
-          renderBag459();
-        } else if (key === 'ranged' && relics459.equip !== 'none') {
-          v42InspectNode = null;
-          tab4510 = 0;
-          selected4510 = relics459.equip;
-          renderBag459();
-        } else if (key === 'ranged') {
-          v42InspectNode = 'ranged';
-          renderBag459();
-          v42RenderNodeDetail('ranged');
+        const artSlot = key === 'art1' ? 0 : key === 'art2' ? 1 : -1;
+        let item;
+        if (artSlot >= 0) {
+          item = G30.artSlots[artSlot] || (g30HasArt(selected4510) ? selected4510 : activeIds.find(id => g30HasArt(id)));
+        } else if (key === 'ranged' && eqInfo) {
+          item = eq;
         } else if (key === 'leaf' || key === 'lantern') {
-          v42InspectNode = null;
-          if (forgeBagOwns15(key)) {
-            tab4510 = 3;
-            selected4510 = key;
-            renderBag459();
-          } else {
-            srToast21('尚未获得此探索馈赠 · 深入幽蓝深林寻找');
-          }
-        } else {
-          v42InspectNode = key;
+          if (!forgeBagOwns15(key)) return srToast21('尚未获得此探索馈赠 · 深入幽蓝深林寻找');
+          item = key;
+        }
+        if (item) {
+          tab4510 = key === 'leaf' || key === 'lantern' ? 3 : 0;
+          selected4510 = item;
+          bagZone37 = 'items';
           renderBag459();
+          if (artSlot >= 0) document.querySelector('[data-art-slot="' + artSlot + '"]').focus();
+        } else {
+          aside.querySelector('.active-inspect')?.classList.remove('active-inspect');
+          btn.classList.add('active-inspect');
           v42RenderNodeDetail(key);
         }
       };
@@ -494,52 +477,43 @@
   // 4) 包装 renderBag459：在「武器与星技」页改用丝之歌式分级分区栏目（上：主动星技，下：远射星纹）
   const oldRender42 = renderBag459;
   renderBag459 = function () {
-    const prevTab = tab4510;
     oldRender42.apply(this, arguments);
-    if (tab4510 === groups4510.length) {
-      v42InspectNode = null;
-      return;
-    }
+    if (tab4510 === groups4510.length) return;
 
     v42RenderCrest();
 
     const eq = relics459.equip;
-    const isItemEquipped = id => id === 'spear' ? g30SkillEquipped('spear') : id === eq;
 
     // Tab 0 丝之歌式分级分区渲染：主动星技 ── 分隔饰线 ── 远射星纹
     const grid = document.getElementById('orbSlots459');
     if (tab4510 === 0 && grid) {
       const existing = new Map([...grid.querySelectorAll('.relic4510')].map(b => [b.dataset.relic, b]));
-      if (existing.size) {
-        grid.classList.add('is-tiered70');
-        grid.replaceChildren();
-        const tiers = [
-          { key: 'active', icon: '✦', title: '主动星技', sub: '独立槽位 · 自由装卸', ids: ['spear'], empty: '尚未习得主动星技 · 深入幽蓝深林探索' },
-          { key: 'ranged', icon: '◈', title: '远射星纹', sub: '互斥单槽 · 随时切换', ids: ['fan', 'double'], empty: '击败章节守卫即可收录远射星纹' }
-        ];
-        for (const tier of tiers) {
-          const sec = document.createElement('section');
-          sec.className = 'sr70-crest-tier';
-          sec.dataset.tier = tier.key;
-          sec.innerHTML =
-            '<div class="sr70-tier-divider" aria-label="' + tier.title + '">'
-              + '<span></span><b><i>' + tier.icon + '</i>' + tier.title + '</b><small>' + tier.sub + '</small><span></span>'
-            + '</div><div class="sr70-tier-grid"></div>';
-          const row = sec.querySelector('.sr70-tier-grid');
-          let count = 0;
-          for (const id of tier.ids) {
-            const btn = existing.get(id);
-            if (!btn) continue;
-            count++;
-            row.appendChild(btn);
-          }
-          if (!count) {
-            row.innerHTML = '<p class="sr70-tier-empty">' + tier.empty + '</p>';
-          }
-          grid.appendChild(sec);
+      grid.classList.add('is-tiered70');
+      grid.replaceChildren();
+      const tiers = [
+        { key: 'active', icon: '✦', title: '主动星技', sub: '独立槽位 · 自由装卸', ids: activeIds, empty: '尚未习得主动星技 · 深入幽蓝深林探索' },
+        { key: 'ranged', icon: '◈', title: '远射星纹', sub: '互斥单槽 · 随时切换', ids: ['fan', 'double'], empty: '击败章节守卫即可收录远射星纹' }
+      ];
+      for (const tier of tiers) {
+        const sec = document.createElement('section');
+        sec.className = 'sr70-crest-tier';
+        sec.dataset.tier = tier.key;
+        sec.innerHTML =
+          '<div class="sr70-tier-divider" aria-label="' + tier.title + '">'
+            + '<span></span><b><i>' + tier.icon + '</i>' + tier.title + '</b><small>' + tier.sub + '</small><span></span>'
+          + '</div><div class="sr70-tier-grid"></div>';
+        const row = sec.querySelector('.sr70-tier-grid');
+        let count = 0;
+        for (const id of tier.ids) {
+          const btn = existing.get(id);
+          if (!btn) continue;
+          count++;
+          row.appendChild(btn);
         }
-      } else {
-        grid.classList.remove('is-tiered70');
+        if (!count) {
+          row.innerHTML = '<p class="sr70-tier-empty">' + tier.empty + '</p>';
+        }
+        grid.appendChild(sec);
       }
     } else if (grid) {
       grid.classList.remove('is-tiered70');
@@ -547,22 +521,23 @@
 
     document.querySelectorAll('#orbSlots459 .relic4510').forEach(btn => {
       const id = btn.dataset.relic;
-      const isEq = isItemEquipped(id);
+      const isEq = id === eq || g30SkillEquipped(id);
       btn.classList.toggle('is-equipped', isEq);
       const small = btn.querySelector('small');
       if (small && tab4510 === 0) {
-        small.textContent = isEq ? '已镶嵌' : (lore4510[id]?.name || small.textContent);
+        const slot = G30.artSlots.indexOf(id);
+        small.textContent = slot >= 0 ? lore4510[id].name + ' · ' + (slot ? 'II' : 'I') : isEq ? '已镶嵌' : lore4510[id].name;
       }
       const svg = btn.querySelector('svg');
       if (svg && !svg.parentElement.classList.contains('relic42-orb')) {
         const orb = document.createElement('span');
         orb.className = 'relic42-orb';
+        if (STAR_ARTS_REG[id]) orb.style.color = STAR_ARTS_REG[id].color;
         svg.parentElement.insertBefore(orb, svg);
         orb.appendChild(svg);
       }
       const oldClick = btn.onclick;
       btn.onclick = () => {
-        v42InspectNode = null;
         V42S.tick();
         if (oldClick) oldClick();
       };
@@ -574,52 +549,27 @@
       if (topSvg) {
         const wrap = document.createElement('div');
         wrap.className = 'det42-emblem';
+        if (STAR_ARTS_REG[selected4510]) wrap.style.color = STAR_ARTS_REG[selected4510].color;
         topSvg.parentElement.insertBefore(wrap, topSvg);
         wrap.appendChild(topSvg);
       }
+      if (tab4510 === 0 && g30HasArt(selected4510)) renderArtActions(detail, selected4510);
       const eqBtn = document.getElementById('equip4510');
-      if (eqBtn && selected4510) {
-        const targetId = selected4510;
-        if (targetId === 'spear') {
-          const isUnequip = g30SkillEquipped('spear');
-          eqBtn.classList.toggle('is-unequip', isUnequip);
-          eqBtn.innerHTML = (isUnequip ? '卸下穿刺星矛' : '镶嵌穿刺星矛') + ' <kbd>J / K</kbd>';
-          eqBtn.onclick = () => {
-            const originBtn = document.querySelector('#orbSlots459 .relic4510[data-relic="spear"]');
-            const nowOn = g30ToggleSkill('spear');
-            v42InspectNode = null;
-            renderBag459();
-            const newOrigin = document.querySelector('#orbSlots459 .relic4510[data-relic="spear"]') || originBtn;
-            v42PlaySocketAnim(nowOn ? 'in' : 'out', 'spear', newOrigin);
-            srToast21(nowOn ? '已镶嵌「穿刺星矛」至主动星技槽 I' : '已卸下「穿刺星矛」· I 键与快捷按钮已收起', 2200);
-          };
-        } else {
-          const isUnequip = eq === targetId;
-          const isSwap = !isUnequip && eq !== 'none';
-          eqBtn.classList.toggle('is-unequip', isUnequip);
-          eqBtn.innerHTML = (isUnequip ? '卸下星纹' : isSwap ? '替换镶嵌到远射槽' : '镶嵌到远射槽') + ' <kbd>J / K</kbd>';
-          eqBtn.onclick = () => {
-            const originBtn = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]');
-            const willEquip = relics459.equip !== targetId;
-            relics459.equip = willEquip ? targetId : 'none';
-            saveRelics459();
-            v42InspectNode = null;
-            renderBag459();
-            const newOrigin = document.querySelector('#orbSlots459 .relic4510[data-relic="' + targetId + '"]') || originBtn;
-            v42PlaySocketAnim(willEquip ? 'in' : 'out', targetId, newOrigin);
-            if (willEquip) {
-              srToast21('已镶嵌「' + lore4510[targetId].name + '」至远射星纹槽', 2200);
-            } else {
-              srToast21('已卸下「' + lore4510[targetId].name + '」· 恢复原初星豆', 2000);
-            }
-          };
-        }
+      if (eqBtn) {
+        const id = selected4510;
+        const remove = eq === id;
+        eqBtn.classList.toggle('is-unequip', remove);
+        eqBtn.innerHTML = (remove ? '卸下星纹' : eq !== 'none' ? '替换远射星纹' : '镶嵌到远射槽') + ' <kbd>J / K</kbd>';
+        eqBtn.onclick = () => {
+          relics459.equip = remove ? 'none' : id;
+          saveRelics459();
+          renderBag459();
+          v42PlaySocketAnim(remove ? 'out' : 'in', id, bagCurItem37());
+          srToast21('已' + (remove ? '卸下' : '镶嵌') + '「' + lore4510[id].name + '」', 2000);
+        };
       }
     }
 
-    if (v42InspectNode && prevTab === tab4510) {
-      v42RenderNodeDetail(v42InspectNode);
-    }
     if (tab4510 === 0 && typeof bagFocus37 === 'function' && (!document.activeElement || document.activeElement === document.body || !bag459.contains(document.activeElement))) {
       bagFocus37();
     }

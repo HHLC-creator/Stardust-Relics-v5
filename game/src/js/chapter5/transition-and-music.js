@@ -130,9 +130,8 @@ function drawWindToMirrorOverlay55(view,h){
     }
     if(k>=1){
      ch4To5Glide55=null;
-     if(typeof windWrite23==='function')windWrite23();
-     level=4;setup();
-     if(typeof writeRecent21==='function')writeRecent21(4);
+     windWrite23();
+     menu21.launch({chapter:4,resume:true},{direct:true});
     }
    }else if(wind23.inRoom==null&&player&&player.x>19165&&player.y<360){
     // 从观风台栈道直接向东乘风跃出云海，也会自动触发「驭风入镜」！

@@ -20,7 +20,7 @@ function mountDeviceSettings69(container){
   {id:'audio',label:'声音',desc:'独立调节总音量、背景音乐与游戏音效；按 A / D 或左右方向键可微调数值。'},
   {id:'video',label:'画面与反馈',desc:'调节画质档位、全屏显示、打击顿帧与触控震动反馈。'},
   {id:'keys',label:'键盘键位',desc:'查看全套星技与探索键位，进入宽画幅键位工坊自由改绑。'},
-  {id:'touch',label:'触控布局',desc:'自定义手机与触屏端方向盘、按键尺寸、透明度与实景拖拽布局。'}
+  {id:'touch',label:'触控布局',desc:'按住射击连发免费星弹。点按星纹消耗 1 格星能，星技 I / II 随装备显示。'}
  ];
  shell.innerHTML=
   '<nav class="sr69-stabs" role="tablist" aria-label="设置分类">'
@@ -162,19 +162,13 @@ function mountDeviceSettings69(container){
  keySummary.className='sr69-key-summary';
  panels.keys.appendChild(keySummary);
  function renderKeySummary(){
+  const key=window.stardustKeyLabel72;
   const items=[
-   ['移动','A / D'],['跳跃','K'],['近战','J'],['冲刺','L'],['远程','U'],
-   ['星矛','I'],['凝息','F'],['星露瓶','H'],['手账','Q / B / M'],['星引','G']
+   ['移动',key('left')+' / '+key('right')],['跳跃',key('jump')],['近战',key('attack')],['冲刺',key('dash')],
+   ['免费星弹',key('ranged')],['强化星纹 · 1 能',key('aimUp')+'+'+key('ranged')],
+   ['星技槽 I',key('art1')],['星技槽 II',key('art2')],
+   ['凝息','F'],['星露瓶',key('heal')],['手账','Q / B / M'],['星引','G']
   ];
-  if(typeof km!=='undefined'&&typeof stardustReadable==='function'){
-   const byAct=act=>Object.keys(km).filter(c=>km[c]===act).map(stardustReadable).slice(0,2).join(' / ');
-   items[0][1]=byAct('left')+' · '+byAct('right');
-   items[1][1]=byAct('jump');
-   items[2][1]=byAct('attack');
-   items[3][1]=byAct('dash');
-   items[4][1]=byAct('ranged');
-   items[7][1]=byAct('heal');
-  }
   keySummary.innerHTML=items.map(([n,k])=>'<div class="sr69-ks-chip"><span>'+n+'</span><kbd>'+k+'</kbd></div>').join('');
  }
  renderKeySummary();
@@ -249,7 +243,7 @@ function mountDeviceSettings69(container){
  editTouchBtn.type='button';editTouchBtn.className='sr69-primary-btn';
  editTouchBtn.textContent='✦ 打开实景触控布局工坊';
  editTouchBtn.onclick=()=>window.stardustTouchBridge69?.openWorkshop();
- editTouchBtn.onfocus=editTouchBtn.onpointerenter=()=>setDesc('在游戏实景画布上自由拖拽方向区与每个虚拟按键的位置和大小。');
+ editTouchBtn.onfocus=editTouchBtn.onpointerenter=()=>setDesc('拖动或缩放任意按键。工坊内可预设星纹和两枚星技键的位置，装备后在战斗中显示。');
  const resetTouchBtn=document.createElement('button');
  resetTouchBtn.type='button';resetTouchBtn.className='sr69-ghost-btn';
  resetTouchBtn.textContent='恢复默认触控';

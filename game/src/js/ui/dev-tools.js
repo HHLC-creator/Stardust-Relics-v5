@@ -37,7 +37,7 @@ var devTools=(()=>{
  }
  function discardPractice(){
   if(practice){
-   G30=practice.growth;srLamp21=G30.lamp;g30En=practice.energy;g30EnRender();
+   G30=g30BridgeArts72(practice.growth);srLamp21=G30.lamp;g30En=practice.energy;g30EnRender();
    if(practice.chapter===0)moonProgress=practice.progress;
    if(practice.chapter===1)forestState=practice.progress;
    if(practice.chapter===2)forge460=practice.progress;
@@ -205,9 +205,9 @@ var devTools=(()=>{
  }
  function forestNest(){
   forestState.abyssNest59=false;
-  // The ritual learns AND equips the spear, even if it was unequipped in the save.
+  // 在练习档重新演示传承，满槽时保留现有配装。
   G30.skills=G30.skills.filter(id=>id!=='spear');
-  G30.equippedSkills=G30.equippedSkills.filter(id=>id!=='spear');
+  G30.artSlots=G30.artSlots.map(id=>id==='spear'?null:id);
  }
  function forestOverlook(){
   forestState.abyssElite60=false;forestState.abyssGate59=false;
@@ -426,7 +426,7 @@ var devTools=(()=>{
  function clearEncounter(){
   if(!dialogue18.hidden)closeDialogue18();
   shots=[];enemyShots=[];bossMarks=[];mobOrbs22=[];combatHitstop=0;
-  spear60=null;attackBufferTime=jumpBuffer=coyote=0;
+  resetArts72();attackBufferTime=jumpBuffer=coyote=0;
   if(level===0){
    moonDeath=moonDeathTime=0;
    if(moonArena22.state==='fight')moonArenaReset22();
