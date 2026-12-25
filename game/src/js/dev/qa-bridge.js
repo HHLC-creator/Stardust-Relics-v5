@@ -188,6 +188,80 @@
    }
    return null;
   },
+  async devVerify75(step){
+   if(step==='shaft_setup'){
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    forge460.driveClear09=true;forge460.chain=true;forge460.regulator12=true;forge460.coolClear09=false;
+    forgePlace460(9400,2170);
+    const started=forgeStart09('escape');
+    forgePlace460(9530,420);
+    forgeAfter460();
+    return {level,playing,started,phase:forgeRun09?.phase13,targetKind:forgeTarget460?.kind||null,leverBefore:forgeRun09?.leverAt19};
+   }
+   if(step==='shaft_after'){
+    return {leverAfter:forgeRun09?.leverAt19,stage:document.getElementById('forgeStage09')?.textContent||'',targetKind:forgeTarget460?.kind||null};
+   }
+   if(step==='mobs_showcase'){
+    await menu21.launch({chapter:0,resume:false},{direct:true});
+    player.x=3440;player.y=MOON_UP22-player.h;player.vx=0;player.vy=0;
+    enemies=enemies.filter(e=>!e.qa75);
+    const add=(type,x,y)=>enemies.push({x,y,l:x-60,r:x+60,v:30,vel:0,turn:0,hp:5,flash:0,alive:true,type,baseY:y,cool:2.5,warn:type==='charger'?.3:0,qa75:true});
+    add('charger',3570,MOON_UP22-29);
+    add('knight',3670,MOON_UP22-29);
+    add('wisp',3620,MOON_UP22-115);
+    add('turret',3780,MOON_UP22-29);
+    add('bat',3770,MOON_UP22-115);
+    cam=3300;camY=-440;
+    return {level,playing,count:enemies.filter(e=>e.qa75).length};
+   }
+   if(step==='gate_rescue'){
+    if(level!==0)await menu21.launch({chapter:0,resume:false},{direct:true});
+    moonProgress.seals22=['a'];moonProgress.gate22=false;moonGateOpen22=0;
+    if(!platforms.some(b=>b.gate22))platforms.push({...MOON_GATE22,gate22:true});
+    const gate=platforms.find(b=>b.gate22);
+    // Test 1: warp player east of closed gate -> verify auto-rescue back to west lamp!
+    player.x=4950;player.y=GROUND-player.h;player.vx=0;player.vy=0;
+    moonTick22(0.016);
+    const rescuedX=Math.round(player.x);
+    const toast=document.getElementById('moonToast')?.textContent||'';
+    // Position nicely to showcase stone gate + sky moon-seal curtain
+    player.x=4620;player.y=GROUND-player.h;cam=4320;camY=-60;
+    return {level,gateY:gate?.y,gateH:gate?.h,rescuedX,toast};
+   }
+   if(step==='aegis_rework'){
+    const meta={cost:STAR_ARTS_REG.aegis.cost,cd:STAR_ARTS_REG.aegis.cooldown};
+    g30LearnArt('aegis');g30SetArtSlot(0,'aegis');
+    g30En=3;g30EnRender();artTimers72.clear();
+    player.x=1800;player.y=GROUND-player.h;player.vx=0;player.vy=0;player.inv=0;player.hp=3;
+    const dummy={x:1875,y:GROUND-29,l:1750,r:1950,v:0,vel:0,turn:0,hp:8,flash:0,alive:true,type:'slime',baseY:GROUND-29,cool:5,qa75:true};
+    enemies.push(dummy);
+    const used=useArt72('aegis');
+    const enAfterCast=g30En;
+    // Test environmental hazard is NOT blocked by aegis
+    const hpBeforeEnv=player.hp;
+    hurt('env');
+    const hpAfterEnv=player.hp;
+    player.inv=0;
+    // Now fire enemy shot right into shield to trigger counter-shockwave!
+    const shot={x:player.x+player.w/2+26,y:player.y+21,vx:-200,vy:0,life:2,r:7,col:'#ffe496'};
+    enemyShots.push(shot);
+    const blocked=aegisBlockShot74(shot);
+    const enAfterCounter=g30En;
+    const dummyHpAfter=+dummy.hp.toFixed(2);
+    const hasBlast=emberBlasts74.some(b=>b.aegisBlast);
+    // Test enemy melee contact is ALSO blocked by aegis on a second cast!
+    aegis74=null;artTimers72.clear();player.inv=0;g30En=3;
+    useArt72('aegis');
+    const hpBeforeMelee=player.hp;
+    hurt(); // combat hit!
+    const hpAfterMelee=player.hp;
+    const enAfterMelee=g30En;
+    if(emberBlasts74.length)emberBlasts74[emberBlasts74.length-1].t=.09;
+    cam=1420;camY=0;
+    return {meta,used,enAfterCast,hpBeforeEnv,hpAfterEnv,blocked,enAfterCounter,dummyHpAfter,hasBlast,hpBeforeMelee,hpAfterMelee,enAfterMelee};
+   }
+   return null;
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

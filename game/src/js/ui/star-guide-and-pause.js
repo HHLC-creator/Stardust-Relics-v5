@@ -147,7 +147,7 @@ function srArcTick21(){
  for(const a of srArcs21){
   const t=(time+a.phase)%a.period,prev=a.state;a.state=t<1.5?'off':t<2.1?'warn':'on';
   if(a.state==='on'&&prev!=='on'&&Math.abs(a.x-p.x)<900&&Math.abs(a.y-p.y)<500)tone(140,.12,'sawtooth',.018);
-  if(a.state==='on'&&p.inv<=0&&p.x+p.w>a.x-9&&p.x<a.x+9&&p.y+p.h>a.y-a.h&&p.y<a.y)hurt();
+  if(a.state==='on'&&p.inv<=0&&p.x+p.w>a.x-9&&p.x<a.x+9&&p.y+p.h>a.y-a.h&&p.y<a.y)hurt('env');
  }
 }
 function srArcDraw21(a){

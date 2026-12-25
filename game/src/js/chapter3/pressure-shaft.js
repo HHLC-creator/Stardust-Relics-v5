@@ -188,11 +188,11 @@ forgeTick09=function(dt){
  const inSteam=!insideVestibule&&player.dash<=0&&
   overlap(player,{x:steam.x+23,y:steam.y+45,w:steam.w-46,h:steam.h-55});
  run.exposure19=inSteam?(run.exposure19||0)+dt:0;
- if(run.exposure19>.24)hurt();
+ if(run.exposure19>.24)hurt('env');
  if(run.failed)return;
  for(const jet of shaftJets19){
   if(jet.y<run.lava&&shaftJetPhase19(run,jet)==='fire'&&
-   overlap(player,{x:jet.x-17,y:jet.y-132,w:34,h:132}))hurt();
+   overlap(player,{x:jet.x-17,y:jet.y-132,w:34,h:132}))hurt('env');
  }
  if(run.failed)return;
  shaftTurretsStep19(run);
@@ -218,7 +218,7 @@ forgeAfter460=function(){
  forgeAfterBefore19();
  const run=forgeRun09,lever=pressureShaft19.switch;
  if(run?.phase13!=='shaft19'||run.failed||run.leverAt19!==null)return;
- if(forgeNear460(lever.x,lever.y,64)){
+ if(forgeNear460(lever.x,lever.y,96)){
   forgeTarget460={kind:'shaftLever19',label:'拉下检修连杆'};
   forgeUi460();
  }
@@ -426,7 +426,7 @@ function drawPressure19(visible){
   forgeLine460([[lever.x,lever.y-53],[lever.x,252],[grille.x+14,252],[grille.x+14,grille.y-7]],wire,3);
   forgePlate460(lever.x-22,lever.y-53,44,53,'#35535a',6);
   forgeLine460([[lever.x,lever.y-19],[lever.x+(armed?20:-20),lever.y-50]],wire,6);
-  forgeNameplate12(lever.x,lever.y-77,'检修连杆',armed?'薄栅已卸压':'解除薄栅液压锁',wire);
+  forgeNameplate12(lever.x,lever.y-77,'检修连杆',armed?'薄栅已卸压':'按 R 解除薄栅液压锁',wire);
  }
  if(visible(grille.x-100,grille.y-90,650,260)){
   if(!run.grilleOpen13)forgeDrawDoor460({...grille,id:'pressure-grille13'},0);

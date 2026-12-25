@@ -44,9 +44,9 @@ function forgeSteamStep22(run,dt){
   else if(v.st==='warn'&&v.t<=0){v.st='jet';v.t=.9;forgeSound06('steam',.05)}
   else if(v.st==='jet'){if(v.t<=0){v.st='idle';v.t=1.8+Math.random()*2.2}
    const y0=v.k==='floor'?1390-300:610,y1=v.k==='floor'?1390:610+300;
-   if(player.inv<=0&&player.x+player.w>v.x-26&&player.x<v.x+26&&player.y+player.h>y0&&player.y<y1){hurt();player.vx=-260}}}
+   if(player.inv<=0&&player.x+player.w>v.x-26&&player.x<v.x+26&&player.y+player.h>y0&&player.y<y1){hurt('env');player.vx=-260}}}
  // 站进蒸汽：烫伤 + 往左推
- if(gap<0&&gap>-60){run.scald26-=dt;player.x-=180*dt;if(run.scald26<=0&&player.inv<=0){run.scald26=.8;hurt()}}
+ if(gap<0&&gap>-60){run.scald26-=dt;player.x-=180*dt;if(run.scald26<=0&&player.inv<=0){run.scald26=.8;hurt('env')}}
  return gap<-60&&player.x<9900;
 }
 function forgeSteamDraw22(run){

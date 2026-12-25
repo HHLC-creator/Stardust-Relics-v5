@@ -23,9 +23,9 @@ const STAR_ARTS_REG=Object.assign(Object.create(null),{
   iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M22 78 62 38M40 50 50 60"/><path d="M80 20 66 50 50 52 52 36Z" fill="currentColor" fill-opacity=".28"/></svg>'
  },
  aegis:{
-  id:'aegis',name:'返星护幕',shortName:'护幕',subtitle:'防弹 · 回能',cost:2,cooldown:5,cast:castAegis74,
-  source:'工匠街 · 调压器工位',color:'#ffd88a',story:'老调压员留在工位上的六棱星盾铭印，用来挡住失控的炉火与流弹。',
-  desc:'原地展开 0.45 秒熔金六边护盾，挡开正面与身周普通敌弹；挡弹成功后，2.4 秒内下一次普通近战命中额外回 1 格星能。不挡激光、地形与贴身撞击。',
+  id:'aegis',name:'返星护幕',shortName:'护幕',subtitle:'格挡 · 反震回能',cost:1,cooldown:3,cast:castAegis74,
+  source:'工匠街 · 调压器工位',color:'#ffd88a',story:'老调压员留在工位上的六棱星盾铭印，将炉火冲击化作反震余波返还掌心。',
+  desc:'仅耗 1 格星能展开 0.60 秒熔金护幕，可挡开敌弹与敌方近身攻击；成功格挡即触发 165px 熔金反震波（清弹 + 2.4 倍范围伤害击退），并立刻返还 2 格星能（净赚 +1 格）！不挡激光、熔岩与坠落。',
   iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"><polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="currentColor" fill-opacity=".22"/><polygon points="50,24 72,37 72,63 50,76 28,63 28,37" stroke-width="2" opacity=".78"/><path d="M50 32 54 46 68 50 54 54 50 68 46 54 32 50 46 46Z" fill="#fff5cf" stroke="none"/></svg>'
  }
 });
@@ -116,15 +116,7 @@ function meleeContact51(fin){
   shake=Math.max(shake,6);
   sfx('power_hit');
  }
- let bonusAegis=0;
- if(!fin&&typeof aegisEmpower74==='number'&&aegisEmpower74>0){
-  aegisEmpower74=0;bonusAegis=1;
-  if(typeof player!=='undefined'&&player){
-   burst(player.x+player.w/2,player.y+18,'#ffe69c',14);
-   combatTexts.push({x:player.x+player.w/2,y:player.y-14,life:.78,text:'✦ 护幕返能 +1',strong:true});
-  }
- }
- const gain=Number(!fin)+Number(srHas21('corefocus')&&Math.random()<.35)+bonusAegis;
+ const gain=Number(!fin)+Number(srHas21('corefocus')&&Math.random()<.35);
  if(gain)g30EnGain(gain);
 }
 function growthBossImpact41(){meleeContact51(growthFinisher30())}

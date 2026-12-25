@@ -153,10 +153,10 @@ const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash
    if(rand()<.13)burst(p.x+14,p.y+28,'#b7f5ff',1);
   }
  }
- if(p.y>(level===2||level===3||level===4?Infinity:level===1&&forestState.rootDoor454&&p.x>700&&p.x<4100?1900:level===0?1700:780)){if(level===1){forestRespawn(true)}else if(level===0){if(devTools?.invincible)moonRespawn(true);else{player.hp=1;player.inv=0;hurt()}}else{hurt();p.x=checkpoint||65;p.y=GROUND-140;p.vy=0;p.vx=0;cam=Math.max(0,Math.min(Math.max(0,WORLD-W/scale),p.x-W/scale*.4));camVelocity=0}}for(const s of spikes){if(!dashActive&&overlap(p,{x:s.x+5,y:s.y+8,w:s.w-10,h:14}))hurt()}for(const saw of saws){saw.x=saw.baseX+Math.sin(time*saw.speed+saw.phase)*saw.range;
- if(Math.hypot(p.x+14-saw.x,p.y+23-saw.y)<saw.r+17)hurt();}
+ if(p.y>(level===2||level===3||level===4?Infinity:level===1&&forestState.rootDoor454&&p.x>700&&p.x<4100?1900:level===0?1700:780)){if(level===1){forestRespawn(true)}else if(level===0){if(devTools?.invincible)moonRespawn(true);else{player.hp=1;player.inv=0;hurt('env')}}else{hurt('env');p.x=checkpoint||65;p.y=GROUND-140;p.vy=0;p.vx=0;cam=Math.max(0,Math.min(Math.max(0,WORLD-W/scale),p.x-W/scale*.4));camVelocity=0}}for(const s of spikes){if(!dashActive&&overlap(p,{x:s.x+5,y:s.y+8,w:s.w-10,h:14}))hurt('env')}for(const saw of saws){saw.x=saw.baseX+Math.sin(time*saw.speed+saw.phase)*saw.range;
+ if(Math.hypot(p.x+14-saw.x,p.y+23-saw.y)<saw.r+17)hurt('env');}
  for(const laser of lasers){let phase=(time+laser.phase)%laser.cycle;laser.firing=phase>2.2&&phase<3.0;laser.warning=phase>1.52&&phase<=2.2;
- if(laser.firing&&Math.abs(p.x+13-laser.x)<18&&p.y+p.h>laser.y&&p.y<laser.y+laser.h)hurt();}
+ if(laser.firing&&Math.abs(p.x+13-laser.x)<18&&p.y+p.h>laser.y&&p.y<laser.y+laser.h)hurt('env');}
  for(const m of meteorites){if(m.stage===0){m.wait-=dt;
  if(m.wait<=0&&Math.abs(p.x-m.baseX)<360){m.x=m.baseX+(p.x>m.baseX?60:-35);m.y=160;m.vy=0;m.stage=1;}}
  else if(m.stage===1){m.vy+=800*dt;m.y+=m.vy*dt;if(Math.hypot(p.x+14-m.x,p.y+24-m.y)<m.r+16)hurt();

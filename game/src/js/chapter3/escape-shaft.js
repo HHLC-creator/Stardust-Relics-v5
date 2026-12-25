@@ -86,7 +86,7 @@ function shaft28BobY(b,run){return b.y+Math.sin(run.clock*2.1+b.i*1.7)*7}
  if(el>=S.limit)return forgeFail09('泄压超时 · 回总阀重新尝试');
  if(feet>=run.lava-3){
   if(p.hp<=1&&p.inv<=0)return forgeFail09('熔渣追上来了 · 浮台、熔渣泡和蒸汽都能把你送上去');
-  if(p.inv<=0){hurt();forgeSay460('被熔渣烫了一下！快往上',2.2)}
+  if(p.inv<=0){hurt('env');forgeSay460('被熔渣烫了一下！快往上',2.2)}
   p.vy=-980;p.on=false;p.jumps=1;p.dashReady=true;st.hold=1.1;
   burst(center,run.lava,'#ffcf7a',22);shake=Math.max(shake,5);
  }

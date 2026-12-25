@@ -10,7 +10,7 @@ let forgeSiege74=null;    // {wave, pending, spawned, active, done}
 function forgeRitualActive74(){return !!forgeRitual74}
 function forgeAegisTrialCast74(){
  if(level!==2||!forgeAegisTest74||g30SkillEquipped('aegis'))return false;
- if(typeof g30En==='number'&&g30En<2&&typeof g30EnGain==='function')g30EnGain(2-g30En);
+ if(typeof g30En==='number'&&g30En<1&&typeof g30EnGain==='function')g30EnGain(1-g30En);
  castAegis74();
  return true;
 }
@@ -18,7 +18,7 @@ function forgeAegisTestHit74(){
  if(!forgeAegisTest74)return;
  forgeAegisTest74.blocked++;
  if(forgeAegisTest74.blocked>=1){
-  forgeSay460('✦ 护幕挡弹成功！看身上的金光——2.4 秒内下一次近战命中将额外回 +1 格星能！',6.5);
+  forgeSay460('✦ 熔盾反震成功！耗 1 格星能挡下敌弹或攻击，即刻反震周身并回 +2 格星能！',6.5);
   forgeAegisTest74=null;
  }
 }
@@ -112,12 +112,12 @@ function forgeSpawnSiegeWave74(wave){
 // 3) 围攻战败安全复位（不扣进度、满血回 22 号房星灯）
 {
  const prevHurt=hurt;
- hurt=function(){
+ hurt=function(kind){
   if(level===2&&forgeSiege74&&player.inv<=0&&player.hp<=1){
    forgeCancelSiege74(true);
    return;
   }
-  prevHurt();
+  prevHurt(kind);
  };
 }
 
@@ -232,7 +232,8 @@ forgeLabels460.hammerSiege74='重锤试炼钟 · 开启「熔炉围攻战」（�
  };
  const prevInteract=forgeInteract460;
  forgeInteract460=function(){
-  if(level!==2||!playing||tutorialOpen455||window.stardustSettingsPaused||portraitPaused||bagOpen459||forgeRun09||forgeRitual74)return;
+  if(level!==2||!playing||tutorialOpen455||window.stardustSettingsPaused||portraitPaused||bagOpen459||forgeRitual74)return;
+  if(forgeRun09){prevInteract();return}
   const kind=forgeTarget460?.kind;
   if(kind==='emberAltar74'){forgeStartRitual74('ember');return}
   if(kind==='aegisLearn74'){forgeStartRitual74('aegis');return}
@@ -352,7 +353,7 @@ function forgeDrawRitualOverlay74(){
   g.font='600 32px Georgia,"Noto Serif SC",serif';g.fillStyle='#ffffff';
   g.fillText(isEmber?'熔核星纹 · 收录':'返星护幕 · 承继',W/2,H*.265);
   g.font='14px system-ui,"PingFang SC",sans-serif';g.fillStyle='#ffdfad';
-  g.fillText(isEmber?'强化远射星纹 · 按 '+crestCombo72()+' 发射炽热爆破炮弹（耗 1 格星能）':'主动星技 · 0.45 秒熔金六边护盾挡弹，挡弹后下刀多回 +1 格星能',W/2,H*.32);
+  g.fillText(isEmber?'强化远射星纹 · 按 '+crestCombo72()+' 发射炽热爆破炮弹（耗 1 格星能）':'主动星技 · 耗 1 格星能展开 0.60 秒护幕，格挡即爆发反震并返还 2 格星能',W/2,H*.32);
   g.restore();
  }
  g.restore();

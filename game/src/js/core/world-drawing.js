@@ -394,25 +394,20 @@ g.save();g.translate(-cam*.13,0);for(const s of stars){let x=s.x,y=s.y;if(x>cam*
    g.strokeStyle='rgba(10,16,28,.75)';g.lineWidth=1;g.beginPath();g.moveTo(i+1,s.y+20);g.lineTo(m,top);g.lineTo(i+w-1,s.y+20);g.stroke()}}for(let i=0;i<(level===0||level===1||level===3||level===4?0:30);i++){let x=i*167+65;if(x<cam-20||x>cam+view+20)continue;let y=GROUND-14;g.fillStyle='#6cf4dc55';g.beginPath();g.ellipse(x,y,17,5,0,0,7);g.fill();g.strokeStyle='#9dfbe8';g.lineWidth=2;for(let j=-1;j<=1;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*8,y-15,x+j*9,y-20-Math.sin(time*2+i)*4);g.stroke();g.fillStyle='#b3fff0';g.beginPath();g.arc(x+j*9,y-20-Math.sin(time*2+i)*4,3,0,7);g.fill()}}if(level===0){moonDrawLamps();moonDrawExploration();moonBossDraw451();}if(level===1){forestDrawWorld();emberWorld23()}if(level===3)windWorld23();if(level===4&&typeof mirrorWorld55==='function')mirrorWorld55(view,h);for(const s of collect){if(s.got||s.x<cam-30||s.x>cam+view+30)continue;let y=s.y+Math.sin(time*3+s.x)*6;g.shadowColor='#ffe7a0';g.shadowBlur=17;poly([[s.x,y-11],[s.x+9,y],[s.x,y+11],[s.x-9,y]],'#ffe5a2');g.shadowBlur=0}mobs22Draw(view);
 if(level===0)tombDraw73();
 for(const e of enemies){if(!e.alive||e.tomb73||e.x<cam-70||e.x>cam+view+70)continue;let y=e.y+(e.type==='bat'?0:Math.sin(time*4+e.x*.01)*4);
-if(e.type==='wisp'){let yy=y+5;g.shadowColor='#8ffdf9';g.shadowBlur=19;
- poly([[e.x,yy-19],[e.x+15,yy-4],[e.x+10,yy+14],[e.x,yy+23],[e.x-12,yy+11],[e.x-14,yy-6]],e.flash?'#fff':'#9deaf8');g.shadowBlur=0;
- g.fillStyle='#295a75';g.fillRect(e.x-6,yy-3,3,4);g.fillRect(e.x+4,yy-3,3,4);continue;}
-if(e.warn>0){g.save();g.globalAlpha=.38+.32*Math.sin(time*25)**2;
+if(e.type==='wisp'){drawChibiWisp75(e,y);continue;}
+if(e.warn>0&&e.type!=='charger'&&e.type!=='knight'){g.save();g.globalAlpha=.38+.32*Math.sin(time*25)**2;
  g.strokeStyle='#ffe1a5';g.lineWidth=3;g.beginPath();g.arc(e.x,y+8,29,0,7);g.stroke();g.restore();}
-if(e.type==='knight'||e.type==='charger'){g.fillStyle=e.flash?'#fff':e.type==='knight'?'#648ea1':'#b190bb';
- g.fillRect(e.x-17,y-14,34,43);g.fillStyle=e.type==='knight'?'#abd7e8':'#ffe0ca';
- poly([[e.x-18,y-12],[e.x,y-30],[e.x+19,y-12]],g.fillStyle);
- g.fillStyle='#203249';g.fillRect(e.x-11,y,22,8);g.fillStyle='#d8f3ff';g.fillRect(e.x-7,y+2,5,3);g.fillRect(e.x+4,y+2,5,3);continue;}
+if(e.type==='charger'){drawChibiCharger75(e,y);continue;}
+if(e.type==='knight'){drawChibiKnight75(e,y);continue;}
 if(e.type==='beetle59'){if(e.y>camY-50&&e.y<camY+h+50)ea59Beetle(e);continue}
 if(e.type==='spearShade62'){if(e.y>camY-90&&e.y<camY+h+90&&typeof drawSpearShade62==='function')drawSpearShade62(e);continue}
-if(e.spore21){srSporeFlowerDraw21(e,y);continue}if(e.type==='turret'){g.fillStyle=e.flash?'#fff':'#9e81ba';poly([[e.x-24,y+26],[e.x-17,y-12],[e.x,y-31],[e.x+17,y-12],[e.x+24,y+26]],g.fillStyle);
- g.fillStyle='#ecbaff';g.beginPath();g.arc(e.x,y-10,9,0,7);g.fill();continue;}
+if(e.spore21){srSporeFlowerDraw21(e,y);continue}if(e.type==='turret'){drawChibiTurret75(e,y);continue;}
 if(e.type==='crawler'){drawChibiCrawler62(e,y);continue;}
 if(level===1&&e.type==='bat'){
  if(ea59Visible(e.x,y,62))forestMoth61(e,y);
  continue;
 }
-if(e.type==='bat'){g.shadowColor='#ab9bff';g.shadowBlur=13;g.fillStyle=e.flash?'#fff':'#9d83d9';poly([[e.x-3,y+12],[e.x-31,y-2],[e.x-24,y+20],[e.x-8,y+17],[e.x,y+24],[e.x+8,y+17],[e.x+24,y+20],[e.x+31,y-2],[e.x+3,y+12]],e.flash?'#fff':'#9d83d9');g.shadowBlur=0;g.fillStyle='#fff2b0';g.fillRect(e.x-6,y+10,4,3);g.fillRect(e.x+3,y+10,4,3);continue}
+if(e.type==='bat'){drawChibiBat75(e,y);continue}
 if(e.type==='archer'){drawChibiArcher62(e,y);continue;}
 drawChibiSlime62(e,y)}for(const s of shots){if(s.x<cam-30||s.x>cam+view+30)continue;
  if(s.empowered62){
@@ -666,5 +661,192 @@ function drawChibiArcher62(e,y){
   g.strokeStyle='#fff4b8';g.lineWidth=2;
   g.beginPath();g.moveTo(13-pull,-13);g.lineTo(24-pull*.2,-13);g.stroke();
  }
+ g.restore();
+}
+
+// v5.13.1 预览75：Q版绘本风补全旧几何怪（浮灵 wisp / 冲锋甲灵 charger / 月卫小骑士 knight / 守望晶塔 turret / 星翼月蝠 bat，零滤镜、贴地影）
+function drawChibiWisp75(e,y){
+ const ph=time*4.8+e.x*.03,dir=Math.sign(e.vel||e.v||1),aimWarn=(e.cool||2)<.62;
+ const yy=y+8+Math.sin(ph)*3;
+ g.save();g.translate(e.x,yy);
+ // 柔光底晕（径向渐变替代 shadowBlur，保持 60fps）
+ const halo=g.createRadialGradient(0,-2,4,0,-2,38);
+ halo.addColorStop(0,aimWarn?'rgba(255,238,168,.55)':'rgba(155,244,255,.46)');
+ halo.addColorStop(.55,'rgba(116,204,248,.18)');
+ halo.addColorStop(1,'rgba(90,170,235,0)');
+ g.fillStyle=halo;g.beginPath();g.arc(0,-2,38,0,7);g.fill();
+ // 飘摆月尾星尘
+ for(let i=0;i<3;i++){
+  const ox=-dir*(4+i*5)+Math.sin(ph*1.4+i)*3,oy=15+i*6;
+  g.globalAlpha=.72-i*.2;
+  g.fillStyle=i===0?'#dffcff':'#93e4ff';
+  g.beginPath();g.arc(ox,oy,4.2-i*1.1,0,7);g.fill();
+ }
+ g.globalAlpha=1;
+ // 顶部细金月环
+ g.strokeStyle=aimWarn?'#ffe89a':'rgba(218,246,255,.82)';g.lineWidth=1.5;
+ g.beginPath();g.ellipse(0,-22,10,3.2,Math.sin(ph*.6)*.12,0,7);g.stroke();
+ g.scale(dir,1);
+ // 左右小月翅耳鳍
+ const fl=Math.sin(ph*2.2)*.22;
+ for(const d of [-1,1]){
+  g.save();g.translate(d*12,-5);g.rotate(d*(.35+fl));
+  g.fillStyle='rgba(196,248,255,.72)';
+  g.beginPath();g.ellipse(d*4,0,6.5,3.2,0,0,7);g.fill();
+  g.restore();
+ }
+ // 水滴形月灯灵体（双层柔渐变）
+ const body=g.createLinearGradient(0,-19,0,18);
+ body.addColorStop(0,e.flash>0?'#fff':'#f3fdff');
+ body.addColorStop(.52,e.flash>0?'#fff':'#9be8fa');
+ body.addColorStop(1,e.flash>0?'#fff':'#5b9ad6');
+ g.fillStyle='#1f466e';
+ g.beginPath();g.moveTo(0,-20);g.bezierCurveTo(16,-15,17,5,0,19);g.bezierCurveTo(-17,5,-16,-15,0,-20);g.fill();
+ g.fillStyle=body;
+ g.beginPath();g.moveTo(0,-18.5);g.bezierCurveTo(14.5,-13.5,15.5,4.5,0,17.2);g.bezierCurveTo(-15.5,4.5,-14.5,-13.5,0,-18.5);g.fill();
+ // 额头月牙星纹 + 软萌圆眼腮红
+ g.fillStyle=aimWarn?'#fff3b0':'#ffffff';g.globalAlpha=.8;
+ g.beginPath();g.ellipse(-4,-10,4.5,2.4,-.45,0,7);g.fill();g.globalAlpha=1;
+ g.fillStyle='#ffcad8';g.beginPath();g.ellipse(-5.5,1.5,2.4,1.3,0,0,7);g.ellipse(8.5,1.5,2.4,1.3,0,0,7);g.fill();
+ g.fillStyle='#19314d';g.beginPath();g.ellipse(-2,-2,2.5,3.4,0,0,7);g.ellipse(6,-2,2.5,3.4,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(-2.6,-3.2,1,0,7);g.arc(5.4,-3.2,1,0,7);g.fill();
+ g.restore();
+}
+function drawChibiCharger75(e,y){
+ const ph=time*9.5+e.x*.04,dir=Math.sign(e.vel||e.v||1),warn=e.warn>0;
+ const bob=warn?Math.sin(time*48)*1.5:Math.abs(Math.sin(ph))*1.8;
+ g.save();g.translate(e.x,e.y+29);
+ // 贴地接触影（绝不浮空）
+ g.fillStyle='rgba(8,18,34,.42)';g.beginPath();g.ellipse(0,1,22,4.4,0,0,7);g.fill();
+ if(warn){
+  const wg=g.createRadialGradient(dir*12,-14,4,dir*12,-14,34);
+  wg.addColorStop(0,'rgba(255,226,144,.48)');wg.addColorStop(1,'rgba(255,190,110,0)');
+  g.fillStyle=wg;g.beginPath();g.arc(dir*12,-14,34,0,7);g.fill();
+ }
+ g.translate(0,-bob);g.scale(dir,1);
+ // 圆润小短腿（疾走摆动）
+ const st=Math.sin(ph)*3.2;
+ g.fillStyle='#252042';
+ g.beginPath();g.ellipse(-10+st,-2,4.6,2.8,0,0,7);g.ellipse(8-st,-2,4.6,2.8,0,0,7);g.fill();
+ // 紫绒月甲团子身躯（替换旧“粉红方铅笔”）
+ g.fillStyle=e.flash>0?'#fff':'#2b224a';
+ g.beginPath();g.moveTo(-20,-4);g.bezierCurveTo(-22,-24,-8,-32,3,-31);g.bezierCurveTo(17,-30,22,-18,20,-4);g.quadraticCurveTo(0,2,-20,-4);g.fill();
+ const armor=g.createLinearGradient(0,-30,0,0);
+ armor.addColorStop(0,e.flash>0?'#fff':'#d8b4e8');
+ armor.addColorStop(.5,e.flash>0?'#fff':'#9772b8');
+ armor.addColorStop(1,e.flash>0?'#fff':'#58427a');
+ g.fillStyle=armor;
+ g.beginPath();g.moveTo(-18,-5);g.bezierCurveTo(-20,-22,-7,-29,3,-28.5);g.bezierCurveTo(15,-28,20,-17,18,-5);g.quadraticCurveTo(0,0,-18,-5);g.fill();
+ // 背甲金线脊纹与亮边
+ g.strokeStyle=warn?'#ffe8a3':'rgba(255,234,204,.65)';g.lineWidth=1.8;
+ g.beginPath();g.arc(-4,-15,12,-2.2,-.5);g.stroke();
+ // 奶油绒脸兜帽
+ g.fillStyle='#fff6e8';g.beginPath();g.ellipse(8,-12,9.5,8,0,0,7);g.fill();
+ // 一对圆润弯月象牙冲锋小角（蓄力时金光发亮）
+ g.fillStyle=warn?'#ffe89a':'#fff1d6';g.strokeStyle='#4c3866';g.lineWidth=1.4;
+ g.beginPath();g.moveTo(10,-22);g.quadraticCurveTo(22,-31,26,-19);g.quadraticCurveTo(18,-22,12,-17);g.closePath();g.fill();g.stroke();
+ g.beginPath();g.moveTo(2,-25);g.quadraticCurveTo(10,-36,16,-26);g.quadraticCurveTo(9,-26,5,-21);g.closePath();g.fill();g.stroke();
+ // 认真冲锋小眼神 + 粉嫩腮红
+ g.fillStyle='#ffbfd0';g.beginPath();g.ellipse(14,-8.5,2.4,1.3,0,0,7);g.fill();
+ g.fillStyle='#1d243b';g.beginPath();g.ellipse(11,-12.5,2.5,3.2,0,0,7);g.ellipse(4,-12.5,2.1,2.8,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(10.4,-13.7,1,0,7);g.arc(3.5,-13.6,.85,0,7);g.fill();
+ // 小眉梢（蓄力时更有冲锋气势）
+ g.strokeStyle='#392954';g.lineWidth=1.6;g.lineCap='round';
+ g.beginPath();g.moveTo(8,-16.5);g.lineTo(13.5,-15.2);g.stroke();
+ g.restore();
+}
+function drawChibiKnight75(e,y){
+ const ph=time*6.5+e.x*.04,dir=Math.sign(e.vel||e.v||1),warn=e.warn>0;
+ const bob=Math.abs(Math.sin(ph))*1.6;
+ g.save();g.translate(e.x,e.y+29);
+ g.fillStyle='rgba(8,18,34,.4)';g.beginPath();g.ellipse(0,1,18,4,0,0,7);g.fill();
+ if(warn){
+  const wg=g.createRadialGradient(dir*10,-16,4,dir*10,-16,32);
+  wg.addColorStop(0,'rgba(190,242,255,.46)');wg.addColorStop(1,'rgba(120,196,255,0)');
+  g.fillStyle=wg;g.beginPath();g.arc(dir*10,-16,32,0,7);g.fill();
+ }
+ g.translate(0,-bob);g.scale(dir,1);
+ // 小靴脚
+ const st=Math.sin(ph)*2.6;
+ g.fillStyle='#1a2b44';g.beginPath();g.ellipse(-6+st,-2,4,2.5,0,0,7);g.ellipse(6-st,-2,4,2.5,0,0,7);g.fill();
+ // 蓝银月卫斗篷与圆角头盔
+ g.fillStyle=e.flash>0?'#fff':'#1b314d';
+ g.beginPath();g.moveTo(-15,-3);g.quadraticCurveTo(-17,-25,0,-31);g.quadraticCurveTo(17,-25,15,-3);g.closePath();g.fill();
+ const cloak=g.createLinearGradient(0,-30,0,-2);
+ cloak.addColorStop(0,e.flash>0?'#fff':'#a7d4ed');
+ cloak.addColorStop(.48,e.flash>0?'#fff':'#5b84ad');
+ cloak.addColorStop(1,e.flash>0?'#fff':'#304b72');
+ g.fillStyle=cloak;
+ g.beginPath();g.moveTo(-13,-4);g.quadraticCurveTo(-15,-23,0,-29);g.quadraticCurveTo(15,-23,13,-4);g.closePath();g.fill();
+ // 兜帽额前银月羽冠
+ g.fillStyle=warn?'#ffe89e':'#e6f6ff';
+ g.beginPath();g.arc(0,-27,5.5,0,7);g.fill();
+ g.fillStyle='#3d638e';g.beginPath();g.arc(2.5,-28.5,4.2,0,7);g.fill();
+ // 陶瓷小脸与亮眼
+ g.fillStyle='#f7fbff';g.beginPath();g.ellipse(3,-15,8.5,6.8,0,0,7);g.fill();
+ g.fillStyle='#182a42';g.beginPath();g.ellipse(6,-15,2.3,3,0,0,7);g.ellipse(-0.5,-15,2.1,2.8,0,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(5.4,-16.1,.95,0,7);g.arc(-1,-16,.85,0,7);g.fill();
+ // 绘本圆盾与短星枪
+ g.fillStyle='#d9eeff';g.strokeStyle='#395a84';g.lineWidth=1.8;
+ g.beginPath();g.ellipse(13,-10,5.5,9.5,0,0,7);g.fill();g.stroke();
+ g.fillStyle='#ffe5a8';g.beginPath();g.arc(13,-10,2.1,0,7);g.fill();
+ g.restore();
+}
+function drawChibiTurret75(e,y){
+ const pulse=.5+.5*Math.sin(time*4.5+e.x*.02),aim=(e.cool||2)<.6;
+ g.save();g.translate(e.x,e.y+29);
+ g.fillStyle='rgba(8,16,32,.44)';g.beginPath();g.ellipse(0,1,24,4.8,0,0,7);g.fill();
+ // 雕花月石基座
+ const stone=g.createLinearGradient(-18,-36,18,0);
+ stone.addColorStop(0,e.flash>0?'#fff':'#7e79a8');
+ stone.addColorStop(.55,e.flash>0?'#fff':'#4d4b78');
+ stone.addColorStop(1,e.flash>0?'#fff':'#2a2a4d');
+ g.fillStyle='#1d1c38';
+ g.beginPath();g.moveTo(-22,0);g.lineTo(-15,-28);g.lineTo(15,-28);g.lineTo(22,0);g.closePath();g.fill();
+ g.fillStyle=stone;
+ g.beginPath();g.moveTo(-19,-1);g.lineTo(-13,-26);g.lineTo(13,-26);g.lineTo(19,-1);g.closePath();g.fill();
+ g.strokeStyle='rgba(210,214,255,.45)';g.lineWidth=1.4;
+ g.beginPath();g.moveTo(-12,-14);g.lineTo(12,-14);g.stroke();
+ // 悬浮晶核与金月托弧
+ const cy=-38+Math.sin(time*3.2+e.x)*2.4;
+ const cg=g.createRadialGradient(0,cy,2,0,cy,26);
+ cg.addColorStop(0,aim?'rgba(255,235,165,.7)':'rgba(232,190,255,.55)');
+ cg.addColorStop(1,'rgba(180,120,255,0)');
+ g.fillStyle=cg;g.beginPath();g.arc(0,cy,26,0,7);g.fill();
+ g.strokeStyle='#ffe3a4';g.lineWidth=1.8;
+ g.beginPath();g.arc(0,cy+2,13,.2,Math.PI-.2);g.stroke();
+ g.fillStyle=e.flash>0?'#fff':aim?'#fff1b8':'#e9c4ff';
+ g.beginPath();g.moveTo(0,cy-13);g.lineTo(10,cy);g.lineTo(0,cy+12);g.lineTo(-10,cy);g.closePath();g.fill();
+ g.fillStyle='#ffffff';g.globalAlpha=.65+.25*pulse;
+ g.beginPath();g.moveTo(-2,cy-7);g.lineTo(3,cy-1);g.lineTo(-2,cy+2);g.closePath();g.fill();
+ g.restore();
+}
+function drawChibiBat75(e,y){
+ const ph=time*13+e.x*.03,flap=Math.sin(ph),dir=Math.sign(e.vel||e.v||1);
+ g.save();g.translate(e.x,y+14);
+ const bg=g.createRadialGradient(0,0,4,0,0,32);
+ bg.addColorStop(0,'rgba(196,174,255,.32)');bg.addColorStop(1,'rgba(140,112,225,0)');
+ g.fillStyle=bg;g.beginPath();g.arc(0,0,32,0,7);g.fill();
+ g.scale(dir,1);
+ // 扇动小月翼
+ for(const d of [-1,1]){
+  g.save();g.scale(d,1);g.translate(9,-2);g.rotate(-.32+.48*flap);
+  g.fillStyle=e.flash>0?'#fff':'#7e64b8';g.strokeStyle='#2c214a';g.lineWidth=1.4;
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(12,-12,22,-3);g.quadraticCurveTo(16,8,10,5);g.quadraticCurveTo(5,9,0,4);g.closePath();g.fill();g.stroke();
+  g.restore();
+ }
+ // 毛绒紫球团子身 + 尖尖软耳
+ g.fillStyle=e.flash>0?'#fff':'#332454';
+ g.beginPath();g.ellipse(0,0,13.5,12,0,0,7);g.fill();
+ g.fillStyle=e.flash>0?'#fff':'#a488df';
+ g.beginPath();g.ellipse(0,-0.5,12,10.5,0,0,7);g.fill();
+ for(const d of [-1,1]){
+  g.fillStyle='#8c70cb';g.beginPath();g.moveTo(d*4,-9);g.lineTo(d*10,-19);g.lineTo(d*11,-7);g.closePath();g.fill();
+  g.fillStyle='#f9c7dc';g.beginPath();g.moveTo(d*5.5,-9.5);g.lineTo(d*9,-15.5);g.lineTo(d*9.5,-8.5);g.closePath();g.fill();
+ }
+ // 亮晶晶鹅黄圆眼与腮红
+ g.fillStyle='#ffc6d6';g.beginPath();g.ellipse(-6,2.5,2.2,1.2,0,0,7);g.ellipse(7.5,2.5,2.2,1.2,0,0,7);g.fill();
+ g.fillStyle='#1f1938';g.beginPath();g.ellipse(-3,-1,2.6,3.2,0,0,7);g.ellipse(4.5,-1,2.6,3.2,0,0,7);g.fill();
+ g.fillStyle='#fff4b8';g.beginPath();g.arc(-3.5,-2.2,1.1,0,7);g.arc(4,-2.2,1.1,0,7);g.fill();
  g.restore();
 }

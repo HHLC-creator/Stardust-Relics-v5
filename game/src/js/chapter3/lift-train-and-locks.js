@@ -235,7 +235,7 @@ forgeTick09=function(dt){
   if(b.releaseAt13!==undefined&&run.clock>=b.releaseAt13)b.gone=true;
  }
  for(const v of forgePressureVents13){
-  if(forgePressureJet13(run,v)==='fire'&&overlap(player,{x:v.x-21,y:v.y-v.reach,w:42,h:v.reach}))hurt();
+  if(forgePressureJet13(run,v)==='fire'&&overlap(player,{x:v.x-21,y:v.y-v.reach,w:42,h:v.reach}))hurt('env');
  }
  // A player can jump to the exit landing from below and approach the
  // grate from its far side. Either landing is valid after riding the lift.

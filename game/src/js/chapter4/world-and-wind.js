@@ -106,7 +106,7 @@ function windSafeTick23(dt){
  if(p.y>1900||(!inBelly&&p.y>950)){
    const s=wind23.safe,fallY=p.y;
    const alive=p.hp>1;
-   p.inv=0;hurt();
+   p.inv=0;hurt('env');
    if(alive){
     p.x=s.x;p.y=s.y-p.h;p.vx=0;p.vy=0;p.on=true;resetShaftView(p);
     windSay23('云海吞没了脚印 · 回到刚才的落脚处',2.6);

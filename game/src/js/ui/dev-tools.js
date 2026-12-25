@@ -749,7 +749,7 @@ var devTools=(()=>{
  window.addEventListener('blur',()=>held.clear());
  document.addEventListener('focusin',e=>{if(textInput(e.target)){held.clear();if(panel.contains(e.target))resetButtons()}});
  const normalHurt=hurt;
- hurt=function(){if(!state.invincible)return normalHurt()};
+ hurt=function(kind){if(!state.invincible)return normalHurt(kind)};
  setInterval(refresh,120);
  return {get invincible(){return state.invincible},get oneHit(){return state.oneHit},get fly(){return state.fly},get testUnlocks(){return unlocks.all},
   get practice(){return !!practice},

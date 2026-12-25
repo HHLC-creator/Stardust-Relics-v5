@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-25 08:57 · 对应目录：`development-v5.13.0-preview74/src/`（共 88 个文件，33011 行）
+> 自动生成于 2026-12-25 20:50 · 对应目录：`development-v5.13.1-preview75/src/`（共 88 个文件，33378 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -46,7 +46,7 @@
 - **`js/core/runtime.js`** (27.3KB, 521L)：`LOWER_VIEW_SPLIT`:5, `shaftEase`:7, `resetShaftView`:11, `stepShaftView`:16, `titleBgm43`:28, `titleAudioHint43`:29, `titleAudioUnlock43`:30, `titleVolume43`:31, `setBgmLevel69`:37, `refreshBgm69`:44, `sfxOutput69`:47, `wantsTitleBgm43`:62, `dismissTitleAudioHint43`:63, `syncTitleBgm43`:71 …(+31)
 - **`js/core/world-entry.js`** (11.3KB, 136L ⚠超长行:1)：`setup`:1
 - **`js/core/attack-input.js`** (2.8KB, 57L)：`comboKeyAt`:7, `comboTravel`:16, `aimFromInput`:23, `resetAimVisual`:30, `attackArcHits`:31, `tapAssistAngle`:36, `queueTouchSlash`:37, `finishAttackPointer`:48
-- **`js/core/world-drawing.js`** (51.3KB, 670L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:546, `drawChibiSlime62`:582 …(+2)
+- **`js/core/world-drawing.js`** (60.3KB, 852L)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:287, `forestMoth61`:541, `drawChibiSlime62`:577 …(+7)
 - **`js/core/dialogue-audio-and-rewards.js`** (35.3KB, 753L)：`showDialoguePage18`:17, `openDialogue18`:24, `closeDialogue18`:37, `keeperHint18`:59, `moonAqueductSetup18`:102, `moonReadAqueduct18`:111, `drawAqueduct18`:116, `drawForestEntrance18`:136, `makeWaterVoice18`:173, `updateWater18`:204, `playBgm18`:232, `retryBgm18`:239, `drawDashTrail18`:254, `rewardX18`:274 …(+10)
 - **`js/core/chapter-transitions-and-rendering.js`** (23.8KB, 281L)：`FF_START23`:7, `ff23`:8, `ffInit23`:9, `moonInitMapBase23`:13, `ffTick23`:14, `ffDraw23`:37, `ffHud23`:51, `EMBER_BRAZ23`:60, `ember23`:61, `emberStart23`:62, `emberTick23`:72, `emberSky23`:87, `emberWorld23`:99, `emberHud23`:115 …(+21)
 - **`js/core/characters.js`** (41.5KB, 539L)：`HERO28`:8, `hero28Tint`:9, `hero28Chain`:10, `hero28ChainStep`:11, `hero28Pose`:20, `hero28Update`:33, `hero28Ghost`:54, `hero28Leg`:64, `hero28Arm`:70, `hero28Draw`:76, `hero28Feet`:170, `hero28FrontArm`:180, `hero28Slash`:213, `hero28SnowBack`:240 …(+9)
@@ -56,7 +56,7 @@
 ## 第一章 · 月影遗迹 (`js/chapter1`)
 - **`js/chapter1/explore.js`** (18.8KB, 222L)：`MOON_SAVE`:2, `MOON_LEGACY_SAVE`:3, `moonLoad`:7, `moonWrite`:11, `moonSay`:15, `moonRespawn`:16, `moonLampActivate`:24, `moonHealCheck`:27, `moonInitMap`:32, `moonFreshProgress`:96, `moonInstallBridge`:97, `moonAddExploration`:100, `moonSaveExploration`:123, `moonExploreUpdate`:124 …(+4)
 - **`js/chapter1/drawing.js`** (8.0KB, 146L)：`moonDrawLayer`:1, `moonDrawEnvironment`:8, `moonBuildStone`:63, `moonDrawStone`:99, `moonDrawLamps`:114, `moonDrawDeath`:137
-- **`js/chapter1/three-tier-map.js`** (35.9KB, 521L)：`MOON_UP22`:8, `MOON_LAMPS22`:9, `MOON_SAFE_X22`:10, `moonSafeY22`:11, `MOON_SEALS22`:12, `MOON_GATE22`:13, `moonPhaseT22`:14, `moonHintOnce22`:16, `moonSeals22`:17, `moonHasSeal22`:18, `PHASE_LAMPS73`:21, `resetSealFx73`:27, `phaseMask73`:28, `lampCount73`:29 …(+30)
+- **`js/chapter1/three-tier-map.js`** (37.5KB, 551L)：`MOON_UP22`:8, `MOON_LAMPS22`:9, `MOON_SAFE_X22`:10, `moonSafeY22`:11, `MOON_SEALS22`:12, `MOON_GATE22`:13, `moonPhaseT22`:14, `moonHintOnce22`:16, `moonSeals22`:17, `moonHasSeal22`:18, `PHASE_LAMPS73`:21, `resetSealFx73`:27, `phaseMask73`:28, `lampCount73`:29 …(+30)
 - **`js/chapter1/crescent-trial.js`** (17.8KB, 465L)：`TOMB73`:2, `tombGround73`:4, `tombActive73`:5, `tombRitual73`:6, `tombNeeds73`:7, `tombReset73`:8, `tombPrompt73`:13, `tombTrialCast73`:20, `tombInteract73`:25, `tombSpawn73`:37, `tombParry73`:45, `tombStep73`:52, `tombSlash73`:124, `tombTick73`:138 …(+18)
 - **`js/chapter1/scene-layers.js`** (8.0KB, 97L)：`SC23_SRC`:1, `SC23`:6, `sc23Ok`:8, `moonStyleF23`:9, `sc23Strip`:10, `sc23Falls`:19, `moonFF23`:26, `moonFireflies23`:27, `moonEnv23`:35, `moonGrassPat23`:66, `moonGrass23`:67, `moonDecor23`:68, `moonFg23`:87, `moonFront23`:88
 
@@ -74,10 +74,10 @@
 ## 战斗、星能、成长与一二章首领 (`js/battle`)
 - **`js/battle/chapter1-2-bosses.js`** (11.4KB, 153L)：`forestBatUpdate448`:2, `forestBossDamage448`:17, `forestBossUpdate`:31, `moonBossDamage451`:77, `moonBossUpdate451`:84, `moonBossDraw451`:122, `moonChaseArc73`:135
 - **`js/battle/supplies-and-root-bloom.js`** (33.6KB, 424L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:58, `rootTree454`:59 …(+21)
-- **`js/battle/physics-and-collisions.js`** (25.7KB, 359L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `fireCrest72`:30, `shoot72`:33, `update`:51, `bossBullet`:313, `fireBossPattern`:317
+- **`js/battle/physics-and-collisions.js`** (25.8KB, 359L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `fireCrest72`:30, `shoot72`:33, `update`:51, `bossBullet`:313, `fireBossPattern`:317
 - **`js/battle/pogo.js`** (3.9KB, 54L)：`POGO24`:5, `pogoBox24`:6, `pogoBounce24`:7, `pogoStart24`:15, `pogoTick24`:24, `pogoDraw24`:45
-- **`js/battle/growth.js`** (34.6KB, 374L)：`SPEAR_WINDUP62`:10, `STAR_ARTS_REG`:11, `g30HasArt`:32, `g30BridgeArts72`:44, `g30Save`:47, `g30SkillEquipped`:48, `g30SetArtSlot`:49, `g30LearnArt`:55, `g30ChangeDust`:62, `growthMaxHp30`:67, `growthHpText30`:68, `NEEDLE30`:70, `CORES30`:77, `CH30`:84 …(+46)
-- **`js/battle/star-energy-and-skills.js`** (42.5KB, 1009L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+28)
+- **`js/battle/growth.js`** (34.3KB, 366L)：`SPEAR_WINDUP62`:10, `STAR_ARTS_REG`:11, `g30HasArt`:32, `g30BridgeArts72`:44, `g30Save`:47, `g30SkillEquipped`:48, `g30SetArtSlot`:49, `g30LearnArt`:55, `g30ChangeDust`:62, `growthMaxHp30`:67, `growthHpText30`:68, `NEEDLE30`:70, `CORES30`:77, `CH30`:84 …(+46)
+- **`js/battle/star-energy-and-skills.js`** (45.7KB, 1097L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+30)
 
 ## 第三章 · 烬星熔城 (`js/chapter3`)
 - **`js/chapter3/world.js`** (43.8KB, 260L ⚠超长行:140)：`FORGE460_KEY`:2, `FW460`:3, `forgeRoomData460`:4, `forgePalette460`:10, `forgeRooms460`:11, `forgeVertical460`:12, `forgeEdges460`:13, `forgeShaftOffset460`:16, `forgeStairOffset460`:17, `forgeLampIds460`:18, `forgeNotes460`:19, `forgeFresh460`:20, `forge460`:21, `forgeDoors460`:22 …(+43)
@@ -95,7 +95,7 @@
 - **`js/chapter3/boss-entrance-and-relays.js`** (15.1KB, 354L)：`forgeWardenCanWake20`:8, `forgeWardenPose20`:13, `forgeWardenArenaTick20`:22, `drawWardenWake20`:49, `forgeWardenContact20`:60, `sentryStatus20`:80, `drawSentryRelays20`:151, `eliteJets20`:211, `openKeeper20`:245
 - **`js/chapter3/scene-layers.js`** (17.7KB, 207L)：`FG22_THEME`:3, `sc22Rooms`:16, `sc22RoomPlan`:17, `textureRect39`:35, `windTexture39`:67, `windTexturePath39`:71, `sc22ForgeView`:78, `sc22Par`:79, `sc22Prop`:80, `forgeRoomArt21`:87, `sc22ForgeFront`:113, `sc22Grate`:121, `forgeDrawPlatform10`:122, `forgeDrawPlatform22`:124 …(+3)
 - **`js/chapter3/escape-and-enemies.js`** (34.9KB, 472L)：`STEAM22`:6, `steamPuff22`:7, `steamPuffSprite22`:8, `STEAM_VENTS26`:19, `forgeSteamStep22`:20, `forgeSteamDraw22`:52, `forgeDrawLamp22`:91, `FORGE_LOCKERS22`:141, `FORGE_LAUNCH22`:142, `forgeLockerStar22`:143, `forgeLocker22Pos`:144, `forgeLockerOpen22`:145, `forgeTerrain22`:146, `forgeGeometryBase22`:169 …(+22)
-- **`js/chapter3/molten-trials.js`** (15.5KB, 368L)：`FORGE_EMBER_ALTAR74`:2, `FORGE_SIEGE_BELL74`:3, `FORGE_SIEGE_BOUNDS74`:4, `forgeRitualActive74`:10, `forgeAegisTrialCast74`:11, `forgeAegisTestHit74`:17, `forgeStartRitual74`:25, `forgeStartAegisTest74`:34, `forgeStartSiege74`:41, `forgeCancelSiege74`:50, `forgeSpawnSiegeWave74`:61, `forgeDrawMoltenProps74`:251, `forgeDrawRitualOverlay74`:319
+- **`js/chapter3/molten-trials.js`** (15.5KB, 369L)：`FORGE_EMBER_ALTAR74`:2, `FORGE_SIEGE_BELL74`:3, `FORGE_SIEGE_BOUNDS74`:4, `forgeRitualActive74`:10, `forgeAegisTrialCast74`:11, `forgeAegisTestHit74`:17, `forgeStartRitual74`:25, `forgeStartAegisTest74`:34, `forgeStartSiege74`:41, `forgeCancelSiege74`:50, `forgeSpawnSiegeWave74`:61, `forgeDrawMoltenProps74`:252, `forgeDrawRitualOverlay74`:320
 - **`js/chapter3/escape-shaft.js`** (12.0KB, 210L)：`SHAFT28`:33, `shaft28VentPhase`:38, `shaft28Init`:45, `shaft28Temp`:49, `shaft28Pop`:57, `shaft28BobY`:58, `arenaMusic24`:208
 
 ## 第四章 · 风下长街 (`js/chapter4`)
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (9.9KB, 247L)：`qaTick`:223
+- **`js/dev/qa-bridge.js`** (13.6KB, 321L)：`qaTick`:297

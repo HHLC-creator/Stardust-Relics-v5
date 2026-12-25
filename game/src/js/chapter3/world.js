@@ -122,10 +122,10 @@ function forgeAfter460(){
  for(const t of candidates)if(forgeNear460(t.x,t.y)&&!(['wheel','chain','archive'].includes(t.kind)&&forge460[t.kind])&&!(t.kind==='trial'&&(forge460.trial||forgeTrial460.stage!=='idle'))&&!(t.kind==='vista'&&!forge460.guard)){forgeTarget460=t;break}
  if(q.id!==forgeArea460){forgeArea460=q.id;forgeAreaUntil460=time+3.5;}
  if(!forgeSeen460.has(q.id)){forgeSeen460.add(q.id);forgeSave460();}
- for(const a of forgeVents460)if(a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-22,y:a.y-155,w:44,h:155}))hurt();
- for(const a of forgePresses460)if(forge460.power&&a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-48,y:a.y-80,w:96,h:80}))hurt();
+ for(const a of forgeVents460)if(a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-22,y:a.y-155,w:44,h:155}))hurt('env');
+ for(const a of forgePresses460)if(forge460.power&&a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-48,y:a.y-80,w:96,h:80}))hurt('env');
  let fell=player.y>610+3*FH460+220;for(const a of forgeLava460)if(forgeLavaRelevant10(a)&&overlap(player,{x:a.x,y:a.y-12,w:a.w,h:a.h+12}))fell=true;
- if(fell){const safe=forgeSafe460?{...forgeSafe460}:null,alive=player.hp>1;player.inv=0;hurt();if(alive&&safe)forgePlace460(safe.x,safe.f);forgeSay460('避开熔沟与深井 · 返回刚才的落脚处，损失一颗心');}
+ if(fell){const safe=forgeSafe460?{...forgeSafe460}:null,alive=player.hp>1;player.inv=0;hurt('env');if(alive&&safe)forgePlace460(safe.x,safe.f);forgeSay460('避开熔沟与深井 · 返回刚才的落脚处，损失一颗心');}
  if(player.on&&!platforms.some(b=>b.emberGate&&Math.abs(player.x-b.x)<55))forgeSafe460={x:player.x,f:player.y+player.h};
  for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&Math.hypot(player.x+14-a.x,player.y+22-a.y)<35&&refillFlask452()){
   forge460.nectar.push(a.id);forgeSave460();burst(a.x,a.y,'#b2f4fb',18);
