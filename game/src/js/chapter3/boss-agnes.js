@@ -366,7 +366,7 @@ function forgeWardenDamage17(strike, mode) {
 function forgeWardenMelee17(ox, oy, angle, reach) {
  const fight = forgeWarden17;
  if (!fight || ox < forgeWardenLeft17 || ox >= forgeWardenRight17 || oy < fight.floor - 380) return;
- if (attackArcHits(ox, oy, angle, fight.x, fight.floor - 92, 53, reach) ||
+ if (attackArcHits(ox, oy, angle, fight.x, fight.floor - 112, 62, reach) ||
      attackArcHits(ox, oy, angle, fight.x, fight.floor - 38, 49, reach)) forgeWardenDamage17(growthHit30(), 'melee');
 }
 

@@ -318,7 +318,58 @@
     const r=forgeRooms460[31],f=r.f;
     forgePlace460(r.x+820,f);
     cam=r.x+420;forgeCamera460=f-620;
-    return {room:31,skyBaked:!!forgeSkyCanvas76,roseBaked:!!forgeRoseCanvas76};
+    return {room:31,skyBaked:!!forgeSkyCanvas76};
+   }
+   return null;
+  },
+  async devVerify77(step){
+   const simPogo=(px,py)=>{
+    player.x=px;player.y=py;player.on=false;player.vy=120;player.attackAngle=Math.PI/2;player.attackId++;
+    pogoStart24(player);
+    if(!POGO24.done)pogoTick24(0.016);
+    return {bounced:player.vy===-585,vy:player.vy,done:POGO24.done};
+   };
+   if(step==='pogo_ch3'){
+    forge460.power=true;forge460.chain=true;forge460.wheel=true;forge460.driveClear09=true;forge460.coolClear09=true;
+    forge460.sentryRelays20=3;forge460.guard=true;forge460.westRecords14=true;forge460.westInterlock14=true;forge460.wardenDown17=false;
+    const r=forgeRooms460[30],f=r.f;
+    // 1) Test Ch3 fly09 rotor drone pogo
+    const drone=forgeNewEnemy09(30,520,'drone',4,f-130);drone.fly09=true;drone.arrival12=0;enemies.push(drone);
+    const droneHp0=drone.hp;
+    const rDrone=simPogo(drone.x-14,drone.y-58);
+    const droneHp1=drone.hp;
+    // 2) Test Ch3 Boss Agnes pogo in armored wake stage (clang + bounce, 0 damage)
+    forgePlace460(r.x+640,f);
+    if(!forgeWarden17)forgeWardenStartFight17();
+    forgeWarden17.stage='wake';
+    const agnesHp0=forgeWarden17.hp;
+    const rWake=simPogo(forgeWarden17.x-14,f-235);
+    const agnesHp1=forgeWarden17.hp;
+    // 3) Test Ch3 Boss Agnes pogo in open stage (damage + bounce!)
+    forgeWarden17.stage='open';
+    const rOpen=simPogo(forgeWarden17.x-14,f-235);
+    const agnesHp2=+forgeWarden17.hp.toFixed(2);
+    return {drone:{...rDrone,hp0:droneHp0,hp1:droneHp1},agnesWake:{...rWake,hp0:agnesHp0,hp1:agnesHp1},agnesOpen:{...rOpen,hp1:agnesHp1,hp2:agnesHp2}};
+   }
+   if(step==='pogo_ch1_ch5'){
+    // Ch1 Moon Watcher continuous pogoTick24 test
+    await menu21.launch({chapter:0,resume:false},{direct:true});
+    boss.alive=true;boss.hp=10;boss.maxHp=10;boss.engaged451=true;boss.state451='fight';
+    const b1Hp0=boss.hp;
+    const rCh1=simPogo(boss.x-14,boss.y-50);
+    const b1Hp1=+boss.hp.toFixed(2);
+    // Ch5 Mirror enemy + Tide Watcher Boss pogo test
+    await menu21.launch({chapter:4,resume:false},{direct:true});
+    const mEnemy=M55.enemies.find(e=>e.alive&&!e.submerged)||M55.enemies[0];
+    if(mEnemy){mEnemy.alive=true;mEnemy.submerged=false;mEnemy.hp=5;mEnemy.shield=false;}
+    const meHp0=mEnemy?mEnemy.hp:-1;
+    const rCh5E=mEnemy?simPogo(mEnemy.x-14,mEnemy.y-66):null;
+    const meHp1=mEnemy?+mEnemy.hp.toFixed(2):-1;
+    const mb=M55.boss;mb.alive=true;mb.engaged=true;mb.hp=20;mb.maxHp=20;
+    const mbHp0=mb.hp;
+    const rCh5B=simPogo(mb.x-14,mb.y-135);
+    const mbHp1=+mb.hp.toFixed(2);
+    return {ch1Boss:{...rCh1,hp0:b1Hp0,hp1:b1Hp1},ch5Enemy:{...rCh5E,hp0:meHp0,hp1:meHp1},ch5Boss:{...rCh5B,hp0:mbHp0,hp1:mbHp1}};
    }
    return null;
   },

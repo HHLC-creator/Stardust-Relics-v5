@@ -13,106 +13,66 @@ const FG22_THEME={
  mine:{wall:'rock',tint:'rgba(40,26,22,.26)',fog:'rgba(46,30,26,.22)',win:null,far:['crane','pipes_v'],mid:['crates','crane'],light:'#ff8244',fx:'ember'},
  heart:{wall:'panel',tint:'rgba(44,20,28,.26)',fog:'rgba(54,26,32,.22)',win:null,rose:true,far:['pipes_v','pipes_v','gear_big'],mid:['furnace','pipes_v','panel'],light:'#ff9468',fx:'ember'}
 };
-// v5.14.0 预览76：一次性离屏预烘焙 Gris×吉卜力 绘本「烬穹星炉暮景全景」与「鎏金星仪玫瑰轮」（单次 GPU drawImage，零 ctx.filter，满 60fps）
-let forgeSkyCanvas76=null,forgeRoseCanvas76=null;
+// v5.14.1 预览77《铁韵归真》：沉静非对称暮色远山与高架遗迹全景（去除规整重复方楼与旋转万花筒环，回归冷冽诗意氛围）
+let forgeSkyCanvas76=null;
 function forgeEnsureSky76(){
  if(forgeSkyCanvas76)return forgeSkyCanvas76;
  const W0=1600,H0=900,c=document.createElement('canvas');c.width=W0;c.height=H0;
  const x=c.getContext('2d');
- // 1) 暮色星蓝 → 暖金琥珀地平线柔渐变天幕
+ // 1) 沉静暮蓝 → 灰紫暮霭 → 低饱和暖烬地平线
  const sky=x.createLinearGradient(0,0,0,H0);
- sky.addColorStop(0,'#0b172c');sky.addColorStop(.32,'#19304d');sky.addColorStop(.60,'#3e3b52');
- sky.addColorStop(.80,'#88513f');sky.addColorStop(1,'#cf884d');
+ sky.addColorStop(0,'#0c1828');sky.addColorStop(.38,'#1b2e43');sky.addColorStop(.68,'#3a3c4a');
+ sky.addColorStop(.86,'#6a4a3f');sky.addColorStop(1,'#996a4c');
  x.fillStyle=sky;x.fillRect(0,0,W0,H0);
- // 2) 柔美暮月与星仪金弧
- const moonX=1180,moonY=205;
- const mg=x.createRadialGradient(moonX,moonY,18,moonX,moonY,220);
- mg.addColorStop(0,'rgba(255,244,204,.55)');mg.addColorStop(.38,'rgba(255,204,136,.20)');mg.addColorStop(1,'rgba(255,180,100,0)');
- x.fillStyle=mg;x.beginPath();x.arc(moonX,moonY,220,0,Math.PI*2);x.fill();
- x.fillStyle='#fff6dc';x.beginPath();x.arc(moonX,moonY,42,0,Math.PI*2);x.fill();
- x.fillStyle='#1b324e';x.beginPath();x.arc(moonX+16,moonY-9,35,0,Math.PI*2);x.fill();
- // 穹顶细金星仪双轨
- x.strokeStyle='rgba(255,226,162,.20)';x.lineWidth=1.6;
- x.beginPath();x.ellipse(800,480,680,320,-.12,Math.PI*1.05,Math.PI*1.95);x.stroke();
- x.strokeStyle='rgba(176,228,242,.15)';x.lineWidth=1.2;
- x.beginPath();x.ellipse(800,520,560,260,.08,Math.PI*1.08,Math.PI*1.92);x.stroke();
- // 繁星点缀（确定性伪随机，零闪烁噪点）
+ // 2) 薄雾后的淡月与稀疏微星
+ const moonX=1220,moonY=215;
+ const mg=x.createRadialGradient(moonX,moonY,16,moonX,moonY,180);
+ mg.addColorStop(0,'rgba(246,236,208,.36)');mg.addColorStop(.45,'rgba(220,188,144,.12)');mg.addColorStop(1,'rgba(200,160,120,0)');
+ x.fillStyle=mg;x.beginPath();x.arc(moonX,moonY,180,0,Math.PI*2);x.fill();
+ x.fillStyle='#f4ebd4';x.beginPath();x.arc(moonX,moonY,34,0,Math.PI*2);x.fill();
+ x.fillStyle='#1c3046';x.beginPath();x.arc(moonX+13,moonY-7,29,0,Math.PI*2);x.fill();
  let sd=4219;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let i=0;i<110;i++){
-  const sx=rn()*W0,sy=rn()*480,sr=.8+rn()*1.7;
-  x.fillStyle=i%4===0?'#ffe8ad':'#dff2ff';x.globalAlpha=.25+rn()*.65;
+ for(let i=0;i<68;i++){
+  const sx=rn()*W0,sy=rn()*440,sr=.7+rn()*1.3;
+  x.fillStyle='#dbe9f6';x.globalAlpha=.18+rn()*.48;
   x.beginPath();x.arc(sx,sy,sr,0,Math.PI*2);x.fill();
  }
  x.globalAlpha=1;
- // 3) 远景剪影层：柔和天空星炉大教堂尖塔与星轮环
- x.fillStyle='#2a344c';
- for(let i=0;i<9;i++){
-  const bx=i*185+20,bw=120+(i%3)*35,bh=220+(i*73%190),top=660-bh;
-  x.beginPath();x.moveTo(bx,900);x.lineTo(bx,top+44);x.quadraticCurveTo(bx+bw/2,top-26,bx+bw,top+44);x.lineTo(bx+bw,900);x.closePath();x.fill();
-  if(i%2===0){
-   x.strokeStyle='rgba(246,198,128,.22)';x.lineWidth=3;
-   x.beginPath();x.arc(bx+bw/2,top+68,36,0,Math.PI*2);x.stroke();
-  }
+ // 3) 远山层（自然起伏、非对称构图）
+ x.fillStyle='#243140';
+ x.beginPath();x.moveTo(0,900);x.lineTo(0,610);
+ x.bezierCurveTo(220,515,410,585,640,545);
+ x.bezierCurveTo(880,500,1040,590,1290,520);
+ x.bezierCurveTo(1430,482,1520,540,1600,570);
+ x.lineTo(1600,900);x.closePath();x.fill();
+ // 4) 仅保留两座远景古炉穹顶与一段断拱高架桥（克制留白、绝不平铺假窗户）
+ x.fillStyle='#1c2a37';
+ // 左远景圆顶旧炉塔 + 孤烟
+ x.beginPath();x.moveTo(220,900);x.lineTo(220,490);x.quadraticCurveTo(305,405,390,490);x.lineTo(390,900);x.closePath();x.fill();
+ x.fillRect(365,370,18,140);
+ const st=x.createLinearGradient(374,230,374,370);
+ st.addColorStop(0,'rgba(204,220,224,0)');st.addColorStop(1,'rgba(204,220,224,.18)');
+ x.strokeStyle=st;x.lineWidth=22;x.lineCap='round';
+ x.beginPath();x.moveTo(374,370);x.bezierCurveTo(356,315,410,275,440,225);x.stroke();
+ // 中右古高架水渠断桥
+ x.fillStyle='#172430';
+ x.fillRect(620,605,740,18);
+ for(let ax=640;ax<1340;ax+=116){
+  x.fillRect(ax,615,20,285);
+  x.beginPath();x.arc(ax+68,668,48,Math.PI,0);x.lineTo(ax+116,620);x.lineTo(ax+20,620);x.closePath();x.fill();
  }
- // 4) 中景优雅高架拱桥与暖光尖塔窗
- const midG=x.createLinearGradient(0,360,0,900);
- midG.addColorStop(0,'#233346');midG.addColorStop(.55,'#1e2e3e');midG.addColorStop(1,'#392b30');
- x.fillStyle=midG;
- x.fillRect(0,650,W0,250);
- // 连绵拱桥剪影
- x.fillStyle='#1b2c3b';
- for(let ax=0;ax<W0;ax+=160){
-  x.fillRect(ax,575,26,325);
-  x.beginPath();x.arc(ax+93,655,67,Math.PI,0);x.lineTo(ax+160,575);x.lineTo(ax+26,575);x.closePath();x.fill();
+ // 极少数微弱炉灯点缀（克制、不密集）
+ x.fillStyle='rgba(246,196,124,.55)';
+ for(const [lx,ly] of [[282,532],[318,532],[752,598],[984,598]]){
+  x.beginPath();x.roundRect(lx,ly,7,14,3);x.fill();
  }
- // 暖金拱窗与淡青飘升蒸汽带
- for(let i=0;i<11;i++){
-  const tx=65+i*145,tw=74+(i%3)*26,th=150+(i*59%150),ty=675-th;
-  x.fillStyle='#182938';x.beginPath();x.roundRect(tx,ty,tw,th+225,[tw/2,tw/2,0,0]);x.fill();
-  x.fillStyle='rgba(255,204,118,.58)';
-  for(let r=0;r<2;r++)for(let col=0;col<2;col++){
-   const wx=tx+16+col*(tw-42),wy=ty+34+r*36;
-   if(wx+10<tx+tw-8){x.beginPath();x.roundRect(wx,wy,10,22,5);x.fill();}
-  }
-  if(i%3===1){
-   const st=x.createLinearGradient(tx+tw/2,ty-110,tx+tw/2,ty);
-   st.addColorStop(0,'rgba(196,240,238,0)');st.addColorStop(1,'rgba(196,240,238,.22)');
-   x.strokeStyle=st;x.lineWidth=18;x.lineCap='round';
-   x.beginPath();x.moveTo(tx+tw/2,ty);x.bezierCurveTo(tx+tw/2-18,ty-45,tx+tw/2+24,ty-78,tx+tw/2+8,ty-118);x.stroke();
-  }
- }
- // 5) 底部柔暖熔炉金霞雾带
- const haze=x.createLinearGradient(0,560,0,900);
- haze.addColorStop(0,'rgba(242,158,86,0)');haze.addColorStop(.55,'rgba(242,158,86,.22)');haze.addColorStop(1,'rgba(255,186,104,.42)');
- x.fillStyle=haze;x.fillRect(0,560,W0,340);
+ // 5) 底部柔暖尘雾带
+ const haze=x.createLinearGradient(0,580,0,900);
+ haze.addColorStop(0,'rgba(176,122,82,0)');haze.addColorStop(.65,'rgba(176,122,82,.16)');haze.addColorStop(1,'rgba(196,136,88,.28)');
+ x.fillStyle=haze;x.fillRect(0,580,W0,320);
  return forgeSkyCanvas76=c;
 }
-function forgeEnsureRose76(){
- if(forgeRoseCanvas76)return forgeRoseCanvas76;
- const S=420,c=document.createElement('canvas');c.width=S;c.height=S;
- const x=c.getContext('2d'),cx=S/2,cy=S/2;
- const rg=x.createRadialGradient(cx,cy,16,cx,cy,200);
- rg.addColorStop(0,'rgba(255,232,162,.36)');rg.addColorStop(.55,'rgba(240,164,86,.14)');rg.addColorStop(1,'rgba(240,140,70,0)');
- x.fillStyle=rg;x.beginPath();x.arc(cx,cy,200,0,Math.PI*2);x.fill();
- x.strokeStyle='rgba(255,222,148,.58)';x.lineWidth=2.6;
- x.beginPath();x.arc(cx,cy,176,0,Math.PI*2);x.stroke();
- x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,142,0,Math.PI*2);x.stroke();
- x.beginPath();x.arc(cx,cy,84,0,Math.PI*2);x.stroke();
- for(let i=0;i<12;i++){
-  const a=i*Math.PI/6;
-  x.strokeStyle='rgba(255,224,152,.42)';x.lineWidth=1.8;
-  x.beginPath();x.moveTo(cx+Math.cos(a)*84,cy+Math.sin(a)*84);x.lineTo(cx+Math.cos(a)*176,cy+Math.sin(a)*176);x.stroke();
-  x.fillStyle='rgba(255,238,184,.72)';
-  x.beginPath();x.arc(cx+Math.cos(a)*159,cy+Math.sin(a)*159,4.2,0,Math.PI*2);x.fill();
- }
- for(let i=0;i<6;i++){
-  const a=i*Math.PI/3;
-  x.strokeStyle='rgba(255,240,192,.48)';x.lineWidth=2;
-  x.beginPath();x.arc(cx+Math.cos(a)*112,cy+Math.sin(a)*112,26,0,Math.PI*2);x.stroke();
- }
- return forgeRoseCanvas76=c;
-}
-// 接管室外/背景天空：离屏星炉暮景全景无缝视差卷动（60fps 单次 GPU drawImage）
+// 接管室外/背景天空：离屏沉静暮景视差卷动（60fps 单次 GPU drawImage）
 {
  const prevBg76=forgeBg460;
  forgeBg460=function(view,h,by){
@@ -120,7 +80,7 @@ function forgeEnsureRose76(){
   const s=Math.max(h/sky.height,view/sky.width*1.05),dw=sky.width*s,dh=sky.height*s;
   const ox=-((cam*.08)%dw+dw)%dw,oy=Math.max(h-dh,Math.min(0,-by*.04));
   for(let xx=ox;xx<view;xx+=dw)g.drawImage(sky,xx,oy,dw,dh);
-  if(typeof prevBg76==='function'){g.save();g.globalAlpha=.36;prevBg76(view,h,by);g.restore();}
+  if(typeof prevBg76==='function'){g.save();g.globalAlpha=.32;prevBg76(view,h,by);g.restore();}
  };
 }
 const sc22Rooms={};
@@ -197,26 +157,21 @@ function sc22Prop(o,q,p,v,dim){
 function forgeRoomArt21(q,pal){
  const plan=sc22RoomPlan(q),th=plan.th,v=sc22ForgeView(),top=q.f-FH460,on=forge460.power;
  g.save();g.beginPath();g.rect(q.x,top,FW460,FH460);g.clip();
- // 预览76：余烬眺台（31号房）改为真正敞开式观景高台，整面暮色星炉大教堂全景跃然眼前！
+ // 预览77：余烬眺台（31号房）保留沉静敞开式暮色远山高台，克制旧铁柱与缓慢余烬
  if(q.landmark==='vista'||q.id===31){
   const sky=forgeEnsureSky76();
   g.drawImage(sky,0,0,sky.width,sky.height,q.x,top,FW460,FH460);
-  // 左侧过渡回廊石柱 + 眺台优雅黄铜护栏与双拱门框
-  g.fillStyle='#192836';g.fillRect(q.x,top,210,FH460);
-  g.strokeStyle='rgba(244,208,144,.65)';g.lineWidth=4;
-  for(const ax of [480,1080]){
-   g.beginPath();g.arc(q.x+ax,q.f-300,260,Math.PI,0);g.stroke();
-   g.fillStyle='rgba(22,36,48,.78)';g.fillRect(q.x+ax-268,q.f-300,16,300);g.fillRect(q.x+ax+252,q.f-300,16,300);
-  }
-  // 暖金观景星灯与漫天漂浮金色余烬
-  const rose=forgeEnsureRose76();
-  g.save();g.translate(q.x+1080,q.f-310);g.rotate(time*.05);
-  g.globalCompositeOperation='lighter';g.globalAlpha=.32;g.drawImage(rose,-230,-230,460,460);g.restore();
+  g.fillStyle='#16232f';g.fillRect(q.x,top,210,FH460);
+  // 沉稳风化锻铁眺台立柱与横梁（去浮夸金环）
+  g.fillStyle='rgba(22,34,44,.82)';
+  for(const px of [440,980,1500])g.fillRect(q.x+px,q.f-310,18,310);
+  g.strokeStyle='rgba(148,156,150,.42)';g.lineWidth=3;
+  g.beginPath();g.moveTo(q.x+210,q.f-310);g.lineTo(q.x+1760,q.f-310);g.stroke();
   g.save();g.globalCompositeOperation='lighter';
   for(const m of plan.motes){
-   const mx=q.x+m.x+Math.sin(time*.5+m.ph)*24,my=q.f+((m.y-time*m.sp)%760-760)%760;
-   g.globalAlpha=.55*(.5+.5*Math.sin(time*2+m.ph));
-   const r=m.r*4;g.drawImage(sc22GlowGold,mx-r,my-r,r*2,r*2);
+   const mx=q.x+m.x+Math.sin(time*.45+m.ph)*20,my=q.f+((m.y-time*m.sp)%760-760)%760;
+   g.globalAlpha=.38*(.5+.5*Math.sin(time*1.8+m.ph));
+   const r=m.r*3.2;g.drawImage(sc22GlowGold,mx-r,my-r,r*2,r*2);
   }
   g.restore();
   g.restore();
@@ -237,26 +192,16 @@ function forgeRoomArt21(q,pal){
    g.drawImage(skyImg,sx,120,760,760,x-ww/2-8,y-6,ww+16,wh+14);
    g.fillStyle=on?'rgba(255,214,142,.12)':'rgba(20,38,62,.18)';g.fillRect(x-ww/2,y,ww,wh);
    g.restore();
-   // 拱窗黄铜雕花窗框与十字星格
-   g.strokeStyle=on?'rgba(242,202,136,.78)':'rgba(148,176,188,.58)';g.lineWidth=4;
-   g.beginPath();g.roundRect(x-ww/2,y,ww,wh,[ww/2,ww/2,8,8]);g.stroke();
-   g.strokeStyle='rgba(36,52,66,.78)';g.lineWidth=2.6;
-   g.beginPath();g.moveTo(x,y+10);g.lineTo(x,y+wh);g.moveTo(x-ww/2+4,y+112);g.lineTo(x+ww/2-4,y+112);g.stroke();
-   g.strokeStyle=on?'rgba(255,224,158,.48)':'rgba(160,192,206,.32)';g.lineWidth=1.5;
-   g.beginPath();g.arc(x,y+62,24,0,Math.PI*2);g.stroke();
+   // 沉静锻铁工业拱窗框（与砖墙、管道融为一体）
+   g.strokeStyle='rgba(74,94,102,.78)';g.lineWidth=4;
+   g.beginPath();g.roundRect(x-ww/2,y,ww,wh,[ww/2,ww/2,6,6]);g.stroke();
+   g.strokeStyle='rgba(30,44,54,.84)';g.lineWidth=2.6;
+   g.beginPath();g.moveTo(x,y+8);g.lineTo(x,y+wh);g.moveTo(x-ww/2+4,y+112);g.lineTo(x+ww/2-4,y+112);g.stroke();
   }else{
    sc22Img(w.k,x,y,.9,.5,0);
   }
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=on?.44:.24;g.drawImage(th.light==='#7ef4de'||th.light==='#96e2ff'||th.light==='#98daf0'?sc22GlowCyan:sc22GlowGold,x+36-185,q.f-68,370,104);g.restore();
-  g.save();g.globalCompositeOperation='lighter';const a=(on?.16:.10)*(.8+.2*Math.sin(time*.5+w.x));const gr=g.createLinearGradient(0,y+40,0,q.f);gr.addColorStop(0,th.light+'66');gr.addColorStop(1,th.light+'00');g.globalAlpha=a*4;g.fillStyle=gr;g.beginPath();g.moveTo(x-68,y+170);g.lineTo(x+68,y+170);g.lineTo(x+235,q.f);g.lineTo(x-12,q.f);g.closePath();g.fill();g.restore();
- }
- // 标志性大厅慢旋鎏金星仪玫瑰轮（中央炉厅 / 炉心机庭 / 传动总室 / 档案区）
- if(th.rose){
-  const rose=forgeEnsureRose76();
-  const [rx,ry]=sc22Par(q.x+FW460*.5,q.f-310,.88,v);
-  g.save();g.translate(rx,ry);g.rotate(time*(on?.09:.025)*(q.id%2?1:-1));
-  g.globalCompositeOperation='lighter';g.globalAlpha=on?.56:.28;
-  g.drawImage(rose,-220,-220,440,440);g.restore();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=on?.36:.20;g.drawImage(th.light==='#7ef4de'||th.light==='#96e2ff'||th.light==='#98daf0'?sc22GlowCyan:sc22GlowGold,x+36-185,q.f-68,370,104);g.restore();
+  g.save();g.globalCompositeOperation='lighter';const a=(on?.14:.08)*(.8+.2*Math.sin(time*.5+w.x));const gr=g.createLinearGradient(0,y+40,0,q.f);gr.addColorStop(0,th.light+'58');gr.addColorStop(1,th.light+'00');g.globalAlpha=a*4;g.fillStyle=gr;g.beginPath();g.moveTo(x-68,y+170);g.lineTo(x+68,y+170);g.lineTo(x+235,q.f);g.lineTo(x-12,q.f);g.closePath();g.fill();g.restore();
  }
  // 远景道具 + 雾
  for(const o of plan.far)sc22Prop(o,q,.86,v,true);

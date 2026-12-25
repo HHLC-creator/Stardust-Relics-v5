@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-25 21:07 · 对应目录：`development-v5.14.0-preview76/src/`（共 88 个文件，33877 行）
+> 自动生成于 2026-12-25 21:35 · 对应目录：`development-v5.14.1-preview77/src/`（共 88 个文件，33911 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -75,7 +75,7 @@
 - **`js/battle/chapter1-2-bosses.js`** (11.4KB, 153L)：`forestBatUpdate448`:2, `forestBossDamage448`:17, `forestBossUpdate`:31, `moonBossDamage451`:77, `moonBossUpdate451`:84, `moonBossDraw451`:122, `moonChaseArc73`:135
 - **`js/battle/supplies-and-root-bloom.js`** (33.6KB, 424L)：`journey452`:2, `supplyMax452`:5, `supplyState452`:8, `journeySave452`:9, `journeyNotice452`:10, `refillFlask452`:11, `useFlask452`:16, `rewardTick452`:27, `rewardDescription452`:35, `flaskButton452`:36, `supplyHud452`:45, `rootAtmosphere454`:50, `rootRainJar454`:58, `rootTree454`:59 …(+21)
 - **`js/battle/physics-and-collisions.js`** (25.8KB, 359L)：`enemyShotSolid`:2, `enemyShotWall`:5, `enemyCanShoot`:15, `stopEnemyShot`:19, `fireCrest72`:30, `shoot72`:33, `update`:51, `bossBullet`:313, `fireBossPattern`:317
-- **`js/battle/pogo.js`** (3.9KB, 54L)：`POGO24`:5, `pogoBox24`:6, `pogoBounce24`:7, `pogoStart24`:15, `pogoTick24`:24, `pogoDraw24`:45
+- **`js/battle/pogo.js`** (7.5KB, 132L)：`POGO24`:3, `pogoBox24`:4, `pogoOverlap77`:5, `pogoBounce24`:6, `pogoStart24`:14, `pogoTick24`:50, `pogoDraw24`:123
 - **`js/battle/growth.js`** (34.3KB, 366L)：`SPEAR_WINDUP62`:10, `STAR_ARTS_REG`:11, `g30HasArt`:32, `g30BridgeArts72`:44, `g30Save`:47, `g30SkillEquipped`:48, `g30SetArtSlot`:49, `g30LearnArt`:55, `g30ChangeDust`:62, `growthMaxHp30`:67, `growthHpText30`:68, `NEEDLE30`:70, `CORES30`:77, `CH30`:84 …(+46)
 - **`js/battle/star-energy-and-skills.js`** (45.7KB, 1097L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+30)
 
@@ -84,7 +84,7 @@
 - **`js/chapter3/scenery.js`** (42.4KB, 508L)：`forgeArchArt04`:5, `forgeGlowArt04`:9, `forgePipeArt04`:12, `forgeWindowArt04`:16, `forgeRoomSkinArt04`:23, `forgeCylinderArt04`:115, `forgeHeroMachineArt04`:121, `forgeRoomDetailArt04`:175, `forgeDrawDoor460`:233, `forgeBreakTick460`:331, `forgeBoundsView05`:346, `forgePassageOpen05`:351, `forgeAperturesView05`:365, `forgeRoomViewPlan04`:375 …(+8)
 - **`js/chapter3/route-and-machinery.js`** (28.8KB, 320L)：`forgeSegmentHit05`:3, `forgePlayerWallHit05`:11, `forgePower06`:25, `forgeCycle06`:26, `forgeReplay06`:27, `forgeSound06`:42, `forgeFlow06`:63, `forgeDial06`:67, `forgeWheel06`:70, `forgeMapSize06`:129, `forgeMapLocate06`:130, `forgeOperation07`:151, `forgeSteam07`:161, `forgeLoad07`:164 …(+5)
 - **`js/chapter3/power-and-trials.js`** (24.4KB, 239L)：`forgeCommission09`:32, `forgeSeals09`:35, `forgeNewEnemy09`:49, `forgeRay09`:50, `forgeEnemyShot09`:51, `forgeEnemyGround09`:52, `forgeEnemyStep09`:59, `forgeStart09`:113, `forgeFail09`:121, `forgeRetry09`:124, `forgeFinish09`:125, `forgeTick09`:130
-- **`js/chapter3/pressure-and-platforms.js`** (34.5KB, 428L)：`forgeLavaRelevant10`:4, `forgeCanSee10`:23, `forgeEnemyBox10`:46, `forgeEliteResolve10`:47, `forgeStartTrial460`:67, `forgeResetTrial460`:71, `forgePressure10`:72, `forgeTrialTick460`:73, `forgePressureLock10`:74, `forgeDrawPress10`:89, `forgeDrawEnemy10`:102, `forgeTrialDraw460`:292, `forgeTrialHud460`:300, `forgeFullLife11`:352 …(+5)
+- **`js/chapter3/pressure-and-platforms.js`** (30.8KB, 388L)：`forgeLavaRelevant10`:4, `forgeCanSee10`:23, `forgeEnemyBox10`:46, `forgeEliteResolve10`:47, `forgeStartTrial460`:67, `forgeResetTrial460`:71, `forgePressure10`:72, `forgeTrialTick460`:73, `forgePressureLock10`:74, `forgeDrawPress10`:89, `forgeDrawEnemy10`:102, `forgeTrialDraw460`:264, `forgeTrialHud460`:272, `forgeFullLife11`:324 …(+5)
 - **`js/chapter3/industrial-art.js`** (27.7KB, 307L)：`forgeDiscArt12`:20, `forgeEllipseArt12`:23, `forgeCastArt12`:26, `forgeRivetsArt12`:34, `forgePipeArt12`:37, `forgeWheelArt12`:43, `forgeGaugeArt12`:49, `forgeWallLampArt12`:54, `forgeWallArt12`:59, `forgeCityApertureArt12`:85, `forgeHouseArt12`:108, `forgeRadiatorArt12`:114, `forgeStackArt12`:119, `forgeCoalArt12`:125 …(+2)
 - **`js/chapter3/workshop.js`** (12.6KB, 211L)：`forgeCanStartEscape12`:34, `forgeStageHint12`:35, `forgeSpawnPortals12`:56, `forgeChooseSpawn12`:70, `forgeQueueArrival12`:80, `forgeArrivalHold12`:85, `forgeDrawArrivals12`:195
 - **`js/chapter3/lift-train-and-locks.js`** (42.2KB, 755L ⚠超长行:496)：`forgePressureLanding13`:51, `forgeGrilleFromRight13`:54, `forgeGrilleHint13`:57, `forgeLiftStep13`:136, `forgeShuttleStep132`:177, `forgePressureJet13`:268, `forgePressureFront132`:275, `forgeNameplate12`:397, `forgeDrawLava12`:402, `forgeDrawVent12`:413, `forgeDrawControl12`:451, `forgeDrawBoarding12`:497, `forgeStartRide12`:508, `forgeRideTick12`:514 …(+7)
@@ -93,7 +93,7 @@
 - **`js/chapter3/boss-agnes-art.js`** (16.5KB, 335L)：`forgeDrawWardenHall17`:1, `forgeDrawWardenActor17`:40, `forgeDrawWardenEffects17`:143, `forgeWardenShake17`:225, `forgeDrawWardenWorld17`:230, `forgeDrawWardenHud17`:285
 - **`js/chapter3/pressure-shaft.js`** (18.1KB, 439L)：`shaftTiles19`:24, `shaftReplace19`:46, `shaftRestore19`:80, `steamColumn19`:135, `shaftJetPhase19`:143, `shaftTurretsStep19`:148, `drawShaftRoom19`:281, `shaftSection19`:304, `drawSteamColumn19`:325, `drawPressure19`:358
 - **`js/chapter3/boss-entrance-and-relays.js`** (15.1KB, 354L)：`forgeWardenCanWake20`:8, `forgeWardenPose20`:13, `forgeWardenArenaTick20`:22, `drawWardenWake20`:49, `forgeWardenContact20`:60, `sentryStatus20`:80, `drawSentryRelays20`:151, `eliteJets20`:211, `openKeeper20`:245
-- **`js/chapter3/scene-layers.js`** (26.6KB, 381L)：`FG22_THEME`:3, `forgeEnsureSky76`:18, `forgeEnsureRose76`:90, `sc22Rooms`:126, `sc22RoomPlan`:127, `textureRect39`:145, `windTexture39`:177, `windTexturePath39`:181, `sc22ForgeView`:188, `sc22Par`:189, `sc22Prop`:190, `forgeRoomArt21`:197, `sc22ForgeFront`:287, `sc22Grate`:295 …(+5)
+- **`js/chapter3/scene-layers.js`** (23.8KB, 326L)：`FG22_THEME`:3, `forgeEnsureSky76`:18, `sc22Rooms`:86, `sc22RoomPlan`:87, `textureRect39`:105, `windTexture39`:137, `windTexturePath39`:141, `sc22ForgeView`:148, `sc22Par`:149, `sc22Prop`:150, `forgeRoomArt21`:157, `sc22ForgeFront`:232, `sc22Grate`:240, `forgeDrawPlatform10`:241 …(+4)
 - **`js/chapter3/escape-and-enemies.js`** (34.9KB, 472L)：`STEAM22`:6, `steamPuff22`:7, `steamPuffSprite22`:8, `STEAM_VENTS26`:19, `forgeSteamStep22`:20, `forgeSteamDraw22`:52, `forgeDrawLamp22`:91, `FORGE_LOCKERS22`:141, `FORGE_LAUNCH22`:142, `forgeLockerStar22`:143, `forgeLocker22Pos`:144, `forgeLockerOpen22`:145, `forgeTerrain22`:146, `forgeGeometryBase22`:169 …(+22)
 - **`js/chapter3/molten-trials.js`** (15.5KB, 369L)：`FORGE_EMBER_ALTAR74`:2, `FORGE_SIEGE_BELL74`:3, `FORGE_SIEGE_BOUNDS74`:4, `forgeRitualActive74`:10, `forgeAegisTrialCast74`:11, `forgeAegisTestHit74`:17, `forgeStartRitual74`:25, `forgeStartAegisTest74`:34, `forgeStartSiege74`:41, `forgeCancelSiege74`:50, `forgeSpawnSiegeWave74`:61, `forgeDrawMoltenProps74`:252, `forgeDrawRitualOverlay74`:320
 - **`js/chapter3/escape-shaft.js`** (12.0KB, 210L)：`SHAFT28`:33, `shaft28VentPhase`:38, `shaft28Init`:45, `shaft28Temp`:49, `shaft28Pop`:57, `shaft28BobY`:58, `arenaMusic24`:208
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (16.0KB, 381L)：`qaTick`:357
+- **`js/dev/qa-bridge.js`** (18.6KB, 432L)：`qaTick`:408

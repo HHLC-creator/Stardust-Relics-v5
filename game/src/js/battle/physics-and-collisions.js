@@ -102,7 +102,7 @@ if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comb
  else sfx('slash',{combo:(p.swing30%3)===0});
  for(const e of enemies){
   if(!e.alive||(level===2&&e.arrival12>0))continue;
-  if(attackArcHits(ox,oy,p.attackAngle,e.x,e.y+(e.elite10?6:13),e.elite10?29:19,reach)){
+  if(attackArcHits(ox,oy,p.attackAngle,e.x,e.fly09?e.y+3:e.y+(e.elite10?6:13),e.fly09?28:e.elite10?29:19,reach)){
    if(e.tomb73)tombParry73(e);
    if(e.elite60&&(e.mode==='rush'||e.mode==='leap'))eliteParry60(e,p.face);
    if(e.type==='spearShade62'&&(e.mode==='thrust'||e.mode==='arcLeap')&&typeof spearShadeParry62==='function')spearShadeParry62(e,p.face);
