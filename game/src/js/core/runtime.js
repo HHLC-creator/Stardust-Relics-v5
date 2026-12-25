@@ -302,6 +302,25 @@ function sfxOsc48(ctx,now,type,f0,f1,dur,vol,att=.003,delay=0,lpf=0){
  }else g.connect(ctx.master);
  o.start(at);o.stop(at+dur+.015);
 }
+// 月铃只重用已预载的音效采样，经过成长系统的短混响和游戏音效总线。
+function moonChime73(event,n){
+ if(event==='slash')sfx('slash');
+ const out=g30Out();if(!out)return;
+ function ring(name,rate,level){
+  const buffer=sfxBuffers50.get(name);
+  if(!buffer)return;
+  const src=music.createBufferSource(),gain=music.createGain();
+  src.buffer=buffer;src.playbackRate.value=rate;gain.gain.value=level;
+  src.connect(gain);gain.connect(out);src.start();
+ }
+ switch(event){
+  case 'lamp':ring('collect_'+(n-1),1,1);break;
+  case 'warn':ring('parry_0',1.28,.65);break;
+  case 'ritual':ring('harp_awaken',.92,.8);ring('crown_bell',1,.7);break;
+  case 'seal':ring('echo_stone',1,.8);break;
+  case 'slash':ring('parry_1',1.32,.52);ring('crown_bell',1.65,.22);break;
+ }
+}
 function sfx(kind,opts){
  if(kind!=='land'&&kind!=='collect'&&!Object.hasOwn(sfxVariants50,kind))return;
  const tMs=performance.now(),cool=sfxCool48[kind]||0;

@@ -456,17 +456,17 @@ function g30ChargeDraw(){
  g.restore();
 }
 {const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt);tickArts72(dt)}}}
-{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60()}}
+{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60();drawCrescent73()}}
 
 
 // 冷却随技能走，换槽或卸下再装备都不会重置。
 let spear60=null;
 const artTimers72=new Map();
-function resetArts72(){spear60=null;artTimers72.clear()}
+function resetArts72(){spear60=crescent73=null;artTimers72.clear()}
 function artCooldown72(id){return artTimers72.get(id)||0}
 function combatReady72(){
  return mobile05CanAct()&&player?.hp>0&&!UIManager.top()&&!srPaused21&&!srFreeze22&&
-  dialogue18.hidden&&!mobile05MoreOpen&&!spearRitualActive62()&&
+  dialogue18.hidden&&!mobile05MoreOpen&&!spearRitualActive62()&&!tombRitual73()&&
   !(level===2&&(forgeRide12||forgeRun09?.failed||forgeWarden17?.stage==='wake'))&&
   !(level===4&&(M55.diveAnim>0||M55.boss.finale>0))&&
   !(level===3&&(ch4To5Glide55||wind23.ride||wind23.zip||wind23.kite?.st==='intro'))&&
@@ -474,6 +474,7 @@ function combatReady72(){
   !(level===1&&forestBattle&&boss?.state==='intro');
 }
 function castArt72(index){
+ if(tombTrialCast73())return true;
  return useArt72(G30.artSlots[index]);
 }
 function useArt72(id){
@@ -494,6 +495,7 @@ const artButtons72=[0,1].map(i=>{
 });
 mendButton41.after(...artButtons72);
 function tickArts72(dt){
+ if(crescent73&&(crescent73.t+=dt)>=.44)crescent73=null;
  for(const [id,left] of artTimers72){
   if(left<=dt+1e-8)artTimers72.delete(id);
   else artTimers72.set(id,left-dt);
@@ -512,6 +514,147 @@ function tickArts72(dt){
   if(btn.lastChild.textContent!==status)btn.lastChild.textContent=status;
   btn.classList.toggle('mend-ready',!status);
  }
+}
+// 弦月只在按下时结算一次。刃光以施放点为圆心，位移与换槽不会扩大判定。
+const CRESCENT_RADIUS73=128;
+let crescent73=null;
+function stepRecoil73(e,dt){
+ const r=e.recoil73,u=Math.min(1,(r.t+=dt)/.26);
+ e.flash=Math.max(0,e.flash-dt);
+ e.x=r.x+r.dx*(1-(1-u)**3)*(r.spring?1-u*u:1);
+ e.y=r.y-4*u*(1-u)*r.lift;
+ if(u===1)e.recoil73=null;
+ return true;
+}
+function castCrescent73(){
+ const p=player,x=p.x+p.w/2,y=p.y+p.h/2,d=growthTestDamage30(2.2*growthNeedleK30());
+ const before=combatHitstop;
+ let hit=false;
+ crescent73={x,y,dir:p.face,t:0};
+ moonChime73('slash');
+ if(level===0)tombSlash73(x,y);
+ // 圆与受击盒最近点，不用外接方框把四个角上的敌人也扫到。
+ function near(cx,cy,w,h){
+  const dx=Math.max(0,Math.abs(cx-x)-w),dy=Math.max(0,Math.abs(cy-y)-h);
+  return dx*dx+dy*dy<=CRESCENT_RADIUS73**2;
+ }
+ function inBox(b){return near(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2)}
+ function impact(e,cy,spring=false){
+  hit=true;
+  burst(e.x,cy,'#e8f4ff',8);
+  if(!e.alive||e.tombElite73)return;
+  const dir=Math.sign(e.x-x)||p.face;
+  const heavy=e.elite60||e.elite10||e.type==='spearShade62';
+  const reach=heavy?42:118;
+  const edge=dir>0?(e.r??e.maxX??WORLD):(e.l??e.minX??0);
+  const dx=dir*Math.max(0,Math.min((edge-e.x)*dir,reach));
+  e.recoil73={x:e.x,y:e.y,dx,lift:heavy?12:32,t:0,spring};
+ }
+ for(const e of enemies){
+  if(!e.alive||e.arrival12>0||!near(e.x,e.y+13,16,15))continue;
+  e.hp-=d;e.flash=.19;e.vel=0;
+  if(e.hp<=0){e.alive=false;sfx('enemy_die')}
+  impact(e,e.y+13,e.type==='turret');
+ }
+ for(const m of mobs22){
+  if(!m.alive)continue;
+  const b=mobs22Box(m);
+  if(!inBox(b))continue;
+  mobs22Hurt24(m,d);
+  impact(m,b.y+b.h/2,m.t!=='shell');
+ }
+ // 首领保持预告中的招式和落点，只让本体短距离受力；交给各章处理阶段与胜利。
+ function repel(b,hp,left,right){
+  if(b.hp>=hp)return;
+  hit=true;
+  const dir=Math.sign(b.x-x)||p.face;
+  b.x+=dir*Math.max(0,Math.min(26,dir>0?right-b.x:b.x-left));
+ }
+ if(boss?.alive&&near(boss.x,boss.y+45,48,54)){
+  const hp=boss.hp;
+  if(level===0){moonBossDamage451(d,'crescent');repel(boss,hp,4690,6020)}
+  else if(level===1){forestBossDamage448(d,'crescent');repel(boss,hp,FOREST_ARENA.left+79,FOREST_ARENA.right-55)}
+  else{
+   boss.hp=Math.max(0,hp-d);boss.flash=.2;
+   if(!boss.hp)boss.alive=false;
+   repel(boss,hp,0,WORLD);
+  }
+ }
+ if(level===2&&forgeWarden17){
+  const b=forgeWarden17,hp=b.hp;
+  if(near(b.x,b.floor-80,56,80)){
+   forgeWardenDamage17(d,'crescent');
+   repel(b,hp,forgeWardenLeft17+56,forgeWardenRight17-56);
+  }
+ }
+ if(level===3){
+  for(const m of windMobs24)if(m.alive&&inBox(windMobBox24(m))){
+   windMobHurt24(m,d);impact(m,m.y,m.t==='chime');
+  }
+  const k=wind23.kite;
+  if(k&&inBox(windKiteBox24(k))){
+   const hp=k.hp;windKiteHurt24(d,false,true);repel(k,hp,KITE24.x0,KITE24.x1);
+  }
+ }
+ if(level===4){
+  for(const e of M55.enemies)if(e.alive&&!e.submerged&&near(e.x,e.y,18,22)){
+   mirrorDamage55(e,0,null,d);
+   impact(e,e.y,e.type!=='mirrorDuellist');
+  }
+  const b=M55.boss;
+  if(b.engaged&&b.alive&&near(b.x,b.y,48,48)){
+   const hp=b.hp;mirrorTideHit55(b,d,false,true);repel(b,hp,13930,15910);
+  }
+ }
+ if(hit){combatHitstop=Math.max(before,.042);shake=Math.max(shake,4)}
+}
+function drawCrescent73(){
+ const s=crescent73;
+ if(!s)return;
+ const u=Math.min(1,s.t/.28),fade=1-Math.max(0,(s.t-.19)/.25);
+ const radius=CRESCENT_RADIUS73*(1-.57*(1-u)**4),turn=u*(2-u)*Math.PI*2.25;
+ g.save();g.translate(s.x,s.y);g.scale(s.dir,1);
+ // 空心的冷月光晕让中心角色和近身弹幕保持清晰。
+ const halo=g.createRadialGradient(0,0,radius*.38,0,0,radius*1.13);
+ halo.addColorStop(0,'#18294800');halo.addColorStop(.58,'#4a6fa548');
+ halo.addColorStop(.8,'#dceeff8c');halo.addColorStop(1,'#e8f4ff00');
+ g.globalAlpha=fade;g.fillStyle=halo;
+ g.beginPath();g.arc(0,0,radius*1.13,0,7);g.fill();
+ g.save();g.rotate(turn-1.4);g.scale(radius/128,radius/128);
+ const silver=g.createLinearGradient(0,-122,0,114);
+ silver.addColorStop(0,'#4a6fa500');silver.addColorStop(.42,'#92c9ff9c');
+ silver.addColorStop(.76,'#e8f4ff');silver.addColorStop(1,'#ffe5a8');
+ // 两弧相切形成收尖刃面，三道不同相位的渐隐残月。
+ for(let i=3;i>=0;i--){
+  g.save();g.rotate(-i*.98);g.scale(1-i*.042,1-i*.042);
+  g.globalAlpha=fade/(1+i*.92);
+  g.fillStyle=silver;g.beginPath();g.moveTo(-56,-115);
+  g.bezierCurveTo(94,-183,210,35,51,118);
+  g.bezierCurveTo(148,21,93,-139,-56,-115);g.fill();
+  g.lineWidth=i?.9:2;g.strokeStyle='#e8f4ff';g.beginPath();g.arc(0,0,128,-2.03,1.16);g.stroke();
+  g.restore();
+ }
+ g.globalAlpha=fade;g.strokeStyle='#ffe5a8';g.lineWidth=1.15;
+ for(let i=0;i<3;i++){
+  const a=i*2.094;
+  g.beginPath();g.arc(0,0,104+i*5,a,a+1.58);g.stroke();
+ }
+ // 斜柄自针尖引向近侧镰刃，金色套箍与水滴形月石。
+ g.beginPath();g.moveTo(12,4);g.lineTo(107,-43);g.lineTo(110,-36);g.closePath();
+ g.fillStyle='#ffe5a8';g.fill();
+ g.translate(107,-40);g.rotate(.42);g.fillStyle='#4a6fa5';
+ g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(12,1,0,12);g.quadraticCurveTo(-12,1,0,-12);g.fill();g.stroke();
+ g.restore();
+ for(let i=0;i<32;i++){
+  const a=i*2.4+u*.52,r=radius*(.56+(i%9)*.06)+s.t*(i%5)*21;
+  const dx=Math.cos(a)*r,dy=Math.sin(a)*r+38*s.t*s.t;
+  const h=(1.7+i%4)*(.65+.35*Math.sin(i+s.t*21));
+  g.globalAlpha=fade;g.fillStyle=i%3?'#e8f4ff':'#ffe5a8';
+  g.beginPath();g.moveTo(dx,dy-h);g.quadraticCurveTo(dx,dy,dx+h*.6,dy);
+  g.quadraticCurveTo(dx,dy,dx,dy+h);g.quadraticCurveTo(dx,dy,dx-h*.6,dy);
+  g.quadraticCurveTo(dx,dy,dx,dy-h);g.fill();
+ }
+ g.restore();
 }
 function castSpear60(){
  const p=player,dir=p.face||1;

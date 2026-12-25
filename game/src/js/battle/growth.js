@@ -9,6 +9,12 @@ var G30_KEY='stardust_growth30';
 // 只有登记在此处的技能才能进主动槽。剧情、补给标记仍随 skills 保存。
 const SPEAR_WINDUP62=.18,SPEAR_ACTIVE62=.22,SPEAR_AFTER62=.32,SPEAR_MAX62=780;
 const STAR_ARTS_REG=Object.assign(Object.create(null),{
+ crescent:{
+  id:'crescent',name:'弦月回斩',shortName:'弦月',subtitle:'环斩 · 击退',cost:2,cooldown:.55,cast:castCrescent73,
+  source:'沉月地宫 · 残月圣座',color:'#dceeff',story:'守卫俯首的那一刻，残镰化成一弯银光，沿着针锋绕回掌心。',
+  desc:'瞬间横扫身边一整圈，造成星针基础伤害的 2.2 倍，击退近身敌人。挥镰时仍会受伤，无法消除敌弹。',
+  iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"><path d="M23 80 59 30M29 62l11 8M47 37l18 11"/><path d="M29 23Q66 -1 85 41Q92 63 68 84C85 55 65 28 29 23Z" fill="currentColor" fill-opacity=".3"/><path d="m48 19 10-6 6 12-10 6Z" fill="#ffe5a8" stroke-width="2"/><path d="m24 33 3 10 9 3-9 3-3 10-3-10-9-3 9-3Z" fill="currentColor" stroke="none"/></svg>'
+ },
  spear:{
   id:'spear',name:'穿刺星矛',shortName:'星矛',subtitle:'贯穿 · 破甲',cost:2,
   cooldown:SPEAR_WINDUP62+SPEAR_ACTIVE62+SPEAR_AFTER62,cast:castSpear60,
@@ -36,7 +42,7 @@ function g30Save(){try{localStorage.setItem(G30_KEY,JSON.stringify(G30))}catch(e
 function g30SkillEquipped(id){return g30HasArt(id)&&G30.artSlots.includes(id)}
 function g30SetArtSlot(index,id){
  if((index!==0&&index!==1)||(id!==null&&!g30HasArt(id)))return false;
- if(id&&G30.artSlots[1-index]===id)G30.artSlots[1-index]=null;
+ if(id&&G30.artSlots[1-index]===id)G30.artSlots[1-index]=G30.artSlots[index];
  G30.artSlots[index]=id;
  g30Save();return true;
 }

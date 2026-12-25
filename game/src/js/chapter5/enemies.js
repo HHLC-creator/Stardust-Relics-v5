@@ -24,13 +24,13 @@ function mirrorBreakShield55(e){
  e.shield=false;e.cool=1.2;
  burst(e.x,e.y,'#bafaff',18);sfx('glass_shatter');
 }
-function mirrorDamage55(e,side,shot){
+function mirrorDamage55(e,side,shot,crescent=0){
  if(shot)shot.life=0;
  if(e.shield&&side===e.facing){
   burst(e.x+side*20,e.y,'#ffdf99',8);sfx('impact_armor');return;
  }
- if(e.shield)mirrorBreakShield55(e);
- e.hp-=shot?growthShot30(shot):growthDeal30(e.x,e.y-18,e);
+ if(e.shield&&!crescent)mirrorBreakShield55(e);
+ e.hp-=crescent||(shot?growthShot30(shot):growthDeal30(e.x,e.y-18,e));
  e.flash=.17;burst(e.x,e.y,'#baffff',10);sfx('impact');
  if(e.hp<=0){e.alive=false;e.beam=null;burst(e.x,e.y,'#fff2b0',18);sfx('enemy_die')}
 }
@@ -64,7 +64,7 @@ function mirrorTickEnemies55(dt){
  const p=player,x=p.x+p.w/2,y=p.y+p.h/2;
  for(const s of enemyShots)if(s.bubble55)s.vy+=280*dt;
  for(const e of M55.enemies){
-  if(!e.alive)continue;
+  if(!e.alive||e.recoil73&&stepRecoil73(e,dt))continue;
   const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),t=M55.t+e.baseX;
   e.flash=Math.max(0,e.flash-dt);
   if(e.type==='mirrorDuellist'){

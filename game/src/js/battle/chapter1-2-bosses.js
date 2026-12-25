@@ -78,7 +78,7 @@ function moonBossDamage451(amount,kind){
  const b=boss;if(!b?.alive||!b.engaged451)return false;
  if(b.state451==='intro')return false;
  if(kind==='ranged')amount*=.6;if(b.state451==='recover'&&kind==='melee')amount*=1.5;
- if(b.damage451>0&&kind!=='spear')return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact_boss');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
+ if(b.damage451>0&&kind!=='spear'&&kind!=='crescent')return false;if(kind==='melee')growthBossImpact41();b.damage451=.24;b.hp=Math.max(0,b.hp-amount);b.flash=.16;combatHitstop=Math.max(combatHitstop,.045);shake=Math.max(shake,4.2);sfx('impact_boss');burst(b.x,b.y+35,'#d8f4ff',16);hitRings.push({x:b.x,y:b.y+40,r:24,life:.22,max:.22,color:'#e4f7ff'});
  if(b.hp<=0){b.alive=false;enemyShots=[];platforms=platforms.filter(p=>!p.moonArena451);moonSay('月甲散去 · 接住落下的月轮星纹',5);b.engaged451=false}return true;
 }
 function moonBossUpdate451(dt){
@@ -87,8 +87,8 @@ function moonBossUpdate451(dt){
   // The crypt and the upper gallery share the arena's x coordinates.
   const feet=player.y+player.h;
   if(!moonProgress.gate22||player.x<MOON_GATE22.x+MOON_GATE22.w||feet<MOON_GATE22.y||feet>GROUND+3)return;
-  b.engaged451=true;b.state451='intro';b.clock451=.8;b.pattern451=0;b.follow457=false;b.announced457=1;moonSay('月痕守望者 · 躲开蓄势，收招近战增伤；矮台可躲贴地月波',4)}
- b.phase=b.hp>b.maxHp*.5?1:2;if(b.phase===2&&b.announced457!==2){b.announced457=2;moonSay('月轮加速 · 突进后还会追射，等连招结束再靠近',4)}b.clock451-=dt;
+  b.engaged451=true;b.chased73=false;b.state451='intro';b.clock451=.8;b.pattern451=0;b.follow457=false;b.announced457=1;moonSay('月痕守望者 · 躲开蓄势，收招近战增伤；矮台可躲贴地月波',4)}
+ b.phase=b.hp>b.maxHp*.5?1:2;if(b.phase===2&&b.announced457!==2){b.announced457=2;moonSay('月轮加速 · 留意突进后的银弧，跳起躲开二段追击',4)}b.clock451-=dt;
  if(overlap(player,{x:b.x-40,y:b.y,w:80,h:105})&&player.dash<=0&&b.state451!=='intro')hurt();
  player.x=Math.max(4600,Math.min(6120-player.w,player.x));
  const rest=()=>{b.follow457=false;b.state451='rest';b.clock451=b.phase===2?.55:.75};
@@ -98,25 +98,56 @@ function moonBossUpdate451(dt){
   const target=player.x+(player.x<b.x?155:-155),dx=target-b.x;b.x=Math.max(4710,Math.min(5960,b.x+Math.sign(dx)*Math.min(Math.abs(dx),(b.phase===2?170:135)*dt)));
   if(b.clock451<=0)tell(['lunge','fan','cleave','fall'][b.pattern451++%4]);
  }else if(b.state451==='tell'&&b.clock451<=0){
+  if(b.move451==='chase'){
+   // 锁定落点，不在出刀时重新瞄准。躲过这一击就能抓收招。
+   const x=b.aim451;
+   if(player.x+player.w>x-96&&player.x<x+96&&player.y+player.h>GROUND-70&&player.dash<=0)hurt();
+   burst(x,GROUND-32,'#e8f4ff',18);sfx('slash');shake=Math.max(shake,4);
+  }
   b.state451='active';b.clock451=b.move451==='lunge'?.55:b.move451==='fall'?.72:.4;
   if(b.move451==='fan'){const aim=Math.atan2(b.aimY457-(b.y+42),b.aim451-b.x),count=b.phase===2&&!b.follow457?2:1;for(let i=-count;i<=count;i++)bossBullet(b,aim+i*.22,b.phase===2?285:245,'#d6f3ff',7)}
   if(b.move451==='cleave'){if(Math.abs(player.x+14-b.aim451)<90&&player.y+player.h>GROUND-100)hurt();for(const d of [-1,1])enemyShots.push({x:b.aim451,y:GROUND-17,vx:d*(b.phase===2?290:245),vy:0,life:2.4,r:9,col:'#e8d5ff',kind:'moonwave'});shake=Math.max(shake,5)}
   if(b.move451==='fall')for(const dx of [-42,0,42])enemyShots.push({x:b.aim451+dx,y:b.aimY457-200,vx:0,vy:310,life:1.2,r:8,col:'#b9ddff',kind:'moonfall457'});
  }else if(b.state451==='active'){
   if(b.move451==='lunge'){b.x=Math.max(4690,Math.min(6020,b.x+b.dir451*(b.phase===2?500:430)*dt));if((b.dir451>0&&b.x>=b.aim451+75)||(b.dir451<0&&b.x<=b.aim451-75))b.clock451=0}
-  if(b.clock451<=0){if(b.phase===2&&b.move451==='lunge'&&!b.follow457){tell('fan',true);return}b.state451='recover';b.clock451=b.phase===2?1.1:1.35;b.damage451=0}
+  if(b.clock451<=0){if(b.phase===2&&b.move451==='lunge'){
+    if(!b.chased73){
+     b.chased73=true;tell('chase',true);b.clock451=.52;
+     moonChime73('warn');
+    }else tell('fan',true);
+    return;
+   }b.state451='recover';b.clock451=b.phase===2?1.1:1.35;b.damage451=0}
  }else if(b.state451==='recover'&&b.clock451<=0)rest();
 }
 function moonBossDraw451(){
  const b=boss;if(!b?.alive||!b.engaged451)return;g.save();g.font='12px system-ui';g.textAlign='center';
  if(b.state451==='tell'){
-  if(b.move451==='fall'){g.fillStyle='#a4d9ff33';g.fillRect(b.aim451-62,b.aimY457-220,124,260);g.strokeStyle='#d1efff';g.lineWidth=2;g.beginPath();g.ellipse(b.aim451,b.aimY457+23,62,7,0,0,7);g.stroke()}
+  if(b.move451==='chase')moonChaseArc73(b.aim451,1-b.clock451/.52);
+  else if(b.move451==='fall'){g.fillStyle='#a4d9ff33';g.fillRect(b.aim451-62,b.aimY457-220,124,260);g.strokeStyle='#d1efff';g.lineWidth=2;g.beginPath();g.ellipse(b.aim451,b.aimY457+23,62,7,0,0,7);g.stroke()}
   else{g.fillStyle='#ee9fbd44';g.fillRect(b.move451==='lunge'?Math.min(b.x,b.aim451):b.aim451-90,GROUND-8,b.move451==='lunge'?Math.abs(b.aim451-b.x)+75:180,8)}
-  g.strokeStyle='#f4b4d3';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y+38,48,-Math.PI*.8,-Math.PI*.2);g.stroke();
+  g.strokeStyle=b.move451==='chase'?'#e8f4ff':'#f4b4d3';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y+38,48,-Math.PI*.8,-Math.PI*.2);g.stroke();
  }
+ if(b.state451==='active'&&b.move451==='chase')moonChaseArc73(b.aim451,1+(1-b.clock451/.4));
  if(b.state451==='recover'){g.strokeStyle='#ebf5bb';g.lineWidth=3;g.beginPath();g.arc(b.x,b.y+45,26,0,7);g.stroke()}
- const label=b.state451==='recover'?'收招 · 近战增伤':b.state451==='tell'?({lunge:'突进蓄势 · 让开身位',fan:b.follow457?'追射蓄势 · 还没结束':'月扇蓄势 · 准备闪避',cleave:'贴地月波 · 跳起',fall:'月辉将落 · 离开光柱'}[b.move451]):'月痕守望者 · '+(b.phase===2?'月轮加速':'试炼');
+ const label=b.state451==='recover'?'收招 · 近战增伤':b.state451==='tell'?({chase:'月痕二段追击 · 跳起',lunge:'突进蓄势 · 让开身位',fan:b.follow457?'追射蓄势 · 还没结束':'月扇蓄势 · 准备闪避',cleave:'贴地月波 · 跳起',fall:'月辉将落 · 离开光柱'}[b.move451]):'月痕守望者 · '+(b.phase===2?'月轮加速':'试炼');
  g.fillStyle='#e3f1ff';g.fillText(label,b.x,b.y-20);g.restore();
 }
-
-
+function moonChaseArc73(x,t){
+ g.save();g.translate(x,GROUND-3);
+ const k=Math.min(1,t);
+ g.globalAlpha=t<=1?.6+.4*k:2-t;
+ const wash=g.createLinearGradient(0,-74,0,0);
+ wash.addColorStop(0,'#4a6fa500');wash.addColorStop(1,'#b6e3ff88');
+ g.fillStyle=wash;g.beginPath();g.ellipse(0,0,96,70,0,Math.PI,2*Math.PI);g.fill();
+ g.strokeStyle='#ffe5a8';g.lineWidth=1.5;g.stroke();
+ g.scale(.72+.28*k,.72+.28*k);
+ const edge=g.createLinearGradient(-96,0,96,0);
+ edge.addColorStop(0,'#aacaef44');edge.addColorStop(.45,'#ffffff');edge.addColorStop(1,'#e8f4ff99');
+ g.fillStyle=edge;g.beginPath();g.moveTo(-96,0);g.bezierCurveTo(-92,-94,90,-94,96,0);
+ g.bezierCurveTo(72,-82+32*k,-74,-80+25*k,-96,0);g.fill();
+ for(const side of [-1,1]){
+  const a=k*Math.PI*.5;g.fillStyle='#fff3cd';g.beginPath();
+  g.arc(side*96*Math.cos(a),-70*Math.sin(a),3,0,Math.PI*2);g.fill();
+ }
+ g.restore();
+}

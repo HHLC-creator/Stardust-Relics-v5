@@ -61,8 +61,8 @@ function mirrorPhase55(b){
   mirrorSay55('碎镜星海 · ↓ + J 借浮棱跃过镜墙，追击月核！');
  }
 }
-function mirrorTideHit55(b,amount,counter=false){
- const damage=counter?1.8:amount*(b.stagger>0?1.35:1);
+function mirrorTideHit55(b,amount,counter=false,exact=false){
+ const damage=counter?1.8:amount*(!exact&&b.stagger>0?1.35:1);
  b.hp=Math.max(0,+(b.hp-damage).toFixed(4));b.flash=.16;
  burst(b.x,b.y,'#ffe4a2',15);sfx('impact_boss');shake=Math.max(shake,4);combatHitstop=Math.max(combatHitstop,.045);
  if(!b.hp){mirrorTideWin55(b);return}

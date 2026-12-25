@@ -106,7 +106,7 @@ function moonAddExploration(){
  if(moonSaveToResume){const saved=moonLoad();
   if(saved&&saved.version===43){
    const p=saved.progress||{};
-   moonProgress={visited:Array.isArray(p.visited)?[...new Set(p.visited.filter(n=>Number.isInteger(n)&&n>=0&&n<6))]:[],
+   moonProgress={lamps73:(p.lamps73|0)&7,visited:Array.isArray(p.visited)?[...new Set(p.visited.filter(n=>Number.isInteger(n)&&n>=0&&n<6))]:[],
     bossDefeated4511:p.bossDefeated4511===true, bossReward18:p.bossDefeated4511===true&&p.bossReward18!==false, rewardX18:rewardX18(0,p.rewardX18), aqueduct18:p.aqueduct18===true,seals22:Array.isArray(p.seals22)?p.seals22.filter(s=>['a','b','c'].includes(s)):[],gate22:p.gate22===true,ff23:p.ff23===true,branch:p.branch===true,sanctum:p.sanctum===true,fragment:p.fragment===true,bridge:p.bridge===true,nectarPicked453:Array.isArray(p.nectarPicked453)?p.nectarPicked453.filter(k=>['870:528','2410:528','4145:528'].includes(k)):[],supplies452:JSON.parse(JSON.stringify(supplyState452({supplies452:p.supplies452})))};
    const got=new Set(Array.isArray(saved.collected)?saved.collected:[]);
    for(const s of collect)s.got=got.has(s.saveKey452||s.x+':'+s.y);
@@ -132,15 +132,18 @@ function moonExploreUpdate(){
  if(Math.abs(cx-2190)<77&&Math.abs(feet-242)<28)target='sanctum';
  else if(p.on&&Math.abs(cx-1215)<58&&Math.abs(feet-333)<16)target='aqueduct18';
  else if(p.on&&Math.abs(cx-moonBridgeSwitch.x)<73&&Math.abs(feet-moonBridgeSwitch.y)<12)target='bridge';
+ const prompt73=tombPrompt73()||sealPrompt73();
+ if(prompt73)target='moon73';
  moonInteractTarget=target;
  const show=!!target&&!moonDeath&&!moonJournalOpen&&playing&&!portraitPaused;
  moonInteract.classList.toggle('hide',!show);
- if(show)moonInteract.textContent=target==='aqueduct18'?'查看引水台铭牌 · '+readable455('interact'):target==='sanctum'?(moonProgress.fragment?'✧ 在月纹碑休息 · R':'✧ 触碰月纹碑 · R'):(moonProgress.bridge?'✧ 查看已修复的断桥 · R':'✧ 唤醒断桥机关 · R');
+ if(show)moonInteract.textContent=prompt73?prompt73+' · R':target==='aqueduct18'?'查看引水台铭牌 · '+readable455('interact'):target==='sanctum'?(moonProgress.fragment?'✧ 在月纹碑休息 · R':'✧ 触碰月纹碑 · R'):(moonProgress.bridge?'✧ 查看已修复的断桥 · R':'✧ 唤醒断桥机关 · R');
 }
 function moonExploreInteract(){
- if(!playing||level!==0||moonDeath||portraitPaused||moonJournalOpen||!moonInteractTarget)return;
+ if(!playing||level!==0||moonDeath||portraitPaused||moonJournalOpen||tutorialOpen455||srPaused21||srFreeze22||window.stardustSettingsPaused)return;
  moonExploreUpdate();
  const target=moonInteractTarget;if(!target)return;
+ if(target==='moon73'){if(!tombInteract73())sealInteract73();return}
  if(target==='aqueduct18'){moonReadAqueduct18();return;}
  if(target==='sanctum'){
   const first=!moonProgress.fragment;moonProgress.fragment=true;

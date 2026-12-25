@@ -259,7 +259,7 @@ const srSaveSlots = (() => {
    } else if (key === 'stardust_moon_journey_v43' || key === 'stardust_moon_checkpoint_v42') {
     check([42,43].includes(v?.version) && MOON_SAFE_X22.includes(v.x) &&
      fields(v, {collected: strings, progress: p => fields(p, {
-      ...switches(moonFreshProgress()), visited: list(uint), seals22: strings, nectarPicked453: strings,
+      ...switches(moonFreshProgress()), lamps73: n => uint(n) && n < 8, visited: list(uint), seals22: strings, nectarPicked453: strings,
       bossDefeated4511: flag, bossReward18: flag, ff23: flag, aqueduct18: flag, supplies452: supplies
      })}), '第一章月影遗迹存档');
    } else if (key === 'stardust_forest_journey_v44') {

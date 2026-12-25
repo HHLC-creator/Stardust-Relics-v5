@@ -166,6 +166,12 @@ var devTools=(()=>{
  }
  function moonSeal(key){
   moonProgress.seals22=(moonProgress.seals22||[]).filter(k=>k!==key);
+  if(key==='b'){
+   tombReset73();
+   G30.skills=G30.skills.filter(id=>id!=='crescent');
+   G30.artSlots=G30.artSlots.map(id=>id==='crescent'?null:id);
+  }
+  if(key==='a')moonProgress.lamps73=0;
   if(key==='a'&&!platforms.some(p=>p.pillar22))platforms.push({x:2060,y:MOON_UP22-270,w:40,h:270,moon22:true,pillar22:true});
   if(key==='c')moonArenaReset22();
  }
@@ -176,7 +182,7 @@ var devTools=(()=>{
  }
 
  function moonTargets(){
-  const {a,b,c}=MOON_SEALS22;
+  const {a,c}=MOON_SEALS22;
   const crypt=platforms.find(p=>p.crypt22),hall=platforms.find(p=>p.arenaFloor22);
   const court=platforms.find(p=>p.moonUpper&&p.w>300);
   // The aqueduct's upper landing is installed by moonAqueductSetup18.
@@ -189,8 +195,9 @@ var devTools=(()=>{
    })],
    [point('gate','月轮之门',MOON_GATE22.x-MOON_GATE22.w-24,GROUND,moonGate),
     point('moonTrial','月下怪物房 · '+c.where+'（含回音镜）',hall.x+hall.w*.3,c.y,()=>moonSeal('c')),
-    point('moonPhases',a.where+' · '+a.name,a.x-60,a.y,()=>moonSeal('a')),
-    point('moonStones',b.where+' · '+b.name,b.x-170,b.y,()=>moonSeal('b')),
+    point('moonPhases',a.where+' · '+a.name,810,MOON_UP22,()=>moonSeal('a')),
+    point('moonStones','沉月地宫 · 坠石长廊',2970,MOON_LOW22,()=>moonSeal('b')),
+    point('moonTomb','沉月兵冢 · 残月圣座',4220,MOON_LOW22-30,()=>moonSeal('b')),
     roomPoint('moonCrypt','沉月地宫',crypt),roomPoint('moonCourt','月纹碑小庭',court),
     roomPoint('moonAqueduct','引水台',aqueduct),
     point('moonWood','林缘古道 · 萤火灯笼',FF_START23+22,GROUND,()=>{boss.alive=false;moonProgress.ff23=false;ffInit23()})]
@@ -409,7 +416,7 @@ var devTools=(()=>{
  }
  // First entry per chapter is the safe starting point for a full replay.
  const events=[
-  ['moonTrial','moonPhases','moonStones','moonWood','boss'],
+  ['moonTrial','moonPhases','moonStones','moonTomb','moonWood','boss'],
   ['forest-vine-gate54','ea59-nest','ea59-top','forest-trial','forest-ember','forest-gloam53','forest-west-harp54','forest-grove','boss'],
   ['forge-combat','forge-elite','forge-shaft','forge-pressure','forge-sentry0','forge-sentry1','boss'],
   ['wind-arena','wind-race','boss'],
@@ -417,6 +424,7 @@ var devTools=(()=>{
  ];
  function nearestEvent(){
   if(!active()||!events[level])return;
+  if(level===0&&tombActive73())return 'moonTomb';
   if(level===2&&forgeRun09?.kind==='combat'&&forgeFightWaves09[forgeRun09.wave]?.some(e=>e[1]==='overseer'))return 'forge-elite';
   if(level===2&&forgeRun09?.kind==='escape')return 'forge-shaft';
   if(level===3&&wind23.race)return 'wind-race';
@@ -428,7 +436,7 @@ var devTools=(()=>{
   shots=[];enemyShots=[];bossMarks=[];mobOrbs22=[];combatHitstop=0;
   resetArts72();attackBufferTime=jumpBuffer=coyote=0;
   if(level===0){
-   moonDeath=moonDeathTime=0;
+   moonDeath=moonDeathTime=0;tombReset73();resetSealFx73();
    if(moonArena22.state==='fight')moonArenaReset22();
    enemies=enemies.filter(e=>!e.arena22);mobs22=mobs22.filter(m=>!m.arena22);
    if(ff23?.state==='run')ffInit23();

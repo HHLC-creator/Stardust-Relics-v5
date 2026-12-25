@@ -315,7 +315,7 @@
     const preferred = equipped >= 0 ? equipped : Math.max(0, slots.indexOf(null));
     slots.forEach((current, i) => {
       const remove = current === id;
-      const action = remove ? '卸下' : current ? '替换' : equipped >= 0 ? '移入' : '镶嵌';
+      const action = remove ? '卸下' : equipped >= 0 ? (current ? '交换' : '移入') : current ? '替换' : '镶嵌';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.artSlot = i;
@@ -328,7 +328,10 @@
         bagZone37 = 'items';
         renderBag459();
         v42PlaySocketAnim(remove ? 'out' : 'in', id, bagCurItem37(), 'art' + (i + 1));
-        srToast21(slotName(i) + ' · 已' + (remove ? '卸下' : '镶嵌') + '「' + STAR_ARTS_REG[id].name + '」', 2000);
+        const name = STAR_ARTS_REG[id].name;
+        srToast21(action === '交换'
+          ? '双槽已交换 · ' + slotName(i) + '「' + name + '」 · ' + slotName(1 - i) + '「' + STAR_ARTS_REG[current].name + '」'
+          : slotName(i) + ' · 已' + action + '「' + name + '」', 2000);
       };
       row.appendChild(btn);
     });

@@ -33,8 +33,8 @@ let forestBossHint60,forestDrawBossHud64;
  }
  forestBossDamage448=function(amount,kind){
   const b=boss;
-  if(!forestBattle||!b?.alive||b.state==='intro'||(b.damageCooldown>0&&kind!=='parry'&&kind!=='spear'))return false;
-  const core=b.state==='recover',damage=core||kind==='spear'?amount:Math.max(.35,+(amount*.4).toFixed(2));
+  if(!forestBattle||!b?.alive||b.state==='intro'||(b.damageCooldown>0&&kind!=='parry'&&kind!=='spear'&&kind!=='crescent'))return false;
+  const core=b.state==='recover',damage=core||kind==='spear'||kind==='crescent'?amount:Math.max(.35,+(amount*.4).toFixed(2));
   if(core&&kind==='melee')growthBossImpact41();
   b.hp=Math.max(0,+(b.hp-damage).toFixed(4));b.phase=phase(b);
   b.flash=core?.18:.09;b.damageCooldown=core?.23:.14;

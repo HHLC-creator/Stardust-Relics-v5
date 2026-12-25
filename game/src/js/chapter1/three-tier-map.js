@@ -2,14 +2,14 @@
 // 原来是一条向东的直线。现在是一个长方形迷宫：
 //   上层「月城高廊」(脚下 y=-150)：西侧月塔爬上去 → 月相回廊（月印·盈）→ 高廊星灯 → 守望试炼（月印·望）→ 东端跳下回到地面
 //   中层「旧城主路」(y=610)：保留原来的主路、引水台、断桥、月纹碑和守望者，但平台按三档高度重新摆
-//   下层「沉月地宫」(y=1350)：主路上的几个断口可以落下去；地宫里有坠石长廊（月印·朔），三处薄板梯可以爬回主路
+//   下层「沉月地宫」(y=1350)：主路上的几个断口可以落下去；地宫里有坠石长廊与残月圣座（月印·朔），三处薄板梯可以爬回主路
 // 守望者前面加了「月轮之门」：集齐三枚月印才会打开。所有薄板都是单向的（顶面亮点＝能从下方跳上来；按住 S 再按 K 可以落下去），
 // 厚石块都是实心的。星灯、月印台周围不放怪（tools/moonsafe.py 校验）。
 const MOON_UP22=-150,MOON_LOW22=1350;
 const MOON_LAMPS22=[{x:700,y:MOON_LOW22,spawn:720,name:'地宫西泉'},{x:2700,y:MOON_UP22,spawn:2720,name:'高廊星灯'},{x:4760,y:MOON_LOW22,spawn:4780,name:'地宫灯室'}];
 const MOON_SAFE_X22=[65,1730,3510,4665,...MOON_LAMPS22.map(l=>l.spawn)];
 function moonSafeY22(x){const l=MOON_LAMPS22.find(l=>l.spawn===x);return l?l.y:GROUND}
-const MOON_SEALS22={a:{x:1975,y:MOON_UP22,name:'月印·盈',where:'月相回廊'},b:{x:4300,y:MOON_LOW22,name:'月印·朔',where:'坠石长廊'},c:{x:3800,y:MOON_UP22,name:'月印·望',where:'守望试炼'}};
+const MOON_SEALS22={a:{x:1975,y:MOON_UP22,name:'月印·盈',where:'月相回廊'},b:{x:4260,y:MOON_LOW22-30,name:'月印·朔',where:'残月圣座'},c:{x:3800,y:MOON_UP22,name:'月印·望',where:'守望试炼'}};
 const MOON_GATE22={x:4800,y:110,w:46,h:500};
 let moonPhaseT22=0,moonArena22={state:'idle',wave:0,wait:0},moonStones22=[],moonStoneCD22=0,moonRow22='mid',moonGateOpen22=0,moonOnSlab22=null,moonHint22={};
 try{moonHint22=JSON.parse(localStorage.getItem('stardust_moon22hint')||'{}')}catch(e){}
@@ -17,8 +17,67 @@ function moonHintOnce22(k,text,d=4.5){if(moonHint22[k])return;moonHint22[k]=1;tr
 function moonSeals22(){return (moonProgress.seals22||[]).length}
 function moonHasSeal22(k){return (moonProgress.seals22||[]).includes(k)}
 
+// 三灯各自保留一位，灯光和判定共享世界坐标。旧档已收盈印则视为全亮。
+const PHASE_LAMPS73=[
+ {x:1020,y:-258,name:'新弦',bit:1},
+ {x:1280,y:-298,name:'上弦',bit:2},
+ {x:1540,y:-258,name:'盈凸',bit:4}
+];
+let lampRays73=[],sealHalo73=null;
+function resetSealFx73(){lampRays73=[];sealHalo73=null}
+function phaseMask73(){return moonHasSeal22('a')?7:moonProgress.lamps73|0}
+function lampCount73(mask){return (mask&1)+((mask>>1)&1)+((mask>>2)&1)}
+function lightPhase73(cx,feet){
+ const p=player;
+ for(const lamp of PHASE_LAMPS73){
+  if(phaseMask73()&lamp.bit)continue;
+  const near=Math.abs(cx-lamp.x)<p.w/2+21&&p.y<lamp.y+23&&feet>lamp.y-23;
+  if(!near&&!(p.attack>0&&attackArcHits(cx,p.y+19,p.attackAngle,lamp.x,lamp.y,21,p.charged30?100:72)))continue;
+  moonProgress.lamps73=phaseMask73()|lamp.bit;
+  const n=lampCount73(moonProgress.lamps73);
+  lampRays73.push({lamp,t:0});
+  moonChime73('lamp',n);burst(lamp.x,lamp.y,'#ffe5a8',15);
+  moonSay('☾ '+lamp.name+' · 悬灯 '+n+' / 3'+(n===3?' · 月印·盈已解封，前往东侧祭坛':''),3);
+  if(!moonSaveExploration())moonSay('悬灯已点亮 · 本次未能保存，请检查浏览器存储空间',4);
+ }
+}
+function awardSeal73(k){
+ if(moonHasSeal22(k))return false;
+ const s=MOON_SEALS22[k];
+ moonProgress.seals22=[...(moonProgress.seals22||[]),k];
+ sealHalo73={x:s.x,y:s.y-62,t:0};
+ burst(s.x,s.y-62,'#e8f4ff',32);shake=Math.max(shake,3);
+ if(k==='a'){
+  platforms=platforms.filter(b=>!b.pillar22);
+  burst(2080,MOON_UP22-130,'#ffe5a8',24);
+ }
+ moonChime73('seal',moonSeals22());
+ moonSay('☾ 获得'+s.name+' · 月印 '+moonSeals22()+' / 3'+(moonSeals22()===3?' · 回到月轮之门':''),4);
+ if(!moonSaveExploration())moonSay('已获得'+s.name+' · 本次未能保存，请检查浏览器存储空间',4);
+ return true;
+}
+function sealNear73(range){
+ if(level!==0||moonDeath||Math.abs(player.y+player.h-MOON_UP22)>84)return;
+ const cx=player.x+player.w/2;
+ if(!moonHasSeal22('a')&&Math.abs(cx-MOON_SEALS22.a.x)<range)return 'a';
+ if(!moonHasSeal22('c')&&moonArena22.state==='done'&&moonArena22.rise>=.65&&Math.abs(cx-MOON_SEALS22.c.x)<range)return 'c';
+}
+function sealPrompt73(){
+ const k=sealNear73(82);
+ if(!k)return '';
+ return k==='a'&&phaseMask73()!==7?'查看月相封印':'收取'+MOON_SEALS22[k].name;
+}
+function sealInteract73(){
+ const k=sealNear73(82);
+ if(!k)return false;
+ if(k==='a'&&phaseMask73()!==7)moonSay('☾ 点亮回廊中的三盏月相悬灯即可解封',4);
+ else awardSeal73(k);
+ return true;
+}
+
 // ---------- 地图 ----------
 function moon22Build(resume){
+ tombReset73();resetSealFx73();
  // 林缘古道：守望者之后向东延长 1200，通往幽蓝深林（画面在这里渐变成概念图2的松林古城）
  WORLD=7400;const tail=platforms.find(b=>b.x===4490&&b.y===GROUND);if(tail)tail.w=7400-4490;
  platforms.push({x:6420,y:505,w:170,h:20,specialShortcut08:true,slab22:true},{x:6700,y:440,w:160,h:20,specialShortcut08:true,slab22:true},{x:6980,y:505,w:150,h:20,specialShortcut08:true,slab22:true});
@@ -45,7 +104,7 @@ function moon22Build(resume){
  const ladder=(cx,top)=>{[[1245,170],[1140,150],[1035,150],[930,130]].forEach(([y,w],i)=>slab(cx-w/2+(i%2?28:-28),y,w,{ladder22:true}));slab(cx-48,825,96,{ladder22:true});slab(cx-45,top,90,{ladder22:true,ladderTop22:true})};
  ladder(1045,715);ladder(2870,715);ladder(4450,715);
  // 坠石长廊尽头的月印台与地宫灯室
- block(4240,MOON_LOW22-30,120,30,{dais22:true});
+ block(4200,MOON_LOW22-30,120,30,{dais22:true});
  // 月轮之门
  if(!(moonProgress.bossDefeated4511||moonProgress.gate22))platforms.push({...MOON_GATE22,gate22:true});
  // 星灯
@@ -74,6 +133,12 @@ moonInitMap=function(){const resume=moonSaveToResume;moonInitMapBase22();moon22B
 // ---------- 每帧 ----------
 function moonTick22(dt){
  if(level!==0)return;
+ if(moonDeath){
+  if(tombActive73())tombReset73();
+  if(moonArena22.state==='fight')moonArenaReset22();
+  moonStones22.length=0;
+  return;
+ }
  const p=player,feet=p.y+p.h,cx=p.x+p.w/2;
  // 1) 月相石：A 组 0~2.0s 实，B 组 1.6~3.2s 和 0~0.4s 实
  moonPhaseT22=(moonPhaseT22+dt)%3.2;const t=moonPhaseT22;
@@ -86,18 +151,22 @@ function moonTick22(dt){
  // 3) 换层提示
  const row=feet<200?'up':lowerView?'low':'mid';
  if(row!==moonRow22){moonRow22=row;if(time>2.5)moonSay(row==='up'?'☾ 月城高廊 · 月光在这里最亮':row==='low'?'☾ 沉月地宫 · 三处薄板梯可以爬回主路':'☾ 旧城主路',2.6)}
- // 4) 月印
- for(const [k,s] of Object.entries(MOON_SEALS22)){
-  if(moonHasSeal22(k))continue;if(k==='c'&&moonArena22.state!=='done')continue;
-  if(Math.abs(cx-s.x)<40&&Math.abs(feet-s.y)<60){moonProgress.seals22=[...(moonProgress.seals22||[]),k];
-   burst(s.x,s.y-60,'#e8dcff',40);tone(660,.3,'sine',.05);setTimeout(()=>tone(990,.4,'triangle',.03),160);shake=Math.max(shake,4);
-   moonSay('☾ 获得'+s.name+' · 月印 '+moonSeals22()+' / 3'+(moonSeals22()===3?' · 回到月轮之门':''),4);
-   if(k==='a'){platforms=platforms.filter(b=>!b.pillar22);burst(2080,MOON_UP22-130,'#c9d9ff',30)}
-   moonSaveExploration()}
+ // 4) 盈、望可触碰或互动，朔只由地宫传承授印。
+ if(lampRays73.length)lampRays73=lampRays73.filter(r=>(r.t+=dt)<1.5);
+ if(sealHalo73&&(sealHalo73.t+=dt)>.85)sealHalo73=null;
+ if(feet<0&&cx>870&&cx<1900&&phaseMask73()!==7){
+  moonHintOnce22('lamps73','☾ 月相回廊 · 跳起触碰或挥剑，点亮三盏悬灯',4);
+  lightPhase73(cx,feet);
  }
- // 5) 坠石长廊
- if(feet>800&&!moonHasSeal22('b')&&cx>2960&&cx<4330){moonStoneCD22-=dt;
-  if(moonStoneCD22<=0){moonStoneCD22=.42+rand()*.2;const ahead=p.vx>=0?1:-1;const x=Math.max(2980,Math.min(4320,cx+ahead*(40+rand()*300)-60+rand()*120));moonStones22.push({x,y:745,warn:.85,vy:0,hit:false})}}
+ if(phaseMask73()!==7&&Math.abs(cx-1975)<115&&Math.abs(feet-MOON_UP22)<90)
+  moonHintOnce22('seal73','☾ 点亮回廊中的三盏月相悬灯即可解封',4);
+ const k=sealNear73(34);
+ if(k&&(k!=='a'||phaseMask73()===7))awardSeal73(k);
+ // 5) 圣座前保留安全地带，双门升起后同步清掉预警和落岩。
+ tombTick73(dt);
+ if(tombActive73())moonStones22.length=0;
+ else if(feet>800&&!moonHasSeal22('b')&&cx>2960&&cx<3600){moonStoneCD22-=dt;
+  if(moonStoneCD22<=0){moonStoneCD22=.42+rand()*.2;const ahead=p.vx>=0?1:-1;const x=Math.max(2980,Math.min(3600,cx+ahead*(40+rand()*300)-60+rand()*120));moonStones22.push({x,y:745,warn:.85,vy:0,hit:false})}}
  for(const s of moonStones22){if(s.warn>0){s.warn-=dt;continue}s.vy+=2600*dt;s.y+=s.vy*dt;
   if(!s.hit&&Math.abs(cx-s.x)<24&&s.y>p.y-10&&s.y-30<feet){s.hit=true;hurt()}
   if(s.y>=MOON_LOW22){s.done=true;burst(s.x,MOON_LOW22-6,'#9fb7d8',8)}}
@@ -111,43 +180,84 @@ function moonTick22(dt){
   else if(near&&moonSeals22()<3)moonHintOnce22('gate'+moonSeals22(),'☾ 月轮之门 · 需要三枚月印（已有 '+moonSeals22()+' / 3）· 按 G 让星引带路',4.2);
   if(moonGateOpen22>0){moonGateOpen22+=dt;gate.y=MOON_GATE22.y-Math.min(1,moonGateOpen22/1.6)*520;if(moonGateOpen22>=1.6){platforms=platforms.filter(b=>!b.gate22);moonProgress.gate22=true;moonSaveExploration();burst(gate.x+23,GROUND-60,'#e8dcff',40)}}}
 }
+// 每波预告与生成共用落点。第二波的甲虫沿用常规怪物的冲撞、疲惫状态。
+const WATCH_WAVES73=[
+ [['slime',3500,3400,3700],['wisp',3780,3650,3900],['slime',4050,3900,4200]],
+ [['archer',3480,3420,3560],['spinner',3700],['shell',4020,3800,4180]],
+ [['charger',3450,3390,3740],['wisp',3810,3730,3980],['mirror',4180]]
+];
 function moonArenaTick22(dt,cx,feet){
- const A=moonArena22;if(A.state==='done')return;
- const inside=cx>3360&&cx<4250&&Math.abs(feet-MOON_UP22)<120;
- if(A.state==='idle'){if(inside&&!moonDeath){A.state='fight';A.wave=0;A.wait=1.1;
-   platforms.push({x:3260,y:MOON_UP22-410,w:40,h:410,arena22:true},{x:4300,y:MOON_UP22-410,w:40,h:410,arena22:true});
-   moonSay('☾ 守望试炼 · 让我看看你的实力',3);shake=Math.max(shake,6);tone(220,.5,'sawtooth',.03)}return}
- if(moonDeath||player.hp<=0){moonArenaReset22();return}
- const left=enemies.filter(e=>e.arena22&&e.alive).length+mobs22.filter(m=>m.arena22&&m.alive).length;
- if(left>0)return;
+ const A=moonArena22;
+ if(A.state==='done'){
+  if(!moonHasSeal22('c'))A.rise=Math.min(1,A.rise+dt);
+  return;
+ }
+ if(A.state==='idle'){
+  if(cx<=3360||cx>=4250||Math.abs(feet-MOON_UP22)>=120)return;
+  A.state='fight';A.wait=1.25;
+  platforms.push({x:3260,y:MOON_UP22-410,w:40,h:410,arena22:true},{x:4300,y:MOON_UP22-410,w:40,h:410,arena22:true});
+  moonSay('☾ 守望试炼 · 留意月光落下的位置',2);shake=Math.max(shake,4);
+  return;
+ }
+ if(enemies.some(e=>e.arena22&&e.alive)||mobs22.some(m=>m.arena22&&m.alive))return;
  A.wait-=dt;if(A.wait>0)return;
- if(A.wave>=3){A.state='done';platforms=platforms.filter(b=>!b.arena22);moonSay('☾ 试炼通过 · 月印·望在场地中央',3.5);burst(3800,MOON_UP22-60,'#e8dcff',40);return}
- A.wave++;A.wait=1.2;const y=MOON_UP22-33;
- const mob=(x,type,hp,l,r,yy=y)=>({x,y:yy,l,r,v:type==='wisp'?61:type==='charger'?85:56,vel:0,turn:0,hp,flash:0,alive:true,type,baseY:yy,cool:1.4,arena22:true});
- if(A.wave===1)enemies.push(mob(3500,'slime',2,3400,3700),mob(4050,'slime',2,3900,4200),mob(3780,'wisp',2,3650,3900,MOON_UP22-240));
- if(A.wave===2){enemies.push(mob(3480,'archer',2,3420,3560));mobs22Add22({t:'shell',x:3900,y:MOON_UP22,l:3700,r:4180,arena22:true});mobs22Add22({t:'spinner',x:3650,y:MOON_UP22-400,arena22:true})}
- if(A.wave===3){enemies.push(mob(3600,'charger',3,3420,3800),mob(3700,'wisp',2,3550,3850,MOON_UP22-250));mobs22Add22({t:'mirror',x:4180,y:MOON_UP22,range:900,arena22:true})}
- moonSay('☾ 第 '+A.wave+' / 3 波',1.6);
- for(let i=0;i<20;i++)burst(3400+rand()*800,MOON_UP22-30,'#d6c4ff',1);
+ if(A.wave===3){
+  A.state='done';A.rise=0;
+  platforms=platforms.filter(b=>!b.arena22);mobOrbs22=mobOrbs22.filter(o=>!o.owner.arena22);
+  moonSay('☾ 试炼通过 · 到阵心收取月印·望',3.5);burst(3800,MOON_UP22-16,'#e8f4ff',28);
+  return;
+ }
+ for(const [type,x,l,r] of WATCH_WAVES73[A.wave]){
+  const y=MOON_UP22-(type==='wisp'?240:33);
+  if(type==='shell')mobs22Add22({t:type,x,y:MOON_UP22,l,r,st:'walk',stT:0,cd:.8,arena22:true});
+  else if(type==='spinner')mobs22Add22({t:type,x,y:MOON_UP22-400,arena22:true});
+  else if(type==='mirror')mobs22Add22({t:type,x,y:MOON_UP22,range:900,arena22:true});
+  else enemies.push({x,y,l,r,v:type==='wisp'?61:type==='charger'?85:56,vel:0,turn:0,hp:type==='charger'?3:2,flash:0,alive:true,type,baseY:y,cool:1.4,arena22:true});
+  burst(x,MOON_UP22-14,'#e8f4ff',10);
+ }
+ A.wave++;A.wait=1.25;
+ moonSay('☾ 守望试炼 · 第 '+A.wave+' / 3 波',1.6);
 }
-function moonArenaReset22(){platforms=platforms.filter(b=>!b.arena22);for(const e of enemies)if(e.arena22)e.alive=false;for(const m of mobs22)if(m.arena22)m.alive=false;moonArena22={state:'idle',wave:0,wait:0}}
+function moonArenaReset22(){platforms=platforms.filter(b=>!b.arena22);for(const e of enemies)if(e.arena22)e.alive=false;for(const m of mobs22)if(m.arena22)m.alive=false;mobOrbs22=mobOrbs22.filter(o=>!o.owner.arena22);moonArena22={state:'idle',wave:0,wait:0}}
 function mobs22Add22(def){const m={...def,i:mobs22.length,alive:true,hp:def.t==='mirror'?3:2,flash:0,dir:1,charge:0,ph:0,len:18,state:'idle',cool:1.2,maxLen:0,eye:0,clang:0};
  if(m.t==='spinner'){let floor=m.y+600;for(const b of platforms)if(!b.gone&&b.x<m.x&&b.x+b.w>m.x&&b.y>m.y+40&&b.y<floor)floor=b.y;m.maxLen=Math.max(80,floor-m.y-52)}
  mobs22.push(m);return m}
 
 // ---------- 星引 ----------
 function moonGuide22(){
- const p=player,feet=p.y+p.h,row=feet<200?'up':feet>800?'low':'mid';
- const lamp=moonLamps.filter(l=>!l.on&&Math.abs(l.y-(row==='up'?MOON_UP22:row==='low'?MOON_LOW22:GROUND))<5&&l.x>p.x-120&&l.x<p.x+1400).sort((a,b)=>a.x-b.x)[0];
- if(lamp)return {x:lamp.x,y:lamp.y-90,text:'附近有一盏没点亮的星灯'};
- if(boss&&boss.alive&&platforms.some(b=>b.gate22)){
-  const miss=['a','b','c'].filter(k=>!moonHasSeal22(k));
-  if(!miss.length)return {x:MOON_GATE22.x-60,y:GROUND-90,text:'三枚月印都在 · 回到月轮之门'};
-  const k=miss.sort((a,b)=>Math.hypot(MOON_SEALS22[a].x-p.x,MOON_SEALS22[a].y-feet)-Math.hypot(MOON_SEALS22[b].x-p.x,MOON_SEALS22[b].y-feet))[0],s=MOON_SEALS22[k];
-  const how=k==='a'?'从西侧月塔爬上高廊，跟着月相的节奏跳':k==='b'?'主路断口可以落进地宫，向东穿过坠石长廊':'沿高廊向东，打赢三波守望试炼';
-  return {x:s.x,y:s.y-80,text:s.name+' · '+how};
+ const x=player.x+player.w/2,feet=player.y+player.h;
+ const active=tombGuide73();
+ if(active)return active;
+ if(moonArena22.state==='fight'){
+  const foe=enemies.find(e=>e.arena22&&e.alive)||mobs22.find(m=>m.arena22&&m.alive);
+  return {x:foe?.x??3800,y:foe?.y??-230,text:'守望试炼 · '+(foe?'击退第 '+moonArena22.wave+' 波守敌':'留意阵中月光')};
  }
- return {x:Math.min(WORLD-170,(boss&&boss.alive?boss.x:WORLD-170)),y:GROUND-80,text:boss&&boss.alive?'月轮之门已开 · 守望者在东侧尽头':'走到东侧尽头，离开月影遗迹'};
+ const a=!moonHasSeal22('a'),b=!moonHasSeal22('b'),c=!moonHasSeal22('c');
+ const gate=platforms.some(p=>p.gate22);
+ const lantern=moonLamps.filter(l=>!l.on&&Math.abs(l.y-feet)<90&&l.x>x-75&&l.x<x+650).sort((u,v)=>u.x-v.x)[0];
+ if(lantern&&!(feet>800&&tombNeeds73()&&x>3550)&&!(feet<200&&a&&x<2060))
+  return {x:lantern.x,y:lantern.y-90,text:'附近有一盏没点亮的星灯'};
+ if(feet>800){
+  if(tombNeeds73())return {x:4260,y:1260,text:b?'月印·朔 · 到地宫东侧按 R 唤醒残月圣座':'已持朔印 · 可重访圣座，领悟弦月回斩'};
+  const ladder=[1045,2870,4450].reduce((u,v)=>Math.abs(x-u)<Math.abs(x-v)?u:v);
+  return {x:ladder,y:1210,text:'沿薄板梯向上，回到旧城主路'};
+ }
+ if(gate&&feet<200){
+  if(a&&x<2060){
+   const lamp=PHASE_LAMPS73.find(l=>!(phaseMask73()&l.bit));
+   if(lamp)return {x:lamp.x,y:lamp.y,text:'月印·盈 · 跳起触碰或挥剑点亮「'+lamp.name+'」悬灯 '+lampCount73(phaseMask73())+'/3'};
+   return {x:1975,y:-212,text:'三灯齐明 · 到回廊祭坛收取月印·盈'};
+  }
+  if(c)return {x:3800,y:-212,text:moonArena22.state==='done'?'到阵心收取月印·望':'月印·望 · 去高廊东侧接受三波守望试炼'};
+  return {x:2495,y:-70,text:'从高廊星灯西侧缺口下落，回到主路'};
+ }
+ if(gate&&(a||b||c)){
+  if(b&&(x>2800||(!a&&!c)))return {x:3640,y:730,text:'月印·朔 · 从坠星石阶东侧断口落入地宫'};
+  if(a)return {x:350,y:485,text:'月印·盈 · 从西侧月塔登上月相回廊'};
+  return {x:2495,y:100,text:'月印·望 · 从月纹碑小庭向上攀至高廊，再往东走'};
+ }
+ if(gate)return {x:MOON_GATE22.x-60,y:GROUND-90,text:'三枚月印都在 · 回到月轮之门'};
+ return {x:boss?.alive?boss.x:WORLD-170,y:GROUND-80,text:boss?.alive?'月轮之门已开 · 守望者在东侧尽头':'走到东侧尽头，离开月影遗迹'};
 }
 
 // ---------- 绘制 ----------
@@ -194,7 +304,7 @@ function moonBackdrop22(view,h){
    // 断口透下来的光
    for(const [a,b] of [[990,1100],[1850,1950],[2820,2920],[3590,3690],[4410,4490]]){if(b<L||a>R)continue;const lg=g.createLinearGradient(0,735,0,MOON_LOW22);lg.addColorStop(0,'rgba(170,215,255,.22)');lg.addColorStop(1,'rgba(170,215,255,0)');g.fillStyle=lg;g.beginPath();g.moveTo(a,735);g.lineTo(b,735);g.lineTo(b+60,MOON_LOW22);g.lineTo(a-60,MOON_LOW22);g.closePath();g.fill()}
    // 坠石长廊顶上的裂缝
-   if(!moonHasSeal22('b')){g.strokeStyle='rgba(200,180,140,.25)';g.lineWidth=2;g.beginPath();for(let x=Math.max(L,2980);x<Math.min(R,4330);x+=70){g.moveTo(x,737);g.lineTo(x+12,760);g.lineTo(x+4,780)}g.stroke()}
+   if(!moonHasSeal22('b')){g.strokeStyle='rgba(200,180,140,.25)';g.lineWidth=2;g.beginPath();for(let x=Math.max(L,2980);x<Math.min(R,3600);x+=70){g.moveTo(x,737);g.lineTo(x+12,760);g.lineTo(x+4,780)}g.stroke()}
   }
   g.restore()}
 }
@@ -237,7 +347,7 @@ function moonDrawGate22(b){
 }
 const moonDrawStoneBase22=moonDrawStone;
 moonDrawStone=function(b){
- if(b.phase22!==undefined)return; // 月相石统一在 moonWorld22 画（包括熄灭的虚线）
+ if(b.tombGate73||b.phase22!==undefined)return; // 月相石统一在 moonWorld22 画（包括熄灭的虚线）
  if(b.gate22)return moonDrawGate22(b);
  if(b.slab22||(b.specialShortcut08&&b.h<=26))return moonDrawSlab22(b);
  if(b.crypt22||b.cryptWall22){const vx0=Math.max(b.x,cam-20),vx1=Math.min(b.x+b.w,cam+W/scale+20);if(vx1<=vx0)return;g.save();
@@ -272,18 +382,118 @@ moonDrawLamps=function(){
  const lamps=moonLamps;moonLamps=[];try{moonDrawLampsBase22()}finally{moonLamps=lamps}
  moonWorld22();
 };
+// 银月实面由右半圆和明暗交界的半椭圆围成，形状也能区分三种月相。
+function phaseDisc73(r,phase,on){
+ const sheen=g.createLinearGradient(-r,-r,r,r);
+ sheen.addColorStop(0,on?'#fffdf5':'#afcbe9');sheen.addColorStop(1,on?'#a4d6ff':'#4a6fa5');
+ g.fillStyle='#182948';g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ g.fillStyle=sheen;g.beginPath();g.arc(0,0,r,-Math.PI/2,Math.PI/2);
+ if(phase)g.ellipse(0,0,r*Math.abs(phase),r,0,Math.PI/2,-Math.PI/2,phase>0);
+ g.closePath();g.fill();
+}
+function sealCircle73(x,y,r,color,ry=r){
+ g.strokeStyle=color;g.beginPath();g.ellipse(x,y,r,ry,0,0,Math.PI*2);g.stroke();
+}
+function drawPhaseLamp73(l,i,on){
+ const pulse=.5+.5*Math.sin(time*2.1+i);
+ g.save();g.translate(l.x,l.y+Math.sin(time*1.7+i)*3);
+ g.lineWidth=1.4;g.lineCap='round';
+ g.globalAlpha=on?.8+.2*pulse:.17+.12*pulse;
+ g.drawImage(sc22GlowCyan,-63,-63,126,126);g.globalAlpha=1;
+ const rim=on?'#ffe5a8':'#8ca8d0';
+ const silk=g.createLinearGradient(0,-168,0,-23);
+ silk.addColorStop(0,'#4a6fa500');silk.addColorStop(1,rim);
+ g.strokeStyle=silk;g.beginPath();g.moveTo(0,-168);g.lineTo(0,-22);g.stroke();
+ g.fillStyle=rim;
+ for(const dy of [-34,34]){
+  g.beginPath();g.moveTo(0,dy-7);g.lineTo(3,dy);g.lineTo(0,dy+7);g.lineTo(-3,dy);g.fill();
+ }
+ g.fillStyle='#182948';g.beginPath();g.arc(0,0,21,0,7);g.fill();
+ for(const d of [-1,1]){
+  g.fillStyle=rim;g.beginPath();g.moveTo(0,-29);g.quadraticCurveTo(43*d,-3,0,29);
+  g.quadraticCurveTo(52*d,-3,0,-29);g.fill();
+ }
+ phaseDisc73(15,[.61,0,-.57][i],on);
+ sealCircle73(0,0,18,rim);
+ g.fillStyle=on?'#ffe5a8':'#e8f4ff';g.textAlign='center';g.font='600 13px "Songti SC",serif';
+ g.fillText(l.name,0,-48);g.restore();
+}
+function drawLampRay73({lamp,t}){
+ const end=Math.min(1,t/.92),q=Math.max(0,(t-.92)/.58);
+ g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+ let x,y;
+ for(let j=0;j<16;j++){
+  const u=Math.max(0,end-(15-j)*.018),v=Math.sin(Math.PI*u);
+  const px=lamp.x+(1975-lamp.x)*u,py=lamp.y+(-212-lamp.y)*u-132*v+v*Math.sin(12*u)*14;
+  if(j){
+   g.globalAlpha=(1-q)*j/16;g.lineWidth=j*.16;g.strokeStyle='#d5ecff';
+   g.beginPath();g.moveTo(x,y);g.lineTo(px,py);g.stroke();
+  }
+  x=px;y=py;
+ }
+ g.drawImage(sc22GlowCyan,x-24,y-24,48,48);
+ if(q)sealCircle73(x,y,18+62*q,'#ffe5a8');
+ g.restore();
+}
+function drawWatchBeam73(x,y,power){
+ g.save();g.translate(x,y);g.globalAlpha=power;
+ const beam=g.createLinearGradient(0,-365,0,0);
+ beam.addColorStop(0,'#90c9ff00');beam.addColorStop(.82,'#b8dbff36');beam.addColorStop(1,'#e8f4ffae');
+ g.fillStyle=beam;g.beginPath();g.moveTo(-7,-365);g.lineTo(7,-365);g.lineTo(28,0);g.lineTo(-28,0);g.fill();
+ g.lineWidth=1.4;
+ sealCircle73(0,0,52,'#e8f4ff',11);sealCircle73(0,0,41,'#ffe5a8',8);
+ g.scale(1,.22);g.rotate(time*1.3);g.strokeStyle='#e8f4ff';
+ for(let j=0;j<6;j++){
+  g.rotate(Math.PI/3);g.beginPath();g.moveTo(36,-12);g.lineTo(56,0);g.lineTo(36,12);g.stroke();
+ }
+ g.restore();
+}
+function drawSeal73(k,open,rise){
+ const {x,y,name}=MOON_SEALS22[k],bob=4*Math.sin(time*2+x);
+ g.save();g.translate(x,y);
+ g.fillStyle='#091835aa';g.beginPath();g.ellipse(0,0,36,5,0,0,7);g.fill();
+ if(open)drawWatchBeam73(0,0,(.62+.14*Math.sin(time*3))*rise);
+ g.translate(0,(-62+bob)*rise);g.globalAlpha=rise;
+ if(open)g.drawImage(sc22GlowCyan,-69,-69,138,138);
+ phaseDisc73(17,k==='a'?-.5:-1,open);
+ g.lineWidth=1.5;sealCircle73(0,0,22,open?'#ffe5a8':'#80a5d2');
+ if(!open){
+  const mask=phaseMask73();
+  for(let i=0;i<3;i++){
+   const angle=(i%2?1:-1)*time*.55+i*2.1,r=28+i*6;
+   g.strokeStyle=mask&(1<<i)?'#ffe5a8':'#9cbee2';
+   g.beginPath();g.arc(0,0,r,angle,angle+5.6);g.stroke();
+   g.fillStyle=g.strokeStyle;g.beginPath();g.arc(r*Math.cos(angle),r*Math.sin(angle),2.5,0,7);g.fill();
+  }
+ }
+ g.fillStyle='#e8f4ff';g.font='600 14px "Songti SC",serif';g.textAlign='center';
+ g.fillText(open?name:name+' · '+lampCount73(phaseMask73())+'/3',0,open?-38:-53);
+ g.restore();
+}
+function drawSeals73(left,right){
+ const mask=phaseMask73();
+ PHASE_LAMPS73.forEach((l,i)=>{if(l.x>left&&l.x<right)drawPhaseLamp73(l,i,mask&l.bit)});
+ for(const ray of lampRays73)drawLampRay73(ray);
+ if(!moonHasSeal22('a')&&1975>left&&1975<right)drawSeal73('a',mask===7,1);
+ const a=moonArena22;
+ if(a.state==='fight'&&a.wave<3&&a.wait<1.25){
+  const power=Math.sin((1-a.wait/1.25)*Math.PI*.7);
+  for(const [,x] of WATCH_WAVES73[a.wave])drawWatchBeam73(x,MOON_UP22,power);
+ }
+ if(a.state==='done'&&!moonHasSeal22('c')&&3800>left&&3800<right)drawSeal73('c',true,a.rise);
+}
 function moonWorld22(){
  if(level!==0)return;
  {const x=WORLD-230;if(x>cam-100&&x<cam+W/scale+100){g.save();g.fillStyle='#3a2a1e';g.fillRect(x-4,GROUND-120,8,120);g.fillStyle='#5a4230';g.beginPath();g.moveTo(x-50,GROUND-112);g.lineTo(x+56,GROUND-112);g.lineTo(x+70,GROUND-96);g.lineTo(x+56,GROUND-80);g.lineTo(x-50,GROUND-80);g.closePath();g.fill();
   g.font='bold 14px system-ui';g.textAlign='center';g.fillStyle='#e8f6e0';g.fillText('幽蓝深林 →',x+8,GROUND-90);g.restore()}}
  for(const b of platforms)if(b.phase22!==undefined&&b.x<cam+W/scale+40&&b.x+b.w>cam-40)moonDrawPhase22(b);
- // 月印
- for(const [k,s] of Object.entries(MOON_SEALS22)){if(moonHasSeal22(k))continue;if(k==='c'&&moonArena22.state!=='done')continue;
-  if(s.x<cam-80||s.x>cam+W/scale+80)continue;const bob=Math.sin(time*2+s.x)*5,y=s.y-62+bob;
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.8;g.drawImage(sc22GlowPink,s.x-55,y-55,110,110);g.globalCompositeOperation='source-over';g.globalAlpha=1;
-  g.fillStyle='#f4ecff';g.beginPath();g.arc(s.x,y,16,0,7);g.fill();g.fillStyle='#6a4fa8';g.beginPath();g.arc(s.x+(k==='a'?7:k==='b'?-7:0),y-(k==='c'?0:3),k==='c'?7:13,0,7);g.fill();
-  g.strokeStyle='#e8dcff';g.lineWidth=1.5;g.beginPath();g.arc(s.x,y,22+Math.sin(time*3)*2,0,7);g.stroke();
-  g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#efe6ff';g.fillText(s.name,s.x,y-32);g.restore()}
+ if(camY<0)drawSeals73(cam-100,cam+W/scale+100);
+ if(sealHalo73){
+  const {x,y,t}=sealHalo73,k=t/.85;
+  g.save();g.globalAlpha=1-k;g.lineWidth=2;
+  sealCircle73(x,y,20+110*k,'#e8f4ff');sealCircle73(x,y,16+84*k,'#ffe5a8');
+  g.drawImage(sc22GlowCyan,x-70,y-70,140,140);g.restore();
+ }
  // 坠石：顶隙松动碎石预警 + 垂直尘柱 + 地面落点脉冲圈，再砸下整块落岩
  for(const s of moonStones22){if(s.x<cam-60||s.x>cam+W/scale+60)continue;g.save();
   if(s.warn>0){const k=1-s.warn/.85,topY=Math.max(740,MOON_LOW22-440),span=MOON_LOW22-6-topY;

@@ -69,7 +69,8 @@ function windMobHurt24(m,d){m.hp-=d;m.flash=.25;const b=windMobBox24(m);burst(b.
 function windSeeds24(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.5;enemyShots.push({x,y,vx:Math.cos(a)*150+windLocalX23(x,y)*.2,vy:Math.sin(a)*150,life:2.6,r:6,col:'#fffbe8',kind:'seed24'})}}
 function windMobsTick24(dt){
  const p=player,px=p.x+p.w/2,py=p.y+p.h/2;
- for(const m of windMobs24){if(!m.alive)continue;m.flash=Math.max(0,m.flash-dt);m.T-=dt;m.ph+=dt;
+ for(const m of windMobs24){if(!m.alive||m.recoil73&&stepRecoil73(m,dt))continue;
+  m.flash=Math.max(0,m.flash-dt);m.T-=dt;m.ph+=dt;
   const dx=px-m.x,dy=py-m.y,dist=Math.hypot(dx,dy);
   if(m.t==='kite'){
    const wx=m.wx||0;

@@ -63,7 +63,11 @@ if(level===0){
  moonExploreUpdate();
 }
 const p=player;p.dashCooldown21=Math.max(0,(p.dashCooldown21||0)-dt);p.dashSurge21=Math.max(0,(p.dashSurge21||0)-dt);let dir=Number(input('right'))-Number(input('left'));if(dir)p.face=dir;p.inv=Math.max(0,p.inv-dt);p.attack=Math.max(0,p.attack-dt);p.attackCD=Math.max(0,p.attackCD-dt);attackBufferTime=Math.max(0,attackBufferTime-dt);p.attackWindow=Math.max(0,p.attackWindow-dt);p.hitstop=Math.max(0,p.hitstop-dt);p.shootCD=Math.max(0,p.shootCD-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=Math.max(0,coyote-dt);if(p.on)coyote=.115;if(tap('jump'))jumpBuffer=comboEnabled?.175:.135;p.landPulse=Math.max(0,p.landPulse-dt);p.jumpPulse=Math.max(0,p.jumpPulse-dt);
-if(typeof spearRitualActive62==='function'&&spearRitualActive62()){
+if(level===0&&tombRitual73()){
+ p.vx=p.vy=p.dash=attackBufferTime=jumpBuffer=0;
+ just={};return;
+}
+if(level===1&&spearRitualActive62()){
  p.vx=0;p.vy=0;p.dash=0;
  if(level===1)ea59Tick(dt);
  for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}
@@ -95,6 +99,7 @@ if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comb
  for(const e of enemies){
   if(!e.alive||(level===2&&e.arrival12>0))continue;
   if(attackArcHits(ox,oy,p.attackAngle,e.x,e.y+(e.elite10?6:13),e.elite10?29:19,reach)){
+   if(e.tomb73)tombParry73(e);
    if(e.elite60&&(e.mode==='rush'||e.mode==='leap'))eliteParry60(e,p.face);
    if(e.type==='spearShade62'&&(e.mode==='thrust'||e.mode==='arcLeap')&&typeof spearShadeParry62==='function')spearShadeParry62(e,p.face);
    e.hp-=growthDeal30(e.x,e.y-6,e);e.flash=.23;e.vel+=Math.sign(ax||p.face)*105;e.turn=.15;
@@ -154,7 +159,9 @@ const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash
  if(m.y>=GROUND-m.r){m.y=GROUND-m.r;m.stage=2;m.wait=1.3;burst(m.x,m.y,'#e5ccff',20);}}
  else {m.wait-=dt;if(m.wait<=0){m.stage=0;m.wait=1.6+rand()*1.8;}}}
  const moonLampShelter=level===0&&moonLamps.some(l=>l.on&&Math.abs(p.x+p.w/2-l.x)<95&&Math.abs(p.y+p.h-l.y)<95);
- for(const e of enemies){if(!e.alive||Math.abs(e.x-p.x)>1150)continue;if(level===2&&forgeArrivalHold12(e,dt))continue;
+ for(const e of enemies){if(!e.alive||e.tomb73||Math.abs(e.x-p.x)>1150)continue;
+ if(e.recoil73&&stepRecoil73(e,dt))continue;
+ if(level===2&&forgeArrivalHold12(e,dt))continue;
 // Swept hitbox prevents missing fast enemies between animation frames.
 const dashTouches = dashActive
  && Math.min(oldX,p.x)-10 < e.x+18 && Math.max(oldX+p.w,p.x+p.w)+10 > e.x-16

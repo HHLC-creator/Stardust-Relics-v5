@@ -304,7 +304,8 @@ function mobs22Tick(dt){
  if(!mobs22.length)return;
  const p=player,px=p.x+p.w/2,py=p.y+p.h/2;
  for(const m of mobs22){
-  if(!m.alive)continue;m.ph+=dt;m.flash=Math.max(0,m.flash-dt);m.clang=Math.max(0,m.clang-dt);
+  if(!m.alive||m.recoil73&&stepRecoil73(m,dt))continue;
+  m.ph+=dt;m.flash=Math.max(0,m.flash-dt);m.clang=Math.max(0,m.clang-dt);
   const dx=px-m.x,near=Math.abs(dx)<420&&Math.abs(py-m.y)<320;
   if(near&&!mobs22Seen[m.t]){mobs22Seen[m.t]=1;try{localStorage.setItem('stardust_mobs22',JSON.stringify(mobs22Seen))}catch(e){};if(typeof srToast21==='function')srToast21(MOB22_TIPS[m.t],5200)}
   if(m.t==='shell'){

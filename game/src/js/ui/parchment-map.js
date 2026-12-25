@@ -100,6 +100,7 @@ const MAP37_GEO={
     "vines": [],
     "marks": [
       ["gate",4823,610,"月轮之门"],
+      ["tomb",4260,1320,"沉月兵冢"],
       ["eye",5290,130,"回望之眼"]
     ],
     "decor": {},
@@ -1036,9 +1037,16 @@ function m37Pins(q,ch,sx,sy){
   let awake=true;if(ch===1)try{awake=srGateAwake22(gt[3])}catch(e){}
   m37Star(q,X,Y,6*ps,awake?M37_TEAL:'rgba(236,224,196,.95)',awake&&ch===level)}
  // 回望之眼、房门
- for(const [kind,x,y] of G.marks||[]){const X=wx(x),Y=wy(y);if(X<-20||X>W+20||Y<-20||Y>H+20)continue;if(!m37Seen(ch,x,y))continue;
+ for(const [kind,x,y,name] of G.marks||[]){const X=wx(x),Y=wy(y);if(X<-20||X>W+20||Y<-20||Y>H+20)continue;if(!m37Seen(ch,x,y))continue;
   q.save();q.strokeStyle=M37_INK2;q.lineWidth=1.1;
   if(kind==='eye'){q.beginPath();q.moveTo(X-7,Y);q.quadraticCurveTo(X,Y-6,X+7,Y);q.quadraticCurveTo(X,Y+6,X-7,Y);q.stroke();q.fillStyle=M37_INK2;q.beginPath();q.arc(X,Y,2,0,7);q.fill()}
+  else if(kind==='tomb'){
+   q.translate(X,Y-7);q.fillStyle=M37_INK2;q.beginPath();
+   q.moveTo(-5,-7);q.bezierCurveTo(10,-9,10,7,-4,8);q.bezierCurveTo(4,4,5,-3,-5,-7);q.fill();
+   q.beginPath();q.moveTo(-5,8);q.lineTo(2,-3);q.stroke();
+   q.font='600 12px "Songti SC",SimSun,serif';q.textAlign='center';
+   q.lineWidth=3;q.strokeStyle='#efe3c8';q.strokeText(name,0,-12);q.fillText(name,0,-12);
+  }
   else if(kind==='door'&&detail){q.beginPath();q.moveTo(X-3.5,Y);q.lineTo(X-3.5,Y-6);q.arc(X,Y-6,3.5,Math.PI,0);q.lineTo(X+3.5,Y);q.stroke()}
   else if(kind==='gate'){q.strokeStyle=M37_RED;q.lineWidth=2;q.beginPath();q.moveTo(X,Y);q.lineTo(X,Y-12);q.stroke()}
   q.restore()}
