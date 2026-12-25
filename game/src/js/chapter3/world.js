@@ -236,15 +236,76 @@ function forgeDraw460(){
  for(const a of forgeVents460)if(visible(a.x-55,a.y-180,110,200))forgeDrawVent12(a);
  for(const a of forgePresses460)if(visible(a.x-80,a.y-470,160,480))forgeDrawPress10(a);
  for(const id of forgeLampIds460)forgeDrawLamp22(id);
- // The keeper is a full character, separated from cabinets, with a fixed nameplate.
- {const {x,y}=forgePoint460(1,650);if(visible(x-45,y-120,90,125)){forgePlate460(x-20,y-52,40,52,'#92a5a2',12);forgePlate460(x-26,y-72,52,22,'#cab789',12);g.fillStyle='#e4d8b2';g.beginPath();g.arc(x,y-64,19,0,7);g.fill();forgePlate460(x-23,y-76,46,13,'#b68c53',5);forgePlate460(x-3,y-88,9,15,'#d5bd86',2);g.fillStyle='#20333e';g.fillRect(x-10,y-64,7,4);g.fillRect(x+5,y-64,7,4);forgeLine460([[x-17,y-20],[x-30,y-45]],'#adbfad',8);g.fillStyle='#e6d3aa';g.font='13px system-ui';g.textAlign='center';g.fillText('守炉人 · 阿岑',x,y-105);}}
+ // 预览76：绘本 Q 版重塑「守炉人 · 阿岑」（贴地影 + 暖铜匠师披风 + 护目镜工帽 + 手提暖光油灯，零滤镜）
+ {const {x,y}=forgePoint460(1,650);if(visible(x-65,y-130,130,135)){
+  const bob=Math.sin(time*2.2)*1.5,lanSway=Math.sin(time*2.8)*2.5;
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(8,14,22,.46)';g.beginPath();g.ellipse(0,1,24,4.8,0,0,Math.PI*2);g.fill();
+  // 手提黄铜油灯柔光晕
+  const lg=g.createRadialGradient(-28+lanSway,-34+bob,4,-28+lanSway,-34+bob,56);
+  lg.addColorStop(0,'rgba(255,234,162,.58)');lg.addColorStop(.5,'rgba(255,178,94,.20)');lg.addColorStop(1,'rgba(255,150,70,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(-28+lanSway,-34+bob,56,0,Math.PI*2);g.fill();
+  g.translate(0,bob);
+  // 深青暖金匠师大斗篷
+  const coat=g.createLinearGradient(-20,-54,20,0);
+  coat.addColorStop(0,'#5d8388');coat.addColorStop(.55,'#355561');coat.addColorStop(1,'#1e3440');
+  g.fillStyle='#16252f';g.beginPath();g.moveTo(-21,-2);g.quadraticCurveTo(-22,-42,0,-56);g.quadraticCurveTo(22,-42,21,-2);g.closePath();g.fill();
+  g.fillStyle=coat;g.beginPath();g.moveTo(-19,-3);g.quadraticCurveTo(-20,-40,0,-54);g.quadraticCurveTo(20,-40,19,-3);g.closePath();g.fill();
+  // 暖金织带围巾与铜扣
+  const scarf=g.createLinearGradient(-22,-54,22,-36);scarf.addColorStop(0,'#f2ca8c');scarf.addColorStop(1,'#b57b4a');
+  g.fillStyle=scarf;g.beginPath();g.roundRect(-22,-54,44,16,8);g.fill();
+  // 奶油圆脸 + 温和笑眼 + 粉腮红
+  g.fillStyle='#fff6e4';g.beginPath();g.arc(0,-64,17.5,0,Math.PI*2);g.fill();
+  g.fillStyle='#f6b9a8';g.beginPath();g.ellipse(-10,-59,3,1.6,0,0,Math.PI*2);g.ellipse(10,-59,3,1.6,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#243646';g.lineWidth=2.2;g.lineCap='round';
+  g.beginPath();g.arc(-6.5,-63,3.2,Math.PI*1.12,Math.PI*1.88);g.stroke();
+  g.beginPath();g.arc(6.5,-63,3.2,Math.PI*1.12,Math.PI*1.88);g.stroke();
+  // 复古圆顶工匠帽 + 铜框护目镜
+  const hat=g.createLinearGradient(-22,-88,22,-68);hat.addColorStop(0,'#d49b62');hat.addColorStop(1,'#7d5034');
+  g.fillStyle=hat;g.beginPath();g.arc(0,-70,19,Math.PI,Math.PI*2);g.lineTo(22,-69);g.lineTo(-22,-69);g.closePath();g.fill();
+  for(const gx of [-7,7]){g.fillStyle='#3b2c26';g.beginPath();g.arc(gx,-74,5.4,0,Math.PI*2);g.fill();g.fillStyle='#bfeff2';g.beginPath();g.arc(gx,-74,3.4,0,Math.PI*2);g.fill();}
+  // 提灯小手与黄铜油灯
+  g.strokeStyle='#3d5d68';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-16,-40);g.lineTo(-26,-44);g.stroke();
+  g.strokeStyle='#d4a062';g.lineWidth=1.8;g.beginPath();g.moveTo(-26,-44);g.lineTo(-28+lanSway,-39);g.stroke();
+  g.fillStyle='#4a362a';g.beginPath();g.roundRect(-34+lanSway,-40,12,16,4);g.fill();
+  g.fillStyle='#fff3ba';g.beginPath();g.arc(-28+lanSway,-32,4.2,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffe6b3';g.font='600 13px "Songti SC",Georgia,serif';g.textAlign='center';g.fillText('守炉人 · 阿岑',0,-102);
+  g.restore();
+ }}
  for(const [kind,id,dx] of [['chain',5,1510],['wheel',21,400],['console',2,590],['travel',14,620]]){
   if(forgeRun09?.phase13!=='shaft19'||(id!==5&&id!==21))forgeDrawControl12(kind,id,dx);
  }
- for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgeNotePoint460(id);if(!visible(x-18,y-60,36,65))continue;forgePlate460(x-14,y-52,28,37,'#acaa8f',4);for(let j=0;j<3;j++)forgeLine460([[x-7,y-42+j*7],[x+8,y-42+j*7]],'#374950',2);}
- for(const a of forgeRelics460)if((a.id!==28||forge460.trial)&&!forge460.relics.includes(a.id)&&visible(a.x-20,a.y-20,40,40)){g.shadowColor='#f4d6a3';g.shadowBlur=16;forgeGear460(a.x,a.y,17,false);poly([[a.x,a.y-11],[a.x+7,a.y],[a.x,a.y+11],[a.x-7,a.y]],'#f7dda3');g.shadowBlur=0;}
- for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&visible(a.x-15,a.y-20,30,40)){g.shadowBlur=10;g.shadowColor='#a1f0c9';forgePlate460(a.x-8,a.y-10,16,24,'#b1f2ca',6);forgePlate460(a.x-5,a.y-17,10,8,'#ccbd8b',2);g.shadowBlur=0;}
- for(const s of collect)if(!s.got&&visible(s.x-10,s.y-15,20,30)){const y=s.y+Math.sin(time*2+s.x)*3;poly([[s.x,y-8],[s.x+6,y],[s.x,y+8],[s.x-6,y]],'#f5d79b');}
+ for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgeNotePoint460(id);if(!visible(x-24,y-64,48,68))continue;
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(8,14,22,.35)';g.beginPath();g.ellipse(0,1,15,3.4,0,0,Math.PI*2);g.fill();
+  const pg=g.createLinearGradient(0,-54,0,-14);pg.addColorStop(0,'#f0e2c2');pg.addColorStop(1,'#bfa982');
+  g.fillStyle='#3a2e28';g.beginPath();g.roundRect(-15,-54,30,40,5);g.fill();
+  g.fillStyle=pg;g.beginPath();g.roundRect(-13,-52,26,36,4);g.fill();
+  for(let j=0;j<3;j++)forgeLine460([[-8,-42+j*8],[8,-42+j*8]],'#5e4b3c',2);
+  g.restore();
+ }
+ for(const a of forgeRelics460)if((a.id!==28||forge460.trial)&&!forge460.relics.includes(a.id)&&visible(a.x-32,a.y-32,64,64)){
+  const bob=Math.sin(time*2.8+a.x)*3,rg=g.createRadialGradient(a.x,a.y+bob,3,a.x,a.y+bob,28);
+  rg.addColorStop(0,'rgba(255,232,164,.55)');rg.addColorStop(1,'rgba(255,190,110,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(a.x,a.y+bob,28,0,Math.PI*2);g.fill();
+  forgeGear460(a.x,a.y+bob,16,true);poly([[a.x,a.y+bob-10],[a.x+6.5,a.y+bob],[a.x,a.y+bob+10],[a.x-6.5,a.y+bob]],'#fff0be');
+ }
+ for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&visible(a.x-28,a.y-30,56,60)){
+  const bob=Math.sin(time*2.6+a.x)*2.5,ng=g.createRadialGradient(a.x,a.y+bob,2,a.x,a.y+bob,24);
+  ng.addColorStop(0,'rgba(174,252,226,.55)');ng.addColorStop(1,'rgba(120,230,200,0)');
+  g.fillStyle=ng;g.beginPath();g.arc(a.x,a.y+bob,24,0,Math.PI*2);g.fill();
+  g.fillStyle='#2a585c';g.beginPath();g.arc(a.x,a.y+bob+4,11,0,Math.PI*2);g.fill();
+  g.fillStyle='#aafae2';g.beginPath();g.arc(a.x,a.y+bob+4,9,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff';g.globalAlpha=.65;g.beginPath();g.arc(a.x-3,a.y+bob+1,2.6,0,Math.PI*2);g.fill();g.globalAlpha=1;
+  forgePlate460(a.x-4.5,a.y+bob-11,9,7,'#e2be82',2);
+ }
+ for(const s of collect)if(!s.got&&visible(s.x-18,s.y-20,36,40)){
+  const y=s.y+Math.sin(time*2.6+s.x)*3.5;
+  const sg=g.createRadialGradient(s.x,y,1,s.x,y,14);sg.addColorStop(0,'rgba(255,236,168,.55)');sg.addColorStop(1,'rgba(255,200,110,0)');
+  g.fillStyle=sg;g.beginPath();g.arc(s.x,y,14,0,Math.PI*2);g.fill();
+  poly([[s.x,y-9],[s.x+6.5,y],[s.x,y+9],[s.x-6.5,y]],'#ffe9a6');
+  poly([[s.x,y-4.5],[s.x+3,y],[s.x,y+4.5],[s.x-3,y]],'#ffffff');
+ }
  drawPressure19(visible);
  forgeTerrainDraw22();
  for(const e of enemies)if(e.alive&&visible(e.x-65,e.y-65,130,120))forgeDrawEnemy10(e);

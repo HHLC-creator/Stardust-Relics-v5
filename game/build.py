@@ -1,4 +1,4 @@
-"""Build v5.13.1 开发预览75《熔盾固门》 as split, offline HTML, or code-only AI export."""
+"""Build v5.14.0 开发预览76《烬穹焕火》 as split, offline HTML, or code-only AI export."""
 
 import argparse
 import base64
@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 DIST = ROOT / "dist"
-OFFLINE = "星屑遗迹_v5.13.1_预览75_熔盾固门.html"
+OFFLINE = "星屑遗迹_v5.14.0_预览76_烬穹焕火.html"
 SFX_MARKER = "<!-- @sfx-data -->"
 INCLUDE = re.compile(r"/\* @include ([a-z0-9/.-]+) \*/")
 ASSET = re.compile(r"assets/(?:audio|img)/[a-zA-Z0-9_/-]+\.(?:mp3|webp|png|svg)\b")
@@ -67,7 +67,7 @@ def export_ai(modules):
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, target)
-    with ZipFile(DIST / "星屑遗迹_AI协作_预览75.zip", "w", ZIP_DEFLATED) as archive:
+    with ZipFile(DIST / "星屑遗迹_AI协作_预览76.zip", "w", ZIP_DEFLATED) as archive:
         for name in files:
             archive.write(folder / name, name)
     return folder

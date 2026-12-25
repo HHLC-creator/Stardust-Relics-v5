@@ -98,41 +98,167 @@ function forgeDrawPress10(a){
  if(s.warn||s.hit){g.save();g.globalAlpha=s.hit?.5:.18;forgePlate460(a.x-52,a.y-80,104,80,'#e6a458',3);g.restore();forgeLine460([[a.x-52,a.y-2],[a.x+52,a.y-2]],'#efaa68',4);}
 }
 
+// v5.14.0 预览76《烬穹焕火》：第三章全部机械魔像绘本 Q 版柔渐变重塑（铜壳炉甲虫/黄铜星矛卫/蒸汽铳手/熔锻重装/铸钳督工，零滤镜、贴地影）
 function forgeDrawEnemy10(e){
  const a=e.ai09||{},dir=a.memory?Math.sign((a.tx||e.x+1)-e.x)||1:Math.sign(e.vel||e.v)||1,foot=e.y+29,t=time+e.x*.007,flash=e.flash>0;
- const metal=flash?'#fff4da':'#a2b7b4',dark='#203844',copper=flash?'#fff4da':'#c99c6c';
- g.save();g.translate(e.x,foot);g.scale(dir,1);g.lineJoin='round';g.lineCap='round';
- const leg=Math.sin(t*11)*Math.min(1,Math.abs(e.vel||0)/90)*5;
- const eye=(x,y,col='#f4db9e')=>{forgePlate460(x,y,7,5,col,2);};
- const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
- if(e.fly09){
-  const lift=Math.sin(t*5)*2;g.translate(0,-12+lift);
-  g.save();g.rotate(time*12);for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.fillStyle='#afc6bd';g.beginPath();g.ellipse(0,-26,6,17,.45,0,Math.PI*2);g.fill();}g.restore();
-  disc(0,-13,17,dark);disc(0,-15,13,metal);disc(0,-15,7,'#34616b');eye(3,-17);forgeLine460([[-10,-1],[-7,8],[7,8],[11,-1]],copper,3);
- }else if(e.type==='archer'){
-  forgeLine460([[-13,-8],[-22,0] ],dark,4);forgeLine460([[8,-8],[18,0]],dark,4);
-  forgePlate460(-17,-38,31,34,metal,13);forgePlate460(-24,-33,12,27,'#597d80',6);forgeLine460([[-20,-31],[-20,-10]],copper,3);
-  disc(-2,-25,8,dark);disc(-2,-25,5,'#b9d6bf');forgeLine460([[-2,-25],[1,-29]],'#364b4d',1.5);
-  forgePlate460(4,-30,12,10,dark,3);eye(8,-28);
-  g.save();const ang=a.state==='windup'?Math.atan2((a.lockY||0)-e.y-10,Math.abs((a.lockX||0)-e.x)):0;g.translate(10,-16);g.rotate(Math.max(-1.1,Math.min(1.1,ang)));forgePlate460(0,-5,28,10,copper,4);forgePlate460(21,-7,7,14,dark,3);g.restore();
+ const warn=a.state==='windup',leg=Math.sin(t*11)*Math.min(1,Math.abs(e.vel||0)/85)*4.5,bob=Math.abs(Math.sin(t*5.5))*1.4;
+ g.save();g.translate(e.x,foot);
+ // 统一柔和贴地接触影（零浮空）
+ const shW=e.elite10?32:e.heavy09?26:e.type==='crawler'?22:18;
+ g.fillStyle='rgba(7,14,22,.46)';g.beginPath();g.ellipse(0,1,shW,4.6,0,0,Math.PI*2);g.fill();
+ // 蓄力前摇暖金警示光晕（径向渐变替代 shadowBlur，保持 60fps）
+ if(warn){
+  const wg=g.createRadialGradient(dir*8,-22,4,dir*8,-22,e.elite10?54:38);
+  wg.addColorStop(0,'rgba(255,224,132,.52)');wg.addColorStop(.55,'rgba(255,158,76,.22)');wg.addColorStop(1,'rgba(255,140,60,0)');
+  g.fillStyle=wg;g.beginPath();g.arc(dir*8,-22,e.elite10?54:38,0,Math.PI*2);g.fill();
+ }
+ g.scale(dir,1);g.lineJoin='round';g.lineCap='round';
+ const cuteEyes=(x1,x2,ey,col='#ffe9a3',r=2.5)=>{
+  g.fillStyle=col;
+  g.beginPath();g.ellipse(x1,ey,r,r*1.25,0,0,Math.PI*2);g.ellipse(x2,ey,r*.92,r*1.18,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffffff';g.beginPath();g.arc(x1-.5,ey-1,r*.38,0,Math.PI*2);g.arc(x2-.5,ey-1,r*.35,0,Math.PI*2);g.fill();
+ };
+ if(e.type==='archer'){
+  // 炉芯蒸汽铳手：圆润茶壶锅炉帽 + 青瓷压力表 + 喇叭铜铳 + 顶冒小蒸气圈
+  g.translate(0,-bob);
+  // 顶部小烟囱与轻飘白汽
+  g.fillStyle='#4f6770';g.beginPath();g.roundRect(-8,-44,7,9,2);g.fill();
+  const puff=(t*1.6)%1;
+  g.fillStyle='rgba(232,248,244,'+((1-puff)*.55)+')';
+  g.beginPath();g.arc(-4.5-puff*4,-46-puff*12,2.5+puff*3.5,0,Math.PI*2);g.fill();
+  // 三角铜足小靴
+  g.fillStyle='#2a3f4a';
+  g.beginPath();g.ellipse(-11,-2.5,5.5,3,0,0,Math.PI*2);g.ellipse(10,-2.5,5.5,3,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#c9935c';g.beginPath();g.ellipse(-11,-4,4,2,0,0,Math.PI*2);g.ellipse(10,-4,4,2,0,0,Math.PI*2);g.fill();
+  // 圆润青瓷铜炉身（双层柔和渐变）
+  const body=g.createLinearGradient(-16,-38,16,-4);
+  body.addColorStop(0,flash?'#fff':'#c6e0dc');body.addColorStop(.52,flash?'#fff':'#6e999b');body.addColorStop(1,flash?'#fff':'#32535e');
+  g.fillStyle='#192d38';g.beginPath();g.ellipse(0,-20,17.5,18,0,0,Math.PI*2);g.fill();
+  g.fillStyle=body;g.beginPath();g.ellipse(0,-20,15.8,16.2,0,0,Math.PI*2);g.fill();
+  // 铜帽檐与后背青绿储气罐
+  const cap=g.createLinearGradient(-18,-39,18,-28);
+  cap.addColorStop(0,flash?'#fff':'#f3cb8f');cap.addColorStop(1,flash?'#fff':'#a66b41');
+  g.fillStyle=cap;g.beginPath();g.ellipse(0,-33,17,6.5,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#457a7e';g.beginPath();g.roundRect(-22,-29,8,18,4);g.fill();
+  g.strokeStyle='#f2cb8e';g.lineWidth=1.6;g.beginPath();g.moveTo(-18,-27);g.lineTo(-18,-13);g.stroke();
+  // 奶油面罩与大亮眼
+  g.fillStyle='#1a2c38';g.beginPath();g.roundRect(-2,-29,17,11,5);g.fill();
+  cuteEyes(4,-1+11,-23.5,warn?'#fff6b8':'#9df5e8',2.4);
+  // 肚皮小星火压力表
+  g.fillStyle='#243b46';g.beginPath();g.arc(-4,-13,5.5,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff4d6';g.beginPath();g.arc(-4,-13,3.8,0,Math.PI*2);g.fill();
+  g.strokeStyle='#c96242';g.lineWidth=1.4;g.beginPath();g.moveTo(-4,-13);g.lineTo(-1.5,-15.5);g.stroke();
+  // 雕花喇叭黄铜星铳
+  g.save();
+  const ang=warn?Math.atan2((a.lockY||0)-e.y-10,Math.abs((a.lockX||0)-e.x)):0;
+  g.translate(9,-15);g.rotate(Math.max(-1.05,Math.min(1.05,ang)));
+  const gun=g.createLinearGradient(0,-6,26,6);
+  gun.addColorStop(0,flash?'#fff':'#e7b97a');gun.addColorStop(1,flash?'#fff':'#98633d');
+  g.fillStyle='#24313a';g.beginPath();g.roundRect(-2,-6,24,12,4);g.fill();
+  g.fillStyle=gun;g.beginPath();g.roundRect(0,-4.5,22,9,3);g.fill();
+  g.fillStyle=warn?'#fff0a8':'#d9a362';g.beginPath();g.moveTo(20,-7);g.lineTo(27,-9);g.lineTo(27,9);g.lineTo(20,7);g.closePath();g.fill();
+  if(warn){g.fillStyle='#fff6c8';g.beginPath();g.arc(28,0,4.5,0,Math.PI*2);g.fill();}
+  g.restore();
  }else if(e.heavy09){
-  const s=e.elite10?1.35:1;g.scale(s,s);
-  forgeLine460([[-13,-8],[-17+leg/2,0]],dark,8);forgeLine460([[12,-8],[16-leg/2,0]],dark,8);forgePlate460(-23,-3,17,5,copper,2);forgePlate460(7,-3,17,5,copper,2);
-  poly([[-22,-34],[-15,-46],[14,-46],[23,-34],[18,-10],[-18,-10]],metal);forgePlate460(-14,-39,27,18,dark,6);eye(2,-34,e.elite10?'#ffd08e':'#e8e3b5');
-  disc(0,-15,7,copper);disc(0,-15,3,dark);
-  const raise=a.state==='windup'?-13:0;forgeLine460([[-19,-31],[-32,-18+raise]],copper,7);forgePlate460(-42,-34+raise,20,23,'#8c7660',6);forgeLine460([[20,-31],[32,-22+raise]],copper,7);forgePlate460(25,-33+raise,21,25,'#8c7660',6);
-  if(e.elite10){forgeLine460([[-10,-48],[0,-56],[10,-48]],'#e4bf82',3);}
+  // 熔锻重装兵 / 铸钳督工（精英）：圆厚蒸汽车头胸炉 + 发光炉心窗 + 巨型圆铜锻拳
+  const s=e.elite10?1.32:1;g.scale(s,s);g.translate(0,-bob*.8);
+  // 厚实圆铜靴
+  g.fillStyle='#24323c';g.beginPath();g.ellipse(-11+leg*.45,-3,7.5,4,0,0,Math.PI*2);g.ellipse(11-leg*.45,-3,7.5,4,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#d49e64';g.beginPath();g.ellipse(-11+leg*.45,-4.5,5.5,2.5,0,0,Math.PI*2);g.ellipse(11-leg*.45,-4.5,5.5,2.5,0,0,Math.PI*2);g.fill();
+  // 圆拱炉身躯（冷青精钢 + 暖金边光）
+  const torso=g.createLinearGradient(-22,-46,22,-6);
+  torso.addColorStop(0,flash?'#fff':e.elite10?'#e6c38d':'#bad0cf');
+  torso.addColorStop(.48,flash?'#fff':e.elite10?'#967154':'#62838c');
+  torso.addColorStop(1,flash?'#fff':e.elite10?'#483634':'#283e4a');
+  g.fillStyle='#16252f';
+  g.beginPath();g.moveTo(-21,-7);g.bezierCurveTo(-24,-34,-14,-48,0,-48);g.bezierCurveTo(14,-48,24,-34,21,-7);g.quadraticCurveTo(0,-2,-21,-7);g.fill();
+  g.fillStyle=torso;
+  g.beginPath();g.moveTo(-19,-8.5);g.bezierCurveTo(-22,-32,-12,-46,0,-46);g.bezierCurveTo(12,-46,22,-32,19,-8.5);g.quadraticCurveTo(0,-4,-19,-8.5);g.fill();
+  // 铜肩护弧
+  g.strokeStyle=e.elite10?'#ffe29c':'#dfae76';g.lineWidth=2.6;
+  g.beginPath();g.arc(0,-26,18,-2.5,-.64);g.stroke();
+  // 胸口暖光熔炉窗（随时间轻缓脉动）
+  const pulse=.7+.3*Math.sin(t*4.5);
+  const coreG=g.createRadialGradient(0,-17,1,0,-17,13);
+  coreG.addColorStop(0,'rgba(255,244,196,'+(.85*pulse)+')');coreG.addColorStop(.55,'rgba(255,152,66,'+(.55*pulse)+')');coreG.addColorStop(1,'rgba(255,120,40,0)');
+  g.fillStyle=coreG;g.beginPath();g.arc(0,-17,13,0,Math.PI*2);g.fill();
+  g.fillStyle='#2a1d1c';g.beginPath();g.arc(0,-17,6.8,0,Math.PI*2);g.fill();
+  g.fillStyle=warn?'#fff6b8':'#ffb45c';g.beginPath();g.arc(0,-17,4.5,0,Math.PI*2);g.fill();
+  g.strokeStyle='#dfae76';g.lineWidth=1.8;g.beginPath();g.arc(0,-17,7.2,0,Math.PI*2);g.stroke();
+  // 圆润面罩与亮金双眼
+  g.fillStyle='#172733';g.beginPath();g.roundRect(-12,-39,24,13,6);g.fill();
+  cuteEyes(-4,5,-32.5,e.elite10?'#ffe599':'#fff0b8',2.7);
+  // 双臂与圆润厚重锻铁拳（举拳蓄力泛炽热金光）
+  const raise=warn?-15:Math.sin(t*3.5)*1.5;
+  for(const side of [-1,1]){
+   const gx=side*27,gy=-17+raise;
+   g.strokeStyle='#c9935c';g.lineWidth=5;g.beginPath();g.moveTo(side*17,-29);g.quadraticCurveTo(side*26,-25+raise*.5,gx,gy-4);g.stroke();
+   const fist=g.createLinearGradient(gx-9,gy-9,gx+9,gy+9);
+   fist.addColorStop(0,warn?'#ffe096':'#d8a56e');fist.addColorStop(1,warn?'#c9673a':'#694a3c');
+   g.fillStyle='#241c1d';g.beginPath();g.roundRect(gx-10,gy-10,20,21,8);g.fill();
+   g.fillStyle=fist;g.beginPath();g.roundRect(gx-8.5,gy-8.5,17,18,7);g.fill();
+   g.strokeStyle=warn?'#fff4c2':'rgba(255,224,168,.55)';g.lineWidth=1.4;
+   g.beginPath();g.moveTo(gx-4,gy-2);g.lineTo(gx+4,gy-2);g.stroke();
+  }
+  if(e.elite10){
+   // 精英金色月弧冠徽
+   g.strokeStyle='#ffe29c';g.lineWidth=2.6;
+   g.beginPath();g.moveTo(-11,-48);g.quadraticCurveTo(0,-58,11,-48);g.stroke();
+   g.fillStyle='#fff4be';g.beginPath();g.arc(0,-54,3,0,Math.PI*2);g.fill();
+  }
  }else if(e.type==='knight'){
-  forgeLine460([[-8,-12],[-12+leg,0]],dark,5);forgeLine460([[7,-12],[12-leg,0]],dark,5);forgePlate460(-16,-31,29,23,copper,7);
-  g.fillStyle=metal;g.beginPath();g.arc(-1,-34,16,Math.PI,Math.PI*2);g.lineTo(15,-25);g.lineTo(-16,-25);g.closePath();g.fill();forgePlate460(-6,-33,21,8,dark,3);eye(5,-32);
-  forgeLine460([[11,-19],[34,-23]],'#b6ccc4',4);poly([[35,-28],[46,-23],[35,-18]],'#e2c79a');
+  // 黄铜星矛卫：圆钟铜盔 + 蓝瓷小斗篷 + 发光星尖短戟
+  g.translate(0,-bob);
+  g.fillStyle='#1d2f3d';g.beginPath();g.ellipse(-6+leg*.7,-2.2,4.4,2.6,0,0,Math.PI*2);g.ellipse(7-leg*.7,-2.2,4.4,2.6,0,0,Math.PI*2);g.fill();
+  // 圆润暖铜斗篷身
+  const cape=g.createLinearGradient(-14,-34,14,-4);
+  cape.addColorStop(0,flash?'#fff':'#eab980');cape.addColorStop(.55,flash?'#fff':'#b2774c');cape.addColorStop(1,flash?'#fff':'#5b3b30');
+  g.fillStyle='#1b2730';g.beginPath();g.moveTo(-15,-4);g.quadraticCurveTo(-16,-24,0,-30);g.quadraticCurveTo(16,-24,15,-4);g.closePath();g.fill();
+  g.fillStyle=cape;g.beginPath();g.moveTo(-13.5,-5);g.quadraticCurveTo(-14.5,-22,0,-28);g.quadraticCurveTo(14.5,-22,13.5,-5);g.closePath();g.fill();
+  // 钟形青银圆头盔 + 顶饰小金羽
+  const helm=g.createLinearGradient(-14,-44,14,-22);
+  helm.addColorStop(0,flash?'#fff':'#d8ecea');helm.addColorStop(.58,flash?'#fff':'#7ba2ab');helm.addColorStop(1,flash?'#fff':'#395765');
+  g.fillStyle='#192a36';g.beginPath();g.arc(0,-31,14.5,Math.PI,Math.PI*2);g.lineTo(14.5,-24);g.lineTo(-14.5,-24);g.closePath();g.fill();
+  g.fillStyle=helm;g.beginPath();g.arc(0,-31,13,Math.PI,Math.PI*2);g.lineTo(13,-25);g.lineTo(-13,-25);g.closePath();g.fill();
+  g.fillStyle='#ffe29c';g.beginPath();g.moveTo(-2,-44);g.quadraticCurveTo(-10,-52,-13,-46);g.quadraticCurveTo(-6,-44,-1,-42);g.fill();
+  // 深蓝眼窗与发光暖金双眼
+  g.fillStyle='#142330';g.beginPath();g.roundRect(-4,-33,16,8.5,4);g.fill();
+  cuteEyes(2,9,-28.8,warn?'#fff5b8':'#ffd98a',2.2);
+  // 优雅黄铜星枪
+  const thrust=warn?-5:0;
+  g.strokeStyle='#d6aa72';g.lineWidth=3.2;g.beginPath();g.moveTo(4+thrust,-16);g.lineTo(34+thrust,-21);g.stroke();
+  g.fillStyle=warn?'#fff4ba':'#f2d399';g.strokeStyle='#5a3d2d';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(31+thrust,-26);g.lineTo(44+thrust,-21.5);g.lineTo(31+thrust,-16.5);g.lineTo(34+thrust,-21.5);g.closePath();g.fill();g.stroke();
  }else{
-  for(const [x,k] of [[-14,1],[-3,-1],[10,1]])forgeLine460([[x,-10],[x-7,-5],[x-8+leg*k,0]],'#799491',3);
-  g.fillStyle=metal;g.beginPath();g.ellipse(0,-15,23,15,0,Math.PI,Math.PI*2);g.lineTo(22,-8);g.lineTo(-22,-8);g.fill();forgeLine460([[-14,-24],[12,-24]],copper,3);forgePlate460(6,-18,15,9,dark,4);eye(12,-16);forgeLine460([[21,-11],[28,-5],[23,-3]],copper,3);
+  // 铜壳炉甲虫（crawler）：圆润弧顶铜瓷壳 + 暖金背缝 + 萌态发光眼 + 小铜爪
+  const inch=Math.sin(t*10)*.07;g.scale(1+inch,1-inch*.7);
+  for(const [x,k] of [[-12,1],[0,-1],[11,1]]){
+   g.fillStyle='#2a3f4a';g.beginPath();g.ellipse(x+leg*.45*k,-2,3.6,2.2,0,0,Math.PI*2);g.fill();
+  }
+  const shell=g.createLinearGradient(-18,-29,18,-4);
+  shell.addColorStop(0,flash?'#fff':'#cde4df');shell.addColorStop(.45,flash?'#fff':'#75a2a3');shell.addColorStop(1,flash?'#fff':'#33545e');
+  g.fillStyle='#192c36';g.beginPath();g.ellipse(0,-14,22,14.5,0,Math.PI,Math.PI*2);g.lineTo(22,-7);g.quadraticCurveTo(0,-3,-22,-7);g.closePath();g.fill();
+  g.fillStyle=shell;g.beginPath();g.ellipse(0,-14,20.2,13,0,Math.PI,Math.PI*2);g.lineTo(20.2,-8);g.quadraticCurveTo(0,-5,-20.2,-8);g.closePath();g.fill();
+  // 暖铜脊线与背壳星铆钉
+  g.strokeStyle='#e8b97a';g.lineWidth=2.2;g.beginPath();g.arc(-2,-14,14,-2.6,-.7);g.stroke();
+  g.fillStyle='#ffe29c';g.beginPath();g.arc(-9,-21,2,0,Math.PI*2);g.arc(-1,-23.5,2,0,Math.PI*2);g.fill();
+  // 前脸暖金灯窗与大眼 + 弯翘小触角
+  g.fillStyle='#172733';g.beginPath();g.roundRect(5,-18.5,14.5,9.5,4.5);g.fill();
+  cuteEyes(10.5,16,-13.8,'#ffe399',2.2);
+  g.strokeStyle='#e0aa6d';g.lineWidth=1.8;g.beginPath();g.moveTo(16,-19);g.quadraticCurveTo(22,-27,26,-23);g.stroke();
+  g.fillStyle='#fff0b5';g.beginPath();g.arc(26,-23,2.2,0,Math.PI*2);g.fill();
  }
  g.restore();
- if(e.elite10){g.save();g.textAlign='center';g.font='12px system-ui';g.fillStyle='#efd2a3';g.fillText('铸钳督工 · 精英',e.x,e.y-59);forgePlate460(e.x-35,e.y-51,70,4,'#142b35',2);forgePlate460(e.x-35,e.y-51,70*Math.max(0,e.hp)/(e.maxHp10||7),4,'#d6aa71',2);g.restore();}
- else if(e.emberGuard){g.fillStyle='#d7c5a2';g.font='11px system-ui';g.textAlign='center';g.fillText('炉门哨兵',e.x,e.y-29);}
+ if(e.elite10){
+  g.save();g.textAlign='center';g.font='600 12px "Songti SC",Georgia,serif';g.fillStyle='#ffe5a8';
+  g.fillText('✦ 铸钳督工 · 精英 ✦',e.x,e.y-64);
+  forgePlate460(e.x-38,e.y-54,76,6,'#11212b',3);
+  forgePlate460(e.x-37,e.y-53,74*Math.max(0,e.hp)/(e.maxHp10||7),4,'#f3be72',2);
+  g.strokeStyle='rgba(255,224,158,.55)';g.lineWidth=1;g.strokeRect(e.x-38,e.y-54,76,6);
+  g.restore();
+ }else if(e.emberGuard){
+  g.save();g.fillStyle='#ffe2a8';g.font='600 11px system-ui';g.textAlign='center';g.fillText('✦ 炉门哨兵',e.x,e.y-33);g.restore();
+ }
 }
 
 // Backgrounds have rounded volumes, no bright platform-like top surfaces.
@@ -264,9 +390,39 @@ forgeDrawPress10=function(a){forgePressDrawBase11(a);const {head,top,s}=forgePre
 function forgeRotorOverlap11(e,p){const cx=e.x,cy=e.y+3,x=Math.max(p.x,Math.min(cx,p.x+p.w)),y=Math.max(p.y,Math.min(cy,p.y+p.h));return (x-cx)**2+(y-cy)**2<30**2;}
 function forgeRotorContact11(e,p){const vulnerable=p.inv<=0;hurt();if(vulnerable&&!forgeRun09?.failed){p.vy=Math.min(p.vy,-175);p.vx=(Math.sign(p.x+p.w/2-e.x)||-p.face||-1)*125;}}
 const forgeEnemyDrawBase11=forgeDrawEnemy10;
-forgeDrawEnemy10=function(e){if(!e.fly09)return forgeEnemyDrawBase11(e);const cx=e.x,cy=e.y+3;
- g.save();g.translate(cx,cy);g.lineCap='round';g.save();g.rotate(time*14);for(let i=0;i<4;i++){g.rotate(Math.PI/2);forgeLine460([[4,0],[31,0]],'#cbb17e',4);poly([[14,-5],[33,-4],[29,3],[14,4]],'#e3d7b2');}g.restore();
- g.strokeStyle='#657b81';g.lineWidth=3;g.beginPath();g.arc(0,0,30,0,Math.PI*2);g.stroke();g.fillStyle=e.flash?'#fff4da':'#536e77';g.beginPath();g.arc(0,0,13,0,Math.PI*2);g.fill();forgePlate460(-8,-4,17,8,'#15313c',3);forgePlate460(-4,-2,9,4,'#efc58a',2);
- for(const a of [-Math.PI/2,Math.PI/6,Math.PI*5/6])poly([[Math.cos(a)*34,Math.sin(a)*34],[Math.cos(a+.13)*26,Math.sin(a+.13)*26],[Math.cos(a-.13)*26,Math.sin(a-.13)*26]],'#dcb882');g.restore();
+forgeDrawEnemy10=function(e){if(!e.fly09)return forgeEnemyDrawBase11(e);
+ const cx=e.x,cy=e.y+3,flash=e.flash>0,t=time+e.x*.01,bob=Math.sin(t*5)*2.2;
+ g.save();g.translate(cx,cy+bob);g.lineCap='round';
+ // 柔和琥珀浮空光晕（保持 30px 旋翼禁踩警示清晰可辨）
+ const hg=g.createRadialGradient(0,0,8,0,0,40);
+ hg.addColorStop(0,'rgba(255,226,148,.34)');hg.addColorStop(.68,'rgba(240,174,92,.14)');hg.addColorStop(1,'rgba(240,160,80,0)');
+ g.fillStyle=hg;g.beginPath();g.arc(0,0,40,0,Math.PI*2);g.fill();
+ // 旋转精细黄铜星翼叶片（保留 30px 护环可读性）
+ g.save();g.rotate(time*11);
+ for(let i=0;i<4;i++){
+  g.rotate(Math.PI/2);
+  g.fillStyle='rgba(255,232,172,.35)';g.beginPath();g.ellipse(18,-2,13,4.2,-.15,0,Math.PI*2);g.fill();
+  g.fillStyle='#e5c185';g.strokeStyle='#634734';g.lineWidth=1;
+  g.beginPath();g.moveTo(7,0);g.quadraticCurveTo(20,-6,32,-1);g.quadraticCurveTo(21,5,7,1);g.closePath();g.fill();g.stroke();
+ }
+ g.restore();
+ // 细金旋翼外护圈与三枚星芒刃尖（清晰提示不可踩踏）
+ g.strokeStyle='rgba(255,214,136,.72)';g.lineWidth=2;g.beginPath();g.arc(0,0,29.5,0,Math.PI*2);g.stroke();
+ for(const ang of [-Math.PI/2,Math.PI/6,Math.PI*5/6]){
+  const a=ang+Math.sin(t*2)*.06;
+  g.fillStyle='#ffe6a3';
+  g.beginPath();g.moveTo(Math.cos(a)*35,Math.sin(a)*35);g.lineTo(Math.cos(a+.12)*27,Math.sin(a+.12)*27);g.lineTo(Math.cos(a-.12)*27,Math.sin(a-.12)*27);g.closePath();g.fill();
+ }
+ // 圆萌青铜星灯团子机身
+ const body=g.createRadialGradient(-4,-5,2,0,0,15);
+ body.addColorStop(0,flash?'#fff':'#e7f6f2');body.addColorStop(.55,flash?'#fff':'#7ba5ab');body.addColorStop(1,flash?'#fff':'#2b4956');
+ g.fillStyle='#182934';g.beginPath();g.arc(0,0,15.5,0,Math.PI*2);g.fill();
+ g.fillStyle=body;g.beginPath();g.arc(0,0,14,0,Math.PI*2);g.fill();
+ g.strokeStyle='#eab878';g.lineWidth=1.8;g.beginPath();g.arc(0,0,14,-.3,Math.PI+.3);g.stroke();
+ // 萌态暖金灯窗双眼 + 颊红
+ g.fillStyle='#152430';g.beginPath();g.roundRect(-9.5,-5.5,19,10,5);g.fill();
+ g.fillStyle='#ffe89c';g.beginPath();g.ellipse(-3.8,-.5,2.4,3.1,0,0,Math.PI*2);g.ellipse(3.8,-.5,2.4,3.1,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.arc(-4.3,-1.6,.9,0,Math.PI*2);g.arc(3.3,-1.6,.9,0,Math.PI*2);g.fill();
+ g.restore();
 };
 

@@ -276,6 +276,52 @@
    }
    return null;
   },
+  async devVerify76(step){
+   if(step==='mobs_and_core'){
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    forge460.power=true;forge460.chain=true;forge460.wheel=true;forge460.driveClear09=true;forge460.coolClear09=true;
+    const r=forgeRooms460[2],f=r.f;
+    forgePlace460(r.x+420,f);
+    enemies=enemies.filter(e=>!e.qa76);
+    const add=(type,dx,extra={})=>{
+     const e=forgeNewEnemy09(2,dx,type,6,extra.fly09?f-140:f-29);
+     Object.assign(e,{qa76:true,arrival12:0},extra);
+     if(extra.warn)e.ai09.state='windup';
+     enemies.push(e);return e;
+    };
+    add('crawler',540);
+    add('knight',650,{warn:true});
+    add('archer',770,{warn:true});
+    add('heavy',910);
+    add('overseer',1060,{warn:true});
+    add('drone',830,{fly09:true});
+    cam=r.x+160;forgeCamera460=f-610;
+    return {level,room:2,mobs:enemies.filter(e=>e.qa76).length};
+   }
+   if(step==='keeper_rest'){
+    const r=forgeRooms460[1],f=r.f;
+    forgePlace460(r.x+520,f);
+    cam=r.x+140;forgeCamera460=f-610;
+    return {room:1,keeperRoom:r.name};
+   }
+   if(step==='agnes_boss'){
+    forge460.sentryRelays20=3;forge460.guard=true;forge460.westRecords14=true;forge460.westInterlock14=true;forge460.wardenDown17=false;
+    const r=forgeRooms460[30],f=r.f;
+    forgePlace460(r.x+640,f);
+    if(!forgeWarden17&&typeof forgeWardenStartFight17==='function')forgeWardenStartFight17();
+    if(forgeWarden17){forgeWarden17.stage='open';forgeWarden17.phase=2;forgeWarden17.hp=forgeWarden17.maxHp*.52;forgeWarden17.clock=.2;}
+    cam=r.x+240;forgeCamera460=f-610;
+    return {room:30,bossActive:!!forgeWarden17,stage:forgeWarden17?.stage||''};
+   }
+   if(step==='ember_vista'){
+    forge460.wardenDown17=true;forgeWarden17=null;
+    const r=forgeRooms460[31],f=r.f;
+    forgePlace460(r.x+820,f);
+    cam=r.x+420;forgeCamera460=f-620;
+    return {room:31,skyBaked:!!forgeSkyCanvas76,roseBaked:!!forgeRoseCanvas76};
+   }
+   return null;
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

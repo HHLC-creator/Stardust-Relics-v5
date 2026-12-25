@@ -109,7 +109,16 @@ function forgeDrawWardenActor17(fight) {
  forgeDiscArt12(0, y + 25, 38, brass);
  forgeDiscArt12(0, y + 25, 31, '#131f29');
  const aperture = open ? 27 : (fiery ? 13 : 7);
- forgeGlowArt04(0, y + 25, open ? 95 : 51, light + '70');
+ // 预览76：绘本星仪熔核光环与精雕金弧（零滤镜）
+ if (active) {
+  g.save();g.translate(0, y + 25);
+  g.strokeStyle = open ? 'rgba(255,244,196,.85)' : 'rgba(255,204,126,.48)';
+  g.lineWidth = open ? 2.2 : 1.4;
+  g.beginPath();g.arc(0, 0, open ? 54 : 43, time * 1.4, time * 1.4 + Math.PI * 1.25);g.stroke();
+  g.beginPath();g.arc(0, 0, open ? 54 : 43, time * 1.4 + Math.PI * 1.45, time * 1.4 + Math.PI * 1.88);g.stroke();
+  g.restore();
+ }
+ forgeGlowArt04(0, y + 25, open ? 112 : 60, light + '78');
  poly([[0,y+25-aperture],[aperture*.75,y+25],[0,y+25+aperture],[-aperture*.75,y+25]], light);
  if (!open) {
   forgeLine460([[-28,y+8],[-13,y+25],[-27,y+44]], steel, 9);
@@ -117,9 +126,17 @@ function forgeDrawWardenActor17(fight) {
  }
  poly([[-32,y-55],[-27,y-85],[19,y-89],[34,y-66],[27,y-48],[-19,y-46]], brass);
  poly([[-23,y-69],[24,y-71],[24,y-57],[-19,y-54]], '#142630');
- forgeLine460([[-15,y-63],[12,y-64]], light, 4);
+ // 双星辉面罩亮瞳（取代旧单条横线，更有神性守卫气质）
+ forgeGlowArt04(0, y - 63, 28, light + '48');
+ forgeLine460([[-16,y-63],[13,y-64]], light, 3.6);
+ g.fillStyle = '#fff9e6';
+ g.beginPath();g.ellipse(-8, y - 63.5, 3.8, 2.3, 0, 0, Math.PI * 2);g.ellipse(7, y - 64, 3.8, 2.3, 0, 0, Math.PI * 2);g.fill();
  forgeLine460([[-25,y-79],[-40,y-99],[-45,y-109]], steel, 6);
  forgeLine460([[20,y-83],[27,y-104],[35,y-111]], brass, 6);
+ if (active) {
+  g.fillStyle = light;
+  g.beginPath();g.arc(-45, y - 109, 4, 0, Math.PI * 2);g.arc(35, y - 111, 4, 0, Math.PI * 2);g.fill();
+ }
  g.restore();
 }
 
@@ -268,24 +285,42 @@ function forgeDrawWardenWorld17(visible) {
 function forgeDrawWardenHud17(view) {
  const fight=forgeWarden17;
  if (!fight && !forgeWardenVictory17) return;
- const w=Math.min(398,view*.66),x=(view-w)/2,y=(mobile05IsPhone()?107:99)/scale;
+ const w=Math.min(460,view*.62),x=(view-w)/2,y=(mobile05IsPhone()?82:58)/scale;
  if (!fight) {
   g.save();g.globalAlpha=Math.min(1,forgeWardenVictory17);
-  forgeNameplate12(view/2,y+21,'阿格尼斯已停机', '走近拾取星核', '#ffdd9c');g.restore();
+  forgeNameplate12(view/2,y+26,'阿格尼斯已停机', '走近拾取星核', '#ffdd9c');g.restore();
   return;
  }
- forgePlate460(x-14,y-13,w+28,67,'#10212bf0',10);
- forgePlate460(x,y+11,w,8,'#432e2d',4);
- forgePlate460(x,y+11,w*fight.hp/fight.maxHp,8,fight.phase===3?'#ff8964':'#edb56f',4);
- for(const part of [.33,.67])forgePlate460(x+w*part-1,y+11,2,8,'#201d27',1);
- g.save();g.textAlign='center';g.font='bold 14px system-ui';g.fillStyle='#fff0d3';g.fillText(forgeWardenName17,view/2,y+4);
- g.font='12px system-ui';g.fillStyle=fight.stage==='open'?'#fce69d':'#e6b78f';
+ // 预览76：统一星夜鎏金电影级顶部中央首领血条（与二章鹿神/五章观测者同规格）
+ g.save();
+ const bg=g.createLinearGradient(x-20,y-14,x+w+20,y+48);
+ bg.addColorStop(0,'rgba(12,24,36,.88)');bg.addColorStop(.5,'rgba(22,34,48,.92)');bg.addColorStop(1,'rgba(12,24,36,.88)');
+ g.fillStyle=bg;g.beginPath();g.roundRect(x-22,y-14,w+44,62,12);g.fill();
+ g.strokeStyle='rgba(244,210,148,.58)';g.lineWidth=1.3;g.stroke();
+ // 血槽底与柔渐变熔金血条
+ g.fillStyle='rgba(36,24,26,.9)';g.beginPath();g.roundRect(x,y+14,w,9,4.5);g.fill();
+ const ratio=Math.max(0,Math.min(1,fight.hp/fight.maxHp));
+ if (ratio>0) {
+  const fill=g.createLinearGradient(x,0,x+w,0);
+  if (fight.phase===3) { fill.addColorStop(0,'#e85a3a');fill.addColorStop(.55,'#ff9b5c');fill.addColorStop(1,'#fff0b5'); }
+  else { fill.addColorStop(0,'#c97b42');fill.addColorStop(.55,'#f3bf74');fill.addColorStop(1,'#fff4c8'); }
+  g.fillStyle=fill;g.beginPath();g.roundRect(x,y+14,w*ratio,9,4.5);g.fill();
+ }
+ for(const part of [.33,.67])forgePlate460(x+w*part-1,y+14,2,9,'rgba(14,20,28,.85)',1);
+ // 左右菱形金芒端饰
+ for(const dx of [x-10,x+w+10]){
+  g.fillStyle='#ffe6a8';g.beginPath();g.moveTo(dx,y+12);g.lineTo(dx+5,y+18.5);g.lineTo(dx,y+25);g.lineTo(dx-5,y+18.5);g.closePath();g.fill();
+ }
+ g.textAlign='center';g.font='600 15px Georgia,"Songti SC",serif';g.fillStyle='#fff4dc';
+ g.fillText('✦  ' + forgeWardenName17 + '  ✦',view/2,y+6);
+ g.font='12px system-ui';g.fillStyle=fight.stage==='open'?'#fff1a8':'#ebd0ad';
  const state = fight.stage==='open' ? '星核敞开 · 反击或凝息' : fight.stage==='wake' ? '阿格尼斯正在苏醒 · 隔离闸升起' :
   fight.stage==='shift' ? (fight.phase===2?'第二阶段 · 升降台起动':'第三阶段 · 星核过载') :
   fight.stage==='warn' && fight.move==='arc' && fight.duration-fight.clock<.24 ? '现在起跳 · 台上可站稳' :
   fight.stage==='warn' ? forgeWardenMoves17[fight.move].label :
   fight.move==='core' && fight.secondTarget!==null && !fight.secondBeam ? '第二束已锁定 · 立刻横移' : '';
- g.fillText(state,view/2,y+40);g.restore();
+ g.fillText(state,view/2,y+39);
+ g.restore();
 }
 
 forgeCatalog15['warden-shift'] = ['wardenReward18','星焰冲刺','炉心回廊','守炉星核把余温留给了仍要前行的人。',
