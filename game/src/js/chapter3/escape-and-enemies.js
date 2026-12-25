@@ -148,7 +148,7 @@ function forgeTerrain22(){
  const cut=(id,a,b)=>{const q=Q(id),x0=q.x+a,x1=q.x+b,out=[];
   for(const s of forgeSolids460)if(s.room===id&&s.kind==='deck'&&s.y===q.f&&s.x<x1&&s.x+s.w>x0){if(s.x<x0)out.push({...s,w:x0-s.x});if(s.x+s.w>x1)out.push({...s,x:x1,w:s.x+s.w-x1});s.cut22=1}
   forgeSolids460=forgeSolids460.filter(s=>!s.cut22).concat(out);
-  forgeLava460=forgeLava460.filter(l=>l.room!==id);forgeLava460.push({x:x0,y:q.f+90,w:x1-x0,h:150,room:id})};
+  forgeLava460=forgeLava460.filter(l=>l.room!==id);forgeLava460.push({x:x0,y:q.f+24,w:x1-x0,h:190,room:id})};
  // 配电回廊（3）
  {const q=Q(3);cut(3,870,1290);for(const dx of [905,1100])forgeSolids460.push({x:q.x+dx,y:q.f,w:110,h:24,kind:'grate22',room:3,crumble:true,timer:0,gone:0,crumble22:true});
   for(const v of forgeVents460)if(v.room===3)v.x=q.x+1440}
@@ -225,7 +225,7 @@ function forgeTerrainDraw22(){
 // 现在：解锁后闸门先保持关着，门框亮起绿色信号灯和一道光柱（远处就能看见），并提示「东侧闸门已解锁」；
 // 玩家走到门前约 360 以内，闸门先亮灯、震动、喷汽，再缓缓升起。看过开门的门记进存档（doorsSeen22），之后读档直接是开的。
 let forgeCommSeen22=null;
-function forgeDoorUnlocked22(d){if(!d.gate||d.gate==='break'||d.gate==='safety09')return false;return forge460[d.gate]===true}
+function forgeDoorUnlocked22(d){if(!d.gate||d.inspection12||d.gate==='break'||d.gate==='safety09')return false;return forge460[d.gate]===true}
 function forgeDoorSeen22(d){return (forge460.doorsSeen22||[]).includes(d.id)}
 const forgeBeforeBase22=forgeBefore460;
 forgeBefore460=function(dt){

@@ -158,22 +158,31 @@ forgeLandmark460 = function (room) {
  const [point, label, done, action] = machine;
  g.save();
  g.translate(point.x, room.f);
- forgePlate460(-40, -13, 80, 13, '#283f47', 4);
- forgePlate460(-27, -87, 54, 76, '#1a303c', 7);
- forgePlate460(-19, -78, 38, 38, '#0d222b', 5);
- g.strokeStyle = done ? '#b2e6bc' : '#eab87c';
- g.lineWidth = 3;
+ g.fillStyle = 'rgba(7,13,20,.44)'; g.beginPath(); g.ellipse(0, 2, 46, 4.5, 0, 0, Math.PI * 2); g.fill();
+ const ped = g.createLinearGradient(-42, -14, 42, 0); ped.addColorStop(0, '#506770'); ped.addColorStop(1, '#1d303a');
+ forgePlate460(-42, -14, 84, 14, ped, 4);
+ forgeLine460([[-40, -13], [40, -13]], '#d1b98c', 2);
+ const cab = g.createLinearGradient(-30, -94, 30, -14); cab.addColorStop(0, '#445d68'); cab.addColorStop(.5, '#253c47'); cab.addColorStop(1, '#152630');
+ forgePlate460(-30, -94, 60, 80, cab, 8);
+ g.strokeStyle = '#92826888'; g.lineWidth = 1.6; g.beginPath(); g.roundRect(-29, -93, 58, 78, 7); g.stroke();
+ forgePlate460(-21, -82, 42, 40, '#0d1f29', 5);
+ g.strokeStyle = done ? '#a5e8c2' : '#ebb874';
+ g.lineWidth = 2.6;
  g.beginPath();
  if (done) {
-  g.moveTo(-9, -59); g.lineTo(-2, -52); g.lineTo(11, -68);
+  g.moveTo(-10, -62); g.lineTo(-2, -54); g.lineTo(11, -70);
  } else {
-  g.rect(-9, -68, 18, 19);
-  g.moveTo(-5, -62); g.lineTo(5, -62);
-  g.moveTo(-5, -56); g.lineTo(5, -56);
+  g.rect(-9, -71, 18, 19);
+  g.moveTo(-5, -65); g.lineTo(5, -65);
+  g.moveTo(-5, -59); g.lineTo(5, -59);
  }
  g.stroke();
+ for (const lx of [-18, 18]) {
+  g.fillStyle = done ? '#9fe3c4' : '#d6a464';
+  g.beginPath(); g.arc(lx, -28, 3, 0, Math.PI * 2); g.fill();
+ }
  if (Math.abs(player.x + 14 - point.x) < 280) {
-  forgeNameplate12(0, -112, label, done ? '已确认' : action, '#ebd8a8');
+  forgeNameplate12(0, -118, label, done ? '已确认' : action, '#ebd8a8');
  }
  g.restore();
 };

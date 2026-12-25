@@ -1,10 +1,10 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-25 21:35 · 对应目录：`development-v5.14.1-preview77/src/`（共 88 个文件，33911 行）
+> 自动生成于 2026-12-26 00:12 · 对应目录：`development-v5.15.0-preview78/src/`（共 88 个文件，34312 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
-- `js/core/world-entry.js:1` (2180 chars)、`js/ui/inventory-legacy.js:115` (3622 chars)、`js/ui/inventory-legacy.js:116` (2117 chars)、`js/chapter3/world.js:140` (2044 chars)、`js/chapter3/lift-train-and-locks.js:496` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:246` (4669 chars)、`js/ui/parchment-map.js:525` (6348 chars)、`js/ui/parchment-map.js:683` (4630 chars)
+- `js/core/world-entry.js:1` (2180 chars)、`js/ui/inventory-legacy.js:115` (3622 chars)、`js/ui/inventory-legacy.js:116` (2117 chars)、`js/chapter3/world.js:142` (2044 chars)、`js/chapter3/lift-train-and-locks.js:633` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:246` (4669 chars)、`js/ui/parchment-map.js:525` (6348 chars)、`js/ui/parchment-map.js:683` (4630 chars)
 
 ## 入口与内联主脚本 (`root`)
 - **`index.html`** (122.0KB, 1314L)
@@ -80,15 +80,15 @@
 - **`js/battle/star-energy-and-skills.js`** (45.7KB, 1097L)：`g30En`:4, `C30`:5, `C30_DELAY`:6, `g30EnRender`:7, `g30EnGain`:9, `g30EnSpend`:10, `C30S`:12, `MEND_SND58`:56, `mendLabel41`:116, `mendStill41`:122, `startMend41`:126, `endMend41`:140, `tickMend41`:161, `drawMendHeart58`:284 …(+30)
 
 ## 第三章 · 烬星熔城 (`js/chapter3`)
-- **`js/chapter3/world.js`** (47.4KB, 321L ⚠超长行:140)：`FORGE460_KEY`:2, `FW460`:3, `forgeRoomData460`:4, `forgePalette460`:10, `forgeRooms460`:11, `forgeVertical460`:12, `forgeEdges460`:13, `forgeShaftOffset460`:16, `forgeStairOffset460`:17, `forgeLampIds460`:18, `forgeNotes460`:19, `forgeFresh460`:20, `forge460`:21, `forgeDoors460`:22 …(+43)
+- **`js/chapter3/world.js`** (56.9KB, 473L ⚠超长行:142)：`FORGE460_KEY`:2, `FW460`:3, `forgeRoomData460`:4, `forgePalette460`:10, `forgeRooms460`:11, `forgeVertical460`:12, `forgeEdges460`:13, `forgeShaftOffset460`:16, `forgeStairOffset460`:17, `forgeLampIds460`:18, `forgeNotes460`:19, `forgeFresh460`:20, `forge460`:21, `forgeDoors460`:22 …(+44)
 - **`js/chapter3/scenery.js`** (42.4KB, 508L)：`forgeArchArt04`:5, `forgeGlowArt04`:9, `forgePipeArt04`:12, `forgeWindowArt04`:16, `forgeRoomSkinArt04`:23, `forgeCylinderArt04`:115, `forgeHeroMachineArt04`:121, `forgeRoomDetailArt04`:175, `forgeDrawDoor460`:233, `forgeBreakTick460`:331, `forgeBoundsView05`:346, `forgePassageOpen05`:351, `forgeAperturesView05`:365, `forgeRoomViewPlan04`:375 …(+8)
 - **`js/chapter3/route-and-machinery.js`** (28.8KB, 320L)：`forgeSegmentHit05`:3, `forgePlayerWallHit05`:11, `forgePower06`:25, `forgeCycle06`:26, `forgeReplay06`:27, `forgeSound06`:42, `forgeFlow06`:63, `forgeDial06`:67, `forgeWheel06`:70, `forgeMapSize06`:129, `forgeMapLocate06`:130, `forgeOperation07`:151, `forgeSteam07`:161, `forgeLoad07`:164 …(+5)
 - **`js/chapter3/power-and-trials.js`** (24.4KB, 239L)：`forgeCommission09`:32, `forgeSeals09`:35, `forgeNewEnemy09`:49, `forgeRay09`:50, `forgeEnemyShot09`:51, `forgeEnemyGround09`:52, `forgeEnemyStep09`:59, `forgeStart09`:113, `forgeFail09`:121, `forgeRetry09`:124, `forgeFinish09`:125, `forgeTick09`:130
 - **`js/chapter3/pressure-and-platforms.js`** (30.8KB, 388L)：`forgeLavaRelevant10`:4, `forgeCanSee10`:23, `forgeEnemyBox10`:46, `forgeEliteResolve10`:47, `forgeStartTrial460`:67, `forgeResetTrial460`:71, `forgePressure10`:72, `forgeTrialTick460`:73, `forgePressureLock10`:74, `forgeDrawPress10`:89, `forgeDrawEnemy10`:102, `forgeTrialDraw460`:264, `forgeTrialHud460`:272, `forgeFullLife11`:324 …(+5)
-- **`js/chapter3/industrial-art.js`** (27.7KB, 307L)：`forgeDiscArt12`:20, `forgeEllipseArt12`:23, `forgeCastArt12`:26, `forgeRivetsArt12`:34, `forgePipeArt12`:37, `forgeWheelArt12`:43, `forgeGaugeArt12`:49, `forgeWallLampArt12`:54, `forgeWallArt12`:59, `forgeCityApertureArt12`:85, `forgeHouseArt12`:108, `forgeRadiatorArt12`:114, `forgeStackArt12`:119, `forgeCoalArt12`:125 …(+2)
-- **`js/chapter3/workshop.js`** (12.6KB, 211L)：`forgeCanStartEscape12`:34, `forgeStageHint12`:35, `forgeSpawnPortals12`:56, `forgeChooseSpawn12`:70, `forgeQueueArrival12`:80, `forgeArrivalHold12`:85, `forgeDrawArrivals12`:195
-- **`js/chapter3/lift-train-and-locks.js`** (42.2KB, 755L ⚠超长行:496)：`forgePressureLanding13`:51, `forgeGrilleFromRight13`:54, `forgeGrilleHint13`:57, `forgeLiftStep13`:136, `forgeShuttleStep132`:177, `forgePressureJet13`:268, `forgePressureFront132`:275, `forgeNameplate12`:397, `forgeDrawLava12`:402, `forgeDrawVent12`:413, `forgeDrawControl12`:451, `forgeDrawBoarding12`:497, `forgeStartRide12`:508, `forgeRideTick12`:514 …(+7)
-- **`js/chapter3/music.js`** (23.0KB, 527L)：`forgeMusicStage14`:15, `forgeAlignMusic14`:20, `forgeBossReady14`:48, `forgePressureAlarm15`:226, `forgeGateNear15`:293, `forgePressureExitClosed15`:298, `forgeBagOwns15`:409, `stepBag4511`:444, `forgeDrawArchiveLatch16`:459, `forgeAtMusicCue16`:502, `forgeFadeLength16`:520
+- **`js/chapter3/industrial-art.js`** (27.4KB, 303L)：`forgeDiscArt12`:20, `forgeEllipseArt12`:23, `forgeCastArt12`:26, `forgeRivetsArt12`:34, `forgePipeArt12`:37, `forgeWheelArt12`:43, `forgeGaugeArt12`:49, `forgeWallLampArt12`:54, `forgeWallArt12`:59, `forgeCityApertureArt12`:81, `forgeHouseArt12`:104, `forgeRadiatorArt12`:110, `forgeStackArt12`:115, `forgeCoalArt12`:121 …(+2)
+- **`js/chapter3/workshop.js`** (13.6KB, 232L)：`forgeAct2HatchOpen78`:11, `forgeCanStartEscape12`:55, `forgeStageHint12`:56, `forgeSpawnPortals12`:77, `forgeChooseSpawn12`:91, `forgeQueueArrival12`:101, `forgeArrivalHold12`:106, `forgeDrawArrivals12`:216
+- **`js/chapter3/lift-train-and-locks.js`** (49.3KB, 892L ⚠超长行:633)：`forgePressureLanding13`:51, `forgeGrilleFromRight13`:54, `forgeGrilleHint13`:57, `forgeLiftStep13`:136, `forgeShuttleStep132`:177, `forgePressureJet13`:268, `forgePressureFront132`:275, `forgeNameplate12`:397, `forgeDrawLava12`:402, `forgeDrawVent12`:446, `forgeDrawControl12`:515, `forgeDrawBoarding12`:634, `forgeStartRide12`:645, `forgeRideTick12`:651 …(+7)
+- **`js/chapter3/music.js`** (23.7KB, 536L)：`forgeMusicStage14`:15, `forgeAlignMusic14`:20, `forgeBossReady14`:48, `forgePressureAlarm15`:235, `forgeGateNear15`:302, `forgePressureExitClosed15`:307, `forgeBagOwns15`:418, `stepBag4511`:453, `forgeDrawArchiveLatch16`:468, `forgeAtMusicCue16`:511, `forgeFadeLength16`:529
 - **`js/chapter3/boss-agnes.js`** (15.7KB, 389L)：`forgeWardenReset17`:33, `forgeWardenStartFight17`:96, `forgeWardenSet17`:179, `forgeWardenPrepare17`:185, `forgeWardenEffect17`:202, `forgeWardenFire17`:206, `forgeWardenStrike17`:216, `forgeWardenTick17`:237, `forgeWardenDefeat17`:323, `forgeWardenDamage17`:343, `forgeWardenMelee17`:366, `forgeWardenShot17`:373
 - **`js/chapter3/boss-agnes-art.js`** (16.5KB, 335L)：`forgeDrawWardenHall17`:1, `forgeDrawWardenActor17`:40, `forgeDrawWardenEffects17`:143, `forgeWardenShake17`:225, `forgeDrawWardenWorld17`:230, `forgeDrawWardenHud17`:285
 - **`js/chapter3/pressure-shaft.js`** (18.1KB, 439L)：`shaftTiles19`:24, `shaftReplace19`:46, `shaftRestore19`:80, `steamColumn19`:135, `shaftJetPhase19`:143, `shaftTurretsStep19`:148, `drawShaftRoom19`:281, `shaftSection19`:304, `drawSteamColumn19`:325, `drawPressure19`:358
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (18.6KB, 432L)：`qaTick`:408
+- **`js/dev/qa-bridge.js`** (22.3KB, 518L)：`qaTick`:494

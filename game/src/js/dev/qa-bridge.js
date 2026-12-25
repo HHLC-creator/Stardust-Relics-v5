@@ -373,6 +373,92 @@
    }
    return null;
   },
+  async devVerify78(step){
+   const stepFrames=(n)=>{for(let i=0;i<n;i++)update(1/60);};
+   if(step==='gates_and_shot0'){
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    forgePlace460(1260,610);
+    stepFrames(25);
+    const feet0=Math.round(player.y+player.h);
+    const edge0=forgeEdges460.find(e=>e.vertical&&e.a===0&&e.b===8);
+    const pass0Before=forgePassageOpen05(edge0);
+    forgePlace460(4960,1390);
+    stepFrames(25);
+    const feet10=Math.round(player.y+player.h);
+    const edge10=forgeEdges460.find(e=>e.vertical&&e.a===10&&e.b===18);
+    const pass10Before=forgePassageOpen05(edge10);
+    forge460.checkpoint=16;
+    const oldSaveSafe=forgeAct2HatchOpen78();
+    forge460.checkpoint=0;
+    forge460.chain=true;forge460.wheel=true;forge460.power=true;forgeSync460();
+    stepFrames(90);
+    const pass0After=forgePassageOpen05(edge0);
+    const pass10After=forgePassageOpen05(edge10);
+    const g0=forgeDoors460.find(d=>d.id==='act2-gate-0')?.progress;
+    const g10=forgeDoors460.find(d=>d.id==='act2-gate-10')?.progress;
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    forgePlace460(1100,610);
+    cam=760;forgeCamera460=610-H/scale*.76;
+    return {feet0,pass0Before,feet10,pass10Before,oldSaveSafe,pass0After,pass10After,g0,g10};
+   }
+   if(step==='lava_zero_flash'){
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    window.devTools.setToggle('invincible',false);
+    const r3=forgeRooms460[3],r11=forgeRooms460[11];
+    const lava3=forgeLava460.find(a=>a.room===3);
+    const lava11=forgeLava460.find(a=>a.room===11);
+    forgePlace460(r3.x+720,r3.f);
+    player.hp=5;stepFrames(8);
+    const safe3Before={...forgeSafe460};
+    player.x=r3.x+1000;player.y=r3.f-18;player.vy=180;player.on=false;
+    const rooms3=new Set(),plans3=new Set();
+    let maxCamJump3=0,prevCam3=cam;
+    for(let i=0;i<25;i++){
+     update(1/60);
+     rooms3.add(forgeRoomAt460(player.x+player.w/2,player.y+player.h*.52).id);
+     plans3.add(forgeRoomViewPlan04().q.id);
+     maxCamJump3=Math.max(maxCamJump3,Math.abs(cam-prevCam3));
+     prevCam3=cam;
+    }
+    const hpAfter3=player.hp,pxAfter3=Math.round(player.x);
+    forgePlace460(r11.x+720,r11.f);
+    player.hp=5;stepFrames(8);
+    player.x=r11.x+1050;player.y=r11.f-18;player.vy=180;player.on=false;
+    const rooms11=new Set(),plans11=new Set();
+    for(let i=0;i<25;i++){
+     update(1/60);
+     rooms11.add(forgeRoomAt460(player.x+player.w/2,player.y+player.h*.52).id);
+     plans11.add(forgeRoomViewPlan04().q.id);
+    }
+    const hpAfter11=player.hp,pxAfter11=Math.round(player.x);
+    window.devTools.setToggle('invincible',true);
+    return {
+     lava3Y:lava3?.y-r3.f,lava11Y:lava11?.y-r11.f,
+     safe3BeforeX:Math.round(safe3Before.x-r3.x),
+     rooms3:[...rooms3],plans3:[...plans3],hpAfter3,rescued3Dx:pxAfter3-r3.x,maxCamJump3:+maxCamJump3.toFixed(1),
+     rooms11:[...rooms11],plans11:[...plans11],hpAfter11,rescued11Dx:pxAfter11-r11.x
+    };
+   }
+   if(step==='shot_room2_board'){
+    forge460.chain=true;forge460.wheel=false;forge460.power=false;forge460.westInterlock14=false;forge460.guard=false;
+    const r=forgeRooms460[2];forgePlace460(r.x+710,r.f);
+    cam=r.x+320;forgeCamera460=r.f-H/scale*.76;
+    return {room:2};
+   }
+   if(step==='shot_room10_cue'){
+    forge460.chain=true;forge460.regulator12=false;forge460.power=false;
+    const r=forgeRooms460[10];forgePlace460(r.x+260,r.f);
+    cam=r.x;forgeCamera460=r.f-H/scale*.76;
+    return {room:10};
+   }
+   if(step==='shot_room9_bench'){
+    forge460.chain=true;forge460.regulator12=false;forge460.power=false;
+    const r=forgeRooms460[9];forgePlace460(forgeRegulatorPoint12.x+110,r.f);
+    cam=r.x+200;forgeCamera460=r.f-H/scale*.76;
+    return {room:9};
+   }
+   return null;
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

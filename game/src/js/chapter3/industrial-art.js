@@ -59,16 +59,12 @@ function forgeWallLampArt12(x,y,warm=true,on=true){
 function forgeWallArt12(q){
  const p=forgePalette460[q.district],warm=['core','forge','mine','heart'].includes(q.district);
  g.save();g.translate(q.x,q.f);
- // Wall material, not a grid of false platforms. Subtle upright seams break
- // large fields, while one vault shadow gives the room a coherent volume.
- const z=g.createLinearGradient(0,-760,0,0);z.addColorStop(0,warm?'#283039d4':'#21313ad1');z.addColorStop(.6,p[0]+'a9');z.addColorStop(1,'#142936ba');g.fillStyle=z;g.fillRect(0,-780,1800,780);
+ // 预览78：不再用高不透明整墙遮盖底层 forgeRoomArt21 的手绘砖石与暮景拱窗，仅保留结构边柱与柔和景深。
+ const z=g.createLinearGradient(0,-760,0,0);z.addColorStop(0,'rgba(12,20,28,.24)');z.addColorStop(.5,'rgba(12,20,28,0)');z.addColorStop(1,'rgba(10,18,26,.22)');g.fillStyle=z;g.fillRect(0,-780,1800,780);
  const shift=(q.id%3)*110;for(const xx of [70+shift,1640-shift*.3]){
-  forgePlate460(xx,-735,23,735,'#172c3659',8);forgeLine460([[xx+5,-706],[xx+5,-45]],p[1]+'19',2);
+  forgePlate460(xx,-735,23,735,'#172c3642',8);forgeLine460([[xx+5,-706],[xx+5,-45]],p[1]+'1c',2);
  }
- g.strokeStyle=p[1]+'15';g.lineWidth=2;g.beginPath();g.moveTo(350,-775);g.bezierCurveTo(450,-690,1300,-690,1440,-775);g.stroke();
- for(let i=0;i<7;i++){const xx=90+forgeHashArt04(q.id*53+i*31)*1620,yy=-690+forgeHashArt04(q.id+i*7)*520;forgeLine460([[xx,yy],[xx+18+(i%3)*13,yy]],p[1]+'0e',1);}
- // Lamp sits against a side rib. Its small bounded glow never washes the full
- // traversal band, and there are no repeated fake controls by the room floor.
+ g.strokeStyle=p[1]+'18';g.lineWidth=2;g.beginPath();g.moveTo(350,-775);g.bezierCurveTo(450,-690,1300,-690,1440,-775);g.stroke();
  if(![1,8,9,17,25,27,31].includes(q.id))forgeWallLampArt12(1680,-305,warm,forge460.power||q.id===0);
  g.restore();
 }
@@ -167,7 +163,7 @@ forgeLandmark460=function(q){
  forgeWallArt12(q);const p=forgePalette460[q.district],s=forgeOperation07(q),on=s.powered,t=time;
  // Keep the complete keeper house and furnace, correcting additive clutter
 // around them rather than replacing these landmarks with little wheel icons.
- if(q.id===1){forgeLandmarkBase04(q);g.save();g.translate(q.x,q.f);forgeHouseArt12(1160,-390,340,390,true);forgeWallLampArt12(444,-171,true,true);forgeSteam07(480,-461,t,.28);g.restore();return;}
+ if(q.id===1){forgeLandmarkBase04(q);g.save();g.translate(q.x,q.f);forgeHouseArt12(1265,-340,295,340,true);forgeWallLampArt12(444,-171,true,true);forgeSteam07(480,-461,t,.28);g.restore();return;}
  if(q.id===2){forgeHeroMachineArt04(q);g.save();g.translate(q.x,q.f);forgeArchArt04(970,-650,530,525,'#19313a','#78867b45');for(let i=0;i<4;i++)forgeLine460([[1030+i*125,-570],[1030+i*125,-173]],'#4d666740',12);forgeGaugeArt12(680,-230,36,on?.62+Math.sin(t*.45)*.04:.08);g.restore();return;}
  g.save();g.translate(q.x,q.f);g.lineJoin='round';g.lineCap='round';
  switch(q.id){

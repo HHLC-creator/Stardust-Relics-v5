@@ -3,6 +3,17 @@
 const forgeDrivePoint12={x:10050,y:610};
 const forgeRegulatorPoint12={x:2350,y:1390,room:9};
 const forgeRegulatorGate12={id:'drive-inspection12',x:10260,y:610,w:290,h:42,gate:'inspection12',inspection12:true};
+// 预览78：双闸收束开局 —— 中央炉通电前封闭 [0→8] 与 [10→18] 两道下层检修竖井，防止开局误坠下层；旧档已在下层时自动放行绝不困人。
+const forgeAct2Gates78=[
+ {id:'act2-gate-0',x:1160,y:610,w:290,h:42,gate:'act2Open78',inspection12:true,powerHatch78:true},
+ {id:'act2-gate-10',x:4860,y:1390,w:290,h:42,gate:'act2Open78',inspection12:true,powerHatch78:true},
+];
+function forgeAct2HatchOpen78(){
+ if(forge460.power)return true;
+ if(typeof player==='object'&&player&&player.y+player.h>1420)return true;
+ if([8,16,17,18,19,20,24,25,26,27,28,29,30,31].includes(forge460.checkpoint))return true;
+ return false;
+}
 for(const id of [9])if(!forgeLampIds460.includes(id))forgeLampIds460.push(id);
 forgeNotes460[9]=['交接台上的调节器','冷却总阀缺少调压芯。工匠把最后一只校准好的调节器留在街口工作台：先取下它，再沿塔底检修站、冷凝长廊前往泵房。工具不会消耗。'];
 const forgeFreshBase12=forgeFresh460;
@@ -18,19 +29,29 @@ forgeLoad460=function(){
 };
 forgeCommission09=function(){
  forge460.inspection12=!!(forge460.chain&&forge460.regulator12);
+ forge460.act2Open78=forgeAct2HatchOpen78();
  forge460.commission09=!!(forge460.power&&forge460.chain&&forge460.wheel&&forge460.driveClear09&&forge460.coolClear09);
  forge460.terrace09=!!(forge460.guard&&forge460.commission09);
 };
 const forgeSyncBase12=forgeSync460;
 forgeSync460=function(){
- const previous=forgeDoors460.find(d=>d.id===forgeRegulatorGate12.id);
+ const prevMap=new Map(forgeDoors460.map(d=>[d.id,d]));
  forgeCommission09();forgeSyncBase12();
- const open=forge460.inspection12;
+ const open=forge460.inspection12,previous=prevMap.get(forgeRegulatorGate12.id);
  forgeDoors460.push({...forgeRegulatorGate12,progress:previous?previous.progress:open?1:0,target:open?1:0});
+ const act2Open=forgeAct2HatchOpen78();
+ for(const g78 of forgeAct2Gates78){
+  const prev78=prevMap.get(g78.id);
+  forgeDoors460.push({...g78,progress:prev78?prev78.progress:act2Open?1:0,target:act2Open?1:0});
+ }
  forgeApplyDoors460();
 };
 const forgePassageBase12=forgePassageOpen05;
-forgePassageOpen05=function(e){if(e.vertical&&e.a===5&&e.b===13&&!forge460.inspection12)return false;return forgePassageBase12(e);};
+forgePassageOpen05=function(e){
+ if(e.vertical&&e.a===5&&e.b===13&&!forge460.inspection12)return false;
+ if(e.vertical&&((e.a===0&&e.b===8)||(e.a===10&&e.b===18))&&!forgeAct2HatchOpen78())return false;
+ return forgePassageBase12(e);
+};
 function forgeCanStartEscape12(){return !!(forge460.driveClear09&&forge460.chain&&forge460.regulator12);}
 function forgeStageHint12(){
  return !forge460.driveClear09?'先夺回上层传动总室。':!forge460.chain?'传动尚未咬合：到传动总室地面的控制台按 R。':'总阀缺少调压芯：工匠街工作台上有调节器；取下后沿冷凝长廊返回。';

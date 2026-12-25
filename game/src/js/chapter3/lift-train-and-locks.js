@@ -400,33 +400,77 @@ function forgeNameplate12(x,y,title,subtitle,color='#f1c78a'){
  if(subtitle){g.font='11px system-ui';g.fillStyle='#c7cfbf';g.fillText(subtitle,x,y+22);}g.restore();
 }
 function forgeDrawLava12(a){
- g.save();const glow=g.createRadialGradient(a.x+a.w*.5,a.y+15,8,a.x+a.w*.5,a.y+15,a.w*.9);
- glow.addColorStop(0,'#ffae4a55');glow.addColorStop(1,'#ff873000');g.fillStyle=glow;g.fillRect(a.x-70,a.y-100,a.w+140,220);
- const z=g.createLinearGradient(0,a.y,0,a.y+a.h);z.addColorStop(0,'#fff2ae');z.addColorStop(.07,'#ffb643');z.addColorStop(.25,'#f07b38');z.addColorStop(1,'#6d302d');forgePlate460(a.x,a.y,a.w,a.h,z,0);
- forgeLine460([[a.x-5,a.y+45],[a.x-5,a.y-17],[a.x+18,a.y-17]],'#532e26',7);
- forgeLine460([[a.x+a.w+5,a.y+45],[a.x+a.w+5,a.y-17],[a.x+a.w-18,a.y-17]],'#532e26',7);
- for(let i=0;i<7;i++){const x=a.x+i*a.w/7,y=a.y+Math.sin(time*3+i*1.8)*2;forgeLine460([[x,y],[x+a.w/14,y-2],[x+a.w/7,y+1]],'#fff3b1',3);}
- for(let i=0;i<4;i++){const p=(time*.43+i*.27)%1,x=a.x+20+(i*43)%(Math.max(21,a.w-40));g.fillStyle='#ffd978';g.beginPath();g.ellipse(x,a.y+18+p*60,5+Math.sin(p*3)*3,2,0,0,7);g.fill();}
- for(const x of [a.x+9,a.x+a.w-9]){forgePlate460(x-8,a.y-26,16,17,'#4e4340',2);forgeLine460([[x-6,a.y-24],[x+6,a.y-18]],'#e1a64f',3);}
+ g.save();
+ // 暖雾上浮光晕
+ const glow=g.createRadialGradient(a.x+a.w*.5,a.y+12,10,a.x+a.w*.5,a.y+12,Math.max(120,a.w*.75));
+ glow.addColorStop(0,'rgba(255,172,72,.38)');glow.addColorStop(.55,'rgba(235,108,44,.14)');glow.addColorStop(1,'rgba(235,100,40,0)');
+ g.fillStyle=glow;g.fillRect(a.x-80,a.y-95,a.w+160,210);
+ // 深层熔浆池体（平滑金属质感梯度）
+ const z=g.createLinearGradient(0,a.y,0,a.y+a.h);
+ z.addColorStop(0,'#fff0a6');z.addColorStop(.08,'#ffba4a');z.addColorStop(.28,'#e56c32');z.addColorStop(.68,'#91342a');z.addColorStop(1,'#47191a');
+ g.fillStyle=z;
+ g.beginPath();g.moveTo(a.x,a.y+a.h);g.lineTo(a.x,a.y);
+ const segs=Math.max(6,Math.round(a.w/38));
+ for(let i=0;i<=segs;i++){
+  const px=a.x+i*(a.w/segs),py=a.y+Math.sin(time*2.6+i*1.35)*2.6+Math.cos(time*1.7+i*.8)*1.2;
+  if(i===0)g.lineTo(px,py);else{
+   const mx=a.x+(i-.5)*(a.w/segs),my=a.y+Math.sin(time*2.6+(i-.5)*1.35)*2.6;
+   g.quadraticCurveTo(mx,my-2,px,py);
+  }
+ }
+ g.lineTo(a.x+a.w,a.y+a.h);g.closePath();g.fill();
+ // 高亮液面熔纹 + 缓升气泡
+ g.strokeStyle='rgba(255,244,186,.82)';g.lineWidth=2.6;g.beginPath();
+ for(let i=0;i<=segs;i++){
+  const px=a.x+i*(a.w/segs),py=a.y+1.5+Math.sin(time*2.6+i*1.35)*2.4;
+  i?g.lineTo(px,py):g.moveTo(px,py);
+ }
+ g.stroke();
+ for(let i=0;i<5;i++){
+  const p=(time*.36+i*.21)%1,bx=a.x+24+((i*67)%Math.max(26,a.w-48)),by=a.y+14+p*52;
+  g.globalAlpha=(1-p)*.72;g.fillStyle='#ffe28a';
+  g.beginPath();g.ellipse(bx,by,5+Math.sin(p*Math.PI)*4,2.2,0,0,Math.PI*2);g.fill();
+ }
+ g.globalAlpha=1;
+ // 两侧厚重铆钉铸铁槽沿护坎（替代旧版细线与方小块）
+ for(const side of [-1,1]){
+  const ex=side<0?a.x-10:a.x+a.w-12;
+  const rim=g.createLinearGradient(ex,a.y-24,ex+22,a.y+28);
+  rim.addColorStop(0,'#5c6d73');rim.addColorStop(.5,'#2e3f48');rim.addColorStop(1,'#18242c');
+  forgePlate460(ex,a.y-24,22,52,rim,3);
+  forgePlate460(ex+2,a.y-23,18,3,'#c8a66e',1);
+  g.fillStyle='#b8a47c';g.beginPath();g.arc(ex+11,a.y-12,2.1,0,Math.PI*2);g.arc(ex+11,a.y+12,2.1,0,Math.PI*2);g.fill();
+ }
  g.restore();
 }
 function forgeDrawVent12(a){
  const s=forgeHazardPhase460(a);g.save();
- // The duct, bolted nozzle and dial stay visible even when the vent is idle.
- forgeLine460([[a.x+34,a.y+29],[a.x+34,a.y-30],[a.x+12,a.y-30],[a.x+12,a.y-12]],'#243e48',13);
- forgeLine460([[a.x+34,a.y+22],[a.x+34,a.y-30],[a.x+12,a.y-30]],'#637b7b',3);
- forgePlate460(a.x-27,a.y-12,54,12,'#20333d',3);forgePlate460(a.x-25,a.y-11,50,5,'#a3a69a',2);
- for(let i=-2;i<=2;i++)forgeLine460([[a.x+i*8,a.y-11],[a.x+i*8,a.y-4]],'#10252d',3);
- for(const dx of [-21,21]){g.fillStyle='#cebc93';g.beginPath();g.arc(a.x+dx,a.y-7,1.7,0,7);g.fill();}
- g.fillStyle='#142832';g.beginPath();g.arc(a.x+34,a.y-38,12,0,7);g.fill();g.strokeStyle='#78918d';g.lineWidth=2;g.stroke();
- const ang=-2.4+(s.warn?(s.t-2.3)/.9:s.hit?1:.15)*3;forgeLine460([[a.x+34,a.y-38],[a.x+34+Math.cos(ang)*8,a.y-38+Math.sin(ang)*8]],s.warn||s.hit?'#ffc16d':'#93b7ad',2);
+ // 贴地影 + 弯头蒸汽管
+ g.fillStyle='rgba(8,14,20,.42)';g.beginPath();g.ellipse(a.x,a.y+2,36,4.5,0,0,Math.PI*2);g.fill();
+ forgeLine460([[a.x+34,a.y+24],[a.x+34,a.y-30],[a.x+14,a.y-30],[a.x+14,a.y-12]],'#182b34',14);
+ forgeLine460([[a.x+34,a.y+20],[a.x+34,a.y-30],[a.x+14,a.y-30]],'#5f777c',5);
+ forgeLine460([[a.x+32,a.y+18],[a.x+32,a.y-31],[a.x+14,a.y-31]],'#9bb0ac',1.4);
+ // 铸铁阶梯喷口底座
+ const body=g.createLinearGradient(a.x-30,a.y-16,a.x+30,a.y);
+ body.addColorStop(0,'#5d737a');body.addColorStop(.45,'#314650');body.addColorStop(1,'#192a33');
+ forgePlate460(a.x-30,a.y-14,60,14,body,4);
+ forgePlate460(a.x-26,a.y-13,52,3,'#c8b58d',1);
+ for(let i=-2;i<=2;i++)forgePlate460(a.x+i*9-2,a.y-10,4,7,'#0d1e26',1);
+ for(const dx of [-24,24]){g.fillStyle='#cbb68a';g.beginPath();g.arc(a.x+dx,a.y-6,1.9,0,Math.PI*2);g.fill();}
+ // 圆形黄铜压力表（带红区弧）
+ g.fillStyle='#12232c';g.beginPath();g.arc(a.x+34,a.y-40,13,0,Math.PI*2);g.fill();
+ g.strokeStyle='#a48e66';g.lineWidth=2.6;g.stroke();
+ g.fillStyle='#243840';g.beginPath();g.arc(a.x+34,a.y-40,9.5,0,Math.PI*2);g.fill();
+ g.strokeStyle='#e08952';g.lineWidth=2.2;g.beginPath();g.arc(a.x+34,a.y-40,7.5,-0.5,0.65);g.stroke();
+ const ang=-2.4+(s.warn?(s.t-2.3)/.9:s.hit?1:.15)*3;
+ forgeLine460([[a.x+34,a.y-40],[a.x+34+Math.cos(ang)*7.5,a.y-40+Math.sin(ang)*7.5]],s.warn||s.hit?'#ffc470':'#a3cfc4',2);
+ g.fillStyle='#d8c294';g.beginPath();g.arc(a.x+34,a.y-40,2,0,Math.PI*2);g.fill();
  if(s.warn){
-  const k=(s.t-2.3)/.9;forgeLine460([[a.x-22,a.y-2],[a.x+22,a.y-2]],'#ffbf6c',4);
-  g.fillStyle='#efb265';g.beginPath();g.arc(a.x+34,a.y-38,3+Math.sin(time*20)*1,0,7);g.fill();
-  for(let i=0;i<3;i++){g.globalAlpha=.3+k*.25;forgeLine460([[a.x-12+i*12,a.y-18],[a.x-15+i*12,a.y-33-k*12]],'#ead8b6',3);}
+  const k=(s.t-2.3)/.9;forgeLine460([[a.x-22,a.y-2],[a.x+22,a.y-2]],'#ffbe68',4);
+  for(let i=0;i<3;i++){g.globalAlpha=.32+k*.28;g.fillStyle='#efe3ca';g.beginPath();g.arc(a.x-12+i*12,a.y-20-k*16,4+k*4,0,Math.PI*2);g.fill();}
  }
  if(s.hit){
-  g.globalAlpha=1;const z=g.createLinearGradient(0,a.y-155,0,a.y);z.addColorStop(0,'#f4e9cd11');z.addColorStop(.2,'#efebd277');z.addColorStop(1,'#fff3dedd');
+  g.globalAlpha=1;const z=g.createLinearGradient(0,a.y-155,0,a.y);z.addColorStop(0,'#f4e9cd0a');z.addColorStop(.2,'#efebd277');z.addColorStop(1,'#fff3dedd');
   forgePlate460(a.x-22,a.y-155,44,151,z,12);
   for(let i=0;i<7;i++){const k=(time*3+i/7)%1;g.globalAlpha=(1-k)*.6;g.fillStyle='#fcf1d8';g.beginPath();g.ellipse(a.x+Math.sin(i*2+time*8)*8,a.y-18-k*132,12+10*k,7+9*k,0,0,7);g.fill();}
  }
@@ -435,18 +479,38 @@ function forgeDrawVent12(a){
 const forgeDoorRead12=forgeDrawDoor460;
 forgeDrawDoor460=function(b,progress){
  if(!b.inspection12)return forgeDoorRead12(b,progress);
- const {x,y,w,h}=b,hh=h*(1-progress);
- // The hatch uses the collision panel's actual height. At full release only
- // the two side housings remain, leaving the shaft visibly open.
- for(const edge of [x-13,x+w]){
-  forgePlate460(edge,y-10,13,52,'#263b46',3);
-  forgeLine460([[edge+2,y-7],[edge+11,y-7]],'#9a967c',2);
+ const {x,y,w,h}=b,hh=h*(1-progress),open=b.powerHatch78?(typeof forgeAct2HatchOpen78==='function'?forgeAct2HatchOpen78():!!forge460.power):!!forge460.inspection12;
+ g.save();
+ // 井口两侧重型铸铁锁座
+ for(const edge of [x-16,x+w]){
+  const hs=g.createLinearGradient(edge,y-10,edge+16,y+44);
+  hs.addColorStop(0,'#546b73');hs.addColorStop(.5,'#2c3f49');hs.addColorStop(1,'#182730');
+  forgePlate460(edge,y-8,16,50,hs,3);
+  forgeLine460([[edge+2,y-6],[edge+14,y-6]],'#c9b385',2);
+  g.fillStyle='#b8a47c';g.beginPath();g.arc(edge+8,y+8,2,0,Math.PI*2);g.arc(edge+8,y+30,2,0,Math.PI*2);g.fill();
  }
- if(hh>2){forgePlate460(x,y,w,hh,'#425760',0);
-  forgeLine460([[x,y+1],[x+w,y+1]],'#e5cc9d',2);
-  if(hh>10)for(let xx=x+12;xx<x+w-15;xx+=29)forgeLine460([[xx,y+4],[xx+12,y+Math.min(hh-3,13)]],'#8d744c',3);
+ if(hh>2){
+  const lid=g.createLinearGradient(0,y,0,y+hh);
+  lid.addColorStop(0,'#63797f');lid.addColorStop(.22,'#3c525c');lid.addColorStop(1,'#1d2e38');
+  forgePlate460(x,y,w,hh,lid,2);
+  forgeLine460([[x+1,y+1.5],[x+w-1,y+1.5]],'#e8cf9b',2.5);
+  if(hh>12){
+   // 铆钉肋条 + 居中铜徽锁扣
+   for(let xx=x+24;xx<x+w-20;xx+=38){
+    forgeLine460([[xx,y+5],[xx,y+Math.min(hh-4,26)]],'#20333d',3);
+    forgeLine460([[xx+2,y+5],[xx+2,y+Math.min(hh-4,26)]],'#78909444',1.2);
+   }
+   const cx=x+w*.5;
+   forgePlate460(cx-34,y+6,68,Math.min(hh-10,20),'#1a2b34',4);
+   g.strokeStyle=open?'#9fe3c4':'#cfa56a';g.lineWidth=1.5;g.beginPath();g.roundRect(cx-34,y+6,68,Math.min(hh-10,20),4);g.stroke();
+   g.fillStyle=open?'#9fe3c4':'#f0be74';g.beginPath();g.arc(cx,y+Math.min(hh*.5,16),3.6,0,Math.PI*2);g.fill();
+  }
  }
- forgePlate460(x-12,y-28,11,11,forge460.inspection12?'#a7d1a5':'#e1a765',3);
+ // 井口左侧圆形状态灯
+ g.fillStyle='#16262f';g.beginPath();g.arc(x-8,y-20,6.5,0,Math.PI*2);g.fill();
+ g.strokeStyle='#8e8065';g.lineWidth=1.6;g.stroke();
+ g.fillStyle=open?'#9fe3c4':'#e6a862';g.beginPath();g.arc(x-8,y-20,3.5,0,Math.PI*2);g.fill();
+ g.restore();
 };
 function forgeDrawControl12(kind,id,dx){
  const point=kind==='chain'?forgeDrivePoint12:forgePoint460(id,dx),{x,y}=point;
@@ -454,35 +518,108 @@ function forgeDrawControl12(kind,id,dx){
  if(kind==='travel'){forgeDrawBoarding12(x,y);return;}
  g.save();g.translate(x,y);
  const active=kind==='chain'?forge460.chain:kind==='wheel'?forge460.wheel:forge460.power;
- forgePlate460(-61,-10,122,10,'#263c46',2);forgeLine460([[-60,-9],[60,-9]],'#d9c398',3);
+ // 贴地接触影 + 重型铸铁坡面底座
+ g.fillStyle='rgba(7,13,20,.46)';g.beginPath();g.ellipse(0,2,68,5.5,0,0,Math.PI*2);g.fill();
+ const base=g.createLinearGradient(-64,-12,64,0);
+ base.addColorStop(0,'#4f666f');base.addColorStop(.5,'#2a3e48');base.addColorStop(1,'#172730');
+ forgePlate460(-64,-12,128,12,base,3);forgeLine460([[-62,-11],[62,-11]],'#dec594',2.4);
  if(kind==='chain'){
-  forgeLine460([[-80,-52],[-40,-52],[40,-52],[83,-52]],'#374e56',20);
-  for(const xx of [-70,70]){forgePlate460(xx-9,-70,18,70,'#304a54',4);forgePlate460(xx-8,-69,16,4,'#b6ae90',1);}
-  forgePlate460(-38,-86,76,76,'#223842',7);forgeGear460(0,-51,29,active);
-  forgePlate460(37,-42,24,33,'#54727a',3);forgeLine460([[49,-34],[49+(active?15:-13),-65]],'#e3c381',5);
-  g.fillStyle=active?'#b2ebbc':forge460.driveClear09?'#ffcf7d':'#92634d';g.beginPath();g.arc(49,-71,5,0,7);g.fill();
-  forgeNameplate12(0,-116,'传动总轴 · 离合控制',active?'已咬合':forge460.driveClear09?'R 压下手柄':'清理占据机械后操作');
+  // 传动总轴 · 离合机座（拉丝钢主轴 + 铜齿离合箱 + 压力表 + 压杆）
+  forgeLine460([[-84,-52],[84,-52]],'#182b34',22);
+  forgeLine460([[-82,-52],[82,-52]],'#4b626b',14);
+  forgeLine460([[-80,-56],[80,-56]],'#9eb4b0',2);
+  for(const xx of [-70,70]){
+   const pil=g.createLinearGradient(xx-10,-72,xx+10,0);pil.addColorStop(0,'#5d747c');pil.addColorStop(1,'#1e323c');
+   forgePlate460(xx-10,-72,20,62,pil,4);forgePlate460(xx-9,-71,18,3,'#cbb992',1);
+  }
+  const box=g.createLinearGradient(-40,-88,40,-12);box.addColorStop(0,'#455d66');box.addColorStop(.55,'#253a44');box.addColorStop(1,'#16262f');
+  forgePlate460(-40,-88,80,76,box,8);g.strokeStyle='#88968a66';g.lineWidth=1.8;g.beginPath();g.roundRect(-39,-87,78,74,7);g.stroke();
+  forgeGear460(0,-50,29,active);
+  // 右侧拉杆底座与黄铜球头压杆
+  forgePlate460(38,-46,24,35,'#354d57',4);
+  forgeLine460([[50,-36],[50+(active?16:-14),-68]],'#d8b678',5);
+  g.fillStyle=active?'#a9f0c2':forge460.driveClear09?'#ffd17f':'#a0684c';
+  g.beginPath();g.arc(50+(active?16:-14),-72,6.2,0,Math.PI*2);g.fill();
+  g.strokeStyle='#243640';g.lineWidth=1.6;g.stroke();
+  forgeNameplate12(0,-118,'传动总轴 · 离合控制',active?'已咬合':forge460.driveClear09?'R 压下手柄':'清理占据机械后操作');
  }else if(kind==='wheel'){
-  forgeLine460([[-46,-10],[-46,-75],[0,-75],[0,-48]],'#527d7d',20);forgeLine460([[-48,-12],[-48,-74],[0,-74]],'#8fbab0',3);
-  forgePlate460(-26,-80,52,65,'#26464e',5);forgeGear460(0,-53,35,active);
-  forgePlate460(38,-29,20,19,active?'#b0d6a1':'#d6a564',3);
-  forgeNameplate12(0,-116,'冷却总阀 · 泄压手轮',forgeRun09?.kind==='escape'?'隔离闸已落锁':active?'冷却稳定':'R 检查／准备泄压','#b8dcd1');
+  // 冷却总阀 · 泄压手轮 + 右侧可视化「调压芯圆形插槽」
+  const reg=!!forge460.regulator12;
+  forgeLine460([[-52,-12],[-52,-78],[0,-78],[0,-48]],'#1d353d',22);
+  forgeLine460([[-52,-12],[-52,-78],[0,-78],[0,-48]],'#4f7d7f',14);
+  forgeLine460([[-55,-14],[-55,-80],[-2,-80]],'#9ac8be',2.2);
+  const vBox=g.createLinearGradient(-28,-84,28,-12);vBox.addColorStop(0,'#44676e');vBox.addColorStop(1,'#1c343d');
+  forgePlate460(-28,-84,56,72,vBox,7);
+  forgeGear460(0,-52,34,active);
+  // 调压芯插槽底座（未领调压芯时明显空槽闪烁，领完后实心黄铜芯嵌入亮青绿灯）
+  forgePlate460(32,-68,36,56,'#243a42',6);
+  g.strokeStyle='#7a9694';g.lineWidth=1.6;g.beginPath();g.roundRect(33,-67,34,54,5);g.stroke();
+  g.fillStyle='#0e1f26';g.beginPath();g.arc(50,-44,12,0,Math.PI*2);g.fill();
+  if(!reg){
+   const pulse=.45+.45*Math.sin(time*4.2);
+   g.strokeStyle=`rgba(245,190,104,${pulse.toFixed(2)})`;g.lineWidth=2.4;g.setLineDash([4,3]);
+   g.beginPath();g.arc(50,-44,11.5,0,Math.PI*2);g.stroke();g.setLineDash([]);
+   g.fillStyle='#e8b66c';g.font='600 9.5px system-ui';g.textAlign='center';g.fillText('缺芯',50,-22);
+  }else{
+   const core=g.createRadialGradient(47,-47,2,50,-44,11);core.addColorStop(0,'#fff0b8');core.addColorStop(.55,'#d9ad68');core.addColorStop(1,'#7d5a34');
+   g.fillStyle=core;g.beginPath();g.arc(50,-44,9.5,0,Math.PI*2);g.fill();
+   g.fillStyle='#9ff0d6';g.beginPath();g.arc(50,-22,3.4,0,Math.PI*2);g.fill();
+  }
+  forgeNameplate12(0,-118,'冷却总阀 · 泄压手轮',forgeRun09?.kind==='escape'?'隔离闸已落锁':active?'冷却稳定':reg?'调压芯已就位 · R 泄压':'缺少调压芯 · 西侧工匠街寻备件','#b8dcd1');
  }else{
-  forgePlate460(-49,-74,98,65,'#29424e',6);forgePlate460(-39,-64,78,31,'#122731',3);
-  for(let i=0;i<3;i++)forgePlate460(-28+i*24,-53,11,8,[forge460.chain,forge460.wheel,active][i]?'#c8e8b5':'#70584c',2);
-  forgeLine460([[20,-22],[active?37:10,-44]],'#e4c287',5);g.fillStyle='#ddba7f';g.beginPath();g.arc(active?37:10,-44,5,0,7);g.fill();
-  forgeNameplate12(0,-103,'中央炉 · 点火控制',active?'运行中':'R 检查／点火');
+  // 中央炉 · 点火控制台（双压力表 + 三路信号灯 + 重型黄铜点火闸杆）
+  const desk=g.createLinearGradient(-54,-82,54,-12);desk.addColorStop(0,'#4a6069');desk.addColorStop(.5,'#283d47');desk.addColorStop(1,'#162630');
+  forgePlate460(-54,-80,108,68,desk,8);
+  g.strokeStyle='#96846888';g.lineWidth=1.8;g.beginPath();g.roundRect(-53,-79,106,66,7);g.stroke();
+  forgePlate460(-44,-70,88,32,'#10212b',5);
+  const cols=[forge460.chain?'#f5c676':'#5b4c42',forge460.wheel?'#8ce8d2':'#5b4c42',active?'#ffe8a6':'#5b4c42'];
+  for(let i=0;i<3;i++){
+   const lx=-28+i*28,ly=-54;
+   g.fillStyle='#1b2d36';g.beginPath();g.arc(lx,ly,8,0,Math.PI*2);g.fill();
+   g.fillStyle=cols[i];g.beginPath();g.arc(lx,ly,5,0,Math.PI*2);g.fill();
+  }
+  forgeLine460([[22,-22],[active?40:10,-48]],'#e4c287',5.2);
+  g.fillStyle=active?'#fff0b8':'#d9b372';g.beginPath();g.arc(active?40:10,-50,5.8,0,Math.PI*2);g.fill();
+  forgeNameplate12(0,-108,'中央炉 · 点火控制',active?'炉火稳定运行中':(forge460.chain&&forge460.wheel?'两路就绪 · R 点火':'需接通传动与冷却'));
  }
  g.restore();
 }
 const forgeFeedbackRead12=forgeDrawCombatFeedback05;
 forgeDrawCombatFeedback05=function(visible){forgeFeedbackRead12(visible);
- const a=forgeRegulatorPoint12;if(visible(a.x-100,a.y-190,200,210)){
-  g.save();g.translate(a.x,a.y);forgePlate460(-48,-100,96,100,'#284650',8);forgePlate460(-48,-100,96,5,'#b9c9bd',2);
-  forgePlate460(-38,-88,76,62,'#162f3a',5);
-  if(!forge460.regulator12){forgeLine460([[-20,-57],[20,-57]],'#9bc9bd',8);g.strokeStyle='#ebd79c';g.lineWidth=5;g.beginPath();g.arc(0,-57,14,0,7);g.stroke();forgePlate460(-5,-36,10,16,'#b4c5a6',2);}
-  else {forgeLine460([[-13,-57],[-3,-47],[19,-73]],'#b7dbaf',4);}
-  forgeNameplate12(0,-128,'工匠街 · 调压器工位',forge460.regulator12?'调压器已领取':'R 领取调压器','#beded0');g.restore();
+ const a=forgeRegulatorPoint12;if(visible(a.x-120,a.y-210,240,230)){
+  const got=!!forge460.regulator12;
+  g.save();g.translate(a.x,a.y);
+  // 贴地影 + 工坊鹅颈暖灯（灯臂置右避让左侧猫道）
+  g.fillStyle='rgba(7,13,20,.46)';g.beginPath();g.ellipse(0,2,64,5,0,0,Math.PI*2);g.fill();
+  forgeLine460([[44,-66],[44,-132],[12,-142],[0,-134]],'#5c6c6e',4.5);
+  g.fillStyle='#4a3d31';g.beginPath();g.moveTo(-14,-126);g.lineTo(14,-126);g.lineTo(6,-137);g.lineTo(-6,-137);g.closePath();g.fill();
+  if(!got){
+   const lg=g.createRadialGradient(0,-84,6,0,-84,78);
+   lg.addColorStop(0,'rgba(255,224,148,.46)');lg.addColorStop(.55,'rgba(240,180,96,.16)');lg.addColorStop(1,'rgba(240,170,80,0)');
+   g.fillStyle=lg;g.beginPath();g.arc(0,-84,78,0,Math.PI*2);g.fill();
+  }
+  // 铸铁腿 + 实木黄铜工作台面
+  const leg=g.createLinearGradient(-54,-72,54,0);leg.addColorStop(0,'#4b616a');leg.addColorStop(1,'#1b2d36');
+  forgePlate460(-52,-68,14,68,leg,3);forgePlate460(38,-68,14,68,leg,3);
+  forgePlate460(-40,-34,80,10,'#243842',2);
+  const top=g.createLinearGradient(0,-82,0,-64);top.addColorStop(0,'#8c6b4a');top.addColorStop(1,'#4d3826');
+  forgePlate460(-60,-80,120,16,top,4);forgeLine460([[-58,-79],[58,-79]],'#dcb984',2);
+  // 凹槽托座 + 精密黄铜调压芯本体
+  forgePlate460(-28,-86,56,8,'#2c414a',3);
+  if(!got){
+   const bob=Math.sin(time*2.6)*1.8;
+   const cg=g.createRadialGradient(-4,-104+bob,2,0,-100+bob,18);
+   cg.addColorStop(0,'#fff3c2');cg.addColorStop(.52,'#e2b368');cg.addColorStop(1,'#7d5a34');
+   forgeLine460([[-24,-100+bob],[24,-100+bob]],'#8fbab2',7);
+   g.fillStyle=cg;g.beginPath();g.arc(0,-100+bob,16,0,Math.PI*2);g.fill();
+   g.strokeStyle='#35271d';g.lineWidth=2.4;g.stroke();
+   g.fillStyle='#162c35';g.beginPath();g.arc(0,-100+bob,8,0,Math.PI*2);g.fill();
+   g.fillStyle='#9ff0d6';g.beginPath();g.arc(0,-100+bob,3.4,0,Math.PI*2);g.fill();
+  }else{
+   forgePlate460(-18,-92,36,6,'#182c34',2);
+   g.strokeStyle='#9be0ba';g.lineWidth=2.6;g.beginPath();g.moveTo(-8,-102);g.lineTo(-2,-96);g.lineTo(10,-110);g.stroke();
+  }
+  forgeNameplate12(22,-196,'工匠街 · 调压器工位',got?'调压芯已领取':'R 领取精密调压芯','#beded0');g.restore();
  }
 };
 // The decorative city's crane carries a curved hook, not a bright fake ledge.

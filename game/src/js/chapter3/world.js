@@ -21,7 +21,7 @@ let forgeFresh460=()=>({region:'factory04',schema:4,wheel:false,chain:false,powe
 let forge460=forgeFresh460(),forgeResume460=false,forgeMap460=false,forgeTarget460=null,forgeNotice460='',forgeUntil460=0,forgeBloom460=0,forgeSeen460=new Set(),forgeCamera460=0,forgeArea460=-1,forgeAreaUntil460=0,forgeSafe460=null,forgeTravel460=false;
 let forgeDoors460=[],forgeTrial460={stage:'idle',clock:0,lava:4000};
 let forgeSolids460=[],forgeStars460=[],forgeVents460=[],forgePresses460=[],forgeLava460=[],forgeBelts460=[],forgeNectar460=[],forgeRelics460=[];
-const forgeRoomAt460=(x,y)=>forgeRooms460.find(q=>x>=q.x&&x<q.x+FW460&&y>q.f-FH460+2&&y<=q.f+5)||forgeRooms460[Math.min(31,Math.max(0,Math.floor((y-610+FH460)/FH460)*8+Math.floor(x/FW460)))];
+const forgeRoomAt460=(x,y)=>{const direct=forgeRooms460.find(q=>x>=q.x&&x<q.x+FW460&&y>q.f-FH460+2&&y<=q.f+5);if(direct)return direct;for(const a of forgeLava460){const q=forgeRooms460[a.room];if(q&&x>=a.x-24&&x<=a.x+a.w+24&&y>q.f+5&&y<=q.f+135)return q;}return forgeRooms460[Math.min(31,Math.max(0,Math.floor((y-610+FH460)/FH460)*8+Math.floor(x/FW460)))];};
 function forgeLoad460(){try{const a=JSON.parse(localStorage.getItem(FORGE460_KEY));if(a?.region!=='factory04'||a.schema!==4)return null;const s=forgeFresh460();for(const k of ['wheel','chain','guard','archive','broken','trial'])s[k]=a[k]===true;s.power=a.power===true&&s.wheel&&s.chain;s.sentryRelays20=s.guard?3:Number.isInteger(a.sentryRelays20)?a.sentryRelays20&3:0;s.checkpoint=forgeLampIds460.includes(a.checkpoint)?a.checkpoint:0;for(const [k,max] of [['stars',500],['seen',32],['notes',32],['nectar',32],['relics',32],['lamps',32]])s[k]=Array.isArray(a[k])?[...new Set(a[k].filter(x=>Number.isInteger(x)&&x>=0&&x<max))]:s[k];s.notes=s.notes.filter(id=>forgeNotes460[id]);s.lamps=s.lamps.filter(id=>forgeLampIds460.includes(id));s.relics=s.relics.filter(id=>[9,24,25,27,28].includes(id));if(!s.lamps.includes(0))s.lamps.unshift(0);s.supplies452=a.supplies452;supplyState452(s);s.lockers22=Array.isArray(a.lockers22)?a.lockers22.filter(n=>Number.isInteger(n)&&n>=0&&n<16):[];s.doorsSeen22=Array.isArray(a.doorsSeen22)?a.doorsSeen22.filter(x=>typeof x==='string').slice(0,40):[];return s}catch{return null}}
 function forgeSave460(){if(level!==2)return false;forge460.stars=collect.filter(s=>s.got).map(s=>s.emberId);forge460.seen=[...forgeSeen460];try{localStorage.setItem(FORGE460_KEY,JSON.stringify(forge460));return true}catch{forgeSay460('本次发现已生效，浏览器没有保存成功。请勿关闭页面');return false}}
 function forgeSay460(s,d=4){forgeNotice460=s;forgeUntil460=time+d}
@@ -106,6 +106,7 @@ function forgeInteract460(){if(level!==2||!playing||tutorialOpen455||window.star
  if(t.kind==='vista'&&forge460.wardenDown17)forgeSay460('阿格尼斯已停机，烬星熔城的最后一班结束了。',8);
  forgeSave460();forgeUi460();}
 function forgeBefore460(dt){
+ if(typeof forgeAct2HatchOpen78==='function')forge460.act2Open78=forgeAct2HatchOpen78();
  for(const d of forgeDoors460){d.target=(d.gate==='break'?forge460.broken:forge460[d.gate])===true?1:0;d.progress=Math.max(0,Math.min(d.target,d.progress+Math.max(0,dt)*.85));}forgeApplyDoors460();forgeTrialTick460(dt);
  for(const e of enemies)if(e.type==='archer'&&(Math.abs(player.y-e.y)>100||forgeRoomAt460(player.x+14,player.y+player.h).id!==e.room))e.cool=Math.max(e.cool,1);
  enemyShots=enemyShots.filter(s=>!platforms.some(b=>overlap({x:s.x+(s.vx||0)*dt-3,y:s.y+(s.vy||0)*dt-3,w:6,h:6},b)));
@@ -124,9 +125,10 @@ function forgeAfter460(){
  if(!forgeSeen460.has(q.id)){forgeSeen460.add(q.id);forgeSave460();}
  for(const a of forgeVents460)if(a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-22,y:a.y-155,w:44,h:155}))hurt('env');
  for(const a of forgePresses460)if(forge460.power&&a.room===q.id&&forgeHazardPhase460(a).hit&&overlap(player,{x:a.x-48,y:a.y-80,w:96,h:80}))hurt('env');
- let fell=player.y>610+3*FH460+220;for(const a of forgeLava460)if(forgeLavaRelevant10(a)&&overlap(player,{x:a.x,y:a.y-12,w:a.w,h:a.h+12}))fell=true;
- if(fell){const safe=forgeSafe460?{...forgeSafe460}:null,alive=player.hp>1;player.inv=0;hurt('env');if(alive&&safe)forgePlace460(safe.x,safe.f);forgeSay460('避开熔沟与深井 · 返回刚才的落脚处，损失一颗心');}
- if(player.on&&!platforms.some(b=>b.emberGate&&Math.abs(player.x-b.x)<55))forgeSafe460={x:player.x,f:player.y+player.h};
+ let fell=player.y>610+3*FH460+220,fellLava=null;
+ for(const a of forgeLava460)if((a.room===q.id||forgeLavaRelevant10(a))&&overlap(player,{x:a.x+2,y:a.y-18,w:Math.max(8,a.w-4),h:a.h+18})){fell=true;fellLava=a;break;}
+ if(fell){const safe=forgeSafe460?{...forgeSafe460}:null,alive=player.hp>1,prevCam=cam,prevBy=forgeCamera460;if(fellLava)burst(player.x+14,fellLava.y,'#ffb868',18);player.inv=0;hurt('env');if(alive&&safe){forgePlace460(safe.x,safe.f);if(Math.abs(safe.x-prevCam-W/scale*.5)<FW460*.8&&Math.abs(safe.f-prevBy-H/scale*.7)<FH460*.8){cam=prevCam;forgeCamera460=prevBy;}}forgeSay460('避开熔沟与深井 · 返回刚才的落脚处，损失一颗心');}
+ if(player.on){const px=player.x+player.w*.5,py=player.y+player.h;const onSolid=platforms.some(b=>!b.gone&&!b.crumble&&!b.crumble22&&!b.moving&&!b.hook22&&!b.crane22&&!b.release13&&!b.fold132&&!b.emberGate&&px>=b.x+14&&px<=b.x+b.w-14&&Math.abs(py-b.y)<6);const nearDanger=platforms.some(b=>b.emberGate&&Math.abs(px-b.x)<58)||forgeLava460.some(a=>Math.abs(py-(a.y-24))<48&&px>a.x-36&&px<a.x+a.w+36);if(onSolid&&!nearDanger)forgeSafe460={x:player.x,f:py};}
  for(const a of forgeNectar460)if(!forge460.nectar.includes(a.id)&&Math.hypot(player.x+14-a.x,player.y+22-a.y)<35&&refillFlask452()){
   forge460.nectar.push(a.id);forgeSave460();burst(a.x,a.y,'#b2f4fb',18);
  }
@@ -214,15 +216,145 @@ function forgeGrade21(view,h){
  if(!forgeGradeCache21||forgeGradeCache21.width!==w||forgeGradeCache21.height!==hh){const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d'),v=x.createRadialGradient(w/2,hh*.46,Math.min(w,hh)*.32,w/2,hh*.5,Math.max(w,hh)*.78);v.addColorStop(0,'#00000000');v.addColorStop(1,'#04070b80');x.fillStyle=v;x.fillRect(0,0,w,hh);forgeGradeCache21=c}
  g.drawImage(forgeGradeCache21,0,0,view,h);
 }
+// 预览78《熔脉明途》：场景隐引导三件套（克制旧黄铜与拉丝钢风格，零塑料感、零滤镜）
+function forgeDrawGuidance78(q,pal){
+ const {id,x,f}=q,on=!!forge460.power,reg=!!forge460.regulator12,ch=!!forge460.chain,wh=!!forge460.wheel;
+ const rec=!!forge460.westRecords14,inter=!!forge460.westInterlock14,gd=!!forge460.guard,bossDone=!!forge460.wardenDown17;
+ g.save();
+ // 1) 四大主翼动态导流管灯（沿房间上部横梁轻盈流动，自然暗示当前主线方向）
+ let flow=null;
+ if(!ch&&[2,3,4].includes(id))flow={dir:1,col:'#f0c276',glow:'#ffe2a8'};
+ else if(ch&&!on&&!reg&&id===2)flow={dir:0,col:'#f0c276',glow:'#ffe2a8'}; // 提示往下走塔底
+ else if(ch&&!reg&&[10,9].includes(id))flow={dir:-1,col:'#f0c276',glow:'#ffe2a8'};
+ else if(reg&&!wh&&[9,10,11,12,13].includes(id))flow={dir:1,col:'#7fdac8',glow:'#b9fff0'};
+ else if(ch&&wh&&!on&&[3,4,5,11,12,13].includes(id))flow={dir:-1,col:id<8?'#f0c276':'#7fdac8',glow:'#ffe8ba'};
+ else if(on&&!rec&&[18,19,27].includes(id))flow={dir:id===27?-1:1,col:'#c7b2f0',glow:'#ebdfff'};
+ else if(on&&!rec&&[24,25].includes(id))flow={dir:1,col:'#c7b2f0',glow:'#ebdfff'};
+ else if(on&&rec&&!inter&&[26,25].includes(id))flow={dir:-1,col:'#c7b2f0',glow:'#ebdfff'};
+ else if(on&&!gd&&[14,15,22].includes(id))flow={dir:1,col:'#f29c74',glow:'#ffd0b2'};
+ else if(on&&inter&&gd&&!bossDone&&[22,29].includes(id))flow={dir:1,col:'#ffe19c',glow:'#fff5d6'};
+ if(flow){
+  const cy=f-562,x0=x+76,x1=x+1724;
+  g.strokeStyle='#15232c';g.lineWidth=7;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.stroke();
+  g.strokeStyle='#4e6068';g.lineWidth=2.5;g.beginPath();g.moveTo(x0,cy);g.lineTo(x1,cy);g.stroke();
+  for(let bx=x0+80;bx<x1-40;bx+=240){
+   g.fillStyle='#2a3b44';g.fillRect(bx-5,cy-6,10,12);
+   g.fillStyle='#788a8c';g.fillRect(bx-3,cy-4,6,2);
+  }
+  if(flow.dir!==0){
+   const step=260,shift=((time*88*flow.dir)%step+step)%step;
+   for(let bx=x0+shift;bx<x1-20;bx+=step){
+    const sg=g.createRadialGradient(bx,cy,1,bx,cy,18);
+    sg.addColorStop(0,flow.glow);sg.addColorStop(.45,flow.col+'66');sg.addColorStop(1,flow.col+'00');
+    g.fillStyle=sg;g.beginPath();g.arc(bx,cy,18,0,Math.PI*2);g.fill();
+    g.fillStyle=flow.glow;g.beginPath();g.arc(bx,cy,3.2,0,Math.PI*2);g.fill();
+    g.fillStyle=flow.col;g.beginPath();
+    g.moveTo(bx+flow.dir*11,cy);g.lineTo(bx+flow.dir*5,cy-3.5);g.lineTo(bx+flow.dir*5,cy+3.5);g.closePath();g.fill();
+   }
+  }
+ }
+ // 2) 中央炉厅 (2)：四翼城脉黄铜状态墙板（抬头一眼读懂全城四大进度，高悬于扶手上方绝不遮挡）
+ if(id===2){
+  const bx=x+782,by=f-422,bw=248,bh=156;
+  const body=g.createLinearGradient(bx,by,bx,by+bh);
+  body.addColorStop(0,'#273842');body.addColorStop(.5,'#1b2b34');body.addColorStop(1,'#132028');
+  forgePlate460(bx-5,by-5,bw+10,bh+10,'#0f1a22',10);
+  forgePlate460(bx,by,bw,bh,body,8);
+  g.strokeStyle='#968466';g.lineWidth=2;g.beginPath();g.roundRect(bx+1,by+1,bw-2,bh-2,7);g.stroke();
+  for(const [rx,ry] of [[bx+10,by+10],[bx+bw-10,by+10],[bx+10,by+bh-10],[bx+bw-10,by+bh-10]]){
+   g.fillStyle='#b5a27e';g.beginPath();g.arc(rx,ry,2.2,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle='#e5cfa2';g.font='600 12px system-ui';g.textAlign='center';
+  g.fillText('烬城脉络 · 四翼状态',bx+bw*.5,by+24);
+  const cx=bx+bw*.5,cy=by+92;
+  const nodes=[
+   {dx:-68,dy:-28,ok:ch,col:'#f5c676',name:'上东·传动'},
+   {dx:68,dy:-28,ok:wh,col:'#8ee8d4',name:'下东·冷却'},
+   {dx:-68,dy:30,ok:inter,col:'#d7b9ff',name:'西南·联锁'},
+   {dx:68,dy:30,ok:gd,col:'#ff9d78',name:'东南·双哨'},
+  ];
+  for(const n of nodes){
+   const nx=cx+n.dx,ny=cy+n.dy;
+   g.strokeStyle=n.ok?n.col+'cc':'#3e525c';g.lineWidth=n.ok?2.4:1.6;
+   g.beginPath();g.moveTo(cx,cy);g.lineTo(nx,ny);g.stroke();
+   if(n.ok){
+    const ng=g.createRadialGradient(nx,ny,1,nx,ny,18);
+    ng.addColorStop(0,n.col+'aa');ng.addColorStop(1,n.col+'00');
+    g.fillStyle=ng;g.beginPath();g.arc(nx,ny,18,0,Math.PI*2);g.fill();
+   }
+   g.fillStyle='#101c24';g.beginPath();g.arc(nx,ny,9,0,Math.PI*2);g.fill();
+   g.strokeStyle=n.ok?n.col:'#5c7076';g.lineWidth=1.8;g.stroke();
+   g.fillStyle=n.ok?n.col:'#35464f';g.beginPath();g.arc(nx,ny,4.8,0,Math.PI*2);g.fill();
+   g.fillStyle=n.ok?'#f4e7c8':'#8c9ea4';g.font='600 10.5px system-ui';g.textAlign='center';
+   g.fillText(n.name,nx,ny+20);
+  }
+  // 中心主炉菱灯
+  if(on){
+   const cg=g.createRadialGradient(cx,cy,2,cx,cy,26);
+   cg.addColorStop(0,'rgba(255,226,154,.7)');cg.addColorStop(1,'rgba(255,180,90,0)');
+   g.fillStyle=cg;g.beginPath();g.arc(cx,cy,26,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle=on?'#ffe29e':'#44535c';g.strokeStyle='#c9b080';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(cx,cy-11);g.lineTo(cx+11,cy);g.lineTo(cx,cy+11);g.lineTo(cx-11,cy);g.closePath();g.fill();g.stroke();
+ }
+ // 3) 塔底检修站 (10) 西门：缺压嘶汽表组 + 暖铜工坊指引牌（自然引导往西走工匠街）
+ if(id===10){
+  const wx=x+124,wy=f;
+  // 墙面铸铁气压表组与管路
+  forgeLine460([[wx+56,wy-6],[wx+56,wy-142],[wx+18,wy-142]],'#22353f',11);
+  forgeLine460([[wx+56,wy-10],[wx+56,wy-142],[wx+18,wy-142]],reg?'#6ea59c':'#8a785c',4);
+  g.fillStyle='#192a34';g.beginPath();g.arc(wx+56,wy-142,16,0,Math.PI*2);g.fill();
+  g.strokeStyle=reg?'#96d8c8':'#d8a764';g.lineWidth=2.5;g.stroke();
+  const ang=reg?-0.6:Math.PI*0.72+Math.sin(time*9)*.18;
+  forgeLine460([[wx+56,wy-142],[wx+56+Math.cos(ang)*10,wy-142+Math.sin(ang)*10]],reg?'#b8f5e2':'#ffba6b',2.2);
+  if(!reg){
+   // 轻柔泄压白汽（视觉显缺，不吵闹）
+   for(let i=0;i<3;i++){
+    const ph=(time*.85+i*.33)%1;
+    g.globalAlpha=(1-ph)*.34;g.fillStyle='#e8efe8';
+    g.beginPath();g.arc(wx+44-ph*28,wy-152-ph*24,4+ph*10,0,Math.PI*2);g.fill();
+   }
+   g.globalAlpha=1;
+   // 西侧门洞上方暖铜悬灯 + 方向铭牌
+   const lx=x+98,ly=f-244,sw=Math.sin(time*1.8)*2.5;
+   const lg=g.createRadialGradient(lx+sw,ly+26,4,lx+sw,ly+26,86);
+   lg.addColorStop(0,'rgba(255,214,132,.46)');lg.addColorStop(.55,'rgba(240,174,90,.15)');lg.addColorStop(1,'rgba(240,174,90,0)');
+   g.fillStyle=lg;g.beginPath();g.arc(lx+sw,ly+26,86,0,Math.PI*2);g.fill();
+   forgeLine460([[lx,ly-42],[lx+sw,ly+16]],'#8f7d60',2);
+   forgePlate460(lx+sw-10,ly+14,20,16,'#3c3229',5);
+   g.fillStyle='#ffe4a4';g.beginPath();g.arc(lx+sw,ly+25,5,0,Math.PI*2);g.fill();
+   const sx=x+124,sy=f-212;
+   forgePlate460(sx-62,sy-16,144,24,'#16242de6',5);
+   g.strokeStyle='#c9a36a';g.lineWidth=1.4;g.beginPath();g.roundRect(sx-62,sy-16,144,24,5);g.stroke();
+   g.fillStyle='#f4d79e';g.font='600 11.5px system-ui';g.textAlign='center';
+   g.fillText('← 西侧工匠街 · 调压芯',sx+10,sy);
+  }
+ }
+ // 4) 工匠街 (9)：未领调压器时，自东入口一路垂挂暖铜工坊小灯直指工作台
+ if(id===9&&!reg){
+  const lamps=[1560,1260,960,680];
+  for(let i=0;i<lamps.length;i++){
+   const lx=x+lamps[i],drop=180+i*28,ly=f-560+drop,sw=Math.sin(time*1.5+i)*.9*2.5;
+   forgeLine460([[lx,f-580],[lx+sw,ly]],'#6f6655',1.8);
+   const lg=g.createRadialGradient(lx+sw,ly+12,3,lx+sw,ly+12,72);
+   lg.addColorStop(0,'rgba(255,218,140,.38)');lg.addColorStop(1,'rgba(255,190,100,0)');
+   g.fillStyle=lg;g.beginPath();g.arc(lx+sw,ly+12,72,0,Math.PI*2);g.fill();
+   g.fillStyle='#4a3d31';g.beginPath();g.moveTo(lx+sw-11,ly+6);g.lineTo(lx+sw+11,ly+6);g.lineTo(lx+sw+5,ly-3);g.lineTo(lx+sw-5,ly-3);g.closePath();g.fill();
+   g.fillStyle='#ffe8ae';g.beginPath();g.arc(lx+sw,ly+8,3.6,0,Math.PI*2);g.fill();
+  }
+ }
+ g.restore();
+}
 function forgeDraw460(){
  const view=W/scale,h=H/scale,by=forgeCamera460,visible=(x,y,w=0,hh=0)=>x+w>cam-60&&x<cam+view+60&&y+hh>by-60&&y<by+h+60;
  g.clearRect(0,0,W,H);g.save();g.scale(scale,scale);lowres24(()=>{forgeBg460(view,h,by);g.save();forgeWardenShake17();g.translate(-cam,-by);for(const q of forgeRooms460){if(visible(q.x,q.f-FH460,FW460,FH460+100))forgeRoomArt21(q,forgePalette460[q.district])}g.restore()});g.save();forgeWardenShake17();g.translate(-cam,-by);forgeBeginRoomView04(view,h,by);
  for(const q of forgeRooms460){if(!visible(q.x,q.f-FH460,FW460,FH460+100))continue;const pal=forgePalette460[q.district];
   // 大型几何地标只保留承载剧情状态的四处（炉厅/炉心随供能点亮、传动总室随离合、守炉人休息所），其余交给分区手绘底图。
   if(!drawShaftRoom19(q)&&FORGE_STATE_LANDMARKS21.includes(q.landmark)){g.save();g.globalAlpha=.85;forgeLandmark460(q);g.restore()}else if([24,26,30].includes(q.id)){g.save();window.forgeMachineOnly24=true;try{forgeLandmark460(q)}finally{window.forgeMachineOnly24=false}g.restore()}
+  forgeDrawGuidance78(q,pal);
   if(q.c<7&&forgeEdges460.some(e=>e.a===q.id&&!e.vertical)){forgePlate460(q.x+1743,q.f-200,37,200,'#0c1c27',3);forgeLine460([[q.x+1740,q.f-5],[q.x+1740,q.f-200],[q.x+1778,q.f-200]],pal[1]+'88',4);if(!forgePressureExitClosed15(q)&&forgePassageOpen05(forgeEdges460.find(e=>e.a===q.id&&!e.vertical))){g.fillStyle=pal[2];poly([[q.x+1751,q.f-116],[q.x+1764,q.f-108],[q.x+1751,q.f-100]],pal[2]);}const next=forgeRooms460[q.id+1];if(!forgePressureExitClosed15(q)&&Math.abs(player.x-(q.x+1780))<240){g.fillStyle=pal[2];g.font='12px system-ui';g.textAlign='right';g.fillText(next.name+' →',q.x+1766,q.f-220);}}
   if(q.c>0&&forgeEdges460.some(e=>e.b===q.id&&!e.vertical)&&!forgePressureExitClosed15(forgeRooms460[q.id-1])&&Math.abs(player.x-q.x)<240){g.fillStyle=pal[2];g.font='12px system-ui';g.textAlign='left';g.fillText('← '+forgeRooms460[q.id-1].name,q.x+36,q.f-220);}
-  for(const [a,b] of forgeVertical460)if(a===q.id){forgeLine460([[q.x+780,q.f-25],[q.x+780,q.f+680]],'#677c7a55',6);forgeLine460([[q.x+1460,q.f-25],[q.x+1460,q.f+680]],'#677c7a55',6);g.fillStyle='#a8bcb0';g.font='15px system-ui';g.textAlign='center';g.fillText('↓ '+forgeRooms460[b].name,q.x+1280,q.f-22);}
+  for(const [a,b] of forgeVertical460)if(a===q.id){const hole=forgeShaftOffset460(q),edge=forgeEdges460.find(e=>e.vertical&&e.a===a&&e.b===b),open=!edge||forgePassageOpen05(edge);if(open){forgeLine460([[q.x+hole-4,q.f+4],[q.x+hole-4,q.f+640]],'#52686e44',4);forgeLine460([[q.x+hole+294,q.f+4],[q.x+hole+294,q.f+640]],'#52686e44',4);g.fillStyle='#c4d6cc';g.font='600 13px system-ui';g.textAlign='center';g.fillText('↓ '+forgeRooms460[b].name,q.x+hole+145,q.f-18);}else{g.fillStyle='#d2ae7a';g.font='600 12px system-ui';g.textAlign='center';g.fillText('通电后开启 · '+forgeRooms460[b].name,q.x+hole+145,q.f-16);}}
  }
  for(const q of forgeRooms460)if(forgeVertical460.some(([a])=>a===q.id)&&forgeVertical460.some(([,b])=>b===q.id)&&visible(q.x+1000,q.f-160,600,180)){forgeLine460([[q.x+1110,q.f-148],[q.x+1160,q.f-148]],'#d9caa5',3);poly([[q.x+1158,q.f-155],[q.x+1170,q.f-148],[q.x+1158,q.f-141]],'#d9caa5');}
  for(const a of forgeLava460)if(forgeLavaRelevant10(a)&&player.y<a.y+a.h+180&&visible(a.x-75,a.y-110,a.w+150,a.h+115))forgeDrawLava12(a);
@@ -232,7 +364,22 @@ function forgeDraw460(){
  }
  for(const d of forgeDoors460)if(visible(d.x-12,d.y,d.w+24,d.h+35))forgeDrawDoor460(d,d.progress);
  forgeTrialDraw460(visible);
- for(const a of forgeBelts460)if(visible(a.x,a.y,a.w,15)){forgePlate460(a.x,a.y+4,a.w,7,'#a18e6c',1);for(let i=0;i<a.w/30;i++)forgeLine460([[a.x+(i*30+(forge460.power?time*42*a.dir%30:0)),a.y+6],[a.x+(i*30+(forge460.power?time*42*a.dir%30:0))+10,a.y+11]],'#1e333c',2);}
+ for(const a of forgeBelts460)if(visible(a.x-10,a.y-4,a.w+20,22)){
+  g.save();
+  forgePlate460(a.x,a.y+2,a.w,11,'#182832',4);
+  forgePlate460(a.x+4,a.y+3.5,a.w-8,8,'#3a484e',3);
+  const shift=forge460.power?((time*48*a.dir)%28+28)%28:0;
+  for(let cx=a.x+10+shift;cx<a.x+a.w-10;cx+=28){
+   g.fillStyle='#c5a874';g.beginPath();
+   g.moveTo(cx+a.dir*5,a.y+7.5);g.lineTo(cx-a.dir*3,a.y+4.5);g.lineTo(cx-a.dir*3,a.y+10.5);g.closePath();g.fill();
+  }
+  for(const rx of [a.x+5,a.x+a.w-5]){
+   g.fillStyle='#243640';g.beginPath();g.arc(rx,a.y+7.5,6,0,Math.PI*2);g.fill();
+   g.strokeStyle='#a89874';g.lineWidth=1.8;g.stroke();
+   g.fillStyle='#d8c496';g.beginPath();g.arc(rx,a.y+7.5,2,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+ }
  for(const a of forgeVents460)if(visible(a.x-55,a.y-180,110,200))forgeDrawVent12(a);
  for(const a of forgePresses460)if(visible(a.x-80,a.y-470,160,480))forgeDrawPress10(a);
  for(const id of forgeLampIds460)forgeDrawLamp22(id);
@@ -275,13 +422,18 @@ function forgeDraw460(){
  for(const [kind,id,dx] of [['chain',5,1510],['wheel',21,400],['console',2,590],['travel',14,620]]){
   if(forgeRun09?.phase13!=='shaft19'||(id!==5&&id!==21))forgeDrawControl12(kind,id,dx);
  }
- for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgeNotePoint460(id);if(!visible(x-24,y-64,48,68))continue;
+ for(const id of Object.keys(forgeNotes460).map(Number)){const {x,y}=forgeNotePoint460(id);if(!visible(x-28,y-72,56,76))continue;
+  const read=forge460.notes.includes(id);
   g.save();g.translate(x,y);
-  g.fillStyle='rgba(8,14,22,.35)';g.beginPath();g.ellipse(0,1,15,3.4,0,0,Math.PI*2);g.fill();
-  const pg=g.createLinearGradient(0,-54,0,-14);pg.addColorStop(0,'#f0e2c2');pg.addColorStop(1,'#bfa982');
-  g.fillStyle='#3a2e28';g.beginPath();g.roundRect(-15,-54,30,40,5);g.fill();
-  g.fillStyle=pg;g.beginPath();g.roundRect(-13,-52,26,36,4);g.fill();
-  for(let j=0;j<3;j++)forgeLine460([[-8,-42+j*8],[8,-42+j*8]],'#5e4b3c',2);
+  g.fillStyle='rgba(8,14,22,.4)';g.beginPath();g.ellipse(0,1.5,18,3.6,0,0,Math.PI*2);g.fill();
+  // 立式铸铁底座 + 雕刻黄铜铭文碑（告别旧版薄纸片方框）
+  forgePlate460(-12,-8,24,8,'#263842',2);forgePlate460(-3.5,-24,7,18,'#425760',1);
+  const fr=g.createLinearGradient(-17,-62,17,-20);fr.addColorStop(0,'#8d7754');fr.addColorStop(.5,'#574636');fr.addColorStop(1,'#2c2521');
+  forgePlate460(-17,-62,34,42,fr,5);
+  const pg=g.createLinearGradient(0,-58,0,-24);pg.addColorStop(0,read?'#ced6cc':'#f2e2be');pg.addColorStop(1,read?'#8e9c96':'#bda379');
+  forgePlate460(-13,-58,26,34,pg,3);
+  for(let j=0;j<3;j++)forgeLine460([[-8,-48+j*8],[8,-48+j*8]],read?'#455452':'#5b4634',1.8);
+  g.fillStyle=read?'#97cbb8':'#ffd580';g.beginPath();g.arc(0,-66,2.8,0,Math.PI*2);g.fill();
   g.restore();
  }
  for(const a of forgeRelics460)if((a.id!==28||forge460.trial)&&!forge460.relics.includes(a.id)&&visible(a.x-32,a.y-32,64,64)){
