@@ -67,6 +67,10 @@ if(level===0&&tombRitual73()){
  p.vx=p.vy=p.dash=attackBufferTime=jumpBuffer=0;
  just={};return;
 }
+if(level===2&&typeof forgeRitualActive74==='function'&&forgeRitualActive74()){
+ p.vx=p.vy=p.dash=attackBufferTime=jumpBuffer=0;
+ just={};return;
+}
 if(level===1&&spearRitualActive62()){
  p.vx=0;p.vy=0;p.dash=0;
  if(level===1)ea59Tick(dt);
@@ -236,17 +240,18 @@ if(e.type==='charger'){
  if(e.type==='turret'){e.x=e.l+115;e.v=0;e.vel=0;e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+8,p,480,240)){let dir=p.x<e.x?-1:1;
  for(let j=-1;j<=1;j++)enemyShots.push({x:e.x,y:e.y+8,vx:dir*(180+Math.abs(j)*15),vy:j*65-42,life:2.8,r:6});e.cool=level===1?1.845:2.25;}}
 if(e.type==='knight'&&Math.abs(p.x-e.x)<210)e.v=Math.sign(p.x-e.x)*66;
- if(e.type==='archer'){e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+9,p,480,260)){let dx=p.x+p.w/2-e.x,dy=p.y+p.h/2-(e.y+9),mag=Math.hypot(dx,dy)||1;enemyShots.push({x:e.x,y:e.y+9,vx:dx/mag*245,vy:dy/mag*245,life:3,r:6});e.cool=(2.0+rand()*.7)*(level===1?.82:1);tone(230,.08,'triangle',.018)}}}if((level===2&&e.fly09?forgeRotorOverlap11(e,p):overlap(p,level===2?forgeEnemyBox10(e):{x:e.x-16,y:e.y,w:34,h:29}))&&!dashActive){if(level===2&&e.fly09){forgeRotorContact11(e,p)}else if(p.vy>120&&oldY+p.h<e.y+(e.elite10?-6:8)){if(level===2&&e.heavy09){e.hp--;e.flash=.19;e.alive=e.hp>0;if(e.ai09&&!e.elite10){e.ai09.state='recover';e.ai09.timer=.6;}}else e.alive=false;p.vy=-285;burst(e.x,e.y,'#9df6ff',17)}else hurt()}}for(const shot of shots){const wallOldX05=shot.x,wallOldY05=shot.y;shot.x+=shot.vx*dt;shot.y+=(shot.vy||0)*dt;shot.life-=dt;if(level===2&&forgePlayerWallHit05(shot,wallOldX05,wallOldY05)){shot.life=0;continue;}if(level===1&&!forestState.rootClog454&&Math.abs(shot.x-2467)<44&&shot.y>1460&&shot.y<1550){rootBreak454();shot.life=0;}
-for(const e of enemies){if(e.alive&&!(level===2&&e.arrival12>0)&&Math.abs(shot.x-e.x)<(e.elite10?34:25)&&Math.abs(shot.y-(e.y+(e.elite10?6:13)))<(e.elite10?35:31)){e.hp-=growthShot30(shot);e.flash=.19;shot.life=0;burst(e.x,e.y,'#a6faff',13);tone(370,.12,'triangle',.04);if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b4dfff',26)}break}}
-if(boss&&boss.alive&&(level!==1||forestBattle)&&Math.abs(shot.x-boss.x)<55&&Math.abs(shot.y-(boss.y+45))<65){if(level===1){orbBossDamage459(shot);shot.life=0}else if(level===0){orbBossDamage459(shot);shot.life=0}else{boss.hp-=growthShot30(shot);boss.flash=.18;shot.life=0;burst(boss.x,boss.y+45,'#ffebbd',14);if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffedc0',90)}}}
-if(level===2)forgeWardenShot17(shot,wallOldX05,wallOldY05);
+ if(e.type==='archer'){e.cool-=dt;if(!moonLampShelter&&e.cool<=0&&enemyCanShoot(e.x,e.y+9,p,480,260)){let dx=p.x+p.w/2-e.x,dy=p.y+p.h/2-(e.y+9),mag=Math.hypot(dx,dy)||1;enemyShots.push({x:e.x,y:e.y+9,vx:dx/mag*245,vy:dy/mag*245,life:3,r:6});e.cool=(2.0+rand()*.7)*(level===1?.82:1);tone(230,.08,'triangle',.018)}}}if((level===2&&e.fly09?forgeRotorOverlap11(e,p):overlap(p,level===2?forgeEnemyBox10(e):{x:e.x-16,y:e.y,w:34,h:29}))&&!dashActive){if(level===2&&e.fly09){forgeRotorContact11(e,p)}else if(p.vy>120&&oldY+p.h<e.y+(e.elite10?-6:8)){if(level===2&&e.heavy09){e.hp--;e.flash=.19;e.alive=e.hp>0;if(e.ai09&&!e.elite10){e.ai09.state='recover';e.ai09.timer=.6;}}else e.alive=false;p.vy=-285;burst(e.x,e.y,'#9df6ff',17)}else hurt()}}for(const shot of shots){const wallOldX05=shot.x,wallOldY05=shot.y;shot.x+=shot.vx*dt;shot.y+=(shot.vy||0)*dt;shot.life-=dt;if(shot.empowered62==='ember'&&Math.random()<dt*42)burst(shot.x,shot.y,'#ffae58',1);if(level===2&&forgePlayerWallHit05(shot,wallOldX05,wallOldY05)){if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,null);shot.life=0;continue;}if(level===1&&!forestState.rootClog454&&Math.abs(shot.x-2467)<44&&shot.y>1460&&shot.y<1550){if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,null);rootBreak454();shot.life=0;}
+for(const e of enemies){if(e.alive&&!(level===2&&e.arrival12>0)&&Math.abs(shot.x-e.x)<(e.elite10?34:25)&&Math.abs(shot.y-(e.y+(e.elite10?6:13)))<(e.elite10?35:31)){e.hp-=growthShot30(shot);e.flash=.19;shot.life=0;if(shot.empowered62==='ember')detonateEmber74(e.x,e.y+12,e);else{burst(e.x,e.y,'#a6faff',13);tone(370,.12,'triangle',.04);}if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b4dfff',26)}break}}
+if(shot.life>0&&boss&&boss.alive&&(level!==1||forestBattle)&&Math.abs(shot.x-boss.x)<55&&Math.abs(shot.y-(boss.y+45))<65){if(level===1){orbBossDamage459(shot);if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);shot.life=0}else if(level===0){orbBossDamage459(shot);if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);shot.life=0}else{boss.hp-=growthShot30(shot);boss.flash=.18;if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);shot.life=0;burst(boss.x,boss.y+45,'#ffebbd',14);if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffedc0',90)}}}
+if(shot.life>0&&level===2){const had=shot.life;forgeWardenShot17(shot,wallOldX05,wallOldY05);if(had>0&&shot.life<=0&&shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,forgeWarden17);}
 }shots=shots.filter(o=>o.life>0&&o.x>=0&&o.x<WORLD);
  for(const b of enemyShots){
   if(b.life<=0)continue;
   const ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(stopEnemyShot(b,ox,oy))continue;
+  if(typeof aegisBlockShot74==='function'&&aegisBlockShot74(b))continue;
   if(level===0&&moonLamps.some(l=>l.on&&Math.abs(b.x-l.x)<105&&Math.abs(b.y-(l.y-45))<90)){b.life=0;burst(b.x,b.y,'#bdefff',5);continue}
-  if(Math.abs(p.x+13-b.x)<20&&Math.abs(p.y+22-b.y)<29){hurt();b.life=0;burst(b.x,b.y,'#ffa4cc',8)}
+  if(Math.abs(p.x+13-b.x)<20&&Math.abs(p.y+22-b.y)<29){if(b.aegisTest74){b.life=0;burst(b.x,b.y,'#ffe69c',10);continue}hurt();b.life=0;burst(b.x,b.y,'#ffa4cc',8)}
  }enemyShots=enemyShots.filter(b=>b.life>0);
 if(level===1){forestBossUpdate(dt)}else if(level===0){moonBossUpdate451(dt)}else if(boss&&boss.alive){
  boss.flash=Math.max(0,boss.flash-dt);

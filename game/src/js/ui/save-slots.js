@@ -243,7 +243,7 @@ const srSaveSlots = (() => {
   const room = i => uint(i) && i < forgeRooms460.length;
   const forestRecord = v => v?.version === FOREST_SAVE_VERSION && fields(v.progress, {
    ...switches(forestFresh()), checkpoint: text, visited: strings, gates22: strings, bossReward18: flag,
-   rootSeen454: uint, gloamLamps53: uint, flasks452: a => text(a) || strings(a), supplies452: supplies
+   rootSeen454: uint, gloamLamps53: uint, nestRematch74: flag, flasks452: a => text(a) || strings(a), supplies452: supplies
   }) && fields(v, {collected: strings, elapsed: Number.isFinite, stamp: Number.isFinite});
   const chapter = x => uint(x) && x < levelName.length;
   const lamp = x => isObject(x) && strings(x.owned) && strings(x.equipped) &&
@@ -271,7 +271,8 @@ const srSaveSlots = (() => {
     check(v?.region === 'factory04' && v.schema === 4 && fields(v, {
      checkpoint: room, stars: list(i => uint(i) && i < 500), lamps: list(room), supplies452: supplies,
      seen: list(room), notes: list(room), nectar: list(room), relics: list(room), doorsSeen22: strings,
-     wheel: flag, chain: flag, power: flag, guard: flag, archive: flag, broken: flag, trial: flag, wardenDown17: flag
+     wheel: flag, chain: flag, power: flag, guard: flag, archive: flag, broken: flag, trial: flag, wardenDown17: flag,
+     emberCrest74: flag, hammerSiege74: flag
     }), '第三章烬星熔城存档');
    } else if (key === 'stardust_wind_v470') {
     check(v?.v === 1 && WIND_LAMPS23.some(l => l.id === v.lamp) &&
@@ -288,7 +289,7 @@ const srSaveSlots = (() => {
    } else if (key === 'stardust_lamp21') {
     check(fields(v, {owned: a => text(a) || strings(a), best: list(uint), spent: uint}), '旧版星灯数据');
    } else if (key === 'stardust_journey_bag4511' || key.startsWith('stardust_relics')) {
-    check(fields(v, {moon: strings, forest: strings, owned: strings, equip: text}), '旅途行囊数据');
+    check(fields(v, {moon: strings, forest: strings, forge: strings, owned: strings, equip: text}), '旅途行囊数据');
    } else if (key.startsWith('stardust_map37')) {
     check(isObject(v) && Object.values(v).every(text), '手绘地图数据');
    } else if (key === 'stardust_explored455') {

@@ -1,34 +1,81 @@
 // One equipment slot; unlocks are independent of restarting a chapter.
 try{const old=localStorage.getItem('stardust_relics459');if(old&&!localStorage.getItem('stardust_relics459_before4511'))localStorage.setItem('stardust_relics459_before4511',old)}catch{}
 let relics459={owned:[],equip:'none'};
-try{const s=JSON.parse(localStorage.getItem('stardust_relics459')||'{}');relics459.owned=Array.isArray(s.owned)?s.owned.filter(x=>['double','fan','seed','fragment','leaf','lantern','moonfragment'].includes(x)):[];relics459.equip=['double','fan'].includes(s.equip)&&relics459.owned.includes(s.equip)?s.equip:'none'}catch{}
+try{const s=JSON.parse(localStorage.getItem('stardust_relics459')||'{}');relics459.owned=Array.isArray(s.owned)?s.owned.filter(x=>['double','fan','ember','seed','fragment','leaf','lantern','moonfragment'].includes(x)):[];relics459.equip=['double','fan','ember'].includes(s.equip)&&relics459.owned.includes(s.equip)?s.equip:'none'}catch{}
 function saveRelics459(){try{localStorage.setItem('stardust_relics459',JSON.stringify(relics459))}catch{}}
-function own459(id){if(relics459.owned.includes(id))return;relics459.owned.push(id);saveRelics459();if(id==='double'||id==='fan'){const text='获得'+(id==='fan'?'月轮星纹 · 扇射':'苔光星纹 · 二连发')+' · 打开「星纹行囊」装备';if(level===0)moonSay(text,6);else forestToast(text,6)}}
+function own459(id){if(relics459.owned.includes(id))return;relics459.owned.push(id);saveRelics459();if(id==='double'||id==='fan'||id==='ember'){const label=id==='fan'?'月轮星纹 · 扇射':id==='double'?'苔光星纹 · 二连发':'熔核星纹 · 熔铁爆破';const text='获得'+label+' · 打开「星纹行囊」装备';if(level===0)moonSay(text,6);else if(level===2&&typeof forgeSay460==='function')forgeSay460(text,6);else forestToast(text,6)}}
 let volley459=0;
 function equippedCrest72(){
  const id=relics459.equip;
- return (id==='fan'||id==='double')&&relics459.owned.includes(id)?id:null;
+ return (id==='fan'||id==='double'||id==='ember')&&relics459.owned.includes(id)?id:null;
+}
+function detonateEmber74(x,y,primaryHit=null){
+ const splash=growthTestDamage30(.85*growthNeedleK30()),R=102;
+ if(typeof emberBlasts74!=='undefined')emberBlasts74.push({x,y,r:R,t:0,dur:.32});
+ burst(x,y,'#ffbe6b',20);burst(x,y,'#fff0b5',10);
+ hitRings.push({x,y,life:.26,max:.26,r:18,color:'#ffbe6b'});
+ shake=Math.max(shake,4.8);
+ combatHitstop=Math.max(combatHitstop,.032);
+ tone(145,.16,'triangle',.09);tone(92,.22,'sine',.07);
+ for(const e of enemies){
+  if(!e.alive||e===primaryHit||(level===2&&e.arrival12>0))continue;
+  if(Math.hypot(e.x-x,(e.y+(e.elite10?6:13))-y)<=R+(e.elite10?22:14)){
+   e.hp-=splash;e.flash=.22;burst(e.x,e.y,'#ffba6b',10);
+   if(e.hp<=0){e.alive=false;sfx('enemy_die')}
+  }
+ }
+ for(const m of mobs22){
+  if(!m.alive||m===primaryHit)continue;
+  const b=mobs22Box(m);
+  if(Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y)<=R+Math.max(b.w,b.h)*.4)mobs22Hurt24(m,splash);
+ }
+ if(boss?.alive&&boss!==primaryHit&&(level!==1||forestBattle)&&Math.hypot(boss.x-x,boss.y+45-y)<=R+42){
+  if(level===0)moonBossDamage451(splash,'ranged');
+  else if(level===1)forestBossDamage448(splash,'ranged');
+  else{boss.hp=Math.max(0,boss.hp-splash);boss.flash=.18;if(!boss.hp)boss.alive=false}
+ }
+ if(level===2&&forgeWarden17&&forgeWarden17!==primaryHit&&Math.hypot(forgeWarden17.x-x,forgeWarden17.floor-80-y)<=R+48){
+  forgeWardenDamage17(splash,'ranged');
+ }
+ if(level===3){
+  for(const m of windMobs24){
+   if(!m.alive||m===primaryHit)continue;
+   const b=windMobBox24(m);
+   if(Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y)<=R+22)windMobHurt24(m,splash);
+  }
+  const k=wind23.kite;
+  if(k&&k!==primaryHit){const b=windKiteBox24(k);if(Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y)<=R+32)windKiteHurt24(splash,false,false)}
+ }
+ if(level===4&&M55){
+  for(const e of M55.enemies){
+   if(!e.alive||e.submerged||e===primaryHit)continue;
+   if(Math.hypot(e.x-x,e.y-y)<=R+20)mirrorDamage55(e,0,{damage459:splash});
+  }
+  const b=M55.boss;
+  if(b?.alive&&b.engaged&&b!==primaryHit&&Math.hypot(b.x-x,b.y-45-y)<=R+44)mirrorTideHit55(b,splash);
+ }
 }
 function fireOrb459(p,a,kind){
  const volley=++volley459;
- const emit=(angle,damage,emp=false)=>shots.push({
+ const emit=(angle,damage,emp=false,spd=null,rad=null)=>shots.push({
   x:p.x+14+Math.cos(angle)*20,y:p.y+18,
-  vx:Math.cos(angle)*(emp?610:535),vy:Math.sin(angle)*(emp?610:535),
-  life:emp?1.75:1.35,r:emp?6.5:4.5,volley459:volley,damage459:damage,empowered62:emp
+  vx:Math.cos(angle)*(spd||(emp?610:535)),vy:Math.sin(angle)*(spd||(emp?610:535)),
+  life:emp?1.75:1.35,r:rad||(emp?6.5:4.5),volley459:volley,damage459:damage,empowered62:emp
  });
  if(kind){
   const k30=growthNeedleK30();
   g30EnSpend(1);
   if(kind==='fan'){for(const d of [-.21,0,.21])emit(a+d,.58*k30,'fan')}
+  else if(kind==='ember'){emit(a,1.35*k30,'ember',505,8.5);tone(185,.14,'triangle',.065)}
   else{emit(a,.78*k30,'double');pending4510.push({owner:p,level,angle:a,volley,remaining:.11,damage62:.78*k30})}
-  burst(p.x+14+Math.cos(a)*24,p.y+18,kind==='fan'?'#bfe0ff':'#a9ffd8',14);
+  burst(p.x+14+Math.cos(a)*24,p.y+18,kind==='fan'?'#bfe0ff':kind==='ember'?'#ffba6b':'#a9ffd8',14);
   return;
  }
  // 免费基础「小豆豆」：0 星能随时可用，轻巧补刀/拉怪，不与星能星技抢位
  emit(a,.36+.08*(G30.needle-1));
 }
 function orbBossDamage459(shot){const b=boss,amount=growthShot30(shot),key=level===0?'damage451':'damageCooldown';if(shot.volley459&&b.lastVolley459===shot.volley459)b[key]=0;const old=b.hp;if(level===0)moonBossDamage451(amount,'ranged');else forestBossDamage448(amount,'ranged');if(b.hp<old)b.lastVolley459=shot.volley459}
-function collectionTick459(dt=0){tickVolley4510(dt);if(level>1)return;const p=level===0?moonProgress:forestState;if(level===0&&boss&&!boss.alive&&!p.bossDefeated4511){p.bossDefeated4511=true;p.bossReward18=false;p.rewardX18=rewardX18(0,boss.x);moonSaveExploration()}
+function collectionTick459(dt=0){tickVolley4510(dt);if(level>2)return;if(level===2){journeyBag4511.forge=forge460?.emberCrest74?['ember']:[];devTools?.addTestRelics();syncJourney4511();return}const p=level===0?moonProgress:forestState;if(level===0&&boss&&!boss.alive&&!p.bossDefeated4511){p.bossDefeated4511=true;p.bossReward18=false;p.rewardX18=rewardX18(0,boss.x);moonSaveExploration()}
  const map=level===0?{moonfragment:!!p.fragment,fan:!!p.bossReward18}:{seed:!!p.seed,fragment:!!p.fragment,leaf:!!p.leafRelic451,lantern:!!p.rootLantern454,double:!!p.bossReward18};
  journeyBag4511[level===0?'moon':'forest']=Object.keys(map).filter(k=>map[k]);devTools?.addTestRelics();syncJourney4511();}
 let bagOpen459=false,bagFocus459=null;
@@ -52,14 +99,15 @@ try{if(localStorage.getItem('stardust_relics459')&&!localStorage.getItem('stardu
 const lore4510={
  fan:{name:'月轮星纹',source:'月痕守望者',kind:'强化远射 · 1星能',color:'#b9d9ff',story:'守望者散开的月辉，凝在一枚微凉的星核里。',effect:'向前扇射三枚月刃，每枚造成星针基础伤害的 58%。星能不足时改发免费星弹。',get trade(){return crestHint72()},shape:'fan'},
  double:{name:'苔光星纹',source:'古林荆冠鹿神',kind:'强化远射 · 1星能',color:'#c1dd99',story:'荆冠散落的第二声林间回响，仍留在这枚星核中。',effect:'向前连发两枚苔光弹，每枚造成星针基础伤害的 78%。星能不足时改发免费星弹。',get trade(){return crestHint72()},shape:'double'},
+ ember:{name:'熔核星纹',source:'烬星熔城 · 传动总室',kind:'强化远射 · 1星能',color:'#ffbd73',story:'主轴复转后从余烬炉槽升起的炽热星芯，仍留着锻锤的余温。',effect:'发射炽热熔核炮弹，直击造成星针基础伤害的 135%，命中敌人或墙壁炸开熔铁星火波及周围（85% 溅射）。不穿甲、不清弹。',get trade(){return crestHint72()},shape:'ember'},
  moonfragment:{name:'月纹残片',source:'月纹小庭',kind:'旅途纪念',color:'#dfd5b5',story:'「旧桥熄灭之后，我们仍为归来的人，留了一盏灯。」',effect:'收藏铭文；月纹小庭可休息回血。',trade:'不占装备位，不提供战斗属性。',shape:'moon'},
  seed:{name:'幽蓝林种',source:'萤火隐庭',kind:'旅途纪念',color:'#9cdbbe',story:'园丁把最后一粒春天，留给了愿意倾听水声的人。',effect:'用于唤醒枯树庭；取得后保留收藏记录。',trade:'可从入口东侧或任意林间星门「园丁支路」前往地下枯树庭。',shape:'seed'},
  fragment:{name:'倒悬月片',source:'倒悬月庭',kind:'旅途纪念',color:'#e7ce8e',story:'「树根记得星空，即使森林已经忘记抬头。」',effect:'收录月庭铭文与旅途纪念。',trade:'故事收藏，不增加伤害或生命。',shape:'moon'},
  leaf:{name:'晨叶徽记',source:'晨叶藤海',kind:'探索馈赠',color:'#b9dca4',story:'穿过悬空藤海的行者，将路途刻成一片叶脉。',effect:'永久提升亮叶藤攀爬速度20%。',trade:'自动生效，不占武器星纹位。',shape:'leaf'},
  lantern:{name:'萤火提灯',source:'枯树庭',kind:'探索馈赠',color:'#eddf9b',story:'园丁没有留下一张地图，却留住了一群认路的萤火。',effect:'森林星屑拾取距离145；站定后指引附近未取纪念物。',trade:'自动生效，不占武器星纹位。',shape:'lamp'}
 };
-function sigilIcon4510(id){if(STAR_ARTS_REG[id])return STAR_ARTS_REG[id].iconSvg;const x=lore4510[id]||lore4510.fan;let p={fan:'<path d="M25 73 16 28M50 76V17M75 73 84 28"/><path d="m10 40 6-12 11 8M42 27l8-10 8 10m15 9 11-8 6 12"/>',double:'<path d="M20 34h57m-9-9 10 9-10 9M20 65h57m-9-9 10 9-10 9"/><circle cx="16" cy="34" r="4"/><circle cx="16" cy="65" r="4"/>',moon:'<path d="M70 18a34 34 0 1 0 3 63A31 31 0 0 1 70 18Z"/>',seed:'<path d="M50 82V46M50 57C12 61 11 29 18 24c21-2 36 9 32 33Zm0-7c36 3 37-25 33-30-22-2-34 8-33 30Z"/>',leaf:'<path d="M21 80C5 41 35 19 82 17 81 65 64 89 21 80ZM22 78l47-47M41 57V36m0 21 24 1"/>',book:'<path d="M50 23c-12-10-26-9-36-5v55c11-5 26-3 36 5 10-8 25-10 36-5V18c-10-4-24-5-36 5v55M23 32h15m-15 10h15m24-10h15m-15 10h15"/>',lens:'<circle cx="50" cy="47" r="27"/><circle cx="50" cy="47" r="15"/><path d="m18 77 16-14m32 0 16 14M36 79h28"/>',lamp:'<path d="m50 13 26 29-9 38H33l-9-38Zm0 20-12 22 12 18 12-18Z"/><path d="M39 13c0-15 22-15 22 0M32 87h36"/>'}[x.shape];return '<svg viewBox="0 0 100 100" aria-hidden="true" style="color:'+x.color+'"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="43" stroke-width="1" opacity=".4"/><path d="M46 6 50 1 54 6M46 94l4 5 4-5" stroke-width="1"/>'+p+'</g></svg>'}
-let tab4510=0,selected4510='fan';const groups4510=[['武器与星技',['fan','double']],['旅途纪念',['moonfragment','seed','fragment']],['探索馈赠',['leaf','lantern']]];
+function sigilIcon4510(id){if(STAR_ARTS_REG[id])return STAR_ARTS_REG[id].iconSvg;const x=lore4510[id]||lore4510.fan;let p={fan:'<path d="M25 73 16 28M50 76V17M75 73 84 28"/><path d="m10 40 6-12 11 8M42 27l8-10 8 10m15 9 11-8 6 12"/>',double:'<path d="M20 34h57m-9-9 10 9-10 9M20 65h57m-9-9 10 9-10 9"/><circle cx="16" cy="34" r="4"/><circle cx="16" cy="65" r="4"/>',ember:'<polygon points="50,18 68,50 50,82 32,50" fill="currentColor" fill-opacity=".26"/><circle cx="50" cy="50" r="9" fill="#fff2c2" stroke="none"/><path d="M50 10V16M50 84V90M14 50H24M76 50H86M24 24l8 8M68 68l8 8M76 24l-8 8M32 68l-8 8"/>',moon:'<path d="M70 18a34 34 0 1 0 3 63A31 31 0 0 1 70 18Z"/>',seed:'<path d="M50 82V46M50 57C12 61 11 29 18 24c21-2 36 9 32 33Zm0-7c36 3 37-25 33-30-22-2-34 8-33 30Z"/>',leaf:'<path d="M21 80C5 41 35 19 82 17 81 65 64 89 21 80ZM22 78l47-47M41 57V36m0 21 24 1"/>',book:'<path d="M50 23c-12-10-26-9-36-5v55c11-5 26-3 36 5 10-8 25-10 36-5V18c-10-4-24-5-36 5v55M23 32h15m-15 10h15m24-10h15m-15 10h15"/>',lens:'<circle cx="50" cy="47" r="27"/><circle cx="50" cy="47" r="15"/><path d="m18 77 16-14m32 0 16 14M36 79h28"/>',lamp:'<path d="m50 13 26 29-9 38H33l-9-38Zm0 20-12 22 12 18 12-18Z"/><path d="M39 13c0-15 22-15 22 0M32 87h36"/>'}[x.shape];return '<svg viewBox="0 0 100 100" aria-hidden="true" style="color:'+x.color+'"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="43" stroke-width="1" opacity=".4"/><path d="M46 6 50 1 54 6M46 94l4 5 4-5" stroke-width="1"/>'+p+'</g></svg>'}
+let tab4510=0,selected4510='fan';const groups4510=[['武器与星技',['fan','double','ember']],['旅途纪念',['moonfragment','seed','fragment']],['探索馈赠',['leaf','lantern']]];
 bag459.innerHTML='<article class="folio4510 sr69-folio"><header class="sr69-folio-head"><div><small>STARDUST · 星屑遗迹</small><h2>星纹行囊</h2></div><nav class="sr64-folio-switch" aria-label="手账切换"><button type="button" aria-current="page">星纹行囊<kbd>Q</kbd></button><button type="button" data-folio-go="forge">星针锻造<kbd>B</kbd></button><button type="button" data-folio-go="map">羊皮地图<kbd>M</kbd></button></nav><button id="bagClose459" class="sr69-folio-close">返回 <kbd>Esc</kbd></button></header><nav id="bagTabs4510" aria-label="行囊分类"></nav><div class="folioBody4510"><aside id="loadout4510"></aside><section class="tray4510"><p id="trayTitle4510"></p><div id="orbSlots459"></div></section><section id="detail4510" aria-live="polite"></section></div><footer class="sr69-folio-foot"><span><kbd>W A S D</kbd> 导航（顶栏可切手账）</span><span><kbd>K</kbd> 装备 / 卸下</span><span><kbd>Q</kbd><kbd>B</kbd><kbd>M</kbd> 切页</span><span><kbd>Esc</kbd> 返回</span></footer></article>';
 document.getElementById('bagClose459').onclick=closeBag459;
 bag459.querySelector('[data-folio-go="forge"]').onclick=()=>{closeBag459();if(typeof growthOpen30==='function')growthOpen30()};
@@ -74,10 +122,10 @@ forestDrawPlatform=function(b){if(!b.forestArenaWall)return beforeGate4510(b);g.
 
 style459.textContent+='#lampExpand21{border:1px solid #e3cf9a88;border-radius:9px;background:#263b38;color:#ffe7ae;padding:7px 11px;cursor:pointer}#lampExpand21:disabled{opacity:.48;cursor:default}#lampExpand21:focus-visible{outline:2px solid #ffe7ae;outline-offset:3px}#bag459{background:radial-gradient(ellipse at 25% 70%,#182e31,#08131b 72%)}.folio4510{background:#0a1b21}#detail4510>svg{filter:drop-shadow(0 0 16px #aec5a522)}#loadout4510 small{line-height:1.7}';
 
-let journeyBag4511={moon:[],forest:[],equip:'none'};
-try{const raw=localStorage.getItem('stardust_journey_bag4511');if(raw){const s=JSON.parse(raw);for(const [chapter,allowed] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']]])journeyBag4511[chapter]=Array.isArray(s[chapter])?s[chapter].filter(k=>allowed.includes(k)):[];journeyBag4511.equip=s.equip||'none'}else{const old=localStorage.getItem('stardust_relics459');if(old&&!localStorage.getItem('stardust_relics459_before4511'))localStorage.setItem('stardust_relics459_before4511',old)}}catch{}
+let journeyBag4511={moon:[],forest:[],forge:[],equip:'none'};
+try{const raw=localStorage.getItem('stardust_journey_bag4511');if(raw){const s=JSON.parse(raw);for(const [chapter,allowed] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']],['forge',['ember']]])journeyBag4511[chapter]=Array.isArray(s[chapter])?s[chapter].filter(k=>allowed.includes(k)):[];journeyBag4511.equip=s.equip||'none'}else{const old=localStorage.getItem('stardust_relics459');if(old&&!localStorage.getItem('stardust_relics459_before4511'))localStorage.setItem('stardust_relics459_before4511',old)}}catch{}
 let lastBagWrite4511='';
-function syncJourney4511(persist=true){relics459.owned=[...new Set([...journeyBag4511.moon,...journeyBag4511.forest])];if(!relics459.owned.includes(relics459.equip))relics459.equip='none';journeyBag4511.equip=relics459.equip;if(persist)try{const text=JSON.stringify(journeyBag4511);if(text!==lastBagWrite4511){localStorage.setItem('stardust_journey_bag4511',text);lastBagWrite4511=text}}catch{}}
+function syncJourney4511(persist=true){relics459.owned=[...new Set([...journeyBag4511.moon,...journeyBag4511.forest,...(journeyBag4511.forge||[])])];if(!relics459.owned.includes(relics459.equip))relics459.equip='none';journeyBag4511.equip=relics459.equip;if(persist)try{const text=JSON.stringify(journeyBag4511);if(text!==lastBagWrite4511){localStorage.setItem('stardust_journey_bag4511',text);lastBagWrite4511=text}}catch{}}
 relics459.equip=journeyBag4511.equip;syncJourney4511(false);
 // Saving equipment does not promote a stale global-history item into a new journey.
 saveRelics459=function(){syncJourney4511()};

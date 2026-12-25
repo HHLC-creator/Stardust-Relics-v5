@@ -59,7 +59,7 @@ let forestBossHint60,forestDrawBossHud64;
   const move=b.move=moves[b.patternIndex++%(n===1?4:5)];
   const c=b.cast={dir:target<b.x?-1:1,n,twin:n>1,roots:[],buds:[],vine:[],t:0};
   b.state='tell';
-  b.clock=move==='vineWhip'?(fast?.5:.62):move==='rootErupt'?(fast?.56:.68):move==='canopyBind'?1.12:fast?.56:.78;
+  b.clock=move==='vineWhip'?(fast?.44:n===2?.54:.62):move==='rootErupt'?(fast?.48:n===2?.58:.68):move==='canopyBind'?1.06:fast?.48:n===2?.64:.78;
   c.tell=b.clock;
   if(move==='rootErupt'){
    const count=n+2,step=190;

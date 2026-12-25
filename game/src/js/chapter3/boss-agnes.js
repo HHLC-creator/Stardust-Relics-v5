@@ -298,8 +298,18 @@ function forgeWardenTick17(dt) {
  if (fight.clock < fight.duration) return;
  if (fight.stage === 'warn') forgeWardenStrike17(fight);
  else if (fight.stage === 'strike') {
-  forgeWardenSet17(fight, 'open', forgeWardenMoves17[fight.move].open);
-  forgeSound06('steam', .065);
+  if (fight.phase >= 2 && fight.move === 'hammer' && !fight.comboSweep74) {
+   fight.comboSweep74 = true;
+   fight.move = 'sweep';
+   fight.face = player.x + player.w / 2 < fight.x ? -1 : 1;
+   forgeWardenSet17(fight, 'warn', .62);
+   forgeSound06('latch', .08);
+   tone(155, .22, 'triangle', .09);
+  } else {
+   fight.comboSweep74 = false;
+   forgeWardenSet17(fight, 'open', forgeWardenMoves17[fight.move].open);
+   forgeSound06('steam', .065);
+  }
  } else if (fight.stage === 'open') forgeWardenSet17(fight, 'idle', .30);
  else forgeWardenPrepare17(fight);
 }

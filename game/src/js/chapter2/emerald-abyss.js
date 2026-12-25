@@ -90,13 +90,24 @@ function spawnNestWave62(wave){
   sfx('lamp');
  }
 }
-function startNestTrial62(){
- if(nestTrial62||spearRitual62||forestState.abyssNest59)return;
- nestTrial62={phase:'wave1',delay:0};
+function startNestTrial62(rematch=false){
+ if(nestTrial62||spearRitual62)return;
+ if(!rematch&&forestState.abyssNest59)return;
+ nestTrial62={phase:rematch?'rematch':'wave1',delay:0,rematch:!!rematch};
  ea59Nest=true;
  sfx('vine_open');shake=Math.max(shake,5);
- forestToast('✦ 古林遗矛试炼开启 · 击败守林残影以承继古兵',4.5);
- spawnNestWave62(1);
+ if(rematch){
+  forestToast('⚔ 遗矛再战（可选高难）开启 · 古林遗矛残影携双射手来袭！',4.5);
+  enemies.push(
+   {id:'nest74_shade',type:'spearShade62',nestTrial62:true,x:6500,y:-650,baseY:-650,l:6090,r:6895,hp:11,maxHp:11,alive:true,v:-1,vel:0,turn:0,flash:0,mode:'stalk',timer:.55,nextArc:false},
+   {id:'nest74_arcL',type:'archer',nestTrial62:true,x:6130,y:-650,baseY:-650,l:6060,r:6260,hp:3,alive:true,v:34,vel:0,turn:0,flash:0,cool:1.25},
+   {id:'nest74_arcR',type:'archer',nestTrial62:true,x:6860,y:-650,baseY:-650,l:6720,r:6910,hp:3,alive:true,v:-34,vel:0,turn:0,flash:0,cool:1.45}
+  );
+  burst(6500,-665,'#ffe898',28);burst(6130,-650,'#9dffcf',16);burst(6860,-650,'#9dffcf',16);
+ }else{
+  forestToast('✦ 古林遗矛试炼开启 · 击败守林残影以承继古兵',4.5);
+  spawnNestWave62(1);
+ }
  if(typeof stopBgm==='function'){stopBgm();musicCurrent451=null;startBgm()}
 }
 function startSpearRitual62(){
@@ -155,11 +166,11 @@ function ea59Use(obj){
   forestToast('「守林人把最后一柄古兵埋在树心。后来，连路也忘了它。唯有新芽，年年朝那扇石门生长。」',8);
   return;
  }
- if(forestState[key])return;
  if(id==='cache'){
-  startNestTrial62();
+  startNestTrial62(!!forestState.abyssNest59);
   return;
  }
+ if(forestState[key])return;
  forestState[key]=true;
  if(id==='latch'){
   ea59Bridge();ea59LeafStart=time;sfx('bounce');tone(523,.32,'sine',.035);
@@ -250,6 +261,19 @@ function ea59Tick(dt=0){
      enemies=enemies.filter(e=>!e.nestTrial62);
      startSpearRitual62();
     }
+   }else if(nestTrial62.phase==='rematch'){
+    nestTrial62.delay+=dt;
+    if(nestTrial62.delay>=.55){
+     enemies=enemies.filter(e=>!e.nestTrial62);
+     nestTrial62=null;
+     const first=!forestState.nestRematch74;
+     forestState.nestRematch74=true;
+     if(first)g30ChangeDust(120);
+     forestWrite();
+     burst(6500,-665,'#ffe898',40);sfx('lamp');
+     if(typeof stopBgm==='function'){stopBgm();musicCurrent451=null;startBgm()}
+     forestToast(first?'✦ 遗矛再战首通！获赠 +120 ✦星屑（随时可再访圣座重战）':'✦ 遗矛再战再次制胜！锋芒如初！',6);
+    }
    }
   }
   return;
@@ -287,8 +311,12 @@ function ea59Tick(dt=0){
  if(ea59AtOpening(p))label='循萤火下探';
  else{
   obj=EA59_OBJECTS.find(([,ox,oy])=>Math.abs(ox-x)<60&&Math.abs(oy-y)<8);
-  if(!obj||s[obj[4]])return;
-  label=obj[3];
+  if(!obj)return;
+  if(obj[0]==='cache'&&s.abyssNest59){
+   if(nestWeb62.alive)return;
+   label=s.nestRematch74?'古林星矛圣座 · 遗矛再战（可选高难）':'古林星矛圣座 · 遗矛再战（首通 +120✦）';
+  }else if(s[obj[4]])return;
+  else label=obj[3];
  }
  forestTarget={kind:'ea59',label,obj};
  forestAction.textContent=label+(obj?' · R':' · 下＋跳跃 或 R');

@@ -2,13 +2,25 @@
 let srWisp21=null,srStill21=0,srArcs21=[];
 function srForgeTarget21(){
  const s=forge460,here=forgeRoomAt460(player.x+14,player.y+player.h-4).id;
- const open=e=>!e.gate||(e.gate==='power'?s.power:e.gate==='archive'?s.archive:true);
+ const open=e=>!e.gate||(e.gate==='power'?s.power:e.gate==='archive'?s.archive:e.gate==='guard'?s.guard:true);
  const bfs=from=>{const prev=new Map([[from,null]]),q=[from];while(q.length){const a=q.shift();for(const e of forgeEdges460){if(!open(e))continue;const n=e.a===a?e.b:e.b===a?e.a:null;if(n===null||prev.has(n))continue;prev.set(n,{from:a,edge:e});q.push(n)}}return prev};
  const prev=bfs(here);
- let target=!s.driveClear09?5:!s.coolClear09?21:!s.power?2:!s.guard?23:null;
+ // 与 forgeGoal460() 严格同源：补齐工匠街调节器、西线档案(26)、记忆库联锁(24)、双哨关(23)与炉心(30)
+ let target=!s.driveClear09||!s.chain?5:!s.regulator12?9:!s.coolClear09?21:!s.power?2:!s.westRecords14?26:!s.westInterlock14?24:!s.guard?23:!s.wardenDown17?30:null;
  if(target===null){let best=Infinity;for(const [id] of prev){if(forgeSeen460.has(id))continue;let d=0,c=id;while(c!==here&&prev.get(c)){c=prev.get(c).from;d++}if(d&&d<best){best=d;target=id}}}
  const text=forgeGoal460();
- if(target===null||target===here||!prev.has(target)){const q=forgeRooms460[target??here];return {x:q.x+900,y:q.f-90,text}}
+ if(target===null||target===here||!prev.has(target)){
+  const objPoint=target===9&&typeof forgeRegulatorPoint12!=='undefined'?forgeRegulatorPoint12
+   :target===26&&typeof forgeRecords14!=='undefined'?forgeRecords14
+   :target===24&&typeof forgeRelay14!=='undefined'?forgeRelay14
+   :target===30&&typeof forgeReadiness14!=='undefined'?forgeReadiness14
+   :target===2?forgePoint460(2,590)
+   :target===21?forgePoint460(21,400)
+   :target===5&&s.driveClear09&&typeof forgeDrivePoint12!=='undefined'?forgeDrivePoint12
+   :null;
+  if(objPoint)return {x:objPoint.x,y:objPoint.y-60,text};
+  const q=forgeRooms460[target??here];return {x:q.x+900,y:q.f-90,text};
+ }
  let c=target;while(prev.get(c).from!==here)c=prev.get(c).from;
  const step=prev.get(c),q=forgeRooms460[here],n=forgeRooms460[c];
  if(step.edge.vertical){const up=forgeRooms460[Math.min(here,c)];return {x:up.x+forgeShaftOffset460(up)+60,y:c>here?up.f-60:up.f+140,text}}

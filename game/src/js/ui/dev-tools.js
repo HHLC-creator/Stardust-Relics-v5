@@ -69,7 +69,8 @@ var devTools=(()=>{
 
  function addTestRelics(){
   if(!unlocks.all)return;
-  for(const [chapter,items] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']]]){
+  for(const [chapter,items] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']],['forge',['ember']]]){
+   if(!Array.isArray(journeyBag4511[chapter]))journeyBag4511[chapter]=[];
    for(const item of items)if(!journeyBag4511[chapter].includes(item))journeyBag4511[chapter].push(item);
   }
  }
@@ -119,11 +120,14 @@ var devTools=(()=>{
   setFeather(true);
   addTestRelics();
   syncJourney4511();
+  if(typeof STAR_ARTS_REG!=='undefined'&&typeof g30LearnArt==='function'){
+   for(const id of Object.keys(STAR_ARTS_REG))g30LearnArt(id);
+  }
   unlockLampSkills();
   return active()?applyGifts():undefined;
  }
  function equip(kind){
-  if(!['none','fan','double'].includes(kind))return false;
+  if(!['none','fan','double','ember'].includes(kind))return false;
   if(kind!=='none'&&!relics459.owned.includes(kind))unlockAll();
   relics459.equip=kind;
   saveRelics459();
@@ -328,10 +332,16 @@ var devTools=(()=>{
    })],
    [at('forge-combat','传动总室 · 封锁战',drive,driveFight(false)),
     at('forge-elite','传动总室 · 铸钳督工',drive,driveFight(true)),
+    at('forge-ember','传动总室 · 余烬星匣（熔核星纹）',FORGE_EMBER_ALTAR74,()=>{
+     forge460.driveClear09=true;forge460.emberCrest74=false;
+    }),
     point('forge-shaft','冷却总阀 · 泄压逃生井',9420,pressureShaft19.floor,()=>{
      Object.assign(forge460,{driveClear09:true,chain:true,regulator12:true,coolClear09:false,wheel:false});
     }),
-    at('forge-regulator','工匠街 · 调节器工作台',forgeRegulatorPoint12,()=>{forge460.regulator12=false}),
+    at('forge-regulator','工匠街 · 调节器工作台（返星护幕）',forgeRegulatorPoint12,()=>{forge460.regulator12=false}),
+    at('forge-siege','重锤车间 · 熔炉围攻战（可选高难）',FORGE_SIEGE_BELL74,()=>{
+     if(typeof forgeCancelSiege74==='function')forgeCancelSiege74(false);
+    }),
     at('forge-pressure','地热井 · 稳压试验',forgePoint460(28,420),()=>{
      forge460.power=true;forge460.trial=false;forgeStartTrial460();
     }),

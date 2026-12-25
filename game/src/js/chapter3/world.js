@@ -251,7 +251,7 @@ function forgeDraw460(){
  mobs22Draw(W/scale);
  forgeDrawWardenWorld17(visible);
  drawChapterReward18();
- for(const s of [...shots,...enemyShots])if(visible(s.x-12,s.y-12,24,24)){g.fillStyle=s.warden17?'#ff875a':shots.includes(s)?'#baffef':'#ffbc7d';drawShotTrail19(s,g.fillStyle,22);g.beginPath();g.arc(s.x,s.y,s.r||6,0,7);g.fill();}
+ for(const s of [...shots,...enemyShots])if(visible(s.x-18,s.y-18,36,36)){const isEmber=s.empowered62==='ember';g.fillStyle=s.warden17?'#ff875a':isEmber?'#ffbe6b':s.aegisTest74?'#ffe69c':shots.includes(s)?'#baffef':'#ffbc7d';drawShotTrail19(s,isEmber?'#ff8642':g.fillStyle,isEmber?34:22);g.beginPath();g.arc(s.x,s.y,s.r||6,0,7);g.fill();if(isEmber){g.fillStyle='#fff6d2';g.beginPath();g.arc(s.x,s.y,(s.r||8)*.48,0,7);g.fill();}}
  const p=player;hero28Draw(p);hero28Slash(p);
  for(const a of particles)if(visible(a.x,a.y,8,8)){g.globalAlpha=Math.min(1,a.life*2);g.fillStyle=a.color;g.fillRect(a.x,a.y,a.r,a.r)}g.globalAlpha=1;
  forgeDrawCombatFeedback05(visible);forgeEndRoomView04();g.restore();sc22ForgeFront(view,h);forgeGrade21(view,h);forgeDrawWardenHud17(view);g.restore();
