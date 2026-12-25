@@ -260,6 +260,20 @@
     cam=1420;camY=0;
     return {meta,used,enAfterCast,hpBeforeEnv,hpAfterEnv,blocked,enAfterCounter,dummyHpAfter,hasBlast,hpBeforeMelee,hpAfterMelee,enAfterMelee};
    }
+   if(step==='art2_key_prep'){
+    g30LearnArt('crescent');g30LearnArt('aegis');
+    g30SetArtSlot(0,'crescent');g30SetArtSlot(1,'aegis');
+    g30En=6;g30EnRender();artTimers72.clear();aegis74=null;crescent73=null;
+    return {label0:artKey72(0),label1:artKey72(1),slots:[...G30.artSlots]};
+   }
+   if(step==='art2_key_state'){
+    return {aegisActive:!!aegis74,crescentActive:!!crescent73,en:g30En,label1:artKey72(1)};
+   }
+   if(step==='art2_rebind_O'){
+    stardustSlots.art2[0]='KeyO';stardustApply();
+    aegis74=null;artTimers72.clear();g30En=6;
+    return {label1AfterRebind:artKey72(1)};
+   }
    return null;
   },
   startProbe(){

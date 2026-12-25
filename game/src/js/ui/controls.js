@@ -4,7 +4,7 @@ const stardustDefaultSlots={
  left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],
  aimUp:['KeyW','ArrowUp'],aimDown:['KeyS','ArrowDown'],
  jump:['KeyK',null],dash:['KeyL',null],attack:['KeyJ',null],ranged:['KeyU',null],heal:['KeyH',null],
- art1:['KeyI',null],art2:['KeyO',null]
+ art1:['KeyI',null],art2:[null,null]
 };
 const stardustKeyDefaults=Object.fromEntries(Object.entries(stardustDefaultSlots).map(([k,pair])=>[k,pair[0]]));
 const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'免费星弹',art1:'星技槽 I',art2:'星技槽 II',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
@@ -17,14 +17,17 @@ function stardustBindable(code){
  return typeof code==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right))$/.test(code)&&!stardustReserved[code];
 }
 let stardustCapture=null; // {action, slot: 0 | 1} | null
-function stardustReadable(code){return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
-window.stardustKeyLabel72=action=>stardustReadable(stardustSlots[action][0]);
+function stardustReadable(code){if(!code)return '';return ({Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[code]||code.replace(/^Key/,'').replace(/^Digit/,'数字'));}
+function stardustUpPrefix75(){return stardustSlots.aimUp[0]==='KeyW'&&stardustSlots.aimUp[1]==='ArrowUp'?'↑':stardustReadable(stardustSlots.aimUp[0])}
+window.stardustKeyLabel72=action=>{
+ if(action==='art2'&&!stardustSlots.art2?.[0])return stardustUpPrefix75()+'+'+stardustReadable(stardustSlots.art1?.[0]||'KeyI');
+ return stardustReadable(stardustSlots[action]?.[0]||'');
+};
 function artKey72(index){return window.stardustKeyLabel72('art'+(index+1))}
 function crestCombo72(){
- const up=stardustSlots.aimUp[0]==='KeyW'&&stardustSlots.aimUp[1]==='ArrowUp'?'↑':window.stardustKeyLabel72('aimUp');
- return up+'+'+window.stardustKeyLabel72('ranged');
+ return stardustUpPrefix75()+'+'+window.stardustKeyLabel72('ranged');
 }
-function crestHint72(){return window.stardustKeyLabel72('ranged')+' 免费星弹｜'+crestCombo72()+' 耗 1 格星能释放强化星纹'}
+function crestHint72(){return window.stardustKeyLabel72('ranged')+' 免费星弹｜'+crestCombo72()+' 强化星纹｜星技槽 II 默认 '+stardustKeyLabel72('art2')}
 function stardustResetSlotTable(){
  for(const [action,pair] of Object.entries(stardustDefaultSlots))stardustSlots[action]=[pair[0],pair[1]];
 }
@@ -82,7 +85,7 @@ function stardustLoad(){
    const raw=saved[action]??(action==='ranged'?saved.shoot:undefined);
    const def=stardustDefaultSlots[action];
    if(Array.isArray(raw)){
-    const p0=stardustBindable(raw[0])?raw[0]:def[0];
+    const p0=raw[0]===null&&def[0]===null?null:(stardustBindable(raw[0])?raw[0]:def[0]);
     const p1=raw[1]===null?null:(stardustBindable(raw[1])?raw[1]:def[1]);
     next[action]=[p0,p1===p0?null:p1];
    }else if(typeof raw==='string'&&stardustBindable(raw)){
@@ -94,11 +97,15 @@ function stardustLoad(){
   for(const action of Object.keys(stardustDefaultSlots)){
    const [p0,p1]=next[action];
    const def=stardustDefaultSlots[action];
-   // 预览 71 允许把 O 绑给别的动作。保留旧绑定，为新槽选一个空键。
-   const ok0=!used.has(p0)?p0:!used.has(def[0])?def[0]:
-    [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map(c=>/\d/.test(c)?'Digit'+c:'Key'+c)
-     .find(code=>stardustBindable(code)&&!used.has(code)&&!Object.values(next).some(pair=>pair.includes(code)));
-   used.add(ok0);
+   let ok0=null;
+   if(p0){
+    ok0=!used.has(p0)?p0:(def[0]&&!used.has(def[0])?def[0]:
+     [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map(c=>/\d/.test(c)?'Digit'+c:'Key'+c)
+      .find(code=>stardustBindable(code)&&!used.has(code)&&!Object.values(next).some(pair=>pair.includes(code)))||null);
+   }else if(def[0]){
+    ok0=!used.has(def[0])?def[0]:null;
+   }
+   if(ok0)used.add(ok0);
    const ok1=p1&&p1!==ok0&&!used.has(p1)?p1:null;
    if(ok1)used.add(ok1);
    stardustSlots[action]=[ok0,ok1];
@@ -130,7 +137,8 @@ function stardustRenderKeys(){
      btn.onclick=()=>{
       stardustCapture={action,slot:Number(btn.dataset.slot)};
       stardustRenderKeys();btn.focus();
-      stardustFeedback('正在设置「'+label+'」的'+(btn.dataset.slot==='0'?'主键':'副键')+'：请按新键（Esc 取消'+(btn.dataset.slot==='1'?'，Backspace/Delete 清空副键':'')+'）。');
+      const canClear=btn.dataset.slot==='1'||action==='art2';
+      stardustFeedback('正在设置「'+label+'」的'+(btn.dataset.slot==='0'?'主键':'副键')+'：请按新键（Esc 取消'+(canClear?(action==='art2'&&btn.dataset.slot==='0'?'，Backspace/Delete 恢复默认 '+stardustUpPrefix75()+'+'+stardustReadable(stardustSlots.art1[0]):'，Backspace/Delete 清空副键'):'')+'）。');
       window.UIManager.sync();
      };
     });
@@ -145,9 +153,10 @@ function stardustRenderKeys(){
    b1.classList.toggle('is-capturing',!!cap1);
    b0.classList.toggle('is-empty',!pair[0]);
    b1.classList.toggle('is-empty',!pair[1]);
-   b0.innerHTML=cap0?'<kbd class="is-wait">请按新键…</kbd>':'<kbd>'+stardustReadable(pair[0])+'</kbd>';
+   const p0Label=pair[0]?stardustReadable(pair[0]):(action==='art2'?window.stardustKeyLabel72('art2'):'未设置');
+   b0.innerHTML=cap0?'<kbd class="is-wait">请按新键…</kbd>':'<kbd>'+p0Label+'</kbd>';
    b1.innerHTML=cap1?'<kbd class="is-wait">请按副键…</kbd>':(pair[1]?'<kbd>'+stardustReadable(pair[1])+'</kbd>':'<kbd class="is-add">＋ 副键</kbd>');
-   b0.setAttribute('aria-label',label+' 主键：'+(pair[0]?stardustReadable(pair[0]):'未设置'));
+   b0.setAttribute('aria-label',label+' 主键：'+(pair[0]?stardustReadable(pair[0]):(action==='art2'?'默认 '+p0Label+'（可改绑独立键）':'未设置')));
    b1.setAttribute('aria-label',label+' 副键：'+(pair[1]?stardustReadable(pair[1]):'点击添加副键'));
   }
  }
@@ -168,10 +177,11 @@ function stardustRecordKey(e){
  const {action,slot}=stardustCapture;
  stardustCapture=null;
  const label=stardustKeyNames[action];
- // 副键槽支持按 Backspace / Delete 清空副键，主键不受影响
- if(slot===1&&(e.code==='Backspace'||e.code==='Delete')){
-  stardustSlots[action][1]=null;stardustApply();
-  try{stardustSaveSlots();stardustFeedback('已清空「'+label+'」的副键，主键保留不变。')}catch{stardustFeedback('已清空本次副键。')}
+ // 副键槽支持按 Backspace / Delete 清空副键；星技槽 II 主键按 Backspace / Delete 恢复默认 ↑+I
+ if((slot===1||(slot===0&&action==='art2'))&&(e.code==='Backspace'||e.code==='Delete')){
+  stardustSlots[action][slot]=null;stardustApply();
+  const note=action==='art2'&&slot===0?'已将「'+label+'」恢复为默认组合键 '+window.stardustKeyLabel72('art2')+'。':'已清空「'+label+'」的副键，主键保留不变。';
+  try{stardustSaveSlots();stardustFeedback(note)}catch{stardustFeedback(note)}
   stardustRenderKeys();return true;
  }
  const conflict=km[e.code];
@@ -215,7 +225,10 @@ window.UIManager.game(e=>{
  if(!keys[action]){
   // 取按下瞬间的上键状态，不能在下一物理帧倒推按键先后。
   if(action==='ranged'&&keys.aimUp&&!keys.aimDown)just.crest72=true;
-  if(action==='art1'||action==='art2')castArt72(action==='art1'?0:1);
+  if(action==='art1'){
+   if(!stardustSlots.art2[0]&&keys.aimUp&&!keys.aimDown&&typeof G30!=='undefined'&&G30.artSlots[1])castArt72(1);
+   else castArt72(0);
+  }else if(action==='art2')castArt72(1);
   else just[action]=true;
   if(action==='attack')attackBufferTime=Math.max(attackBufferTime,.15);
  }

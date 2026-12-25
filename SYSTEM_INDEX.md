@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-25 20:50 · 对应目录：`development-v5.13.1-preview75/src/`（共 88 个文件，33378 行）
+> 自动生成于 2026-12-25 20:54 · 对应目录：`development-v5.13.1-preview75/src/`（共 88 个文件，33405 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -22,7 +22,7 @@
 - **`js/ui/save-slots.js`** (19.8KB, 378L)：`MAX_SLOTS`:3, `report`:30, `requireSlot`:34, `assertCurrent`:37, `liveData`:43, `validSnapshot`:48, `readSnapshot`:52, `applyChanges`:59, `saveLive`:81, `syncActive`:96, `summarize`:103, `list`:151, `stopOutgoingPage`:161, `replaceActive`:166 …(+8)
 - **`js/ui/settings-model.js`** (2.2KB, 63L)：`merge`:10, `read`:25, `persist`:44, `set`:49, `subscribe`:58
 - **`js/ui/ui-manager.js`** (5.8KB, 127L)：`focus`:11, `move`:16, `sync`:32, `register`:58, `game`:62, `adjust`:66, `standard`:75, `route`:92, `start`:114
-- **`js/ui/controls.js`** (26.4KB, 442L)：`stardustBindable`:16, `stardustReadable`:20, `artKey72`:22, `crestCombo72`:23, `crestHint72`:27, `stardustResetSlotTable`:28, `stardustMap`:31, `stardustApply`:42, `stardustSyncKeyLabels449`:52, `stardustSaveSlots`:64, `stardustLoad`:73, `stardustFeedback`:113, `stardustRenderKeys`:117, `stardustOpenKeys`:159 …(+18)
+- **`js/ui/controls.js`** (27.4KB, 455L)：`stardustBindable`:16, `stardustReadable`:20, `stardustUpPrefix75`:21, `artKey72`:26, `crestCombo72`:27, `crestHint72`:30, `stardustResetSlotTable`:31, `stardustMap`:34, `stardustApply`:45, `stardustSyncKeyLabels449`:55, `stardustSaveSlots`:67, `stardustLoad`:76, `stardustFeedback`:120, `stardustRenderKeys`:124 …(+19)
 - **`js/ui/pause-explore-and-tutorial.js`** (25.1KB, 234L)：`returnToChapters`:6, `readable455`:73, `lessonCards455`:74, `renderLesson455`:83, `openLesson455`:84, `closeLesson455`:85, `explorerLayout455`:90, `renderMap455`:94, `stopMilestone456`:117, `milestoneNote456`:118, `triggerMilestoneFx63`:123, `drawMilestoneFx63`:139, `playMilestone456`:179
 - **`js/ui/inventory-legacy.js`** (25.0KB, 191L ⚠超长行:115,116)：`relics459`:3, `saveRelics459`:5, `own459`:6, `volley459`:7, `equippedCrest72`:8, `detonateEmber74`:12, `fireOrb459`:58, `orbBossDamage459`:77, `collectionTick459`:78, `bagOpen459`:81, `bag459`:82, `style459`:84, `openBag459`:85, `closeBag459`:86 …(+16)
 - **`js/ui/mobile-input.js`** (21.6KB, 183L)：`mobile05IsPhone`:12, `mobile05CanAct`:13, `mobile05Clear`:14, `mobile05Pointer`:19, `touchButton72`:51, `syncTouchSkills72`:61, `mobile05CloseMore`:75, `mobile05Map`:79, `mobile05OpenMore`:80, `mobile05Sync`:84, `mobile05Mount`:100
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (13.6KB, 321L)：`qaTick`:297
+- **`js/dev/qa-bridge.js`** (14.1KB, 335L)：`qaTick`:311
