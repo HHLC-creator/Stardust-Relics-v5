@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-26 00:12 · 对应目录：`development-v5.15.0-preview78/src/`（共 88 个文件，34312 行）
+> 自动生成于 2026-12-26 14:12 · 对应目录：`development-v5.15.1-preview79/src/`（共 88 个文件，34353 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -86,7 +86,7 @@
 - **`js/chapter3/power-and-trials.js`** (24.4KB, 239L)：`forgeCommission09`:32, `forgeSeals09`:35, `forgeNewEnemy09`:49, `forgeRay09`:50, `forgeEnemyShot09`:51, `forgeEnemyGround09`:52, `forgeEnemyStep09`:59, `forgeStart09`:113, `forgeFail09`:121, `forgeRetry09`:124, `forgeFinish09`:125, `forgeTick09`:130
 - **`js/chapter3/pressure-and-platforms.js`** (30.8KB, 388L)：`forgeLavaRelevant10`:4, `forgeCanSee10`:23, `forgeEnemyBox10`:46, `forgeEliteResolve10`:47, `forgeStartTrial460`:67, `forgeResetTrial460`:71, `forgePressure10`:72, `forgeTrialTick460`:73, `forgePressureLock10`:74, `forgeDrawPress10`:89, `forgeDrawEnemy10`:102, `forgeTrialDraw460`:264, `forgeTrialHud460`:272, `forgeFullLife11`:324 …(+5)
 - **`js/chapter3/industrial-art.js`** (27.4KB, 303L)：`forgeDiscArt12`:20, `forgeEllipseArt12`:23, `forgeCastArt12`:26, `forgeRivetsArt12`:34, `forgePipeArt12`:37, `forgeWheelArt12`:43, `forgeGaugeArt12`:49, `forgeWallLampArt12`:54, `forgeWallArt12`:59, `forgeCityApertureArt12`:81, `forgeHouseArt12`:104, `forgeRadiatorArt12`:110, `forgeStackArt12`:115, `forgeCoalArt12`:121 …(+2)
-- **`js/chapter3/workshop.js`** (13.6KB, 232L)：`forgeAct2HatchOpen78`:11, `forgeCanStartEscape12`:55, `forgeStageHint12`:56, `forgeSpawnPortals12`:77, `forgeChooseSpawn12`:91, `forgeQueueArrival12`:101, `forgeArrivalHold12`:106, `forgeDrawArrivals12`:216
+- **`js/chapter3/workshop.js`** (13.9KB, 234L)：`forgeAct2HatchOpen78`:11, `forgeCanStartEscape12`:55, `forgeStageHint12`:56, `forgeSpawnPortals12`:77, `forgeChooseSpawn12`:91, `forgeQueueArrival12`:101, `forgeArrivalHold12`:106, `forgeDrawArrivals12`:212
 - **`js/chapter3/lift-train-and-locks.js`** (49.3KB, 892L ⚠超长行:633)：`forgePressureLanding13`:51, `forgeGrilleFromRight13`:54, `forgeGrilleHint13`:57, `forgeLiftStep13`:136, `forgeShuttleStep132`:177, `forgePressureJet13`:268, `forgePressureFront132`:275, `forgeNameplate12`:397, `forgeDrawLava12`:402, `forgeDrawVent12`:446, `forgeDrawControl12`:515, `forgeDrawBoarding12`:634, `forgeStartRide12`:645, `forgeRideTick12`:651 …(+7)
 - **`js/chapter3/music.js`** (23.7KB, 536L)：`forgeMusicStage14`:15, `forgeAlignMusic14`:20, `forgeBossReady14`:48, `forgePressureAlarm15`:235, `forgeGateNear15`:302, `forgePressureExitClosed15`:307, `forgeBagOwns15`:418, `stepBag4511`:453, `forgeDrawArchiveLatch16`:468, `forgeAtMusicCue16`:511, `forgeFadeLength16`:529
 - **`js/chapter3/boss-agnes.js`** (15.7KB, 389L)：`forgeWardenReset17`:33, `forgeWardenStartFight17`:96, `forgeWardenSet17`:179, `forgeWardenPrepare17`:185, `forgeWardenEffect17`:202, `forgeWardenFire17`:206, `forgeWardenStrike17`:216, `forgeWardenTick17`:237, `forgeWardenDefeat17`:323, `forgeWardenDamage17`:343, `forgeWardenMelee17`:366, `forgeWardenShot17`:373
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (22.3KB, 518L)：`qaTick`:494
+- **`js/dev/qa-bridge.js`** (24.6KB, 557L)：`qaTick`:533

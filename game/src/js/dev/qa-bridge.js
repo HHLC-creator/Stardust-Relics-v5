@@ -459,6 +459,45 @@
    }
    return null;
   },
+  async devVerify79(step){
+   const stepFrames=(n)=>{for(let i=0;i<n;i++)update(1/60);};
+   if(step==='spawn_no_teleport'){
+    await menu21.launch({chapter:2,resume:false},{direct:true});
+    // 1) Room 5 (传动总室) combat room: stand directly ON TOP of warning box!
+    forgePlace460(9600,610);
+    forgeStart09('combat');
+    stepFrames(120); // pass pending=1.8s so arrivals12 populate
+    const w0=forgeRun09?.arrivals12?.[0];
+    if(!w0)return {error:'no arrival queued'};
+    const lockX=w0.x,lockY=w0.y,lockType=w0.type;
+    // Deliberately park player right on top of the yellow warning box!
+    player.x=lockX-14;player.y=w0.f-player.h;player.vx=0;player.vy=0;player.on=true;
+    const beforeCount=enemies.filter(e=>e.main09).length;
+    // Advance until warning materializes (~0.8s = 52 frames)
+    stepFrames(55);
+    const spawned=enemies.filter(e=>e.main09).find(e=>Math.abs(e.x-lockX)<2&&Math.abs(e.y-lockY)<2);
+    const spawnedAll=enemies.filter(e=>e.main09).map(e=>({x:Math.round(e.x),y:Math.round(e.y),arrival12:+((e.arrival12||0).toFixed(2))}));
+    const spawnDrift=spawned?{dx:+(spawned.x-lockX).toFixed(2),dy:+(spawned.y-lockY).toFixed(2)}:null;
+    // Keep player parked right next to the spawned enemy through the entire arrival12 hold (~0.55s = 36 frames)
+    if(spawned){
+     player.x=spawned.x-14;player.y=w0.f-player.h;
+     stepFrames(38);
+    }
+    const postHoldDrift=spawned?{dx:+(spawned.x-lockX).toFixed(2),dy:+(spawned.y-lockY).toFixed(2),arrival12:spawned.arrival12}:null;
+    // 2) Room 22 (重锤车间) Siege wave: verify standing right on top of siege enemy NEVER teleports it to Room 5!
+    forgeRun09=null;
+    forge460.power=true;forge460.chain=true;forge460.wheel=true;forge460.driveClear09=true;forge460.coolClear09=true;
+    const r22=forgeRooms460[22];forgePlace460(r22.x+480,r22.f);
+    forgeStartSiege74();
+    stepFrames(55); // pass pending=0.8s so siege wave 1 spawns
+    const s0=enemies.find(e=>e.siege74&&e.alive);
+    const sLockX=s0?.x,sLockRoom=s0?.room;
+    if(s0){player.x=s0.x-14;player.y=r22.f-player.h;stepFrames(50);}
+    const siegeDrift=s0?{roomBefore:sLockRoom,roomAfter:s0.room,xBefore:Math.round(sLockX),xAfter:Math.round(s0.x),teleportedToRoom5:s0.x<10800}:null;
+    return {lockX,lockY,lockType,beforeCount,spawnDrift,postHoldDrift,spawnedAll,siegeDrift};
+   }
+   return null;
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

@@ -81,7 +81,7 @@ function forgeSpawnPortals12(type,preferred){
  }))):(type==='overseer'?[9380,9530,9820]:[9370,9530,9740,10190,10355]).map(x=>({x,f:610}));
  const points=[preferred,...alternatives],unique=[];
  for(const p of points){
-  if(p.x<9280||p.x>10480||unique.some(o=>o.x===p.x&&o.f===p.f))continue;
+  if(p.x<9355||p.x>10400||unique.some(o=>o.x===p.x&&o.f===p.f))continue;
   const deck=p.f+(type==='drone'?90:0);
   if(platforms.some(b=>!b.gone&&(!high||b.room===5&&b.kind==='catwalk')&&
     p.x>b.x+18&&p.x<b.x+b.w-18&&Math.abs(b.y-deck)<3))unique.push({...p,y:p.f-29});
@@ -101,18 +101,16 @@ function forgeChooseSpawn12(type,preferred,ignore){
 function forgeQueueArrival12(a,i,wave){
  const [dx,type,hp,f]=wave[i],preferred={x:9000+dx,f};
  const point=forgeChooseSpawn12(type,preferred);if(!point)return false;
- a.arrivals12.push({i,type,hp,preferred,...point,wait:.8});return true;
+ a.arrivals12.push({i,type,hp,preferred,...point,wait:.8,maxWait:.8});return true;
 }
 function forgeArrivalHold12(e,dt){
  if(!(e.arrival12>0))return false;
  e.arrival12=Math.max(0,e.arrival12-Math.max(0,dt));
- if(e.ai09){e.ai09.state='recover';e.ai09.timer=.45;e.ai09.cool=Math.max(e.ai09.cool,1.25);e.ai09.memory=0;}
- // Walking into a lit arrival capsule is harmless too. The machine releases
-// only once its new position is clear; the opposite portal is always available.
- if(e.arrival12===0&&Math.hypot(player.x+player.w/2-e.x,player.y+player.h/2-e.y-14)<95){
-  const p=forgeChooseSpawn12(e.elite10?'overseer':e.fly09?'drone':e.type,{x:e.x,f:e.y+29},e);
-  if(p){e.x=p.x;e.y=e.baseY=p.y;}
-  player.inv=Math.max(player.inv,.35);
+ if(e.ai09){e.ai09.state='recover';e.ai09.timer=.42;e.ai09.cool=Math.max(e.ai09.cool,1.1);e.ai09.memory=0;}
+ // 预览79：绝不在入场罩结束时把已刷出的怪瞬移去别处（也避免把重锤车间围攻怪误传去 5 号房）；
+ // 若玩家贴脸蹲守，仅给玩家短暂防蹭无敌，怪物牢牢锚定在原预警位置迎战。
+ if(e.arrival12===0&&Math.hypot(player.x+player.w/2-e.x,player.y+player.h/2-e.y-14)<72){
+  player.inv=Math.max(player.inv,.42);
  }
  return true;
 }
@@ -125,13 +123,11 @@ forgeTick09=function(dt){
  if(a.pending>0){a.pending=Math.max(0,a.pending-dt);return;}
  for(const warning of [...a.arrivals12]){
   warning.wait=Math.max(0,warning.wait-dt);if(warning.wait>0)continue;
-  // Resolve again at materialization, so moving onto an old yellow warning
-// cannot permanently suppress the enemy and cannot cause a contact hit.
-  const preferred={x:warning.x,f:warning.f};let point=forgeChooseSpawn12(warning.type,preferred,warning);
-  if(!point){warning.wait=.15;continue;}
-  const e=forgeNewEnemy09(5,point.x-9000,warning.type,warning.hp,point.y);
-  e.main09=true;e.arrival12=.65;e.ai09.cool=1.25;e.home09={left:9228,right:10555};
+  // 预览79：预警框一旦落点即彻底锁定坐标，绝不在实体化那一帧重新选点换位！
+  const e=forgeNewEnemy09(5,warning.x-9000,warning.type,warning.hp,warning.y);
+  e.main09=true;e.arrival12=.55;e.ai09.cool=1.1;e.home09={left:9344,right:10410};e.spawn10={x:e.x,y:e.y};
   enemies.push(e);a.spawned.push(warning.i);a.arrivals12=a.arrivals12.filter(w=>w!==warning);
+  burst(e.x,e.y+12,'#ffd894',8);
  }
  let occupied=enemies.filter(e=>e.main09&&e.alive).length+a.arrivals12.length;
  for(let i=0;i<wave.length&&occupied<3;i++)if(!a.spawned.includes(i)&&!a.arrivals12.some(w=>w.i===i)){
@@ -215,10 +211,16 @@ forgeShowMap460=function(open,travel=false){
 // here so the warning always agrees with the actual chosen arrival location.
 function forgeDrawArrivals12(visible){
  const a=forgeRun09;if(a?.kind!=='combat')return;
- for(const w of a.arrivals12||[])if(visible(w.x-40,w.y-30,80,80)){
-  g.save();g.globalAlpha=.5+Math.sin(time*11)*.15;
-  forgeLine460([[w.x-25,w.f],[w.x+25,w.f]],'#ffd694',4);
-  forgeLine460([[w.x-26,w.y-12],[w.x-26,w.f-6],[w.x+26,w.f-6],[w.x+26,w.y-12]],'#e8c48a',2);
+ for(const w of a.arrivals12||[])if(visible(w.x-50,w.y-40,100,100)){
+  const prog=1-Math.max(0,w.wait)/(w.maxWait||.8),pad=24+Math.max(0,1-prog)*10;
+  g.save();
+  const rg=g.createRadialGradient(w.x,w.y+12,4,w.x,w.y+12,42);
+  rg.addColorStop(0,`rgba(255,222,148,${(.18+prog*.24).toFixed(2)})`);rg.addColorStop(1,'rgba(255,190,100,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(w.x,w.y+12,42,0,Math.PI*2);g.fill();
+  g.globalAlpha=.55+prog*.4;
+  forgeLine460([[w.x-pad,w.f],[w.x+pad,w.f]],'#ffd894',3.5);
+  forgeLine460([[w.x-pad,w.y-12],[w.x-pad,w.f-5],[w.x+pad,w.f-5],[w.x+pad,w.y-12]],'#e8c48a',2);
+  g.fillStyle='#ffe6b0';g.beginPath();g.arc(w.x,w.y+12,3+prog*3,0,Math.PI*2);g.fill();
   g.restore();
  }
 }
