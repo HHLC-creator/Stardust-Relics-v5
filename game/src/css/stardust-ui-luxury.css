@@ -437,8 +437,7 @@ html body.hud37 #prompts20 :is(#moonToast, #forestNotice, #forgeNotice460) {
  color: #f6eedb !important;
  letter-spacing: 0.06em !important;
 }
-html body.hud37 #prompts20 :is(#moonInteract, #forestAction, #forgeAction460),
-#windAction23 {
+html body.hud37 #prompts20 :is(#moonInteract, #forestAction, #forgeAction460) {
  background: linear-gradient(180deg, rgba(16, 30, 52, 0.92), rgba(9, 18, 34, 0.95)) !important;
  border: 1px solid rgba(243, 215, 150, 0.62) !important;
  border-radius: 999px !important;
@@ -446,6 +445,35 @@ html body.hud37 #prompts20 :is(#moonInteract, #forestAction, #forgeAction460),
  padding: 8px 20px !important;
  letter-spacing: 0.06em;
  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.85), 0 0 18px -6px rgba(243, 215, 150, 0.35) !important;
+}
+/* 预览83：第四章晴檐镇交互提示去 AI 胶囊味 -> 暖米羊皮纸书签条 + 暗胡桃木方形键帽 [R] */
+#windAction23 {
+ display: inline-flex;
+ align-items: center;
+ gap: 9px;
+ background: linear-gradient(180deg, #f7ecd6, #e7d4b0) !important;
+ border: 1.5px solid #8a6436 !important;
+ border-radius: 4px !important;
+ color: #352213 !important;
+ padding: 7px 16px 7px 11px !important;
+ font: 600 13.5px/1.35 "Noto Serif CJK SC", "Songti SC", Georgia, serif !important;
+ letter-spacing: 0.8px !important;
+ box-shadow: 0 6px 20px rgba(18, 10, 4, 0.42), inset 0 0 0 2px rgba(255, 250, 238, 0.55), inset 0 0 0 3px rgba(142, 102, 54, 0.24) !important;
+ backdrop-filter: none !important;
+}
+#windAction23 .wa83-key {
+ display: inline-grid;
+ place-items: center;
+ min-width: 22px;
+ height: 22px;
+ padding: 0 5px;
+ border-radius: 3px;
+ background: linear-gradient(180deg, #5a3822, #3d2314);
+ border: 1px solid #c99d58;
+ color: #ffe6b0;
+ font: 700 11.5px system-ui, sans-serif;
+ letter-spacing: 0;
+ box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- 3. 暂停菜单 (#pause21)：星夜鎏金手账典籍 ---------- */

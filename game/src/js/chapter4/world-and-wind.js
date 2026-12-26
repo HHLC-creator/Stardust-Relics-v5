@@ -13,7 +13,7 @@ let wind23=null,windResume23=false,windAction23El=null;
 const WIND_HOUSES23=[
  // 【钟心镇主广场 x=960..3740 · 安全零怪双层枢纽】
  {x:980,w:280,top:375,s:0,lantern:1,room:0},                  // 热窑面包房
- {x:1380,w:300,top:350,s:1,banner:1,bellShop80:1},            // 风铃杂货铺（星屑商店）
+ {x:1380,w:300,top:350,s:1,banner:1,bellShop80:1,room:5},     // 风铃杂货铺（推门入店！）
  {x:1810,w:260,top:385,s:2,lantern:1,bgHouse80:1},            // 暖光背景民居（留白呼吸，不画假门）
  {x:2430,w:250,top:390,s:1,room:1},                           // 风筝铺（居中进镇！）
  {x:2860,w:220,top:470,s:9,kiosk:1},                          // 旧邮亭（上方零雨棚遮字）
@@ -238,10 +238,8 @@ function windHouse23(hh){
    g.fillStyle='#754d34';g.fillRect(dx+5,base-103,34,36);g.fillRect(dx+5,base-60,34,48);g.fillStyle='#d9cbb2';g.fillRect(dx-7,base-6,58,6);g.fillStyle='#e8c080';g.fillRect(dx+33,base-56,4,6)}
   else if(hh.bgHouse80){const ax=x+w/2-28;g.fillStyle='#c4b49c';g.fillRect(x+14,base-20,w-28,20);g.fillStyle='#6e4a32';g.fillRect(ax-3,base-88,62,48);g.fillStyle='#9ad0ea';g.fillRect(ax,base-85,56,42);g.strokeStyle='#5c3d28';g.lineWidth=2;g.beginPath();g.moveTo(ax+28,base-85);g.lineTo(ax+28,base-43);g.moveTo(ax,base-64);g.lineTo(ax+56,base-64);g.stroke();}
   if(hh.bellShop80){
-   // 风铃杂货铺：暖木挂铃柜台与醒目「风 铃 铺」门牌
+   // 风铃杂货铺：去 Emoji，挂暖木风铃招牌与摇曳铜铃串
    const sx=x+w/2;
-   g.fillStyle='#3c2a1f';g.fillRect(sx-54,base-144,108,26);g.fillStyle='#f7e9ca';g.fillRect(sx-51,base-141,102,20);
-   g.fillStyle='#3b2718';g.font='bold 13px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('🔔 风铃杂货铺',sx,base-126);
    for(let k=-2;k<=2;k++){const bx=sx+k*20,sw=Math.sin(time*2.8+k)*3;g.strokeStyle='#b89052';g.lineWidth=1.4;g.beginPath();g.moveTo(bx,eave+4);g.lineTo(bx+sw,eave+22);g.stroke();g.fillStyle=k%2?'#ffd27a':'#9fe8dc';g.beginPath();g.arc(bx+sw,eave+25,4.2,0,Math.PI*2);g.fill();}
   }
   if(!hh.kiosk&&hh.s%2===0){const chx=x+w-56;g.fillStyle='#785a4e';g.fillRect(chx,top-16,18,24);g.fillStyle='#563d34';g.fillRect(chx-2,top-18,22,5);
@@ -682,7 +680,14 @@ function windTowerStairs23(){if(platforms.some(b=>b.tower23))return;
 }
 function windUi23(){
  if(!windAction23El)return;const t=level===3&&playing&&!tutorialOpen455&&!wind23?.ride?windTargets23()[0]:null;
- windAction23El.classList.toggle('hide',!t);if(t)windAction23El.textContent=t.label+' · R';
+ windAction23El.classList.toggle('hide',!t);
+ if(t){
+  const key='R|'+t.label;
+  if(windAction23El.dataset.key83!==key){
+   windAction23El.dataset.key83=key;
+   windAction23El.innerHTML='<kbd class="wa83-key">R</kbd><span>'+t.label+'</span>';
+  }
+ }
 }
 UIManager.game(e=>{
  if(playing&&level===3&&!portraitPaused&&!window.stardustSettingsPaused&&!tutorialOpen455&&e.code==='KeyR'){

@@ -741,6 +741,56 @@
    }
    return {err:'unknown step'};
   },
+  devVerify83(step){
+   if(step==='enterBellShop'){
+    const h=WIND_HOUSES23.find(x=>x.room===5);
+    if(!h)return {err:'no room 5'};
+    wind23.inRoom=5;wind23.roomFrom=windDoorOf31(h);
+    const R=windRoomAt31();
+    player.x=R.x0+445;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    windUi23();
+    const promptHtml=windAction23El.innerHTML;
+    return {roomName:R.name,npc:R.npc.name,promptHasKeycap:promptHtml.includes('wa83-key'),promptText:windAction23El.textContent};
+   }
+   if(step==='talkOwner'){
+    windInteract23();
+    return {speaker:speaker18.textContent,hasChoices:dialogue18.classList.contains('has-choices'),opt1:skipDialogue18.textContent,opt2:nextDialogue18.textContent};
+   }
+   if(step==='openLedger'){
+    g30ChangeDust(1600);
+    // Buy 2 items so ledger showcases BOTH priced items AND tilted vermilion '已藏' stamps!
+    G30.skills.push('bell_magnet');G30.skills.push('bell_map');
+    closeDialogue18();
+    openBellShop80(true);
+    const pills=bellShopModal80.querySelectorAll('[class*=tag],[class*=badge]').length;
+    const stamps=bellShopModal80.querySelectorAll('.bs83-stamp').length;
+    const emojis=/[\u{1F300}-\u{1FAFF}✓]/u.test(bellShopModal80.textContent);
+    const hasPx=/像素|冷却|神装/.test(bellShopModal80.textContent);
+    return {open:bellShopOpen80,pills,stamps,emojis,hasPx};
+   }
+   if(step==='switchAndBuy'){
+    // Switch to item index 1 ('疾步风带') and buy it!
+    const items=bellShopModal80.querySelectorAll('.bs83-item');
+    items[1].click();
+    const banterAfterSwitch=bellShopModal80.querySelector('.bs83-banter')?.textContent||'';
+    document.getElementById('bs83BuyBtn').click();
+    const boughtStride=G30.skills.includes('bell_stride');
+    const stampsAfter=bellShopModal80.querySelectorAll('.bs83-stamp').length;
+    return {banterAfterSwitch,boughtStride,stampsAfter};
+   }
+   if(step==='bakeryPrompt'){
+    openBellShop80(false);
+    const b=WIND_HOUSES23.find(x=>x.room===0);
+    wind23.inRoom=0;wind23.roomFrom=windDoorOf31(b);
+    const R=windRoomAt31();
+    player.x=R.x0+415;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    windUi23();
+    return {promptText:windAction23El.textContent};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

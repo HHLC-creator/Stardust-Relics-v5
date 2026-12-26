@@ -29,7 +29,12 @@ const WIND_ROOMS31=[
   shelves:[[220,-105,155],[435,-175,150],[635,-115,175]],
   inspect:{x:690,k:'lanternRack',label:'看看半成品星灯'},
   env:['#201016','#0d070a'],
-  npc:{name:'退休的灯匠',col:'#7a3a32',hat:'none'},chest:{stardust:20}}
+  npc:{name:'退休的灯匠',col:'#7a3a32',hat:'none'},chest:{stardust:20}},
+ {name:'风铃杂货铺',sign:'风 铃 铺',x0:8700,music:'post',kind:'bellshop',npcX:495,
+  shelves:[[210,-118,165],[665,-118,175]],
+  inspect:{x:745,k:'bellShelf',label:'端详琳琅货架'},
+  env:['#23180f','#120b07'],
+  npc:{name:'晴铃',col:'#3e7c78',hat:'bell'}}
 ];
 function windLampStats31(){const list=typeof WIND_LAMPS23!=='undefined'?WIND_LAMPS23:[];const on=list.filter(L=>L.on||windFlag23('lamp_'+L.id)).length;return {on,total:list.length}}
 function windTalkLines31(R){
@@ -59,10 +64,15 @@ function windTalkLines31(R){
   return['大风车的刹车锈死好久了，铜钥匙就挂在我手边墙上，可我前阵子扭了脚爬不上观风台。','墙上那把钥匙你拿去吧！只要风车一转起来，整条缆绳和崖边的绞盘都有劲了。','风车旁边还绷着一条滑索，转完风车就能直接滑回对岸——别往下看云海就好。'];
  }
  if(n==='退休的灯匠'){
-  const {on,total}=windLampStats31();
+ const {on,total}=windLampStats31();
   if(bossDone&&on>=total)return['整条长街与云坡的 '+total+' 盏星灯全都亮透了，屋顶这串小纸灯也一盏不落。','风从街尾吹到钟塔，再也没有被吹熄的地方了。'];
   if(on>=total)return['了不得……整整 '+total+' 盏灯你一盏都没落下，全点亮了！','你看屋顶这排对照的小纸灯，跟着外面一起暖融融的，比过节还敞亮。'];
   return['这条风下长街的灯笼，大半是我年轻时一根竹篾一根竹篾扎出来的。','你看梁上这 '+total+' 盏小纸灯，每点亮外面一处星灯，这里就会跟着亮起一盏——现在已经亮了 '+on+' 盏啦。','灯笼不怕风，最怕没人心惦记着去点亮；旁边箱子里的星屑你拿去打铁铺用吧。'];
+ }
+ if(n==='晴铃'){
+  if(bossDone)return['听见大钟重新敲响那会儿，我屋檐下这三十多串风铃一块儿齐声和鸣，好听得我都忘了记账。','现在往来的旅人渐渐多了，架上的旧物总算都能寻到懂它的主人。'];
+  if(windFlag23('ride'))return['索道通了之后，对岸的商船和信使也能过来了——货架上的磁星铃一直替你留着呢。','看中哪件只管翻账簿，都是晴檐镇多年收来的老物件。'];
+  return['欢迎光临晴檐镇的风铃铺！外头风大，先歇口气再慢慢挑。','架上这些风铃、风带和老舆图，大多是街坊与远行客寄存在这儿的珍藏——有眼缘的都可以用星屑换走。'];
  }
  return ['风还在吹着呢。'];
 }
@@ -82,6 +92,12 @@ function windInspectLines31(R){
  if(k==='stove')return windFlag23('mill')
   ?['铁炉膛里的木炭燃得很旺，墙上原本挂着刹车铜钥匙的铁钉已经空了。','从对面格子窗往外看，坡顶大风车的四片白帆正迎风稳定旋转。']
   :['小铁炉肚子烧得暖烘烘的，上面还温着半壶大麦茶。','炉旁木墙上的铜挂钩若还没摘走，就是大风车的刹车钥匙。'];
+ if(k==='bellShelf'){
+  const bought=typeof G30!=='undefined'?BELL_SHOP_ITEMS80.filter(it=>G30.skills.includes(it.id)).length:0;
+  return bought>=BELL_SHOP_ITEMS80.length
+   ?['三层胡桃木货架上已经贴满朱红的「已藏」小笺，几只琉璃试音铃仍在窗风里轻轻叮当。','晴铃在账簿末页添了一行小字：「此间珍藏，俱已逢主。」']
+   :['胡桃木货架上井井有条地陈列着铜铃、燕羽风带与泛黄舆图，每件器物旁都压着晴铃手写的羊皮纸签。','想挑哪一件，走到柜台前找晴铃翻开货架账簿便是。'];
+ }
  const {on,total}=windLampStats31();
  return['木架上支着一盏尚未糊完最后一面红绸的八角星灯，竹骨削得细匀笔直。','屋檐那排同步风街星灯的小灯笼里，已经亮起了 '+on+' / '+total+' 盏。'];
 }
@@ -181,11 +197,26 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
  if(!t||!/31$/.test(t.k))return wint();
  if(t.k==='enter31')return windEnterRoom31(t.room,t.from);
  if(t.k==='exit31')return windLeaveRoom31();
- if(t.k==='talk31'){const R=windRoomAt31(),n=R.npc.name;let lines=windTalkLines31(R);
+ if(t.k==='talk31'){const R=windRoomAt31(),n=R.npc.name;
+  if(R.kind==='bellshop'){
+   openDialogue18('晴铃',[windFlag23('boss')?'风和日暖，店里的风铃听着格外清脆——旅人今天想翻翻货架账簿，还是坐下来随口聊聊？':'门铃响啦，欢迎光临晴檐镇的风铃杂货铺！想先翻看货架账簿挑挑旧物，还是随便聊聊？']);
+   if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+    skipDialogue18.hidden=false;
+    skipDialogue18.textContent='随口聊聊';
+    nextDialogue18.textContent='翻看货架账簿';
+    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+    nextDialogue18.onclick=()=>{restore();closeDialogue18();setTimeout(()=>openBellShop80(true),120);};
+    skipDialogue18.onclick=()=>{restore();closeDialogue18();setTimeout(()=>openDialogue18('晴铃',windTalkLines31(R)),140);};
+    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+   }
+   return;
+  }
+  let lines=windTalkLines31(R);
   if(R.kind==='bakery'&&!windFlag23('breadHeal')&&typeof growthMaxHp30==='function'&&player.hp<growthMaxHp30()){
    windSet23('breadHeal');player.hp=Math.min(growthMaxHp30(),player.hp+1);if(typeof hpEl!=='undefined')hpEl.textContent=growthHpText30();
    burst(player.x+player.w/2,player.y+player.h/2,'#ffd88a',16);if(typeof g30Voice==='function')[523.3,659.3,784].forEach((f,k)=>g30Voice(f,k*.06,.45,.014,[1,2],[1,.25]));
-   setTimeout(()=>windSay23('🍞 吃下热乎乎的星角面包 · 生命 +1',2.8),350);
+   setTimeout(()=>windSay23('吃下热乎乎的星角面包 · 生命 +1',2.8),350);
    lines=[...lines,'看你脸色有些发白，刚出窑还烫手的星角面包先掰一块垫垫肚子吧！']
   }
   openDialogue18(n,lines);return}
@@ -300,9 +331,19 @@ function windNpc31(x,y,n,R){
  else if(n.hat==='cap'){g.fillStyle='#3a4a8a';g.beginPath();g.arc(cx,hy-50+bob,11,Math.PI,0);g.fill();g.fillRect(cx,hy-52+bob,15,3)}
  else if(n.hat==='glass'){g.fillStyle='#d4d8dc';g.beginPath();g.arc(cx,hy-52+bob,11,Math.PI,0);g.fill();g.beginPath();g.moveTo(cx-7,hy-39+bob);g.lineTo(cx,hy-30+bob);g.lineTo(cx+7,hy-39+bob);g.closePath();g.fill();g.strokeStyle='#d8a848';g.lineWidth=1.4;g.beginPath();g.arc(cx-4,hy-45+bob,3.3,0,7);g.arc(cx+4,hy-45+bob,3.3,0,7);g.stroke();g.fillStyle='rgba(170,225,255,.35)';g.beginPath();g.arc(cx+4,hy-45+bob,2.4,0,7);g.fill()}
  else if(n.hat==='scarf'){g.fillStyle='#8a6a3a';g.beginPath();g.arc(cx,hy-50+bob,11,Math.PI,0);g.fill()}
+ else if(n.hat==='bell'){
+  g.fillStyle='#5b3a29';g.beginPath();g.arc(cx,hy-49+bob,12,Math.PI*.88,Math.PI*2.12);g.fill();
+  g.fillRect(cx-12,hy-48+bob,4,13);g.fillRect(cx+8,hy-48+bob,4,13);
+  g.fillStyle='#e5b856';g.beginPath();g.arc(cx+10,hy-52+bob,3.6,0,7);g.fill();
+  g.fillStyle='#9fe3d8';g.fillRect(cx+9,hy-48+bob,2,6);
+ }
  else{g.fillStyle='#dcd8d0';g.beginPath();g.arc(cx,hy-51+bob,10,Math.PI,0);g.fill();g.beginPath();g.arc(cx-10,hy-54+bob,4.5,0,7);g.fill()}
  // 各自手上的工匠动作
- if(k==='bakery'){
+ if(k==='bellshop'){
+  const sw=Math.sin(time*2.6)*3;
+  g.strokeStyle='#c9984c';g.lineWidth=1.5;g.beginPath();g.moveTo(x+11,hy-25+bob);g.lineTo(x+21+sw*.4,hy-35+bob);g.stroke();
+  g.fillStyle='#ffe296';g.beginPath();g.arc(x+21+sw*.4,hy-33+bob,3.5,0,7);g.fill();
+ }else if(k==='bakery'){
   const roll=Math.sin(time*4.5)*4;
   g.fillStyle='#f6e2d2';g.beginPath();g.arc(x-11+roll*.4,hy-24+bob,3,0,7);g.arc(x+11+roll*.4,hy-24+bob,3,0,7);g.fill();
   g.fillStyle='#a86f3e';g.fillRect(x-13+roll,hy-25+bob,26,4);g.fillStyle='#6a3f20';g.fillRect(x-16+roll,hy-24+bob,4,2);g.fillRect(x+12+roll,hy-24+bob,4,2);
@@ -376,6 +417,29 @@ function windRoomDraw31(R,i){
   g.save();g.translate(x0+597,FY-322);g.rotate(windFlag23('mill')?time*1.3:.35);g.strokeStyle='#f2ead8';g.lineWidth=2.5;
   for(let b=0;b<4;b++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,0);g.lineTo(0,-34);g.stroke()}g.restore();
   g.strokeStyle='#3c2c1c';g.lineWidth=4;g.strokeRect(x0+484,FY-378,200,128);g.beginPath();g.moveTo(x0+584,FY-378);g.lineTo(x0+584,FY-250);g.moveTo(x0+484,FY-314);g.lineTo(x0+684,FY-314);g.stroke();
+ }else if(k==='bellshop'){
+  const wg=g.createLinearGradient(0,FY-480,0,FY);wg.addColorStop(0,'#5d412c');wg.addColorStop(.55,'#7c593c');wg.addColorStop(1,'#8c6646');
+  g.fillStyle=wg;g.fillRect(x0-40,FY-480,1080,480);
+  g.fillStyle='#dfd0b2';g.fillRect(x0,FY-138,1000,138);
+  g.fillStyle='#593822';g.fillRect(x0,FY-145,1000,8);
+  g.strokeStyle='rgba(104,70,42,.22)';g.lineWidth=1.4;
+  for(let x=x0+20;x<x0+990;x+=58){g.beginPath();g.moveTo(x,FY-137);g.lineTo(x,FY);g.stroke();}
+  for(const wx of [x0+245,x0+745]){
+   g.fillStyle='#4a2d1b';g.beginPath();g.arc(wx,FY-325,52,Math.PI,0);g.lineTo(wx+52,FY-226);g.lineTo(wx-52,FY-226);g.closePath();g.fill();
+   const sg=g.createLinearGradient(0,FY-376,0,FY-226);sg.addColorStop(0,'#5492c8');sg.addColorStop(1,'#f2dec0');g.fillStyle=sg;
+   g.beginPath();g.arc(wx,FY-325,46,Math.PI,0);g.lineTo(wx+46,FY-232);g.lineTo(wx-46,FY-232);g.closePath();g.fill();
+   g.fillStyle='rgba(255,252,244,.65)';g.beginPath();g.ellipse(wx-12+Math.sin(time*.3+wx)*10,FY-312,20,7,0,0,7);g.fill();
+   g.strokeStyle='#4a2d1b';g.lineWidth=3;g.beginPath();g.moveTo(wx,FY-371);g.lineTo(wx,FY-232);g.moveTo(wx-46,FY-294);g.lineTo(wx+46,FY-294);g.stroke();
+   g.fillStyle='rgba(255,232,184,.08)';g.beginPath();g.moveTo(wx-46,FY-232);g.lineTo(wx+46,FY-232);g.lineTo(wx+108,FY);g.lineTo(wx-18,FY);g.closePath();g.fill();
+  }
+  g.fillStyle='#482c1a';g.fillRect(x0,FY-412,1000,14);
+  for(let b=0;b<9;b++){
+   const bx=x0+145+b*88,len=42+(b%3)*20,sw=Math.sin(time*2.2+b*1.1)*6;
+   g.strokeStyle='rgba(218,176,104,.75)';g.lineWidth=1.3;g.beginPath();g.moveTo(bx,FY-398);g.lineTo(bx+sw,FY-398+len);g.stroke();
+   g.fillStyle=['#e8b85a','#7ecfc8','#e48c78','#f2df9e'][b%4];
+   g.beginPath();g.moveTo(bx+sw-6,FY-398+len+10);g.quadraticCurveTo(bx+sw,FY-398+len-4,bx+sw+6,FY-398+len+10);g.closePath();g.fill();
+   g.fillStyle='#f6ebd4';g.fillRect(bx+sw-2,FY-398+len+12,4,13);
+  }
  }else{
   const wg=g.createLinearGradient(0,FY-480,0,FY);wg.addColorStop(0,'#392027');wg.addColorStop(1,'#522e36');g.fillStyle=wg;g.fillRect(x0-40,FY-480,1080,480);
   g.fillStyle='#46242a';g.fillRect(x0,FY-140,1000,140);g.fillStyle='#6b3a3f';g.fillRect(x0,FY-146,1000,6);
@@ -392,7 +456,7 @@ function windRoomDraw31(R,i){
  g.fillStyle=fCol;g.fillRect(x0-40,FY,1080,140);g.fillStyle=pCol;for(let x=x0-40;x<x0+1040;x+=88)g.fillRect(x,FY+2,84,10);
  g.fillStyle=k==='clock'?'#8a7052':'#b48658';g.fillRect(x0-40,FY,1080,3);
  // 通用吊灯（灯匠的家用自己的星灯串）
- const lamps=k==='bakery'?[x0+310,x0+620]:k==='kite'?[x0+280,x0+740]:k==='clock'?[x0+240,x0+720]:k==='mill'?[x0+340,x0+790]:[];
+ const lamps=k==='bakery'?[x0+310,x0+620]:k==='bellshop'?[x0+385,x0+605]:k==='kite'?[x0+280,x0+740]:k==='clock'?[x0+240,x0+720]:k==='mill'?[x0+340,x0+790]:[];
  for(const lx of lamps){
   g.strokeStyle='#231812';g.lineWidth=1.5;g.beginPath();g.moveTo(lx,FY-440);g.lineTo(lx,FY-358);g.stroke();
   g.globalCompositeOperation='lighter';g.globalAlpha=.48+.08*Math.sin(time*3+lx);g.drawImage(WIND_GLASS31,lx-86,FY-426,172,172);g.globalCompositeOperation='source-over';g.globalAlpha=1;
@@ -492,6 +556,34 @@ function windRoomDraw31(R,i){
   g.fillStyle='#5c4028';g.fillRect(x0+722,FY-225,8,225);g.fillRect(x0+910,FY-225,8,225);
   g.fillStyle='#e8dcc0';g.fillRect(x0+730,FY-84,180,22);g.fillStyle='#b86e54';g.fillRect(x0+774,FY-86,120,16);
   g.fillStyle='#f0e4cc';g.fillRect(x0+730,FY-210,180,15);g.fillStyle='#5d7e8a';g.fillRect(x0+766,FY-212,132,14);g.fillStyle='#fff6e6';g.fillRect(x0+736,FY-220,34,12);
+ }else if(k==='bellshop'){
+  // 壁挂式三层胡桃木珍宝货架（抬高至腰线以上 FY-286..FY-104，让下方晴铃清晰立体不粘背景）
+  const sx=x0+382,sw=236,owned=id=>typeof G30!=='undefined'&&G30.skills.includes(id);
+  g.fillStyle='#4a2c19';g.fillRect(sx,FY-286,sw,182);
+  g.fillStyle='#5c3a22';g.fillRect(sx+9,FY-277,sw-18,164);
+  g.strokeStyle='rgba(232,198,142,.26)';g.lineWidth=1.2;g.strokeRect(sx+11,FY-275,sw-22,160);
+  // 下方木托架
+  g.fillStyle='#4a2c19';g.fillRect(sx+26,FY-104,10,16);g.fillRect(sx+sw-36,FY-104,10,16);
+  for(const ly of [FY-222,FY-162,FY-111]){
+   g.fillStyle='#73492a';g.fillRect(sx+6,ly,sw-12,8);
+   g.fillStyle='#b8864e';g.fillRect(sx+6,ly,sw-12,2);
+  }
+  const soldTag=(tx,ty)=>{g.fillStyle='#a8362a';g.fillRect(tx-8,ty-10,16,10);g.fillStyle='#f8ebd0';g.fillRect(tx-5,ty-6,10,2);};
+  if(!owned('bell_magnet')){g.fillStyle='#f0c45c';g.beginPath();g.arc(sx+64,FY-238,11,Math.PI,0);g.lineTo(sx+77,FY-224);g.lineTo(sx+51,FY-224);g.closePath();g.fill();g.fillStyle='#fff6d4';g.beginPath();g.arc(sx+64,FY-223,3,0,7);g.fill();}else soldTag(sx+64,FY-223);
+  if(!owned('bell_stride')){g.fillStyle='#5ebcb2';g.beginPath();g.ellipse(sx+168,FY-232,22,8,-.18,0,7);g.fill();g.strokeStyle='#d6f8f0';g.lineWidth=1.5;g.beginPath();g.moveTo(sx+150,FY-230);g.lineTo(sx+186,FY-234);g.stroke();}else soldTag(sx+168,FY-223);
+  if(!owned('bell_chime')){g.fillStyle='#d48a46';g.beginPath();g.arc(sx+48,FY-178,10,Math.PI,0);g.lineTo(sx+60,FY-164);g.lineTo(sx+36,FY-164);g.closePath();g.fill();}else soldTag(sx+48,FY-163);
+  if(!owned('bell_shard')){
+   g.fillStyle='rgba(255,156,184,.34)';g.beginPath();g.arc(sx+118,FY-176,15,0,7);g.fill();
+   g.fillStyle='#ff8eb0';g.beginPath();g.moveTo(sx+118,FY-166);g.lineTo(sx+110,FY-176);g.lineTo(sx+118,FY-184);g.lineTo(sx+126,FY-176);g.closePath();g.fill();
+   g.strokeStyle='rgba(255,248,236,.58)';g.lineWidth=1.2;g.beginPath();g.arc(sx+118,FY-163,16,Math.PI,0);g.stroke();
+  }else soldTag(sx+118,FY-163);
+  if(!owned('bell_map')){g.fillStyle='#ebd7ad';g.fillRect(sx+162,FY-176,34,11);g.fillStyle='#a84232';g.fillRect(sx+177,FY-176,4,11);}else soldTag(sx+179,FY-163);
+  // 货架下层手绘小摆件（风铃盒、铜铃瓶、手账卷）
+  g.fillStyle='#c99352';g.fillRect(sx+26,FY-134,30,23);g.fillStyle='#8c4334';g.fillRect(sx+38,FY-134,6,23);
+  g.fillStyle='#78c8c0';g.beginPath();g.arc(sx+118,FY-123,11,0,7);g.fill();g.fillStyle='#e8d5b0';g.fillRect(sx+114,FY-137,8,6);
+  g.fillStyle='#ebd7ad';g.fillRect(sx+164,FY-128,38,17);g.fillStyle='#b8864e';g.fillRect(sx+164,FY-122,38,2);
+  for(let j=0;j<4;j++){g.fillStyle=['#78c8c0','#e8a65a','#d87468','#9ab4e8'][j];g.fillRect(x0+228+j*32,FY-140,14,22);g.fillStyle='#5c3a22';g.fillRect(x0+231+j*32,FY-144,8,4);}
+  for(let j=0;j<3;j++){g.fillStyle=['#e8b85a','#7ecfc8','#d87468'][j];g.beginPath();g.arc(x0+696+j*44,FY-132,12,0,7);g.fill();g.strokeStyle='#5c3a22';g.lineWidth=1.4;g.stroke();}
  }else if(k==='lamp'){
   // 屋顶同步星灯串：每点亮外边一处风街星灯，室内跟着亮一盏
   const lamps=typeof WIND_LAMPS23!=='undefined'?WIND_LAMPS23:[],cnt=lamps.length||9,span=640/Math.max(1,cnt-1);
@@ -518,6 +610,15 @@ function windRoomDraw31(R,i){
  if(R.chest){const open=windFlag23('chest'+i),cx=x0+880;g.fillStyle='#6a4024';g.fillRect(cx-30,FY-40,60,40);g.fillStyle='#d8a848';g.fillRect(cx-30,FY-24,60,4);g.fillRect(cx-4,FY-30,8,10);
   g.fillStyle='#7a4a2a';if(open){g.fillRect(cx-30,FY-62,60,10)}else{g.beginPath();g.moveTo(cx-30,FY-40);g.quadraticCurveTo(cx,FY-58,cx+30,FY-40);g.closePath();g.fill();g.globalCompositeOperation='lighter';g.globalAlpha=.3+.15*Math.sin(time*3);g.drawImage(WIND_GLASS31,cx-30,FY-70,60,60);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
  windNpc31(x0+R.npcX,FY,R.npc,R);
+ if(k==='bellshop'){
+  // 胡桃木柜台前景（晴铃站在柜台后，旅人站在柜台前，账簿与铜摇铃置于台面）
+  g.fillStyle='#5d3921';g.fillRect(x0+412,FY-29,166,29);
+  g.fillStyle='#784d2e';g.fillRect(x0+420,FY-24,150,19);
+  g.fillStyle='#e8d5b0';g.fillRect(x0+406,FY-34,178,5);
+  g.fillStyle='#b88e58';g.fillRect(x0+406,FY-29,178,2);
+  g.fillStyle='#f6ebd4';g.fillRect(x0+438,FY-40,34,6);g.strokeStyle='#7a532e';g.lineWidth=1.2;g.strokeRect(x0+438,FY-40,34,6);
+  g.fillStyle='#e0b052';g.beginPath();g.arc(x0+544,FY-34,6.5,Math.PI,0);g.closePath();g.fill();g.fillRect(x0+542,FY-42,4,2);
+ }
  g.restore();
 }
 {const ww=windWorld23;windWorld23=function(){
@@ -536,90 +637,233 @@ function windRoomDraw31(R,i){
  }
 }}
 
-// ===== v5.16.2 预览82：晴檐镇精品风铃杂货铺（绘本实体图标 + 购得即入星纹行囊 Q + 柔缓动画） =====
+// ===== v5.16.3 预览83：晴檐镇「风铃杂货铺」防 AI 味羊皮纸手账左右双栏商店（零胶囊 / 零 Emoji / 零程序员词 / 朱红已藏方印） =====
 const BELL_SHOP_ITEMS80=[
- {id:'bell_magnet',name:'磁星风铃',cost:160,tag:'全章常驻 · 入行囊',desc:'195 像素内的星屑与掉落星尘会自动划出璀璨弧线飞进怀里。'},
- {id:'bell_stride',name:'疾步风带',cost:200,tag:'全章常驻 · 入行囊',desc:'全章星焰冲刺冷却缩短约 30%，走位与闪避更轻快利落。'},
- {id:'bell_chime',name:'余韵铜铃',cost:240,tag:'全章常驻 · 入行囊',desc:'每次下劈弹起额外恢复 +1 格星能（0.75 秒冷却），连招续航神装。'},
- {id:'bell_shard',name:'心之碎片',cost:220,tag:'永久成长',desc:'立即获得 1 枚真实心之碎片（集齐 4 枚永久 +1 生命上限）。'},
- {id:'bell_map',name:'云崖风图',cost:90,tag:'探索秘图 · 入行囊',desc:'收入行囊随时翻阅：标明第四章崖腹入口与 3 只断线风筝真实挂点。'}
+ {id:'bell_magnet',name:'磁星风铃',cost:160,kind:'晴檐古物',
+  story:'悬在铺顶最久的一枚磁芯铜铃，每逢晴夜落星，檐下散落的微光总爱朝它缓缓聚拢。',
+  note:'周身散落星屑自动划弧归怀',
+  banter:'「这枚磁芯铃悬在檐下十年了，每逢落星夜，院里的星屑总爱往它跟前凑。」'},
+ {id:'bell_stride',name:'疾步风带',cost:200,kind:'云崖织物',
+  story:'以山崖细麻混织雨燕落羽编成的腕带，顺风逆风之间，踏步转身皆轻盈如燕。',
+  note:'星焰冲刺回气大为轻快',
+  banter:'「是老邮差年轻时托织娘编的束带，系上它，逆风过断桥都省一半脚力。」'},
+ {id:'bell_chime',name:'余韵铜铃',cost:240,kind:'旧塔余铸',
+  story:'老钟表匠用钟塔余料铸出的掌心小铃，借力腾跃之际铃韵不绝，引星能回涌。',
+  note:'借力下劈跃起时额外生一格星能',
+  banter:'「别看它小，敲起来带钟塔的尾韵。在空中下劈借力时，能听见星能跟着响。」'},
+ {id:'bell_shard',name:'心之碎片',cost:220,kind:'星心残片',
+  story:'装在玻璃钟罩里的暖粉晶瓣，贴近掌心时能听见如同心跳般温柔的微响。',
+  note:'集齐四瓣可永久增一格命心',
+  banter:'「前些天从云海飘上来的小晶瓣，在我这儿总发着温热的光，想必是在等它的主人。」'},
+ {id:'bell_map',name:'云崖风图',cost:90,kind:'手绘舆图',
+  story:'以炭笔与淡青水彩绘就的风街折图，细细勾出了崖腹旧梯与几处风筝挂点。',
+  note:'载录三处断线风筝去处与崖腹线索',
+  banter:'「风筝匠老哥丢了三只纸鸢急得直跳脚，我都替他把挂点圈在这张图里了。」'}
 ];
-const BELL_SHARD_SVG82='<svg viewBox="0 0 100 100" aria-hidden="true" style="color:#ff94b2"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="43" stroke-width="1" opacity=".4"/><path d="M50 78 C24 62 18 36 32 26 C40 20 48 26 50 33 C52 26 60 20 68 26 C82 36 76 62 50 78 Z" fill="currentColor" fill-opacity=".22"/><path d="M50 33 L44 50 L56 54 L50 76" stroke="#fff2d6" stroke-width="2.2"/></g></svg>';
+const BELL_ART83={
+ bell_magnet:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="#f2d69b" fill-opacity=".28"/><path d="M50 14v10" stroke="#784d24" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56c0-17 8-30 18-30s18 13 18 30l6 10H26l6-10Z" fill="#e6b658" stroke="#6b421c" stroke-width="2.6" stroke-linejoin="round"/><path d="M37 48c2-11 6-17 13-17" fill="none" stroke="#fff4cc" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="70" r="5" fill="#9a5c22" stroke="#5c3412" stroke-width="2"/><path d="M50 75v12" stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round"/><path d="M43 87h14l-2 7H45Z" fill="#c94b3b" stroke="#6b241c" stroke-width="1.6"/><path d="M20 40c-6 7-6 18 0 25M80 40c6 7 6 18 0 25" fill="none" stroke="#c88a32" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/><path d="M18 26l3-6 3 6 6 3-6 3-3 6-3-6-6-3Zm61 0 2.5-5 2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5Z" fill="#d99a32"/></svg>',
+ bell_stride:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="#9ddcd2" fill-opacity=".26"/><path d="M16 64c15-28 38-36 68-34-12 13-22 28-28 45-13-8-25-11-40-11Z" fill="#5fb8ae" stroke="#285c58" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 54c18-10 34-12 52-11" fill="none" stroke="#e4fbf6" stroke-width="2.6" stroke-linecap="round"/><path d="M22 73c17-3 32 3 47 11" fill="none" stroke="#c69142" stroke-width="2.4" stroke-linecap="round"/><path d="M62 24c8-5 16-7 22-6-3 7-8 12-14 16" fill="#f3d696" stroke="#7a5324" stroke-width="2" stroke-linejoin="round"/></svg>',
+ bell_chime:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="#ecc288" fill-opacity=".26"/><path d="M50 15v9" stroke="#6e3f1b" stroke-width="3" stroke-linecap="round"/><path d="M31 55c0-18 9-30 19-30s19 12 19 30l5 9H26l5-9Z" fill="#d68c48" stroke="#633616" stroke-width="2.6" stroke-linejoin="round"/><path d="M36 46c2-10 7-15 14-15" fill="none" stroke="#ffecc4" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="69" r="5" fill="#ffe08e" stroke="#6b3e18" stroke-width="2"/><path d="M20 71c9 10 21 15 30 15s21-5 30-15M30 80c7 6 14 9 20 9s13-3 20-9" fill="none" stroke="#b66b2a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/></svg>',
+ bell_shard:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="#f2b2c2" fill-opacity=".28"/><path d="M50 80 C24 64 18 37 32 26 C40 20 48 26 50 34 C52 26 60 20 68 26 C82 37 76 64 50 80 Z" fill="#e87c9a" stroke="#7d2b44" stroke-width="2.6" stroke-linejoin="round"/><path d="M34 35 C30 42 32 52 40 60" fill="none" stroke="#ffe8ee" stroke-width="2.6" stroke-linecap="round"/><path d="M50 34 L45 50 L56 54 L50 77" fill="none" stroke="#fff3d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ bell_map:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="38" fill="#dfc48c" fill-opacity=".28"/><path d="M16 26l22-7 24 8 22-7v54l-22 7-24-8-22 7Z" fill="#f2e2bc" stroke="#6c4b24" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 19v54M62 27v54" stroke="#9e7a48" stroke-width="1.8"/><path d="M24 46c9-7 16 4 25-2s14-9 25-2" fill="none" stroke="#4a7c82" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3"/><circle cx="72" cy="40" r="4.5" fill="#c44434" stroke="#6c1f16" stroke-width="1.5"/><path d="M26 60l6-6 6 6" fill="none" stroke="#8a6234" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+const BELL_HANG_SVG83='<svg class="bs83-chime" viewBox="0 0 36 52" aria-hidden="true"><line x1="18" y1="0" x2="18" y2="12" stroke="#c89a4d" stroke-width="1.8"/><path d="M10 26c0-8 3.6-14 8-14s8 6 8 14l2.5 5H7.5L10 26Z" fill="#e2b358" stroke="#6b421c" stroke-width="1.6"/><circle cx="18" cy="33" r="2.4" fill="#7c4a1d"/><line x1="18" y1="35" x2="18" y2="41" stroke="#c89a4d" stroke-width="1.4"/><rect x="14.5" y="41" width="7" height="10" rx="1" fill="#b84234" stroke="#6e2219" stroke-width="1"/></svg>';
+const BELL_STAR_SVG83='<svg class="bs83-star" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l2.1 5.9L17 9l-5.9 2.1L9 17l-2.1-5.9L1 9l5.9-2.1Z" fill="#c48a2c"/></svg>';
 if(typeof SHARDS30!=='undefined'&&!SHARDS30.some(s=>s.id==='w_shop')){
  SHARDS30.push({id:'w_shop',ch:3,kind:'cond',hint:'在晴檐镇风铃杂货铺购得心之碎片',test:()=>typeof G30!=='undefined'&&G30.skills.includes('bell_shard')});
 }
 const bellShopCss80=document.createElement('style');
 bellShopCss80.textContent=`
 #bellShopModal80[hidden]{display:none!important}
-#bellShopModal80{position:fixed;inset:0;z-index:246;background:radial-gradient(ellipse 78% 70% at 50% 45%,rgba(10,18,34,.58),rgba(5,10,20,.86));backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;font-family:"Noto Serif CJK SC","Songti SC","PingFang SC",serif;color:#f3e9d2;opacity:0;transition:opacity 240ms cubic-bezier(.22,1,.36,1)}
-#bellShopModal80.is-open{opacity:1}
-#bellShopModal80 .bs80-card{position:relative;width:min(780px,94vw);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse 85% 60% at 50% 0%,rgba(255,220,148,.11),transparent 58%),linear-gradient(158deg,#19263a,#0e1726 76%);border:1.5px solid rgba(232,202,140,.58);border-radius:16px;padding:16px 22px 14px;box-shadow:0 24px 62px rgba(2,6,14,.72),inset 0 0 0 1px rgba(255,244,210,.08);transform:translateY(14px) scale(.985);transition:transform 260ms cubic-bezier(.22,1,.36,1)}
-#bellShopModal80.is-open .bs80-card{transform:translateY(0) scale(1)}
-#bellShopModal80 header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid rgba(232,202,140,.28);padding-bottom:10px;margin-bottom:10px}
-#bellShopModal80 h2{margin:0;font-size:19px;font-weight:700;letter-spacing:2px;color:#ffe6aa}
-#bellShopModal80 .bs80-greet{margin:3px 0 0;font:500 12px system-ui,"PingFang SC",sans-serif;color:#d6cbb2}
-#bellShopModal80 .bs80-wallet{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 11px;border-radius:999px;background:rgba(232,202,140,.14);border:1px solid rgba(232,202,140,.35);font:600 12.5px system-ui;color:#ffe08e}
-#bellShopModal80 .bs80-list{display:grid;gap:8px}
-#bellShopModal80 .bs80-row{display:flex;align-items:center;gap:13px;padding:9px 14px;border-radius:11px;background:linear-gradient(155deg,rgba(255,248,232,.05),rgba(255,248,232,.02));border:1px solid rgba(232,202,140,.22);transition:border-color 180ms ease,background 180ms ease,transform 180ms ease}
-#bellShopModal80 .bs80-row:hover{border-color:rgba(244,212,144,.52);background:rgba(255,244,212,.07);transform:translateY(-1px)}
-#bellShopModal80 .bs80-row.owned{border-color:rgba(148,236,204,.38);background:rgba(110,214,184,.07)}
-#bellShopModal80 .bs80-ico{flex:0 0 46px;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(255,232,174,.18),rgba(14,24,40,.84));border:1px solid rgba(232,202,140,.38);box-shadow:inset 0 1px 0 rgba(255,245,215,.16)}
-#bellShopModal80 .bs80-ico svg{width:34px;height:34px}
-#bellShopModal80 .bs80-info{flex:1 1 auto;min-width:0}
-#bellShopModal80 .bs80-name{font-size:15.5px;font-weight:700;color:#fff4d6;letter-spacing:.6px}
-#bellShopModal80 .bs80-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font:500 11px system-ui;background:rgba(232,202,140,.16);color:#f4d692}
-#bellShopModal80 .bs80-desc{margin:4px 0 0;font:400 12.5px/1.55 system-ui,"PingFang SC",sans-serif;color:#c5d0dc}
-#bellShopModal80 button{cursor:pointer;font:600 13px system-ui,"PingFang SC",sans-serif;border-radius:999px;padding:8px 16px;border:1px solid rgba(232,202,140,.6);background:linear-gradient(180deg,#2d425e,#1f3046);color:#fff2ce;white-space:nowrap;transition:background 160ms ease,transform 140ms ease}
-#bellShopModal80 button:hover:not(:disabled){background:linear-gradient(180deg,#3b5578,#293e59);transform:translateY(-1px)}
-#bellShopModal80 button:disabled{opacity:.62;cursor:default;background:rgba(30,52,48,.55);border-color:rgba(148,236,204,.35);color:#b8f0dc}
-#bellShopModal80 .bs80-close{background:#182638;padding:7px 15px}
-#bellShopModal80 .bs80-foot{margin-top:14px;padding-top:10px;border-top:1px solid rgba(232,202,140,.18);display:flex;justify-content:space-between;align-items:center;font:500 12px system-ui,"PingFang SC",sans-serif;color:#b8c6d6}
+#bellShopModal80{position:fixed;inset:0;z-index:246;display:grid;place-items:center;padding:18px;
+ background:radial-gradient(ellipse 76% 68% at 50% 46%,rgba(22,14,8,.42),rgba(10,7,5,.74));
+ backdrop-filter:blur(3px);opacity:0;pointer-events:none;
+ transition:opacity 240ms cubic-bezier(.22,1,.36,1);
+ font-family:"Noto Serif CJK SC","Songti SC","STSong",Georgia,serif}
+#bellShopModal80.is-open{opacity:1;pointer-events:auto}
+#bellShopModal80.is-leaving{opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(.4,0,1,1)}
+#bellShopModal80 .bs83-folio{position:relative;width:min(820px,94vw);max-height:90dvh;padding:13px;border-radius:10px;
+ background:linear-gradient(158deg,#623d24,#462916 55%,#341d10);
+ border:2px solid #8a5e39;
+ box-shadow:0 26px 66px rgba(8,4,2,.72),inset 0 2px 0 rgba(255,228,184,.2),inset 0 -3px 8px rgba(14,6,2,.55);
+ transform:translateY(14px) scale(.98);opacity:0;
+ transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms cubic-bezier(.22,1,.36,1)}
+#bellShopModal80.is-open .bs83-folio{transform:translateY(0) scale(1);opacity:1}
+#bellShopModal80.is-leaving .bs83-folio{transform:translateY(10px) scale(.985);opacity:0;transition:transform 200ms ease,opacity 200ms ease}
+#bellShopModal80 .bs83-chime{position:absolute;top:-8px;z-index:4;width:28px;height:42px;pointer-events:none;transform-origin:50% 0%;animation:bs83Sway 3.4s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(18,8,2,.45))}
+#bellShopModal80 .bs83-chime.ch-l{left:28px}
+#bellShopModal80 .bs83-chime.ch-r{right:118px;animation-delay:-1.5s}
+@keyframes bs83Sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+#bellShopModal80 .bs83-bookmark{position:absolute;top:-10px;right:24px;z-index:3;cursor:pointer;
+ padding:10px 14px 12px;border:1px solid #c99c57;border-top:0;border-radius:0 0 4px 4px;
+ background:linear-gradient(180deg,#8c3228,#6b221a);color:#fbe9c8;
+ font:600 12.5px "Noto Serif CJK SC",serif;letter-spacing:1.4px;
+ box-shadow:0 6px 14px rgba(18,6,4,.46);transition:transform 160ms ease,background 160ms ease}
+#bellShopModal80 .bs83-bookmark:hover{transform:translateY(2px);background:linear-gradient(180deg,#a33b30,#7d2920)}
+#bellShopModal80 .bs83-paper{position:relative;border-radius:5px;padding:22px 26px 18px;color:#342314;
+ background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(255,252,242,.68),transparent 60%),
+  linear-gradient(166deg,#f8efe0,#eeddc0 62%,#e4cda2);
+ border:1.5px solid #a17c4a;
+ box-shadow:inset 0 0 28px rgba(132,90,38,.18),inset 0 0 0 4px rgba(255,250,238,.36),inset 0 0 0 5px rgba(146,108,58,.28)}
+#bellShopModal80 .bs83-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+ padding:0 4px 12px;margin-bottom:16px;border-bottom:1.5px solid rgba(138,98,48,.42)}
+#bellShopModal80 h2{margin:0;font-size:21px;font-weight:700;letter-spacing:3px;color:#3d2411}
+#bellShopModal80 .bs83-sub{margin:3px 0 0;font-size:12px;letter-spacing:1.2px;color:#7a5834}
+#bellShopModal80 .bs83-wallet{display:inline-flex;align-items:center;gap:6px;padding-right:76px;
+ font-size:14px;font-weight:700;letter-spacing:1px;color:#6b4118}
+#bellShopModal80 .bs83-star{width:14px;height:14px;flex:none}
+#bellShopModal80 .bs83-body{display:grid;grid-template-columns:1fr 1.12fr;gap:24px;align-items:stretch}
+@media (max-width:680px){#bellShopModal80 .bs83-body{grid-template-columns:1fr;gap:14px}}
+#bellShopModal80 .bs83-shelf{display:flex;flex-direction:column;border-right:1px solid rgba(138,98,48,.34);padding-right:20px}
+#bellShopModal80 .bs83-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+ padding:10px 10px 10px 14px;border:0;border-bottom:1px dashed rgba(138,98,48,.34);border-radius:3px;
+ background:transparent;color:#352212;font-family:inherit;cursor:pointer;
+ transition:background 150ms ease,transform 150ms ease}
+#bellShopModal80 .bs83-item:last-child{border-bottom:0}
+#bellShopModal80 .bs83-item:hover{background:rgba(188,136,56,.11)}
+#bellShopModal80 .bs83-item.is-sel{background:rgba(198,144,58,.18);box-shadow:inset 3px 0 0 #9e382a}
+#bellShopModal80 .bs83-item:focus-visible{outline:1.5px solid #9e382a;outline-offset:-1px}
+#bellShopModal80 .bs83-thumb{width:40px;height:40px;flex:none;display:grid;place-items:center}
+#bellShopModal80 .bs83-thumb svg{width:38px;height:38px}
+#bellShopModal80 .bs83-iname{flex:1 1 auto;font-size:15.5px;font-weight:700;letter-spacing:1px;color:#342010}
+#bellShopModal80 .bs83-ikind{display:block;margin-top:2px;font:500 11px system-ui,"PingFang SC",sans-serif;color:#82603b;letter-spacing:.6px}
+#bellShopModal80 .bs83-price{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:700;color:#7a4b1b;white-space:nowrap}
+#bellShopModal80 .bs83-stamp{display:inline-block;padding:2px 6px;border:1.5px solid #a63226;border-radius:2px;
+ color:#a63226;font-size:11.5px;font-weight:700;letter-spacing:1.5px;transform:rotate(-6deg);
+ background:rgba(196,62,48,.07);line-height:1.2}
+#bellShopModal80 .bs83-detail{display:flex;flex-direction:column;justify-content:space-between;padding:4px 4px 2px 2px}
+#bellShopModal80 .bs83-stage{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+#bellShopModal80 .bs83-art{width:94px;height:94px;flex:none;display:grid;place-items:center;
+ border:1px solid rgba(142,102,52,.42);border-radius:4px;
+ background:radial-gradient(circle at 50% 45%,rgba(255,252,242,.72),rgba(222,196,150,.32));
+ box-shadow:inset 0 0 14px rgba(132,90,38,.12)}
+#bellShopModal80 .bs83-art svg{width:82px;height:82px}
+#bellShopModal80 .bs83-dtitle{margin:0;font-size:21px;font-weight:700;letter-spacing:2px;color:#361f0e}
+#bellShopModal80 .bs83-dkind{margin:4px 0 0;font-size:12px;letter-spacing:1.5px;color:#886136}
+#bellShopModal80 .bs83-story{margin:0 0 10px;font-size:14px;line-height:1.78;color:#3d2a18}
+#bellShopModal80 .bs83-note{margin:0 0 14px;padding:7px 0 0;border-top:1px solid rgba(138,98,48,.28);
+ font:600 12.5px system-ui,"PingFang SC",sans-serif;color:#784d20;letter-spacing:.5px}
+#bellShopModal80 .bs83-banter{position:relative;margin:0 0 16px;padding:10px 14px;border-left:2.5px solid #9e382a;
+ background:rgba(138,98,48,.08);font-size:13px;line-height:1.68;color:#4f351e}
+#bellShopModal80 .bs83-banter b{display:block;margin-bottom:3px;font-size:11.5px;letter-spacing:1.2px;color:#8c3228}
+#bellShopModal80 .bs83-buyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+#bellShopModal80 .bs83-buy{cursor:pointer;padding:10px 22px;border-radius:3px;
+ border:1.5px solid #c69a54;background:linear-gradient(180deg,#5d3a22,#3f2514);color:#fbe8c0;
+ font:700 14px "Noto Serif CJK SC",serif;letter-spacing:1.8px;
+ box-shadow:0 5px 14px rgba(24,12,4,.36),inset 0 1px 0 rgba(255,232,184,.24);
+ transition:transform 150ms ease,background 150ms ease}
+#bellShopModal80 .bs83-buy:hover:not(:disabled){transform:translateY(-1px);background:linear-gradient(180deg,#70462a,#4c2d18)}
+#bellShopModal80 .bs83-buy:disabled{cursor:default;background:transparent;border:1.5px solid #a63226;color:#a63226;box-shadow:none}
+#bellShopModal80 .bs83-buy.is-poor:disabled{border-color:#9e8362;color:#8c7456}
+#bellShopModal80 .bs83-hint{font:500 11.5px system-ui,"PingFang SC",sans-serif;color:#82623e}
 `;
 document.head.appendChild(bellShopCss80);
 const bellShopModal80=document.createElement('section');
 bellShopModal80.id='bellShopModal80';bellShopModal80.hidden=true;bellShopModal80.setAttribute('role','dialog');bellShopModal80.setAttribute('aria-modal','true');
-bellShopModal80.innerHTML='<div class="bs80-card"><header><div><h2>🔔 晴檐镇 · 风铃杂货铺</h2><p class="bs80-greet">「旅人请慢挑，买下的风铃与秘图都会收进你的星纹行囊（按 Q 随时翻看）哟～」</p><div class="bs80-wallet" id="bs80Wallet"></div></div><button type="button" class="bs80-close" id="bs80Close">离开 · Esc</button></header><div class="bs80-list" id="bs80List"></div><div class="bs80-foot"><span id="bs80Status">✦ 购得珍藏即刻生效并收录进「星纹行囊 → 探索工具」</span><span>Esc 返回长街</span></div></div>';
+bellShopModal80.setAttribute('aria-label','晴檐镇风铃铺货架账簿');
+bellShopModal80.innerHTML=
+ '<div class="bs83-folio">' +
+  BELL_HANG_SVG83.replace('bs83-chime','bs83-chime ch-l') +
+  BELL_HANG_SVG83.replace('bs83-chime','bs83-chime ch-r') +
+  '<button type="button" class="bs83-bookmark" id="bs80Close">合卷 · Esc</button>' +
+  '<div class="bs83-paper">' +
+   '<header class="bs83-head">' +
+    '<div><h2>风铃铺 · 货架账簿</h2><p class="bs83-sub">晴檐镇 · 掌柜晴铃手记</p></div>' +
+    '<div class="bs83-wallet" id="bs80Wallet"></div>' +
+   '</header>' +
+   '<div class="bs83-body">' +
+    '<div class="bs83-shelf" id="bs80List" role="listbox" aria-label="风铃铺货架"></div>' +
+    '<div class="bs83-detail" id="bs83Detail"></div>' +
+   '</div>' +
+  '</div>' +
+ '</div>';
 document.body.appendChild(bellShopModal80);
-let bellShopOpen80=false;
+let bellShopOpen80=false,bellShopSel83=0,bellShopCloseTimer83=0;
 function renderBellShop80(){
  const dust=typeof G30!=='undefined'?G30.stardust:0;
- document.getElementById('bs80Wallet').textContent='✦ 当前星屑：'+dust;
+ document.getElementById('bs80Wallet').innerHTML=BELL_STAR_SVG83+'<span>行囊星屑 · '+dust+'</span>';
  const list=document.getElementById('bs80List');list.innerHTML='';
- for(const item of BELL_SHOP_ITEMS80){
+ BELL_SHOP_ITEMS80.forEach((item,idx)=>{
   const owned=typeof G30!=='undefined'&&G30.skills.includes(item.id);
-  const row=document.createElement('div');row.className='bs80-row'+(owned?' owned':'');
-  const icoHtml=item.id==='bell_shard'?BELL_SHARD_SVG82:(typeof sigilIcon4510==='function'?sigilIcon4510(item.id):'');
-  const btn=document.createElement('button');btn.type='button';
-  btn.textContent=owned?(item.id==='bell_shard'?'已收入 ✓':'已入行囊 Q ✓'):'✦ '+item.cost+' 购买';
-  btn.disabled=owned||dust<item.cost;
-  btn.onclick=()=>{
-   if(owned||G30.stardust<item.cost)return;
-   g30ChangeDust(-item.cost);
-   if(!G30.skills.includes(item.id))G30.skills.push(item.id);
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='bs83-item'+(idx===bellShopSel83?' is-sel':'');
+  btn.setAttribute('role','option');
+  btn.setAttribute('aria-selected',String(idx===bellShopSel83));
+  btn.innerHTML=
+   '<span class="bs83-thumb">'+BELL_ART83[item.id]+'</span>' +
+   '<span class="bs83-iname">'+item.name+'<span class="bs83-ikind">'+item.kind+'</span></span>' +
+   (owned?'<span class="bs83-stamp">已藏</span>':'<span class="bs83-price">'+BELL_STAR_SVG83+item.cost+'</span>');
+  btn.onclick=()=>{bellShopSel83=idx;renderBellShop80();};
+  list.appendChild(btn);
+ });
+ const cur=BELL_SHOP_ITEMS80[bellShopSel83]||BELL_SHOP_ITEMS80[0];
+ const owned=typeof G30!=='undefined'&&G30.skills.includes(cur.id);
+ const canAfford=dust>=cur.cost;
+ const detail=document.getElementById('bs83Detail');
+ detail.innerHTML=
+  '<div>' +
+   '<div class="bs83-stage"><div class="bs83-art">'+BELL_ART83[cur.id]+'</div><div><h3 class="bs83-dtitle">'+cur.name+'</h3><p class="bs83-dkind">'+cur.kind+'</p></div></div>' +
+   '<p class="bs83-story">'+cur.story+'</p>' +
+   '<p class="bs83-note">'+cur.note+'</p>' +
+   '<blockquote class="bs83-banter"><b>晴铃</b>'+cur.banter+'</blockquote>' +
+  '</div>' +
+  '<div class="bs83-buyrow">' +
+   '<span class="bs83-hint">方向键挑物 · K 购入</span>' +
+   '<button type="button" class="bs83-buy'+(!owned&&!canAfford?' is-poor':'')+'" id="bs83BuyBtn"'+(owned||!canAfford?' disabled':'')+'>'+(owned?'已藏入行囊':canAfford?'购入此物 · '+cur.cost+' 星屑':'星屑尚缺 · 需 '+cur.cost)+'</button>' +
+  '</div>';
+ const buyBtn=document.getElementById('bs83BuyBtn');
+ if(buyBtn){
+  buyBtn.onclick=()=>{
+   if(owned||G30.stardust<cur.cost)return;
+   g30ChangeDust(-cur.cost);
+   if(!G30.skills.includes(cur.id))G30.skills.push(cur.id);
    g30Save();
-   if(item.id==='bell_shard'&&typeof g30Gain==='function')g30Gain('w_shop');
+   if(cur.id==='bell_shard'&&typeof g30Gain==='function')g30Gain('w_shop');
    if(typeof g30Voice==='function')[587.3,880,1174.7].forEach((f,i)=>g30Voice(f,i*.06,.55,.018,[1,2],[1,.25]));
-   const st=document.getElementById('bs80Status');
-   if(st)st.textContent='🔔 已购得「'+item.name+'」· '+(item.id==='bell_shard'?'已化作心之碎片！':'已收录进星纹行囊（按 Q 可查看实体珍藏）！');
    renderBellShop80();
   };
-  row.innerHTML='<div class="bs80-ico">'+icoHtml+'</div><div class="bs80-info"><div class="bs80-name">'+item.name+'<span class="bs80-tag">'+item.tag+'</span></div><p class="bs80-desc">'+item.desc+'</p></div>';
-  row.appendChild(btn);list.appendChild(row);
  }
 }
 function openBellShop80(open=true){
- bellShopOpen80=open;
  if(open){
-  bellShopModal80.hidden=false;tutorialOpen455=true;resetButtons();renderBellShop80();
-  requestAnimationFrame(()=>{if(bellShopOpen80)bellShopModal80.classList.add('is-open');});
-  document.getElementById('bs80Close').focus();
+  if(bellShopCloseTimer83){clearTimeout(bellShopCloseTimer83);bellShopCloseTimer83=0;}
+  bellShopOpen80=true;tutorialOpen455=true;resetButtons();
+  bellShopModal80.hidden=false;bellShopModal80.classList.remove('is-leaving');
+  renderBellShop80();
+  if(typeof g30Voice==='function')[523.3,659.3].forEach((f,i)=>g30Voice(f,i*.06,.35,.012,[1,2],[1,.2]));
+  requestAnimationFrame(()=>{
+   if(!bellShopOpen80)return;
+   bellShopModal80.classList.add('is-open');
+   const sel=bellShopModal80.querySelector('.bs83-item.is-sel');
+   if(sel)sel.focus({preventScroll:true});
+  });
  }else{
-  bellShopModal80.classList.remove('is-open');bellShopModal80.hidden=true;tutorialOpen455=false;resetButtons();
+  if(!bellShopOpen80&&bellShopModal80.hidden)return;
+  bellShopOpen80=false;tutorialOpen455=false;resetButtons();
+  bellShopModal80.classList.remove('is-open');bellShopModal80.classList.add('is-leaving');
+  if(bellShopCloseTimer83)clearTimeout(bellShopCloseTimer83);
+  bellShopCloseTimer83=setTimeout(()=>{
+   bellShopCloseTimer83=0;
+   if(!bellShopOpen80){bellShopModal80.hidden=true;bellShopModal80.classList.remove('is-leaving');}
+  },210);
  }
 }
 document.getElementById('bs80Close').onclick=()=>openBellShop80(false);
+bellShopModal80.addEventListener('click',e=>{if(e.target===bellShopModal80)openBellShop80(false);});
 {const prevClose=closeLesson455;closeLesson455=function(){if(bellShopOpen80){openBellShop80(false);return}prevClose()};}
-UIManager.register('bellShopModal80',{priority:72,visible:()=>bellShopOpen80,back:()=>openBellShop80(false),initial:()=>document.getElementById('bs80Close')});
+UIManager.register('bellShopModal80',{
+ priority:72,visible:()=>bellShopOpen80,back:()=>openBellShop80(false),
+ initial:()=>bellShopModal80.querySelector('.bs83-item.is-sel')||document.getElementById('bs80Close'),
+ onKey(e){
+  if(!bellShopOpen80)return false;
+  if(e.code==='Escape'){if(!e.repeat)openBellShop80(false);return true;}
+  if(e.code==='ArrowDown'||e.code==='KeyS'){bellShopSel83=(bellShopSel83+1)%BELL_SHOP_ITEMS80.length;renderBellShop80();bellShopModal80.querySelector('.bs83-item.is-sel')?.focus({preventScroll:true});return true;}
+  if(e.code==='ArrowUp'||e.code==='KeyW'){bellShopSel83=(bellShopSel83+BELL_SHOP_ITEMS80.length-1)%BELL_SHOP_ITEMS80.length;renderBellShop80();bellShopModal80.querySelector('.bs83-item.is-sel')?.focus({preventScroll:true});return true;}
+  if(e.code==='KeyK'||e.code==='Enter'||e.code==='Space'){if(!e.repeat)document.getElementById('bs83BuyBtn')?.click();return true;}
+  return false;
+ }
+});
 
 // ================= 预览81：手绘木框火漆印章委任公告板（独立面板 + 图钉倾斜羊皮纸条 + 点击联动星引追踪） =================
 let windBoardOpen81=false,windBoardTrack81=null,windBoardCloseTimer81=0,windBoardFocusIdx81=0;
@@ -974,12 +1218,11 @@ function windRoomPropsDraw80(R){
  const T=wtg(),p=player,cx=p.x+p.w/2,feet=p.y+p.h,R=windRoomAt31();
  const near=(x,y,r=56)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<46;
  if(R){
-  if(R.kind==='bakery'&&near(R.x0+564,WIND_FY31,64))T.unshift({k:'buyBread80',label:'买星角暖面包（25星屑 · 满血+金盾心）'});
+  if(R.kind==='bakery'&&near(R.x0+564,WIND_FY31,64))T.unshift({k:'buyBread80',label:'买一块星角暖面包（25 星屑）'});
   if(R.kind==='clock'&&near(R.x0+540,WIND_FY31,64))T.unshift({k:'anvil80',label:'使用实体星针锻造砧'});
   return T;
  }
- if(near(1530,610,64))T.unshift({k:'bellShop80',label:'逛风铃杂货铺'});
- if(near(3135,610,54))T.unshift({k:'board80',label:'查看小镇委托板'});
+ if(near(3135,610,54))T.unshift({k:'board80',label:'查看镇民委任板'});
  return T;
 }}
 {const wint=windInteract23;windInteract23=function(){
