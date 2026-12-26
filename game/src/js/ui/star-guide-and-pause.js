@@ -75,8 +75,8 @@ function srWindTarget21(){
  }
  if(flag('rope'))return point(WIND_STATION24.far.x,WIND_STATION24.far.y,windCarAt24('far')
   ?'在对岸站台上车，坐索道回镇口':'登上对岸站台，等索道车来或按 R 呼叫');
- if(x<900)return point(760,610,'走出断轨隧道，进入钟心镇集市');
- if(x<3110&&!flag('metPost'))return point(2985,610,'穿过钟心镇双层集市，到旧邮亭找邮差');
+ if(x<900)return point(760,610,'走出断轨隧道，进入晴檐镇集市');
+ if(x<3110&&!flag('metPost'))return point(2985,610,'穿过晴檐镇双层集市，到旧邮亭找邮差');
  if(x<4800&&!flag('s1'))return point(WIND_SAILS23.s1.x,WIND_SAILS23.s1.y,'转动街口风帆，借上升气流登上高墙');
  if(x<8050)return point(WIND_SAILS23.s2.x,WIND_SAILS23.s2.y,flag('s2')
   ?'从桥头跃入顺风，借残塔落脚，到对岸塔站':'登上桥头高台，转动大风帆');

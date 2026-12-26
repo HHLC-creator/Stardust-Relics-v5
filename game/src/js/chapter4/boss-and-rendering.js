@@ -138,7 +138,19 @@ function windKiteHud24(view){const K=wind23?.kite;if(!K||K.st==='intro')return;g
  if(t&&t.k==='arena80'){windArenaStart80();return}
  if(t&&t.k==='race'){
   if(!windFlag23('s1')){openDialogue18('风信童',['我在这儿摆邮路摊：顺着风冲上高墙，越快越好！','不过前面屋顶上一直刮逆风……先去把街口那面风帆转过来吧。']);return}
-  openDialogue18('风信童',windFlag23('feather')?['再跑一趟？最好成绩 '+(wind23.s.raceBest||'—')+' 秒。','准备好了就出发！']:['风帆转过来了！现在风朝上吹。','顺着 8 个金红风环一路冲上风帆高墙，终点就在高墙顶上！','跑到了，我把我的「风羽」送你！']);wind23.raceArm=1;return}
+  openDialogue18('风信童',windFlag23('feather')?['再跑一趟？最好成绩 '+(wind23.s.raceBest||'—')+' 秒。要现在出发吗？']:['风帆转过来了！顺着 8 个金红风环一路冲上风帆高墙，跑到了就把我的「风羽」送你！要现在出发试跑吗？']);
+  // 预览82：支持玩家自由选择「迎风出发」或「下次再来」（绝不强迫开跑！）
+  if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+   skipDialogue18.hidden=false;
+   skipDialogue18.textContent='下次再来';
+   nextDialogue18.textContent='迎风出发';
+   const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+   const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+   nextDialogue18.onclick=()=>{restore();wind23.raceArm=1;closeDialogue18();};
+   skipDialogue18.onclick=()=>{restore();wind23.raceArm=0;closeDialogue18();};
+   if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+  }
+  return}
  wint()}}
 
 // ================= 第四章 · 静态缓存（房屋、街面、岩壁、雨棚等不会动的东西） =================
@@ -157,7 +169,7 @@ function wCached24(key,x0,y0,w,h,fn){
 function wCacheSweep24(){for(const [k,e] of WCACHE24)if(time-e.t>3||time<e.t){e.cv.width=e.cv.height=0;WCACHE24.delete(k)}}
 const WSTATIC24=new Set(['street','tunnel','eave','dock','ledge','wall','bellywall','bellyceil','rockceil','belly','pylon']);
 {const wh=windHouse23;windHouse23=function(hh){wCached24(hh,hh.x-46,hh.top-34,hh.w+92,(hh.base||610)+40-hh.top,()=>wh(hh))}}
-{const wp=windDrawPlatform23;windDrawPlatform23=function(b){if(WSTATIC24.has(b.kind)&&!b.arenaGate24&&!b.bell24&&!b.townDeck80&&!b.towerDeck80)wCached24(b,b.x-30,b.y-30,b.w+60,b.h+50,()=>wp(b));else wp(b)}}
+{const wp=windDrawPlatform23;windDrawPlatform23=function(b){if(WSTATIC24.has(b.kind)&&!b.arenaGate24&&!b.bell24&&!b.townDeck80&&!b.towerDeck80&&!b.cliffDeck80)wCached24(b,b.x-30,b.y-30,b.w+60,b.h+50,()=>wp(b));else wp(b)}}
 {let sweepT=0;const wt=windTick23;windTick23=function(dt){wt(dt);sweepT+=dt;if(sweepT>1){sweepT=0;wCacheSweep24()}}}
 
 // ================= 长街大风：整条街都在风里 =================

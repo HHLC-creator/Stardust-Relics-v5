@@ -10,14 +10,22 @@ function windComplete24(){
 }
 // ---------- 新增存档点：镇口索道站（坐过索道后点亮，离钟塔最近） ----------
 WIND_LAMPS23.push({id:'lt',x:3420,y:150,name:'镇口索道站'});
-// ---------- 街景装饰（预览80：克制疏朗的高空彩旗与风车，不交叉遮压屋顶与招牌） ----------
-const WIND_BUNTING24=[[1020,2040,260],[2460,3080,280]];
+// ---------- 街景装饰（预览82：彩带两端实打实拴在屋脊木旗杆上，绝不悬空断在蓝天里！） ----------
+const WIND_BUNTING24=[[1030,2020,268,376,386],[2475,3030,295,392,472]];
 const WIND_MILLS24=[[1530,350],[4370,365],[5600,280],[8640,320]];
 function windDecor24(){
- for(const [x0,x1,y] of WIND_BUNTING24){if(!wVisible(x0,x1,y-20,y+60))continue;const wv=Math.max(-1,Math.min(1,windLocalX23((x0+x1)/2,y)/400));
-  g.save();g.strokeStyle='rgba(120,96,72,.62)';g.lineWidth=1.3;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo((x0+x1)/2,y+28,x1,y);g.stroke();
+ for(const [x0,x1,y,b0,b1] of WIND_BUNTING24){if(!wVisible(x0-20,x1+20,y-30,Math.max(b0,b1)+20))continue;const wv=Math.max(-1,Math.min(1,windLocalX23((x0+x1)/2,y)/400));
+  g.save();
+  // 两端屋脊木旗杆 + 铜顶珠（给彩带真实物理挂点！）
+  for(const [px,by] of [[x0,b0],[x1,b1]]){
+   g.fillStyle='#5a3b26';g.fillRect(px-3,y-8,6,by-y+12);
+   g.fillStyle='#8c6242';g.fillRect(px-2,y-8,2,by-y+10);
+   g.fillStyle='#d8ab56';g.beginPath();g.arc(px,y-10,4.5,0,7);g.fill();
+   g.fillStyle='#3f281a';g.fillRect(px-6,by,12,5);
+  }
+  g.strokeStyle='rgba(120,96,72,.72)';g.lineWidth=1.4;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo((x0+x1)/2,y+28,x1,y);g.stroke();
   const cols=['#e07b68','#e8c56b','#6db7ae','#f5ecda'];
-  for(let x=x0+18,i=0;x<x1-14;x+=36,i++){const t=(x-x0)/(x1-x0),yy=y+Math.sin(t*Math.PI)*28,sw=Math.sin(time*4+x*.04)*.2+wv*.45;
+  for(let x=x0+20,i=0;x<x1-16;x+=36,i++){const t=(x-x0)/(x1-x0),yy=y+Math.sin(t*Math.PI)*28,sw=Math.sin(time*4+x*.04)*.2+wv*.45;
    g.save();g.translate(x,yy);g.rotate(-sw*.45);g.fillStyle=cols[i%cols.length];g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.lineTo(sw*5,15);g.closePath();g.fill();g.restore()}
   g.restore()}
  for(const [x,y] of WIND_MILLS24){if(!wVisible(x-50,x+50,y-80,y+10))continue;const sp=time*(1.2+Math.abs(windLocalX23(x,y))/200);
@@ -94,7 +102,10 @@ function windMobsTick24(dt){
    }
    if(m.st==='dive'&&p.inv<=0&&overlap(p,windMobBox24(m)))hurt();
   }else if(m.t==='puff'){
-   if(m.drift){const wv=windLocalX23(m.x,m.y);m.x+=(wv*.15)*dt;m.x+=(m.hx-m.x)*dt*.4;m.y=m.hy+Math.sin(m.ph*1.3)*12}
+   // 预览82：活态蒲公英风灵（会朝玩家晃动眨眼、腮红耳绒+敌意暖环，一眼认出是可打可下劈弹高的萌系风灵怪！）
+   const near=Math.max(0,1-dist/260);
+   if(m.drift){const wv=windLocalX23(m.x,m.y);m.x+=(wv*.15)*dt;m.x+=(m.hx-m.x)*dt*.45;m.y=m.hy+Math.sin(m.ph*(1.8+near*2.4))*(12+near*6)}
+   m.face82=dx>=0?1:-1;
    if(m.st==='idle'&&dist<70&&!m.big){m.st='swell';m.T=.5}
    if(m.st==='swell'&&m.T<=0){m.alive=false;windSeeds24(m.x,m.y,7);burst(m.x,m.y,'#ffffff',20);tone(880,.15,'sine',.03)}
   }else if(m.t==='chime'){
@@ -136,10 +147,35 @@ function windMobsDraw24(){
    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.moveTo(0,22);for(let k=1;k<6;k++)g.lineTo(Math.sin(time*8+k)*6,22+k*8);g.stroke();
    for(let k=1;k<5;k++){g.fillStyle=['#3ab0a8','#ff6b5a'][k%2];g.fillRect(Math.sin(time*8+k*1.2)*6-3,22+k*9,6,3)}
   }else if(m.t==='puff'){
-   const s=m.st==='swell'?1+(.5-m.T)*.8:1,r=(m.big?20:16)*s;
-   g.globalAlpha=.9;for(let k=0;k<14;k++){const a=k/14*6.28+m.ph*.3;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r);g.stroke();g.fillStyle=f?'#ffe0a0':'#ffffff';g.beginPath();g.arc(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,3.2,0,7);g.fill()}
-   g.globalAlpha=1;g.fillStyle=m.big?'#ffd34d':'#c9a86a';g.beginPath();g.arc(m.x,m.y,5,0,7);g.fill();
-   if(m.big){g.strokeStyle='rgba(255,211,77,.6)';g.lineWidth=2;g.beginPath();g.arc(m.x,m.y,r+7+Math.sin(time*4)*2,0,7);g.stroke()}
+   const s=m.st==='swell'?1+(.5-m.T)*.85:1,r=(m.big?18:15)*s,hop=Math.sin(m.ph*3.6)*2.5,fc=m.face82||1;
+   g.translate(m.x,m.y+hop);
+   // 清晰可辨的敌意/可下劈暖光环（与背景纯白风车一眼区分！）
+   g.strokeStyle=m.st==='swell'?'rgba(255,108,82,.82)':'rgba(255,198,96,.62)';
+   g.lineWidth=2.2;g.setLineDash([5,4]);g.beginPath();g.arc(0,0,r+9+Math.sin(time*4.5+m.ph)*2,0,7);g.stroke();g.setLineDash([]);
+   // 外圈蒲公英绒冠小瓣
+   for(let k=0;k<12;k++){
+    const a=k/12*6.28+Math.sin(m.ph*1.4)*.15;
+    g.strokeStyle='rgba(255,246,228,.85)';g.lineWidth=1.4;
+    g.beginPath();g.moveTo(Math.cos(a)*(r*.55),Math.sin(a)*(r*.55));g.lineTo(Math.cos(a)*(r+4),Math.sin(a)*(r+4));g.stroke();
+    g.fillStyle=f?'#ffe4a8':m.st==='swell'?'#ffd4b8':'#fffbf0';
+    g.beginPath();g.arc(Math.cos(a)*(r+5),Math.sin(a)*(r+5),3.4,0,7);g.fill();
+   }
+   // 圆润小风灵身子 + 一对小绒耳
+   const bg=g.createRadialGradient(-3,-4,2,0,0,r);
+   bg.addColorStop(0,f?'#ffffff':'#fffdf6');bg.addColorStop(.72,f?'#ffe2a4':m.st==='swell'?'#ffcfad':'#f5e4be');bg.addColorStop(1,'#d4a65a');
+   g.fillStyle=bg;g.beginPath();g.arc(0,0,r*.82,0,7);g.fill();
+   g.strokeStyle='#8a5f32';g.lineWidth=1.4;g.stroke();
+   // 头顶两簇萌系晃动小触绒
+   const earW=Math.sin(m.ph*5)*3;
+   g.strokeStyle='#8a5f32';g.lineWidth=1.6;g.beginPath();g.moveTo(-5,-r*.72);g.quadraticCurveTo(-9+earW,-r-7,-12+earW,-r-9);g.moveTo(5,-r*.72);g.quadraticCurveTo(9+earW,-r-7,12+earW,-r-9);g.stroke();
+   g.fillStyle='#ff9a6a';g.beginPath();g.arc(-12+earW,-r-9,2.8,0,7);g.arc(12+earW,-r-9,2.8,0,7);g.fill();
+   // 眨眼小豆眼 + 粉腮红（面向玩家！）
+   const blink=(m.ph%3.2)>3.06;
+   g.fillStyle='#2a1e1a';
+   if(blink){g.fillRect(fc*2-7,-2,4,1.6);g.fillRect(fc*2+3,-2,4,1.6);}
+   else{g.beginPath();g.arc(fc*2-5,-2,2.4,0,7);g.arc(fc*2+5,-2,2.4,0,7);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(fc*2-5.6,-2.8,.8,0,7);g.arc(fc*2+4.4,-2.8,.8,0,7);g.fill();}
+   g.fillStyle='rgba(255,126,112,.58)';g.beginPath();g.ellipse(fc*2-8.5,2.5,2.8,1.7,0,0,7);g.ellipse(fc*2+8.5,2.5,2.8,1.7,0,0,7);g.fill();
+   if(m.st==='swell'){g.strokeStyle='#ff6b4a';g.lineWidth=2;g.beginPath();g.arc(fc*2,3,3.5,0,7);g.stroke();}
   }else{
    const sw=Math.sin(time*2+m.hx)*.08+(m.st==='glow'?Math.sin(time*40)*.15:0);
    g.strokeStyle='#8a6a4a';g.lineWidth=1.5;g.beginPath();g.moveTo(m.x,m.hy-26);g.lineTo(m.x,m.y-8);g.stroke();

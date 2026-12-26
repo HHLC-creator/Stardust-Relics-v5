@@ -139,7 +139,7 @@ function dlgVoiceTick81(speaker, skin, once = false) {
 function dlgInferSkin81(speaker, opts) {
  if (opts && opts.skin) return opts.skin;
  const s = String(speaker || '');
- if (/碑|手记|札|信|笺|残页|日记|铭|石刻|记录|篮子|紧闭|公告|指南|残碑|石板/.test(s)) return 'parchment';
+ if (/碑|手记|札|旧信|来信|书信|信件|信笺|笺|残页|日记|铭|石刻|记录|篮子|紧闭|公告|指南|残碑|石板/.test(s)) return 'parchment';
  return 'npc';
 }
 

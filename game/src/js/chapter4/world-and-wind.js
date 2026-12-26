@@ -34,8 +34,8 @@ const WIND_AWN23=[
 ];
 function windLayout23(){
  const P=[];const add=(x,y,w,h,kind,extra={})=>P.push({x,y,w,h,kind,w23:1,...extra});
- // 隧道与出山口（木撑观景台替代孤立浮板）
- add(0,610,900,140,'tunnel');add(0,180,520,150,'rockceil');add(620,360,150,18,'dock',{specialShortcut08:true,cliffDeck80:1});
+ // 隧道与出山口（左端铁锚斜撑实钉入 x=520 崖壁的观景栈台，告别蓝天浮板！）
+ add(0,610,900,140,'tunnel');add(0,180,520,150,'rockceil');add(520,360,168,18,'dock',{specialShortcut08:true,cliffDeck80:1});
  // 钟心镇主街（一楼集市 + 巷间空中木桥，柱脚实打实落地，绝不横穿屋瓦）
  add(900,610,1300,140,'street');
  add(1272,492,96,18,'dock',{specialShortcut08:true,townDeck80:1});
@@ -65,7 +65,7 @@ function windLayout23(){
  add(2950,1460,140,16,'ledge',{specialShortcut08:true});add(2480,1520,130,16,'ledge',{specialShortcut08:true});add(3150,1540,120,16,'ledge',{specialShortcut08:true});
  return P;
 }
-const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:935,y:610,name:'钟心镇口'},{id:'l2',x:2795,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
+const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:935,y:610,name:'晴檐镇口'},{id:'l2',x:2795,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
  {id:'l4',x:6700,y:610,name:'断桥头'},{id:'l5',x:8220,y:610,name:'对岸塔站'},{id:'lh',x:2300,y:1650,name:'崖下灯'}];
 const WIND_STARS23=[[180,560],[420,560],[750,300],[1100,430],[1430,420],[1600,560],[1850,440],[2100,300],[2290,520],[2550,430],[3000,420],[3300,90],
  [3880,330],[4120,450],[4380,300],[4720,160],[4980,290],[5110,60],[5300,40],[5600,200],[5650,560],[5930,280],[6120,520],[6400,280],[6680,270],[6950,240],
@@ -342,7 +342,7 @@ function windCable23(){
     g.fillStyle='#6b3b28';g.fillRect(wx+13,cy+42,2,22);
    }
    g.fillStyle='#722720';g.fillRect(cx-58,cy+92,116,8);g.fillStyle='#f4ecd8';g.fillRect(cx-42,cy+71,84,16);
-   g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText(windFlag23('ride')?'钟心镇 ⇄ 对岸':'钟心镇口站',cx,cy+83);
+   g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText(windFlag23('ride')?'晴檐镇 ⇄ 对岸':'晴檐镇口站',cx,cy+83);
   }
   const sw=Math.sin(time*2.2)*.14;g.save();g.translate(cx,cy+100);g.rotate(sw);
   g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(sc22GlowGold,-18,-4,36,36);
@@ -366,7 +366,7 @@ function windCableFront80(){
  g.strokeStyle='#d49f58';g.lineWidth=1.5;g.strokeRect(cx-53,cy+35,106,58);
  g.fillStyle='#722720';g.fillRect(cx-58,cy+92,116,8);
  g.fillStyle='#f4ecd8';g.fillRect(cx-42,cy+74,84,15);
- g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText('钟心镇 ⇄ 对岸',cx,cy+85);
+ g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText('晴檐镇 ⇄ 对岸',cx,cy+85);
  g.restore();
 }
 function windBelly23(){
@@ -445,6 +445,15 @@ function windDrawPlatform23(b){
    g.strokeStyle='#7a5336';g.lineWidth=2.5;
    for(let rx=x+6;rx<x+w-4;rx+=22){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-20);g.stroke();}
    g.beginPath();g.moveTo(x+2,y-20);g.lineTo(x+w-2,y-20);g.stroke();
+  }
+  if(b.cliffDeck80){
+   // 出山口悬挑观景台：左端粗木斜撑 + 铁锚板牢牢钉入崖壁，加暖木护栏告别浮板！
+   g.fillStyle='#3c343e';g.fillRect(x-2,y,10,58);
+   g.strokeStyle='#5c3d28';g.lineWidth=6;g.beginPath();g.moveTo(x+w-18,y+10);g.lineTo(x+3,y+52);g.stroke();
+   g.strokeStyle='#8c6242';g.lineWidth=2;g.beginPath();g.moveTo(x+w-19,y+9);g.lineTo(x+4,y+50);g.stroke();
+   g.strokeStyle='#7a5336';g.lineWidth=2.4;
+   for(let rx=x+12;rx<x+w-4;rx+=24){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-19);g.stroke();}
+   g.beginPath();g.moveTo(x+2,y-19);g.lineTo(x+w-2,y-19);g.stroke();
   }
   if(b.towerDeck80){
    // 钟塔外墙悬挑木台：粗壮斜木撑 + 铁锚板牢牢钉入右端 x=3440 石墙！
@@ -535,14 +544,19 @@ function windForces23(dt){
   if(!windFieldAt23(f,cx,cy))continue;
   const s=windStrength23(f);if(s<=0||windSheltered23(f,cx,cy))continue;
   if(f.mode==='drag'){if(p.vy>170)p.vy=170;drag+=f.vx*s;continue}
+  // 预览82：水平风场边缘 28px 柔化过渡，根治在风区边界进出时的 60Hz 鬼畜颤动！
+  const edgeFade=f.vx?Math.max(0,Math.min(1,(cx-f.x)/28,(f.x+f.w-cx)/28)):1;
   const gust=f.mode==='gust';
-  vx+=f.vx*s*(gust?1.2:1)*(on?(gust?.9:.7):1);
-  if(f.mode!=='arena')front+=f.vx*s;
+  vx+=f.vx*s*edgeFade*(gust?1.15:1)*(on?(gust?.9:.7):1);
+  if(f.mode!=='arena')front+=f.vx*s*edgeFade;
   if(f.vy<0){p.vy=Math.max(-640,p.vy+f.vy*s*dt*(2.6+(on?0:.9*glide)));if(p.on&&s>.5&&f.vy<-700){p.on=false;p.vy=Math.min(p.vy,-280)}p.dashReady=true}
   else if(f.vy>0)p.vy+=f.vy*s*dt;
  }
- const dx=(drag+vx*(1+.45*glide)*(p.dash>0?.3:1))*dt;
- if(dx)windPushPlayer23(dx);
+ const targetPush=(drag+vx*(1+.45*glide)*(p.dash>0?.3:1));
+ wind23.pushVx=(wind23.pushVx||0)+(targetPush-(wind23.pushVx||0))*(1-Math.exp(-dt*10));
+ if(Math.abs(wind23.pushVx)<2&&targetPush===0)wind23.pushVx=0;
+ const dx=wind23.pushVx*dt;
+ if(Math.abs(dx)>.01)windPushPlayer23(dx);
  wind23.frontWind+=(front-wind23.frontWind)*(1-Math.exp(-dt*8));
  wind23.frontOffset+=wind23.frontWind*dt*1.6;
 }
@@ -724,7 +738,7 @@ function windTick23(dt){
  if(windFlag23('window'))windStairs23();
  if(typeof windKiteTick23==='function')windKiteTick23(dt);
  // 换区提示
- const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'钟心镇 · 集市':x<3760?'钟心镇 · 邮亭广场':x<7000?(feet<420?'屋脊 · 断索道':'风帆街 · 纸鸢巷'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
+ const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'晴檐镇 · 集市':x<3760?'晴檐镇 · 邮亭广场':x<7000?(feet<420?'屋脊 · 断索道':'风帆街 · 纸鸢巷'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
  if(row!==wind23.row){const first=!wind23.row;wind23.row=row;if(!first)windSay23('☁ '+row,2.2)}
  if(moonDeathCheck23())return;
  windUi23();

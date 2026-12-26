@@ -410,13 +410,14 @@ for (const id of ['leaf', 'lantern']) lore4510[id].kind = '探索工具';
 groups4510.splice(1, 2,
  ['收藏品', ['moonfragment', 'seed', 'fragment', 'forge-flask', 'forge-lens', 'forge-sleeve']],
  ['文档', ['moon-inscription', 'gardener-note', 'forge-roster', 'forge-log', 'forge-record', 'forge-receipt', ...bagInscriptions15]],
- ['探索工具', ['leaf', 'lantern', 'forge-regulator']],
+ ['探索工具', ['leaf', 'lantern', 'forge-regulator', 'bell_magnet', 'bell_stride', 'bell_chime', 'bell_map']],
 );
 
 let bagForgeProgress15 = null;
 let bagForestProgress15 = null;
 function forgeBagOwns15(id) {
  if (STAR_ARTS_REG[id]) return g30HasArt(id);
+ if (id.startsWith('bell_') && typeof G30 !== 'undefined') return !!G30.skills?.includes(id);
  if (id === 'moon-inscription') return relics459.owned.includes('moonfragment');
  if (id === 'gardener-note') return bagForestProgress15?.rootNote454 === true;
  if (id.startsWith('forge-note-')) return bagForgeProgress15?.notes.includes(Number(id.slice(11))) === true;

@@ -669,6 +669,78 @@
    }
    return {err:'unknown step'};
   },
+  devVerify82(step){
+   if(step==='townAndBunting'){
+    player.x=920;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=490;camY=-50;
+    return {buntingPts:WIND_BUNTING24.map(b=>b.length),kA:WIND_KITES31[0],row:wind23.row};
+   }
+   if(step==='toastNoOverlap'){
+    player.x=3135;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=1820;camY=-50;
+    // Also bring kA into view at x=2018 while showing toast + action separation
+    player.x=3135;cam=2620;windUi23();
+    srToast21('✦ 测试提示：与底部交互按钮彻底错层绝不重叠！',5000);
+    const rT=srToastEl21.getBoundingClientRect(),rA=windAction23El.getBoundingClientRect();
+    const toastZ=Number(getComputedStyle(srToastEl21).zIndex)||0;
+    const overlapY=!(rT.bottom<=rA.top||rA.bottom<=rT.top);
+    return {toastZ,toastBottom:Math.round(rT.bottom),actionTop:Math.round(rA.top),overlapY};
+   }
+   if(step==='bakery'){
+    const bakery=WIND_HOUSES23.find(h=>h.room===0);
+    wind23.inRoom=0;wind23.roomFrom=windDoorOf31(bakery);
+    const R=windRoomAt31();
+    player.x=R.x0+470;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    return {ok:true};
+   }
+   if(step==='openShop'){
+    wind23.inRoom=null;
+    g30ChangeDust(1500);
+    openBellShop80(true);
+    const svgCount=bellShopModal80.querySelectorAll('.bs80-ico svg').length;
+    return {open:bellShopOpen80,svgCount};
+   }
+   if(step==='buyAndCheckBag'){
+    for(let i=0;i<5;i++){const b=document.querySelector('#bs80List button:not(:disabled)');if(b)b.click();}
+    openBellShop80(false);
+    tab4510=3;selected4510='bell_magnet';
+    openBag459();
+    const ownedBell=['bell_magnet','bell_stride','bell_chime','bell_map'].filter(id=>forgeBagOwns15(id));
+    const bagSlots=document.querySelectorAll('#orbSlots459 .relic4510').length;
+    return {ownedBell,bagSlots,detailTitle:document.querySelector('#detail4510 h3')?.textContent||''};
+   }
+   if(step==='magnetArc'){
+    closeBag459();
+    // Place hero ~140px from an uncollected star and verify it moves toward hero smoothly instead of teleport-vanishing!
+    const star=collect.find(s=>!s.got&&s.x>1200&&s.x<1800);
+    if(!star)return {err:'no star'};
+    player.x=star.x-135;player.y=star.y-20;player.vx=0;player.vy=0;player.on=true;
+    update(0.016);update(0.016);update(0.016);
+    const stillFlying=!star.got&&star.mx!=null&&star.mx<star.x;
+    return {stillFlying,starX:star.x,mx:star.mx?+star.mx.toFixed(1):null,trailLen:star.mTrail?.length||0};
+   }
+   if(step==='puffAndDecline'){
+    // Position hero near puff mob & show 風信童 decline choice!
+    windSet23('s1',true);
+    player.x=3695;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=3950;camY=-40;
+    // Trigger wind race dialogue and verify '下次再来' declines cleanly!
+    windInteract23();
+    const declineText=skipDialogue18.textContent,acceptText=nextDialogue18.textContent,hasChoices=dialogue18.classList.contains('has-choices');
+    return {declineText,acceptText,hasChoices};
+   }
+   if(step==='clickDecline'){
+    skipDialogue18.click();
+    return {raceArm:wind23.raceArm,raceActive:!!wind23.race,dlgActive:dialogueActive81};
+   }
+   if(step==='chimneyKite'){
+    player.x=1960;player.y=385-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=1520;camY=-60;
+    return {ok:true};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

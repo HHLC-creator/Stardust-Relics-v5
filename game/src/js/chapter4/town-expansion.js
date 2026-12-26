@@ -99,7 +99,8 @@ WIND_STARS23.push(
  [13260,500],[13700,160],[14000,370],[14420,300],[14700,250],[14860,230],[15200,160],[15600,170],[16000,170],[16420,20],[16820,-80],[16600,-200],[17300,170],[17800,170],[18300,170],[18750,170],
  [1700,3550],[3200,3550],[4700,3550],[6200,3550],[7700,3550]
 );
-const WIND_KITES31=[{id:'kA',x:2150,y:262},{id:'kB',x:7735,y:286},{id:'kC',x:14520,y:300}];
+// 预览82：三只断线风筝实打实挂在真实建筑上（民居高烟囱 / 断桥残塔顶 / 风车坡木架），拖着缠绕断线，绝不凭空悬浮蓝天！
+const WIND_KITES31=[{id:'kA',x:2018,y:348,ax:2022,ay:378},{id:'kB',x:7735,y:304,ax:7735,ay:330},{id:'kC',x:14470,y:222,ax:14470,ay:250}];
 if(typeof SHARDS30!=='undefined')SHARDS30.push({id:'w4',ch:3,kind:'cond',hint:'帮风筝铺找回三只断线风筝',test:()=>windFlag23('kiteDone')});
 const WIND_MILL31={x:16630,base:220,hub:-330,r:250};
 function windEastLayout31(){
@@ -414,13 +415,41 @@ function windRoomDraw31(R,i){
   g.fillStyle='#24100c';g.beginPath();g.moveTo(x0+722,FY-16);g.lineTo(x0+722,FY-84);g.quadraticCurveTo(x0+750,FY-114,x0+778,FY-84);g.lineTo(x0+778,FY-16);g.closePath();g.fill();
   g.fillStyle='#ff8c3a';g.globalAlpha=.7+.25*Math.sin(time*6);g.fillRect(x0+732,FY-26,36,8);g.globalAlpha=1;
   for(let s=0;s<3;s++){const sy=FY-190-((time*22+s*18)%45);g.fillStyle='rgba(255,246,232,.25)';g.beginPath();g.arc(x0+744+s*7+Math.sin(time*2+s)*4,sy,4+s,0,7);g.fill()}
-  // 揉面台与面粉袋
-  g.fillStyle='#7e5436';g.fillRect(x0+348,FY-38,84,38);g.fillStyle='#f6eee0';g.fillRect(x0+354,FY-41,72,5);
-  g.fillStyle='#e2d4b8';g.beginPath();g.ellipse(x0+318,FY-16,18,16,0,0,7);g.fill();
-  // 三层货架上的面包与牛角包
-  for(let m=0;m<4;m++){g.fillStyle='#db9648';g.beginPath();g.ellipse(x0+245+m*38,FY-110,14,9,0,0,7);g.fill()}
-  for(let m=0;m<5;m++){g.fillStyle='#ecc06a';g.beginPath();g.ellipse(x0+455+m*34,FY-204,12,8,0,0,7);g.fill()}
-  for(let m=0;m<3;m++){g.fillStyle='#c97e3c';g.beginPath();g.ellipse(x0+690+m*42,FY-145,14,10,0,0,7);g.fill()}
+  // 揉面台、面粉麻袋与壁挂铜锅
+  g.fillStyle='#6d4428';g.fillRect(x0+344,FY-40,92,40);g.fillStyle='#523019';g.fillRect(x0+348,FY-34,84,28);
+  g.fillStyle='#f6eee0';g.fillRect(x0+348,FY-43,84,5);
+  // 撒粉案板 + 擀面杖 + 小面团
+  g.fillStyle='#d4b07c';g.fillRect(x0+366,FY-46,42,3);
+  g.fillStyle='#f9f2e2';g.beginPath();g.ellipse(x0+387,FY-48,11,5,0,0,7);g.fill();
+  g.fillStyle='#a67442';g.fillRect(x0+398,FY-49,18,3.5);
+  // 束口面粉麻袋
+  g.fillStyle='#dfd0b2';g.beginPath();g.ellipse(x0+316,FY-16,19,17,0,0,7);g.fill();
+  g.fillStyle='#c4ae86';g.fillRect(x0+308,FY-34,16,5);g.fillStyle='#a84434';g.fillRect(x0+307,FY-30,18,3);
+  // 壁挂铜锅（增添烘培坊烟火质感）
+  for(let p=0;p<2;p++){const px=x0+606+p*36,py=FY-182;g.strokeStyle='#4a2e1e';g.lineWidth=2;g.beginPath();g.moveTo(px,py-14);g.lineTo(px,py);g.stroke();g.fillStyle='#b86c3b';g.beginPath();g.arc(px,py+10,11-p*2,0,7);g.fill();g.fillStyle='#e5a468';g.beginPath();g.arc(px-3,py+7,4,0,7);g.fill();}
+  // 预览82：绘本手绘级多形态烘焙（彻底告别粗糙纯色黄椭圆！）
+  const drawBoule82=(bx,by,r)=>{
+   const bg=g.createRadialGradient(bx-3,by-4,2,bx,by,r+2);bg.addColorStop(0,'#f6d48c');bg.addColorStop(.65,'#cf8438');bg.addColorStop(1,'#87471c');
+   g.fillStyle=bg;g.beginPath();g.arc(bx,by+1,r,Math.PI,0);g.lineTo(bx+r,by+4);g.quadraticCurveTo(bx,by+7,bx-r,by+4);g.closePath();g.fill();
+   g.strokeStyle='#6d3614';g.lineWidth=1.2;g.stroke();
+   // 割包焦脆裂纹 + 轻撒面粉
+   g.strokeStyle='#fae8bc';g.lineWidth=1.4;g.beginPath();g.moveTo(bx-6,by-r*.55);g.lineTo(bx-2,by-2);g.moveTo(bx+1,by-r*.65);g.lineTo(bx+5,by-2);g.stroke();
+  };
+  const drawCroissant82=(cx,cy)=>{
+   g.save();g.translate(cx,cy);
+   g.fillStyle='#d88834';g.beginPath();g.moveTo(-13,3);g.quadraticCurveTo(-7,-11,0,-9);g.quadraticCurveTo(7,-11,13,3);g.quadraticCurveTo(7,1,0,-1);g.quadraticCurveTo(-7,1,-13,3);g.closePath();g.fill();
+   g.fillStyle='#f4c268';g.beginPath();g.ellipse(0,-4,6.5,4.2,0,0,7);g.fill();
+   g.strokeStyle='#8c4a1a';g.lineWidth=1.1;g.beginPath();g.moveTo(-5,-7);g.lineTo(-4,-1);g.moveTo(5,-7);g.lineTo(4,-1);g.stroke();
+   g.restore();
+  };
+  // 下层架：乡村割包欧包 + 编织法棍篮
+  for(let m=0;m<3;m++)drawBoule82(x0+242+m*42,FY-110,13);
+  g.fillStyle='#9b6b3a';g.fillRect(x0+362,FY-116,32,12);g.strokeStyle='#6e4620';g.lineWidth=1.2;g.strokeRect(x0+362,FY-116,32,12);
+  for(let b=0;b<3;b++){g.save();g.translate(x0+370+b*8,FY-116);g.rotate(-.28+b*.24);g.fillStyle='#df9c46';g.beginPath();g.ellipse(0,-9,4,13,0,0,7);g.fill();g.strokeStyle='#f7dfb0';g.lineWidth=1;g.beginPath();g.moveTo(-2,-13);g.lineTo(2,-10);g.moveTo(-2,-6);g.lineTo(2,-3);g.stroke();g.restore();}
+  // 中层架：金黄星角可颂
+  for(let m=0;m<5;m++)drawCroissant82(x0+452+m*35,FY-202);
+  // 窑边架：刚出炉冒热气的圆欧包
+  for(let m=0;m<2;m++)drawBoule82(x0+692+m*38,FY-144,12);
  }else if(k==='kite'){
   // 草图画板（inspect）
   g.fillStyle='#5c4028';g.fillRect(x0+264,FY-18,32,18);g.fillRect(x0+240,FY-78,80,60);g.fillStyle='#f4ebd2';g.fillRect(x0+246,FY-72,68,48);
@@ -497,46 +526,59 @@ function windRoomDraw31(R,i){
   windMillDraw31();windZipDraw31();
   windTownPropsDraw80();
   for(const hh of WIND_HOUSES23)if(hh.room!=null)windDoorSign31(hh);
-  for(const k of WIND_KITES31)if(!windFlag23(k.id)&&wVisible(k.x-30,k.x+30,k.y-30,k.y+70))windKiteToy31(k.x,k.y,k.id==='kA'?'#ff6b8a':k.id==='kB'?'#ffd34d':'#9be3d8',time);
+  for(const k of WIND_KITES31)if(!windFlag23(k.id)&&wVisible(k.x-40,k.x+40,k.y-40,k.y+80)){
+   // 预览82：绘出风筝缠在烟囱/塔架/木棚上的真实白色断线
+   if(k.ax!=null){g.save();g.strokeStyle='rgba(250,245,232,.86)';g.lineWidth=1.4;g.beginPath();g.moveTo(k.ax,k.ay);g.quadraticCurveTo((k.ax+k.x)/2+Math.sin(time*3+k.x)*5,(k.ay+k.y)/2,k.x,k.y+12);g.stroke();g.fillStyle='#f5ebd6';g.beginPath();g.arc(k.ax,k.ay,2.6,0,7);g.fill();g.restore();}
+   windKiteToy31(k.x,k.y,k.id==='kA'?'#ff6b8a':k.id==='kB'?'#ffd34d':'#9be3d8',time);
+  }
  }else{
   windRoomPropsDraw80(windRoomAt31());
  }
 }}
 
-// ===== v5.16.0 预览80《云崖钟心》：钟心镇商铺生态（风铃杂货铺 / 热窑暖面包护盾心 / 实体锻造砧 / 委托板 / 练刀木桩） =====
+// ===== v5.16.2 预览82：晴檐镇精品风铃杂货铺（绘本实体图标 + 购得即入星纹行囊 Q + 柔缓动画） =====
 const BELL_SHOP_ITEMS80=[
- {id:'bell_magnet',name:'磁星风铃',cost:160,tag:'全章常驻',desc:'大幅拓宽星屑与掉落物吸附范围，跑图自动收进怀里。'},
- {id:'bell_stride',name:'疾步风带',cost:200,tag:'全章常驻',desc:'全章冲刺冷却缩短约 30%，走位与闪避更轻快利落。'},
- {id:'bell_chime',name:'余韵铜铃',cost:240,tag:'全章常驻',desc:'每次下劈弹起额外恢复 +1 格星能（0.75 秒冷却），连招续航神装。'},
+ {id:'bell_magnet',name:'磁星风铃',cost:160,tag:'全章常驻 · 入行囊',desc:'195 像素内的星屑与掉落星尘会自动划出璀璨弧线飞进怀里。'},
+ {id:'bell_stride',name:'疾步风带',cost:200,tag:'全章常驻 · 入行囊',desc:'全章星焰冲刺冷却缩短约 30%，走位与闪避更轻快利落。'},
+ {id:'bell_chime',name:'余韵铜铃',cost:240,tag:'全章常驻 · 入行囊',desc:'每次下劈弹起额外恢复 +1 格星能（0.75 秒冷却），连招续航神装。'},
  {id:'bell_shard',name:'心之碎片',cost:220,tag:'永久成长',desc:'立即获得 1 枚真实心之碎片（集齐 4 枚永久 +1 生命上限）。'},
- {id:'bell_map',name:'云崖风图',cost:90,tag:'探索秘图',desc:'标明第四章崖腹入口、断线风筝位置与全部檐灯线索。'}
+ {id:'bell_map',name:'云崖风图',cost:90,tag:'探索秘图 · 入行囊',desc:'收入行囊随时翻阅：标明第四章崖腹入口与 3 只断线风筝真实挂点。'}
 ];
+const BELL_SHARD_SVG82='<svg viewBox="0 0 100 100" aria-hidden="true" style="color:#ff94b2"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="43" stroke-width="1" opacity=".4"/><path d="M50 78 C24 62 18 36 32 26 C40 20 48 26 50 33 C52 26 60 20 68 26 C82 36 76 62 50 78 Z" fill="currentColor" fill-opacity=".22"/><path d="M50 33 L44 50 L56 54 L50 76" stroke="#fff2d6" stroke-width="2.2"/></g></svg>';
 if(typeof SHARDS30!=='undefined'&&!SHARDS30.some(s=>s.id==='w_shop')){
- SHARDS30.push({id:'w_shop',ch:3,kind:'cond',hint:'在钟心镇风铃杂货铺购得心之碎片',test:()=>typeof G30!=='undefined'&&G30.skills.includes('bell_shard')});
+ SHARDS30.push({id:'w_shop',ch:3,kind:'cond',hint:'在晴檐镇风铃杂货铺购得心之碎片',test:()=>typeof G30!=='undefined'&&G30.skills.includes('bell_shard')});
 }
 const bellShopCss80=document.createElement('style');
 bellShopCss80.textContent=`
 #bellShopModal80[hidden]{display:none!important}
-#bellShopModal80{position:fixed;inset:0;z-index:135;background:rgba(7,14,26,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f3e9d2}
-#bellShopModal80 .bs80-card{width:min(740px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(155deg,#172438,#0d1726);border:1px solid rgba(232,202,140,.52);border-radius:16px;padding:20px 24px;box-shadow:0 18px 54px rgba(0,0,0,.55)}
-#bellShopModal80 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(232,202,140,.25);padding-bottom:12px;margin-bottom:14px}
-#bellShopModal80 h2{margin:0;font-size:21px;font-weight:600;letter-spacing:2px;color:#ffe6aa}
-#bellShopModal80 .bs80-wallet{font-size:14px;color:#ffd982;font-weight:600}
-#bellShopModal80 .bs80-list{display:grid;gap:10px}
-#bellShopModal80 .bs80-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(232,202,140,.18)}
-#bellShopModal80 .bs80-row.owned{border-color:rgba(148,236,204,.35);background:rgba(120,220,190,.06)}
-#bellShopModal80 .bs80-name{font-size:15px;font-weight:600;color:#fff3d4}
-#bellShopModal80 .bs80-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;background:rgba(232,202,140,.16);color:#f2d28b}
-#bellShopModal80 .bs80-desc{margin:4px 0 0;font-size:12.5px;color:#bcc9d8;line-height:1.5}
-#bellShopModal80 button{cursor:pointer;font:600 13px system-ui;border-radius:999px;padding:8px 16px;border:1px solid rgba(232,202,140,.58);background:#24354c;color:#fff0cc;white-space:nowrap}
-#bellShopModal80 button:hover:not(:disabled){background:#334966}
-#bellShopModal80 button:disabled{opacity:.48;cursor:default}
-#bellShopModal80 .bs80-close{background:#182638;padding:7px 14px}
+#bellShopModal80{position:fixed;inset:0;z-index:246;background:radial-gradient(ellipse 78% 70% at 50% 45%,rgba(10,18,34,.58),rgba(5,10,20,.86));backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;font-family:"Noto Serif CJK SC","Songti SC","PingFang SC",serif;color:#f3e9d2;opacity:0;transition:opacity 240ms cubic-bezier(.22,1,.36,1)}
+#bellShopModal80.is-open{opacity:1}
+#bellShopModal80 .bs80-card{position:relative;width:min(780px,94vw);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse 85% 60% at 50% 0%,rgba(255,220,148,.11),transparent 58%),linear-gradient(158deg,#19263a,#0e1726 76%);border:1.5px solid rgba(232,202,140,.58);border-radius:16px;padding:16px 22px 14px;box-shadow:0 24px 62px rgba(2,6,14,.72),inset 0 0 0 1px rgba(255,244,210,.08);transform:translateY(14px) scale(.985);transition:transform 260ms cubic-bezier(.22,1,.36,1)}
+#bellShopModal80.is-open .bs80-card{transform:translateY(0) scale(1)}
+#bellShopModal80 header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid rgba(232,202,140,.28);padding-bottom:10px;margin-bottom:10px}
+#bellShopModal80 h2{margin:0;font-size:19px;font-weight:700;letter-spacing:2px;color:#ffe6aa}
+#bellShopModal80 .bs80-greet{margin:3px 0 0;font:500 12px system-ui,"PingFang SC",sans-serif;color:#d6cbb2}
+#bellShopModal80 .bs80-wallet{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 11px;border-radius:999px;background:rgba(232,202,140,.14);border:1px solid rgba(232,202,140,.35);font:600 12.5px system-ui;color:#ffe08e}
+#bellShopModal80 .bs80-list{display:grid;gap:8px}
+#bellShopModal80 .bs80-row{display:flex;align-items:center;gap:13px;padding:9px 14px;border-radius:11px;background:linear-gradient(155deg,rgba(255,248,232,.05),rgba(255,248,232,.02));border:1px solid rgba(232,202,140,.22);transition:border-color 180ms ease,background 180ms ease,transform 180ms ease}
+#bellShopModal80 .bs80-row:hover{border-color:rgba(244,212,144,.52);background:rgba(255,244,212,.07);transform:translateY(-1px)}
+#bellShopModal80 .bs80-row.owned{border-color:rgba(148,236,204,.38);background:rgba(110,214,184,.07)}
+#bellShopModal80 .bs80-ico{flex:0 0 46px;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(255,232,174,.18),rgba(14,24,40,.84));border:1px solid rgba(232,202,140,.38);box-shadow:inset 0 1px 0 rgba(255,245,215,.16)}
+#bellShopModal80 .bs80-ico svg{width:34px;height:34px}
+#bellShopModal80 .bs80-info{flex:1 1 auto;min-width:0}
+#bellShopModal80 .bs80-name{font-size:15.5px;font-weight:700;color:#fff4d6;letter-spacing:.6px}
+#bellShopModal80 .bs80-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font:500 11px system-ui;background:rgba(232,202,140,.16);color:#f4d692}
+#bellShopModal80 .bs80-desc{margin:4px 0 0;font:400 12.5px/1.55 system-ui,"PingFang SC",sans-serif;color:#c5d0dc}
+#bellShopModal80 button{cursor:pointer;font:600 13px system-ui,"PingFang SC",sans-serif;border-radius:999px;padding:8px 16px;border:1px solid rgba(232,202,140,.6);background:linear-gradient(180deg,#2d425e,#1f3046);color:#fff2ce;white-space:nowrap;transition:background 160ms ease,transform 140ms ease}
+#bellShopModal80 button:hover:not(:disabled){background:linear-gradient(180deg,#3b5578,#293e59);transform:translateY(-1px)}
+#bellShopModal80 button:disabled{opacity:.62;cursor:default;background:rgba(30,52,48,.55);border-color:rgba(148,236,204,.35);color:#b8f0dc}
+#bellShopModal80 .bs80-close{background:#182638;padding:7px 15px}
+#bellShopModal80 .bs80-foot{margin-top:14px;padding-top:10px;border-top:1px solid rgba(232,202,140,.18);display:flex;justify-content:space-between;align-items:center;font:500 12px system-ui,"PingFang SC",sans-serif;color:#b8c6d6}
 `;
 document.head.appendChild(bellShopCss80);
 const bellShopModal80=document.createElement('section');
 bellShopModal80.id='bellShopModal80';bellShopModal80.hidden=true;bellShopModal80.setAttribute('role','dialog');bellShopModal80.setAttribute('aria-modal','true');
-bellShopModal80.innerHTML='<div class="bs80-card"><header><div><h2>🔔 风铃杂货铺 · 钟心镇</h2><div class="bs80-wallet" id="bs80Wallet"></div></div><button type="button" class="bs80-close" id="bs80Close">离开 · Esc</button></header><div class="bs80-list" id="bs80List"></div></div>';
+bellShopModal80.innerHTML='<div class="bs80-card"><header><div><h2>🔔 晴檐镇 · 风铃杂货铺</h2><p class="bs80-greet">「旅人请慢挑，买下的风铃与秘图都会收进你的星纹行囊（按 Q 随时翻看）哟～」</p><div class="bs80-wallet" id="bs80Wallet"></div></div><button type="button" class="bs80-close" id="bs80Close">离开 · Esc</button></header><div class="bs80-list" id="bs80List"></div><div class="bs80-foot"><span id="bs80Status">✦ 购得珍藏即刻生效并收录进「星纹行囊 → 探索工具」</span><span>Esc 返回长街</span></div></div>';
 document.body.appendChild(bellShopModal80);
 let bellShopOpen80=false;
 function renderBellShop80(){
@@ -546,8 +588,9 @@ function renderBellShop80(){
  for(const item of BELL_SHOP_ITEMS80){
   const owned=typeof G30!=='undefined'&&G30.skills.includes(item.id);
   const row=document.createElement('div');row.className='bs80-row'+(owned?' owned':'');
+  const icoHtml=item.id==='bell_shard'?BELL_SHARD_SVG82:(typeof sigilIcon4510==='function'?sigilIcon4510(item.id):'');
   const btn=document.createElement('button');btn.type='button';
-  btn.textContent=owned?'已收入行囊 ✓':'✦ '+item.cost+' 购买';
+  btn.textContent=owned?(item.id==='bell_shard'?'已收入 ✓':'已入行囊 Q ✓'):'✦ '+item.cost+' 购买';
   btn.disabled=owned||dust<item.cost;
   btn.onclick=()=>{
    if(owned||G30.stardust<item.cost)return;
@@ -556,20 +599,27 @@ function renderBellShop80(){
    g30Save();
    if(item.id==='bell_shard'&&typeof g30Gain==='function')g30Gain('w_shop');
    if(typeof g30Voice==='function')[587.3,880,1174.7].forEach((f,i)=>g30Voice(f,i*.06,.55,.018,[1,2],[1,.25]));
-   windSay23('🔔 已购得「'+item.name+'」· '+(item.id==='bell_map'?'风筝位置：背风街屋顶 / 断桥残塔 / 风车坡高处':'全章即刻生效！'),4.2);
+   const st=document.getElementById('bs80Status');
+   if(st)st.textContent='🔔 已购得「'+item.name+'」· '+(item.id==='bell_shard'?'已化作心之碎片！':'已收录进星纹行囊（按 Q 可查看实体珍藏）！');
    renderBellShop80();
   };
-  row.innerHTML='<div><div class="bs80-name">'+item.name+'<span class="bs80-tag">'+item.tag+'</span></div><p class="bs80-desc">'+item.desc+'</p></div>';
+  row.innerHTML='<div class="bs80-ico">'+icoHtml+'</div><div class="bs80-info"><div class="bs80-name">'+item.name+'<span class="bs80-tag">'+item.tag+'</span></div><p class="bs80-desc">'+item.desc+'</p></div>';
   row.appendChild(btn);list.appendChild(row);
  }
 }
 function openBellShop80(open=true){
- bellShopOpen80=open;bellShopModal80.hidden=!open;tutorialOpen455=open;resetButtons();
- if(open){renderBellShop80();document.getElementById('bs80Close').focus();}
+ bellShopOpen80=open;
+ if(open){
+  bellShopModal80.hidden=false;tutorialOpen455=true;resetButtons();renderBellShop80();
+  requestAnimationFrame(()=>{if(bellShopOpen80)bellShopModal80.classList.add('is-open');});
+  document.getElementById('bs80Close').focus();
+ }else{
+  bellShopModal80.classList.remove('is-open');bellShopModal80.hidden=true;tutorialOpen455=false;resetButtons();
+ }
 }
 document.getElementById('bs80Close').onclick=()=>openBellShop80(false);
 {const prevClose=closeLesson455;closeLesson455=function(){if(bellShopOpen80){openBellShop80(false);return}prevClose()};}
-UIManager.game(e=>{if(bellShopOpen80&&e.code==='Escape'){openBellShop80(false);return true;}});
+UIManager.register('bellShopModal80',{priority:72,visible:()=>bellShopOpen80,back:()=>openBellShop80(false),initial:()=>document.getElementById('bs80Close')});
 
 // ================= 预览81：手绘木框火漆印章委任公告板（独立面板 + 图钉倾斜羊皮纸条 + 点击联动星引追踪） =================
 let windBoardOpen81=false,windBoardTrack81=null,windBoardCloseTimer81=0,windBoardFocusIdx81=0;
@@ -693,7 +743,7 @@ windBoardModal81.innerHTML=
   '<div class="wb81-foot">' +
    '<div class="wb81-lamps" id="wb81Lamps"></div>' +
    '<div style="display:flex;align-items:center;gap:12px">' +
-    '<span style="opacity:.78">点击纸条或按 K 联动星引追踪</span>' +
+    '<span id="wb81Status" style="color:#ffe4a0;opacity:.92">点击纸条或按 K 联动星引追踪</span>' +
     '<button type="button" class="wb81-close" id="wb81Close">收起 · Esc</button>' +
    '</div>' +
   '</div>' +
@@ -744,14 +794,16 @@ function renderWindBoard81(){
    (it.done?'<span class="wb81-seal" aria-hidden="true">已结<br>✦</span>':'');
   btn.onclick=()=>{
    windBoardFocusIdx81=idx;
+   const st=document.getElementById('wb81Status');
    if(it.done){
-    windSay23('✦ 「'+it.title+'」已盖上火漆印章结案啦！',2.6);
+    if(st)st.textContent='✦ 「'+it.title+'」已盖上火漆印章结案啦！';
+    if(typeof g30Voice==='function')g30Voice(659.3,0,.18,.012,[1,2],[1,.2]);
     return;
    }
    if(windBoardTrack81===it.id){
     windBoardTrack81=null;
     renderWindBoard81();
-    windSay23('已取消委任追踪 · 星引恢复主线引导',2.6);
+    if(st)st.textContent='已取消追踪 · 星引恢复主线引导';
     return;
    }
    windBoardTrack81=it.id;
@@ -886,12 +938,24 @@ function windRoomPropsDraw80(R){
  if(!R)return;
  const x0=R.x0,FY=WIND_FY31;
  if(R.kind==='bakery'){
-  // 热窑面包房柜台：暖金「星角暖面包 · 25 星屑」牌子
+  // 预览82：精绘热窑面包柜台（圆弧玻璃防尘罩 + 星角金酥面包 + 袅袅热气 + 暖木手写小立牌，彻底告别黑框！）
+  const cx=x0+564;
   g.save();
-  g.fillStyle='#6b4428';g.fillRect(x0+516,FY-42,96,42);g.fillStyle='#f6e6c8';g.fillRect(x0+520,FY-46,88,6);
-  g.fillStyle='#e8a84a';g.beginPath();g.ellipse(x0+564,FY-53,16,9,0,0,Math.PI*2);g.fill();
-  g.fillStyle='rgba(20,30,48,.82)';g.fillRect(x0+504,FY-84,120,20);
-  g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#ffe8a2';g.fillText('🍞 暖面包 · 25星屑',x0+564,FY-70);
+  g.fillStyle='#5c3820';g.fillRect(cx-52,FY-42,104,42);g.fillStyle='#784b2c';g.fillRect(cx-46,FY-35,92,29);
+  g.fillStyle='#f6e6c8';g.fillRect(cx-56,FY-47,112,6);g.fillStyle='#d4b68c';g.fillRect(cx-56,FY-41,112,2);
+  // 托盘与刚出炉的星角金酥暖面包
+  g.fillStyle='#a87642';g.fillRect(cx-24,FY-50,48,3.5);
+  const bg=g.createRadialGradient(cx-4,FY-62,2,cx,FY-56,19);bg.addColorStop(0,'#ffe8a6');bg.addColorStop(.6,'#d88c38');bg.addColorStop(1,'#8c481c');
+  g.fillStyle=bg;g.beginPath();g.arc(cx,FY-51,16,Math.PI,0);g.closePath();g.fill();
+  g.strokeStyle='#fff0c4';g.lineWidth=1.5;g.beginPath();g.moveTo(cx-6,FY-62);g.lineTo(cx,FY-54);g.lineTo(cx+6,FY-62);g.stroke();
+  // 半透玻璃甜品罩 + 玻璃顶钮 + 袅袅暖热气
+  g.fillStyle='rgba(232,248,255,.16)';g.beginPath();g.arc(cx,FY-50,24,Math.PI,0);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,248,232,.48)';g.lineWidth=1.4;g.stroke();
+  g.fillStyle='#ffe8b2';g.beginPath();g.arc(cx,FY-75,3,0,7);g.fill();
+  for(let k=0;k<2;k++){const u=((time*.55+k*.5)%1);g.strokeStyle='rgba(255,246,228,'+((1-u)*.38).toFixed(2)+')';g.lineWidth=1.6;g.beginPath();g.moveTo(cx-6+k*12,FY-78-u*18);g.quadraticCurveTo(cx-10+k*12+Math.sin(time*4+k)*4,FY-86-u*18,cx-4+k*12,FY-94-u*18);g.stroke();}
+  // 暖木羊皮小立牌（替代旧版黑方框）
+  g.fillStyle='#5c3a22';g.fillRect(cx-58,FY-106,116,22);g.fillStyle='#f5e8cc';g.fillRect(cx-55,FY-103,110,16);
+  g.font='bold 11px "Noto Serif CJK SC",system-ui';g.textAlign='center';g.fillStyle='#5a3316';g.fillText('✦ 星角暖面包 · 25星屑',cx,FY-91);
   g.restore();
  }
  if(R.kind==='clock'){
