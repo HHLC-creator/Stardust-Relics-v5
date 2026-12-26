@@ -95,6 +95,14 @@ function mirrorEnv55(view,h){
     g.drawImage(img,x,topY,drawW,drawH);
    }
   }
+  // 高穹仰望时为 sky.webp 顶边加平滑羽化渐变，彻底消除高空暗紫横线接缝
+  if(topY>-40){
+   const seamG=g.createLinearGradient(0,topY-45,0,topY+95);
+   seamG.addColorStop(0,dome>.4?'#1a1738':black>.4?'#040712':'#0b142a');
+   seamG.addColorStop(.55,dome>.4?'rgba(26,23,56,.62)':'rgba(11,20,42,.52)');
+   seamG.addColorStop(1,'rgba(11,20,42,0)');
+   g.fillStyle=seamG;g.fillRect(0,0,view,Math.max(0,topY+95));
+  }
   // 随四重区域自然调色（玫瑰霞穹 / 极夜黑镜 / 粉金黎明）
   if(dome>.08){
    const dg=g.createLinearGradient(0,0,0,h);
@@ -469,10 +477,12 @@ function mirrorWorld55(view,h){
    poly([[s.x,yy-10],[s.x+8,yy],[s.x,yy+10],[s.x-8,yy]],'#ffe6a4');
   }
 
-  // 3) 玩家实时倒影（含 4 位主角造型与挥剑刀光！）
+  // 3) 玩家实时倒影（跳过随行气泡文字，避免水面出现上下颠倒反字！）
   if(player&&player.y+player.h<=wy+14){
    g.save();g.globalAlpha=.58;
+   window.mirrorReflectPass88=true;
    try{hero28Draw(player);hero28Slash(player);}catch(e){}
+   window.mirrorReflectPass88=false;
    g.restore();
   }
 
@@ -575,17 +585,21 @@ function mirrorWorld55(view,h){
   g.restore();
  }
  if(9260>cam&&8980<cam+view&&camY+h>900){
-  const got=mirrorFlag55('mirrorEcho');
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.65+.25*Math.sin(time*2.6);
+  const got=mirrorFlag55('mirrorEcho')||(typeof g30HasArt==='function'&&g30HasArt('mirror_echo'));
+  g.save();
+  // 三层雕银月石坛座
+  g.fillStyle='#1f3e5f';g.fillRect(9068,1130,104,10);
+  g.fillStyle='#2f5e88';g.fillRect(9080,1118,80,12);
+  g.fillStyle='rgba(216,250,255,.7)';g.fillRect(9080,1118,80,2);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.65+.25*Math.sin(time*2.6);
   g.drawImage(got?MC55.pearl:MC55.rose,9045,980,150,150);
   g.globalCompositeOperation='source-over';
   g.strokeStyle='#ffe4a2';g.lineWidth=2.4;g.beginPath();g.arc(9120,1060,36,0,Math.PI*2);g.stroke();
   g.save();g.translate(9120,1060);g.rotate(time*.9);
   g.strokeStyle='#aef4ff';g.lineWidth=2;g.strokeRect(-22,-22,44,44);g.restore();
-  g.fillStyle='#f4fdff';g.font='600 12px system-ui';g.textAlign='center';
-  g.fillText(got?'镜影圣坛 · 已习得「镜影步」':'镜影圣坛 · 按 R 领悟「镜影步」',9120,1004);
   g.restore();
  }
+ if(typeof mirrorDrawSanctum88==='function')mirrorDrawSanctum88(view,h);
 
  // --- F. 机制、原创敌人与三阶段 Boss ---
  if(typeof mirrorDrawMechanics55==='function')mirrorDrawMechanics55(view,h);
@@ -708,20 +722,7 @@ function mirrorFront55(view,h){
   g.restore();
  }
 
- if(mirrorFlag55('mirrorEcho')){
-  const active=!!M55.echo,ready=M55.echoCD<=0;
-  g.save();
-  const bx=18,by=h-56;
-  g.fillStyle=active?'rgba(34,76,108,.86)':'rgba(12,26,48,.76)';
-  g.strokeStyle=active?'#ffe49e':ready?'#9cf2ff':'#4b6a88';g.lineWidth=1.6;
-  g.beginPath();g.roundRect(bx,by,138,34,12);g.fill();g.stroke();
-  g.fillStyle=active?'#fff1c2':ready?'#e4fbff':'#89a8c4';
-  g.font='600 12px system-ui';g.textAlign='left';
-  g.fillText(active?'✦ 镜影换位 · E':ready?'✧ 镜影步 · E':'✧ 冷却中…',bx+14,by+21);
-  g.restore();
- }
-
- if(M55.zoneBanner&&M55.zoneBanner.t>0){
+ if(M55.zoneBanner&&M55.zoneBanner.t>0&&!document.getElementById('g30banner')?.classList.contains('on')){
   const t=M55.zoneBanner.t,a=Math.min(1,t/.6,Math.max(0,(4.2-t)/.45));
   g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.textAlign='center';
   g.fillStyle='#f4fdff';

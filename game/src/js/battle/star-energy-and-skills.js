@@ -456,14 +456,14 @@ function g30ChargeDraw(){
  g.restore();
 }
 {const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt);tickAegis74(dt);tickArts72(dt)}}}
-{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60();drawCrescent73();drawAegis74();drawWindAscent87();drawEmberBlasts74()}}
+{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60();drawCrescent73();drawAegis74();drawWindAscent87();drawMirrorEcho88();drawEmberBlasts74()}}
 
 
 // 冷却随技能走，换槽或卸下再装备都不会重置。
-let spear60=null,aegis74=null,aegisEmpower74=0,emberBlasts74=[];
+let spear60=null,aegis74=null,aegisEmpower74=0,emberBlasts74=[],mirrorEcho88=null,mirrorSlash88=null;
 const AEGIS_DUR74=.60,AEGIS_BLAST_R75=165;
 const artTimers72=new Map();
-function resetArts72(){spear60=crescent73=aegis74=null;aegisEmpower74=0;emberBlasts74=[];artTimers72.clear()}
+function resetArts72(){spear60=crescent73=aegis74=windAscent87=mirrorEcho88=mirrorSlash88=null;aegisEmpower74=0;emberBlasts74=[];artTimers72.clear()}
 function artCooldown72(id){return artTimers72.get(id)||0}
 function combatReady72(){
  return mobile05CanAct()&&player?.hp>0&&!UIManager.top()&&!srPaused21&&!srFreeze22&&
@@ -482,6 +482,7 @@ function castArt72(index){
 }
 function useArt72(id){
  if(!g30HasArt(id)||!combatReady72()||mendCast41||artCooldown72(id)>0)return false;
+ if(id==='mirror_echo')return castMirrorEcho88();
  const art=STAR_ARTS_REG[id];
  if(g30En<art.cost){srToast21(art.name+'需要 '+art.cost+' 格星能',1100);return false}
  if(art.cast()===false)return false;
@@ -500,6 +501,11 @@ mendButton41.after(...artButtons72);
 function tickArts72(dt){
  if(crescent73&&(crescent73.t+=dt)>=.44)crescent73=null;
  if(windAscent87&&(windAscent87.t+=dt)>=.52)windAscent87=null;
+ if(mirrorEcho88){
+  if(mirrorEcho88.ch!==level||(mirrorEcho88.life-=dt)<=0)mirrorEcho88=null;
+ }
+ if(mirrorSlash88&&(mirrorSlash88.t+=dt)>=.38)mirrorSlash88=null;
+ if(typeof M55!=='undefined'&&M55)M55.echo=mirrorEcho88&&mirrorEcho88.ch===4?mirrorEcho88:null;
  for(const [id,left] of artTimers72){
   if(left<=dt+1e-8)artTimers72.delete(id);
   else artTimers72.set(id,left-dt);
@@ -512,11 +518,17 @@ function tickArts72(dt){
   if(btn.dataset.art!==id||btn.firstChild.textContent!==key){
    btn.dataset.art=id;btn.firstChild.textContent=key;
    btn.children[1].textContent=(i?'Ⅱ ':'Ⅰ ')+art.name;
-   btn.title='星技槽 '+(i?'II':'I')+' · '+art.name+' · '+art.cost+' 格星能';
+   btn.title='星技槽 '+(i?'II':'I')+' · '+art.name+(id==='mirror_echo'?' · 留影0能/回溯1能':' · '+art.cost+' 格星能');
   }
-  const status=cd?Math.ceil(cd*10)/10+'s':g30En<art.cost?'缺能':'';
+  let status='';
+  if(id==='mirror_echo'){
+   if(mirrorEcho88&&mirrorEcho88.ch===level)status=g30En<1?'缺能':'影 '+mirrorEcho88.life.toFixed(1)+'s';
+   else status=cd?Math.ceil(cd*10)/10+'s':'留影';
+  }else{
+   status=cd?Math.ceil(cd*10)/10+'s':g30En<art.cost?'缺能':'';
+  }
   if(btn.lastChild.textContent!==status)btn.lastChild.textContent=status;
-  btn.classList.toggle('mend-ready',!status);
+  btn.classList.toggle('mend-ready',id==='mirror_echo'?(mirrorEcho88?g30En>=1:!cd):!status);
  }
 }
 // 弦月只在按下时结算一次。刃光以施放点为圆心，位移与换槽不会扩大判定。
@@ -729,6 +741,144 @@ function drawWindAscent87(){
   g.fillStyle=k%2?'#ffe9a6':'#d6fff6';g.beginPath();g.ellipse(fx,fy,5,2,a,0,7);g.fill();
  }
  g.restore();
+}
+// ===== 预览88：第五章进化全章通用主动星技《镜影回溯》（0能留影7s + ↓无损重放 + 1能回溯银月镜裂斩波！） =====
+function segDist88(x1,y1,x2,y2,px,py){
+ const vx=x2-x1,vy=y2-y1,l2=vx*vx+vy*vy;
+ if(l2<1)return Math.hypot(px-x1,py-y1);
+ const t=Math.max(0,Math.min(1,((px-x1)*vx+(py-y1)*vy)/l2));
+ return Math.hypot(px-(x1+vx*t),py-(y1+vy*t));
+}
+function castMirrorEcho88(){
+ const p=player;if(!p)return false;
+ const e=mirrorEcho88&&mirrorEcho88.ch===level?mirrorEcho88:null;
+ // 已有月影时按 ↓+星技键：无损收影重置，不消耗星能！
+ if(e&&input('aimDown')){
+  burst(e.x+p.w/2,e.y+p.h/2,'#b8f4ff',14);
+  mirrorEcho88=null;
+  if(typeof M55!=='undefined'&&M55)M55.echo=null;
+  artTimers72.set('mirror_echo',.15);
+  tone(520,.10,'sine',.04);
+  return true;
+ }
+ // 第一段：0 星能在脚下/空中落下带有实体重量的「月影分身」
+ if(!e){
+  mirrorEcho88={x:p.x,y:p.y,w:p.w,h:p.h,face:p.face||1,life:7,max:7,ch:level,grounded:!!p.on};
+  if(typeof M55!=='undefined'&&M55)M55.echo=mirrorEcho88;
+  artTimers72.set('mirror_echo',.16);
+  const cx=p.x+p.w/2,cy=p.y+p.h/2;
+  burst(cx,cy,'#ccf8ff',16);hitRings.push({x:cx,y:cy,life:.26,max:.26,r:24,color:'#b8f4ff'});
+  if(typeof sfx==='function')sfx('prism_turn');
+  else tone(660,.14,'sine',.045);
+  return true;
+ }
+ // 第二段：耗 1 格星能，瞬间回溯换位并沿「本体⇄分身」连线划出银月镜裂斩波！
+ if(g30En<1){srToast21('镜影回溯斩需要 1 格星能（↓+星技键可无损重放分身）',1300);return false;}
+ g30EnSpend(1);
+ artTimers72.set('mirror_echo',STAR_ARTS_REG.mirror_echo.cooldown);
+ const x1=p.x+p.w/2,y1=p.y+p.h/2,x2=e.x+p.w/2,y2=e.y+p.h/2;
+ const dmg=growthTestDamage30(2.35*growthNeedleK30());
+ mirrorSlash88={x1,y1,x2,y2,t:0,ch:level};
+ mirrorEcho88=null;
+ if(typeof M55!=='undefined'&&M55){M55.echo=null;M55.trail={x:x1,y:y1,x2,y2,life:.34};}
+ Object.assign(p,{x:e.x,y:e.y,face:e.face,vx:0,vy:0,on:false,dash:0,dashReady:true,jumps:1,inv:Math.max(p.inv,.28)});
+ burst(x1,y1,'#b8f4ff',18);burst(x2,y2,'#fff3c4',24);
+ hitRings.push({x:x1,y:y1,life:.26,max:.26,r:24,color:'#b8f4ff'},{x:x2,y:y2,life:.30,max:.30,r:34,color:'#fff2be'});
+ if(typeof sfx==='function')sfx('glass_shatter');
+ tone(784,.18,'triangle',.06);tone(1174,.24,'sine',.05);
+ let hitAny=false;
+ const onLine=(cx,cy,rad=48)=>segDist88(x1,y1,x2,y2,cx,cy)<=rad||Math.hypot(cx-x2,cy-y2)<=88;
+ // 清空连线与落点周边的敌弹
+ for(const s of enemyShots){
+  if(s.life>0&&onLine(s.x,s.y,44)){s.life=0;slashParries++;burst(s.x,s.y,'#d4fcff',7);}
+ }
+ // 跨全 1~5 章敌人斩伤 + 必破镜盾
+ for(const en of enemies){
+  if(!en.alive||en.arrival12>0||!onLine(en.x,en.y+13,44))continue;
+  en.hp-=dmg;en.flash=.24;hitAny=true;burst(en.x,en.y+10,'#d4fcff',12);
+  if(en.hp<=0){en.alive=false;sfx('enemy_die');}
+ }
+ if(typeof mobs22!=='undefined')for(const m of mobs22){
+  if(!m.alive)continue;const b=mobs22Box(m);
+  if(onLine(b.x+b.w/2,b.y+b.h/2,48)){if(m.t==='shell'){m.st='tired';m.stT=1.2;}mobs22Hurt24(m,dmg);hitAny=true;}
+ }
+ if(boss?.alive&&(level!==1||forestBattle)&&onLine(boss.x,boss.y+45,66)){
+  if(level===0)moonBossDamage451(dmg,'mirror');
+  else if(level===1)forestBossDamage448(dmg,'mirror');
+  else{boss.hp=Math.max(0,boss.hp-dmg);boss.flash=.22;if(!boss.hp)boss.alive=false;}
+  hitAny=true;
+ }
+ if(level===2&&forgeWarden17&&onLine(forgeWarden17.x,forgeWarden17.floor-80,72)){
+  forgeWardenDamage17(dmg,'mirror');hitAny=true;
+ }
+ if(level===3&&wind23){
+  for(const m of windMobs24){if(!m.alive)continue;const b=windMobBox24(m);if(onLine(b.x+b.w/2,b.y+b.h/2,48)){windMobHurt24(m,dmg);hitAny=true;}}
+  if(wind23.kite&&wind23.kite.st!=='down'){const b=windKiteBox24(wind23.kite);if(onLine(b.x+b.w/2,b.y+b.h/2,62)){windKiteHurt24(dmg,false,true);hitAny=true;}}
+ }
+ if(level===4&&typeof M55!=='undefined'&&M55){
+  for(const en of M55.enemies){
+   if(!en.alive||en.submerged||!onLine(en.x,en.y,54))continue;
+   if(en.shield)mirrorBreakShield55(en);
+   mirrorDamage55(en,0,null,dmg);hitAny=true;
+  }
+  const b=M55.boss;
+  if(b?.alive&&b.engaged&&onLine(b.x,b.y,74)){
+   // 表里双影高光联动：穿影斩中观测者额外触发破潮裂镜爆发！
+   const bonus=b.phase>=2?1.32:1.15;
+   mirrorTideHit55(b,dmg*bonus,false,true);
+   combatTexts.push({x:b.x,y:b.y-76,text:'✦ 镜裂破潮!',life:1.05,strong:true});
+   hitAny=true;
+  }
+  if(typeof mirrorEchoSlashCheck88==='function')mirrorEchoSlashCheck88(x1,y1,x2,y2);
+ }
+ if(hitAny){combatHitstop=Math.max(combatHitstop,.048);shake=Math.max(shake,6);}
+ return true;
+}
+function drawMirrorEcho88(){
+ const p=player;if(!p)return;
+ // 1) 绘制存在中的「月影分身」+ 与本体的银丝牵引
+ if(mirrorEcho88&&mirrorEcho88.ch===level){
+  const e=mirrorEcho88,cx=e.x+p.w/2,cy=e.y+p.h/2,px=p.x+p.w/2,py=p.y+p.h/2;
+  const frac=Math.max(0,e.life/e.max),pulse=.68+.32*Math.sin(time*5.5);
+  g.save();
+  // 本体 <-> 分身 细银丝微光连线（提示二段斩波路径！）
+  g.globalCompositeOperation='lighter';
+  const lg=g.createLinearGradient(px,py,cx,cy);
+  lg.addColorStop(0,'rgba(184,244,255,.18)');lg.addColorStop(.5,'rgba(255,244,198,.42)');lg.addColorStop(1,'rgba(184,244,255,.58)');
+  g.strokeStyle=lg;g.lineWidth=1.6;g.setLineDash([7,6]);
+  g.beginPath();g.moveTo(px,py);g.lineTo(cx,cy);g.stroke();g.setLineDash([]);
+  // 分身柔和月晕与脚下实体压重银环
+  const rg=g.createRadialGradient(cx,cy,2,cx,cy,38);
+  rg.addColorStop(0,'rgba(232,253,255,.46)');rg.addColorStop(.55,'rgba(130,224,255,.22)');rg.addColorStop(1,'rgba(120,210,255,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(cx,cy,38,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(255,240,186,'+(.55+.35*pulse)+')';g.lineWidth=2;
+  g.beginPath();g.ellipse(cx,e.y+p.h-2,18,5,0,0,Math.PI*2);g.stroke();
+  // 分身剩余时长银月弧
+  g.strokeStyle='#b8f4ff';g.lineWidth=2.4;
+  g.beginPath();g.arc(cx,cy,26,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);g.stroke();
+  // 银蓝半透明月影剪影本体
+  g.globalCompositeOperation='source-over';
+  g.globalAlpha=.72*pulse;
+  g.fillStyle='#ccf7ff';
+  g.beginPath();g.ellipse(cx,cy-10,9,10,0,0,Math.PI*2);g.fill();
+  g.beginPath();g.moveTo(cx-10,cy-1);g.quadraticCurveTo(cx,cy-4,cx+10,cy-1);g.lineTo(cx+13,e.y+p.h-3);g.lineTo(cx-13,e.y+p.h-3);g.closePath();g.fill();
+  g.strokeStyle='#fff4c8';g.lineWidth=1.4;g.stroke();
+  g.restore();
+ }
+ // 2) 绘制二段回溯的「银月镜裂斩波」
+ if(mirrorSlash88&&mirrorSlash88.ch===level){
+  const s=mirrorSlash88,u=Math.min(1,s.t/.38),fade=1-u*u;
+  const ang=Math.atan2(s.y2-s.y1,s.x2-s.x1),len=Math.hypot(s.x2-s.x1,s.y2-s.y1);
+  g.save();g.globalCompositeOperation='lighter';
+  g.translate(s.x1,s.y1);g.rotate(ang);
+  g.globalAlpha=fade*.45;g.fillStyle='#8eeeff';
+  g.beginPath();g.moveTo(-16,0);g.quadraticCurveTo(len*.5,-26*(1-u*.4),len+18,0);g.quadraticCurveTo(len*.5,26*(1-u*.4),-16,0);g.closePath();g.fill();
+  g.globalAlpha=fade*.92;g.fillStyle='#ffffff';
+  g.beginPath();g.moveTo(-8,0);g.quadraticCurveTo(len*.5,-8*(1-u*.5),len+10,0);g.quadraticCurveTo(len*.5,8*(1-u*.5),-8,0);g.closePath();g.fill();
+  g.globalAlpha=fade*.85;g.strokeStyle='#ffeaa8';g.lineWidth=2.2;
+  g.beginPath();g.moveTo(0,0);g.lineTo(len,0);g.stroke();
+  g.restore();
+ }
 }
 function aegisCounterBlast74(hitX,hitY,isTest=false){
  const a=aegis74,p=player;

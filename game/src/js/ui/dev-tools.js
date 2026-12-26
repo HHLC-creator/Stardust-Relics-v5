@@ -69,7 +69,7 @@ var devTools=(()=>{
 
  function addTestRelics(){
   if(!unlocks.all)return;
-  for(const [chapter,items] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']],['forge',['ember']]]){
+  for(const [chapter,items] of [['moon',['fan','moonfragment']],['forest',['double','seed','fragment','leaf','lantern']],['forge',['ember']],['mirror',['prism']]]){
    if(!Array.isArray(journeyBag4511[chapter]))journeyBag4511[chapter]=[];
    for(const item of items)if(!journeyBag4511[chapter].includes(item))journeyBag4511[chapter].push(item);
   }
@@ -127,7 +127,7 @@ var devTools=(()=>{
   return active()?applyGifts():undefined;
  }
  function equip(kind){
-  if(!['none','fan','double','ember'].includes(kind))return false;
+  if(!['none','fan','double','ember','prism'].includes(kind))return false;
   if(kind!=='none'&&!relics459.owned.includes(kind))unlockAll();
   relics459.equip=kind;
   saveRelics459();

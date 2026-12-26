@@ -101,16 +101,16 @@ function mirrorZoneAt55(x,y){
  return y>540?M55_ZONES[3]:M55_ZONES[0];
 }
 
-// 唯美底部提示与互动条（复用地平线风格独立轻量元素）
+// 去 AI 味月银鎏金星轨诗签提示与底部实体书签交互条（零暗蓝药丸！）
 const mirrorNoticeEl55=(()=>{
  const d=document.createElement('div');d.id='mirrorNotice55';
- d.style.cssText='position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:26;max-width:min(620px,82vw);padding:8px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(12,24,48,.88),rgba(22,42,68,.84));border:1px solid rgba(196,242,255,.45);box-shadow:0 8px 28px rgba(4,12,28,.45);color:#eefaff;font:500 13px/1.6 system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .28s ease';
+ d.style.cssText='position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:26;max-width:min(600px,82vw);padding:8px 22px;border-radius:2px;background:linear-gradient(90deg,rgba(10,22,44,0),rgba(14,30,56,.82) 14%,rgba(14,30,56,.82) 86%,rgba(10,22,44,0));border-top:1px solid rgba(214,244,255,.42);border-bottom:1px solid rgba(242,218,158,.38);color:#f2fbff;font:500 13.5px/1.65 "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif;letter-spacing:1.1px;text-align:center;text-shadow:0 1px 6px rgba(4,12,28,.85);opacity:0;pointer-events:none;transition:opacity .32s ease';
  document.body.appendChild(d);return d;
 })();
 
 const mirrorActionEl55=(()=>{
  const b=document.createElement('button');b.id='mirrorAction55';b.type='button';b.className='hide';
- b.style.cssText='position:fixed;left:50%;bottom:max(66px,calc(48px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:25;padding:9px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(18,36,64,.92),rgba(32,62,92,.90));border:1px solid rgba(206,246,255,.65);color:#f2fcff;font:600 13px system-ui,"PingFang SC",sans-serif;letter-spacing:.5px;box-shadow:0 6px 24px rgba(4,14,32,.48);cursor:pointer;touch-action:manipulation';
+ b.style.cssText='position:fixed;left:50%;bottom:max(66px,calc(48px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:2px;background:linear-gradient(180deg,rgba(244,250,255,.94),rgba(224,238,248,.92));border:1px solid #9ec4dc;border-left:3px solid #d4b06a;color:#1b2f45;font:600 13px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif;letter-spacing:.7px;box-shadow:0 8px 22px rgba(6,16,34,.36),inset 0 1px 0 rgba(255,255,255,.85);cursor:pointer;touch-action:manipulation';
  document.body.appendChild(b);return b;
 })();
 
@@ -194,18 +194,23 @@ function mirrorBuildLayout55(){
  add(5240,1130,155,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(5460,1180,460,80,'under'); // 倒影镇海碑台 (5600,1180)
  add(6010,1120,180,20,'under',{specialShortcut08:true});
- add(6260,1160,260,24,'under');
+ add(6220,1160,150,24,'under');
+ // 预览88 趣味解谜②「镜渊探宝回溯」深凹秘台（无退路深坑，高台留影跃下拿碎月琉璃后一键带宝回溯！）
+ add(6350,1350,260,36,'under');
+ add(6348,1184,18,176,'under');
+ add(6594,1184,18,176,'under');
 
  // ====== Zone 4B: 逆流月渊 · 镜影圣坛 (里世界 x: 6400..10200, y: 660..1420) ======
  add(6620,1160,620,90,'under'); // 归井B (6920,1160)
- // 双层倒悬试炼：下层银石 + 上层倒影阶梯，通往「镜影圣坛」习得「镜影步」!
+ // 双层倒悬试炼：下层银石 + 上层倒影阶梯，通往「镜影圣坛」习得「镜影回溯」!
  add(7320,1110,155,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(7560,1040,150,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(7800,1095,280,24,'under',{specialShortcut08:true});
  add(8170,1035,150,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(8410,1095,180,20,'under',{specialShortcut08:true});
- // 镜影圣坛主殿（星灯 8780 + 镜影步圣坛 9120 + 跃入双面镜厅的归井C 9860）
+ // 镜影圣坛主殿（星灯 8780 + 镜影圣坛 9120 + 双莲压重门 9580 + 跃入双面镜厅的归井C 9860）
  add(8660,1140,1360,96,'under');
+ add(9576,940,26,200,'glass',{echoGate88:true,gone:false}); // 解谜① 双莲压重晶门！
  add(8960,980,320,18,'glass',{specialShortcut08:true}); // 圣坛上方星辉廊
 
  // ====== Zone 5: 琉璃钟顶 · 折光圣穹 (高空彩绘温室 x: 2600..6800, y: -1200..-180) ======
@@ -344,10 +349,12 @@ function mirrorSyncWorldFlags55(){
  const bridgeUp=mirrorFlag55('underObelisk');
  const twinOpen=mirrorFlag55('twinSolved');
  const rainbowDone=mirrorFlag55('rainbowSolved');
+ const echoGateOpen=mirrorFlag55('echoGate88');
  for(const b of platforms){
   if(b.bridge55)b.gone=!bridgeUp;
   if(b.twinGate55)b.gone=twinOpen;
   if(b.prismBloom55==='rainbow')b.gone=!rainbowDone;
+  if(b.echoGate88)b.gone=echoGateOpen;
  }
 }
 
@@ -402,6 +409,10 @@ function mirrorInit55(){
  if(typeof mirrorSetupMechanics55==='function')mirrorSetupMechanics55();
  if(typeof mirrorSpawnEnemies55==='function')mirrorSpawnEnemies55();
  if(typeof mirrorBossInit55==='function')mirrorBossInit55();
+ // 旧档平滑迁移：若老档已领悟过镜影步，自动收录进全章通用主动星技《镜影回溯》！
+ if(s.flags?.mirrorEcho&&typeof g30LearnArt==='function'&&!g30HasArt('mirror_echo'))g30LearnArt('mirror_echo');
+ if(s.flags?.prismCrest88&&typeof own459==='function'&&!relics459.owned.includes('prism'))own459('prism');
+ if(typeof mirrorInitSanctum88==='function')mirrorInitSanctum88();
  mirrorSyncWorldFlags55();
 
  const lp=M55_LAMPS.find(l=>l.id===s.lamp)||M55_LAMPS[0];

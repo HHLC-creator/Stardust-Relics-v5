@@ -46,8 +46,8 @@ function star37Draw(){
  g.restore();
  // 描图：笔尖洒下的墨点与金屑
  if(S.sketch>0){g.save();for(let i=0;i<6;i++){const a=time*5+i*1.7,r=10+((time*30+i*13)%22);g.globalAlpha=.55*(1-r/32);g.fillStyle=i%2?'#ffd58a':'#3a2a1a';g.beginPath();g.arc(x+(face*12)+Math.cos(a)*r*.6,y+14+Math.sin(a)*r*.35+r*.4,1.3,0,7);g.fill()}g.restore()}
- // 说的话：小字，不加框
- if(S.sayT>0&&S.say){g.save();g.globalAlpha=Math.min(1,S.sayT*2)*Math.min(1,(2.6-S.sayT+.3)*3);g.font='500 12px "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';g.textAlign='center';
+ // 说的话：小字，不加框（水面镜像绘制时跳过，避免出现上下颠倒反字）
+ if(S.sayT>0&&S.say&&!window.mirrorReflectPass88){g.save();g.globalAlpha=Math.min(1,S.sayT*2)*Math.min(1,(2.6-S.sayT+.3)*3);g.font='500 12px "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';g.textAlign='center';
   g.lineWidth=3;g.strokeStyle='rgba(20,14,8,.65)';g.strokeText(S.say,x,y-30);g.fillStyle='#f6ead0';g.fillText(S.say,x,y-30);g.restore()}
 }
 {const old=hero28Draw;hero28Draw=function(p){old(p);const pet=window.selectedPet52||'paper';if(p!==player||!playing||(pet!=='paper'&&pet!=='both')){STAR37.init=false;STAR37.sayT=0;return}try{const dt=STAR37.t<0?0:Math.max(0,Math.min(.05,time-STAR37.t));STAR37.t=time;star37Update(p,dt);star37Draw()}catch(e){}}}

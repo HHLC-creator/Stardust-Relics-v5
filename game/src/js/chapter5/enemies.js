@@ -2,7 +2,7 @@
 function mirrorSpawnEnemies55(){
  const groups={
   prismJelly:[[2710,170],[6030,98],[2840,908],[7540,880],[8100,-833]],
-  mirrorDuellist:[[4920,392],[5480,392],[4460,1047],[7950,1067],[3730,-788],[10740,392],[11560,392]],
+  mirrorDuellist:[[4920,392],[5480,392],[4460,1047],[7950,1067],[3540,-788],[10740,392],[11560,392]],
   kaleidoPrism:[[4410,168],[5080,870],[5360,-760],[9540,-890]],
   tideNautilus:[[8030,132],[8360,940]]
  };
@@ -25,7 +25,12 @@ function mirrorBreakShield55(e){
  burst(e.x,e.y,'#bafaff',18);sfx('glass_shatter');
 }
 function mirrorDamage55(e,side,shot,crescent=0){
- if(shot)shot.life=0;
+ if(shot){
+  if(shot.empowered62==='prism'&&typeof prismBounce88==='function'){
+   if(shot.hitSet88?.has(e))return;
+   prismBounce88(shot,e);
+  }else shot.life=0;
+ }
  if(e.shield&&side===e.facing){
   burst(e.x+side*20,e.y,'#ffdf99',8);sfx('impact_armor');return;
  }

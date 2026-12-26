@@ -151,22 +151,27 @@ function mirrorEchoTrigger55(){
 const mirrorSites55=[
  ...M55_LAMPS.map(l=>({...l,kind:'lamp'})),...M55_WELLS.map(w=>({...w,kind:'well'})),
  {x:5600,y:1180,kind:'underObelisk',name:'唤醒倒影镇海碑'},
- {x:9120,y:1140,kind:'mirrorEcho',name:'领悟镜影步'},
+ {x:9120,y:1140,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
  {x:2180,y:940,kind:'shard1',name:'拾取心之碎片'}
 ];
 function mirrorTarget55(){
  const m=M55,p=player;
- let best=85,target=null;
- if(!m.diveAnim&&!m.boss.engaged)for(const a of mirrorSites55){
+ let best=88,target=null;
+ const allSites=typeof mirrorExtraSites88==='function'?[...mirrorSites55,...mirrorExtraSites88()]:mirrorSites55;
+ if(!m.diveAnim&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88))for(const a of allSites){
   const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
-  if(d<best&&!mirrorFlag55(a.kind)){target=a;best=d}
+  const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
+  if(d<best&&!done){target=a;best=d}
  }
  m.target=target;
  mirrorActionEl55.classList.toggle('hide',!target);
  if(target){
-  const label=target.kind==='lamp'?(m.s.lamps.includes(target.id)?(m.s.lamps.length>1?'休息 / 传送':'休息'):'点亮')+' · ':'';
-  const text='R　'+label+target.name;
-  if(mirrorActionEl55.textContent!==text)mirrorActionEl55.textContent=text;
+  const label=target.kind==='lamp'?(m.s.lamps.includes(target.id)?(m.s.lamps.length>1?'休息 / 行旅传送':'星灯静憩'):'点亮星灯')+' · ':'';
+  const body=label+target.name;
+  if(mirrorActionEl55.dataset.body88!==body){
+   mirrorActionEl55.dataset.body88=body;
+   mirrorActionEl55.innerHTML='<span style="display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid #86a9c2;background:#f7fbff;color:#1e364f;font:700 11px/1 system-ui;box-shadow:inset 0 -1px 0 rgba(120,156,184,.35)">R</span><span>'+body+'</span>';
+  }
  }
 }
 function mirrorPanel55(id,title,items){
@@ -204,13 +209,37 @@ function mirrorInteract55(){
  }else if(a.kind==='well'){
   m.diveAnim=1;m.diveTarget=a;m.diveMidDone=false;m.diveDir=a.dir||'down';m.echo=null;player.inv=Math.max(player.inv,1.4);
   mirrorSpawnRipple55(a.x,a.y,2.2);sfx('mirror_dive');
+ }else if(typeof mirrorInteractExtra88==='function'&&mirrorInteractExtra88(a)){
+  // 由镜海圣所模块处理守望者、碑刻与机关交互
  }else{
   if(a.kind==='shard1'){
    g30Gain('m5_1');mirrorSay55('逆流银瀑 · 获得心之碎片');
+  }else if(a.kind==='mirrorEcho'){
+   g30ChangeDust(35);
+   if(typeof g30LearnArt==='function')g30LearnArt('mirror_echo');
+   const slotIdx=typeof G30!=='undefined'?G30.artSlots.indexOf('mirror_echo'):-1;
+   const keyHint=slotIdx>=0&&typeof artKey72==='function'?artKey72(slotIdx):'I / ↑+I';
+   if(typeof openDialogue18==='function'){
+    openDialogue18({
+     speaker:'逆流月渊 · 镜影圣坛',skin:'parchment',
+     pages:[
+      '沉水镜轮缓缓合拢，一道银蓝月影从你的足下轻盈升起，以一线星丝牵在掌心。',
+      '✦ 已习得全章通用主动星技【镜影回溯】（'+keyHint+'）！\n第一按（0 星能）落下带实体重量的「月影分身」（↓+键无损重放）；第二按（1 星能）瞬间回溯，沿连线划出破盾清弹的「银月镜裂斩波」！',
+      '试试用它解开圣坛东侧的「双莲压重门」吧——留影压住左莲板，真身踏上右莲板即可启门！'
+     ]
+    });
+   }else mirrorSay55('✦ 已习得主动星技【镜影回溯】（'+keyHint+'）· 0能留影，1能镜裂回溯！',5);
   }else{
-   const bridge=a.kind==='underObelisk';
-   g30ChangeDust(bridge?30:35);
-   mirrorSay55(bridge?'白玉长桥浮出海面 · +30 ✦':'镜影步 · E 留影，四秒内再按 E 回返 · +35 ✦',4);
+   g30ChangeDust(30);
+   if(typeof openDialogue18==='function'){
+    openDialogue18({
+     speaker:'潜镜深殿 · 倒影镇海碑',skin:'parchment',
+     pages:[
+      '潮音自深殿回荡至表海——沉水千年的白玉断桥泛起柔和微光，重新浮出镜面。',
+      '✦ 表海潮汐拱廊的「白玉长桥」已凝结通行，获赠 +30 ✦ 星屑。'
+     ]
+    });
+   }else mirrorSay55('白玉长桥浮出海面 · +30 ✦',4);
   }
   mirrorSet55(a.kind);mirrorSyncWorldFlags55();burst(a.x,a.y-36,'#fff1b7',22);sfx('harp_awaken');
  }
@@ -224,7 +253,6 @@ for(const id of ['mirrorWarp55','mirrorEnd55']){
 UIManager.game(e=>{
  if(e.repeat||!mirrorReady55()||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code==='KeyR'){mirrorInteract55();return true}
- if(e.code==='KeyE'){mirrorEchoTrigger55();return true}
 });
 mirrorActionEl55.onclick=mirrorInteract55;
 
@@ -277,6 +305,7 @@ function mirrorTick55(dt){
   p.vy+=(155-p.vy)*Math.min(1,dt*11);
   if(Math.random()<dt*14)for(const d of [-1,1])burst(x+d*19,y-25,'#c1fcff',1);
  }
+ if(typeof mirrorTickSanctum88==='function')mirrorTickSanctum88(dt);
  mirrorFoot55(dt,x,y);mirrorTwin55(dt,x,y);mirrorTrace55();
  const zone=mirrorZoneAt55(x,p.y+p.h/2);
  if(zone.id!==m.zoneId){
@@ -401,11 +430,6 @@ function mirrorDrawMechanics55(view,h){
    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.45;
    mirrorOval55(t.tx,t.ty+18,22,30,'#9cf6ff',1.8);g.restore();
   }
- }
- if(m.echo){
-  g.save();g.globalAlpha=Math.min(.52,m.echo.life);g.globalCompositeOperation='lighter';
-  g.translate(m.echo.x-player.x,m.echo.y-player.y);
-  hero28Draw({...player,face:m.echo.face,attack:0});g.restore();
  }
  if(m.trail){
   const l=m.trail;g.globalAlpha=l.life/.32;

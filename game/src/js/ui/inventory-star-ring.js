@@ -495,7 +495,7 @@
       grid.replaceChildren();
       const tiers = [
         { key: 'active', icon: '✦', title: '主动星技', sub: '独立槽位 · 自由装卸', ids: activeIds, empty: '尚未习得主动星技 · 深入幽蓝深林探索' },
-        { key: 'ranged', icon: '◈', title: '远射星纹', sub: '互斥单槽 · 随时切换', ids: ['fan', 'double', 'ember'], empty: '击败章节守卫或夺回熔城主轴即可收录远射星纹' }
+        { key: 'ranged', icon: '◈', title: '远射星纹', sub: '互斥单槽 · 随时切换', ids: ['fan', 'double', 'ember', 'prism'], empty: '击败章节守卫或补全镜海花窗即可收录远射星纹' }
       ];
       for (const tier of tiers) {
         const sec = document.createElement('section');

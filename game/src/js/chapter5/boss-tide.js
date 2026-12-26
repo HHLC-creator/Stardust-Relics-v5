@@ -146,10 +146,11 @@ function mirrorBossTick55(dt){
  }
  if(!b.engaged){
   if(p.x<=14200||m.s.cleared)return;
-  b.engaged=true;m.echo=null;mirrorArena55(true,false);sfx('boss_roar');
+  b.engaged=true;mirrorArena55(true,false);sfx('boss_roar');
+  mirrorSay55('✦ 潮汐观测者 · 「潮起潮落之间，唯与倒影同心者可渡镜海。」',3.6);
  }
  b.age+=dt;b.wallGlow=Math.min(1,b.wallGlow+dt*1.8);b.flash=Math.max(0,b.flash-dt);
- p.x=Math.max(13868,Math.min(15978-p.w,p.x));
+ p.x=Math.max(13878,Math.min(15968-p.w,p.x));
  mirrorPhase55(b);
  if(b.phase===3){
   b.rise=Math.min(1,b.rise+dt*2);
@@ -176,8 +177,10 @@ function mirrorBossTick55(dt){
   mirrorSpawnRipple55(safeX,420,1.1);
  }
  for(const s of shots){
-  if(s.life>0&&Math.hypot(s.x-b.x,s.y-b.y)<49+(s.r||0)){
-   s.life=0;mirrorTideHit55(b,growthShot30(s));if(!b.alive)return;
+  if(s.life>0&&!(s.hitSet88&&s.hitSet88.has(b))&&Math.hypot(s.x-b.x,s.y-b.y)<49+(s.r||0)){
+   if(s.empowered62==='prism'&&typeof prismBounce88==='function')prismBounce88(s,b);
+   else s.life=0;
+   mirrorTideHit55(b,growthShot30(s));if(!b.alive)return;
   }
  }
  for(let i=b.lances.length-1;i>=0;i--){
@@ -286,16 +289,39 @@ function mirrorDrawBoss55(view,h){
   mirrorBeam55({x:a.x,y:a.y,x2:a.x-58*Math.cos(angle),y2:a.y-58*Math.sin(angle)},'#8fffff',5);
   mirrorGem55(a.x,a.y,10,'#fff7bd');
  }
- g.translate(cam+view/2,Math.round(camY)+33);
- const width=Math.min(view*.58,510);
- g.fillStyle='#0b193ae0';g.fillRect(-width/2-12,-23,width+24,45);
- g.textAlign='center';g.fillStyle='#fff1c4';g.font='600 15px system-ui';
- g.fillText('潮汐观测者 · '+tideActs55[b.phase],0,-3,width);
- g.fillStyle='#385477';g.fillRect(-width/2,7,width,6);
+ // 顶部月银鎏金无框星轨电影级 Boss 血条（去暗蓝底块，纯星轨雕饰与流光渐层！）
+ g.translate(cam+view/2,Math.round(camY)+34);
+ const width=Math.min(view*.54,488);
+ const ratio=Math.max(0,Math.min(1,b.hp/b.maxHp));
+ // 极轻的星雾衬影（绝不画死板深蓝长方盒）
+ const glow=g.createRadialGradient(0,4,12,0,4,width*.58);
+ glow.addColorStop(0,'rgba(8,22,46,.52)');glow.addColorStop(.72,'rgba(8,22,46,.22)');glow.addColorStop(1,'rgba(8,22,46,0)');
+ g.fillStyle=glow;g.fillRect(-width*.6,-24,width*1.2,48);
+ // 衬线雅致 Boss 名牌 + 幕次
+ g.textAlign='center';
+ g.font='600 15px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif';
+ g.shadowColor='rgba(5,14,32,.85)';g.shadowBlur=8;
+ g.fillStyle='#f4fbff';
+ g.fillText('潮汐观测者',0,-7);
+ g.font='500 11px "Songti SC","STSong","Noto Serif CJK SC",sans-serif';
+ g.fillStyle='#e8d8a6';
+ g.fillText('— '+tideActs55[b.phase]+' —',0,23);
+ g.shadowBlur=0;
+ // 细金银星轨血槽底轨
+ g.fillStyle='rgba(16,32,58,.68)';
+ g.fillRect(-width/2,4,width,7);
+ g.strokeStyle='rgba(202,238,255,.55)';g.lineWidth=1;
+ g.strokeRect(-width/2-.5,3.5,width+1,8);
+ // 月银→鎏金流动血条 + 顶部高光丝
  const bar=g.createLinearGradient(-width/2,0,width/2,0);
- bar.addColorStop(0,'#77eaff');bar.addColorStop(1,'#ffde97');
- g.fillStyle=bar;g.fillRect(-width/2,7,width*b.hp/b.maxHp,6);
- for(const n of [11,22])mirrorLine55(width*(n/34-.5),6,width*(n/34-.5),14,'#132342',2);
- for(const d of [-1,1])mirrorGem55(d*width/2,10,8,'#fff3bf');
+ bar.addColorStop(0,'#8ef0ff');bar.addColorStop(.52,'#dff9ff');bar.addColorStop(1,'#f6d98c');
+ g.fillStyle=bar;g.fillRect(-width/2,4,width*ratio,7);
+ g.fillStyle='rgba(255,255,255,.62)';g.fillRect(-width/2,4,width*ratio,2);
+ // 三幕转折细刻纹与两端月星纹饰
+ for(const n of [11,22])mirrorLine55(width*(n/34-.5),2,width*(n/34-.5),13,'rgba(255,244,200,.72)',1.4);
+ for(const d of [-1,1]){
+  mirrorLine55(d*(width/2+10),7.5,d*(width/2+34),7.5,'rgba(218,244,255,.45)',1);
+  mirrorGem55(d*(width/2+4),7.5,6.5,'#fff1c2');
+ }
  g.restore();
 }

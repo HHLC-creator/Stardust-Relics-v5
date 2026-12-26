@@ -33,6 +33,12 @@ const STAR_ARTS_REG=Object.assign(Object.create(null),{
   source:'风下长街 · 崖底风弦圣坛',color:'#8ef5e4',story:'古风道七管青铜风琴凝成的旋风星印，借云崖清风托翼扶摇直上九霄。',
   desc:'仅耗 1 格星能，卷起三层青金风旋星环高速扶摇升空（空中可二次拔高并刷新冲刺），同时以风环斩伤近身敌人并震碎周围弹幕。',
   iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"><path d="M50 84V20m-16 18L50 16l16 22" stroke-width="4"/><path d="M22 66c10 10 46 10 56 0M28 50c8 8 36 8 44 0M36 35c6 5 22 5 28 0" opacity=".88"/><path d="M24 30l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#ffe9a6" stroke="none"/></svg>'
+ },
+ mirror_echo:{
+  id:'mirror_echo',name:'镜影回溯',shortName:'镜影',subtitle:'留影 · 镜裂回溯',cost:1,cooldown:1.1,cast:castMirrorEcho88,
+  source:'逆流月渊 · 镜影圣坛',color:'#b8f4ff',story:'沉入镜海深处的月影分身仍记得你的脚步——一线银丝牵回身形，同时斩碎表里之间的阻隔。',
+  desc:'两段式星技：① 第一按（0 星能）在当前位置留下一枚带有实体重量的「月影分身」（持续 7 秒，按 ↓+星技键可无损重放）；② 第二按（1 星能）瞬间回溯换位，沿连线划出银月镜裂斩波（2.35 倍伤害 + 必破镜盾 + 清弹幕 + 0.28 秒无敌并刷新空中冲刺）。',
+  iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"><ellipse cx="50" cy="50" rx="34" ry="20" transform="rotate(-32 50 50)" opacity=".45"/><path d="M20 76 80 24" stroke="#fff2c2" stroke-width="3.2"/><path d="M30 67a14 14 0 1 1 0-.1ZM70 33a14 14 0 1 1 0-.1Z" fill="currentColor" fill-opacity=".22"/><path d="M50 18l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff2c2" stroke="none"/></svg>'
  }
 });
 function g30HasArt(id,state=G30){return !!STAR_ARTS_REG[id]&&state.skills.includes(id)}
@@ -396,7 +402,7 @@ function growthNums30(){
   g.lineWidth=n.fin?4:3;g.strokeStyle='#08141d';g.strokeText(n.v,n.x,n.y-rise);g.fillStyle=n.fin?'#ffd892':'#eef8ff';g.fillText(n.v,n.x,n.y-rise)}
  g.restore();
 }
-{const hd=hero28Draw;hero28Draw=function(p){growthWorld30();hd(p)}}
+{const hd=hero28Draw;hero28Draw=function(p){if(p===player&&!window.mirrorReflectPass88)growthWorld30();hd(p)}}
 {const hs=hero28Slash;hero28Slash=function(p){hs(p);growthNums30()}}
 {const t=srTick21;srTick21=function(dt){t(dt);growthTick30(dt)}}
 

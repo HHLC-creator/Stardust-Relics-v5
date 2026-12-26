@@ -411,7 +411,27 @@ if(level===1&&e.type==='bat'){
 if(e.type==='bat'){drawChibiBat75(e,y);continue}
 if(e.type==='archer'){drawChibiArcher62(e,y);continue;}
 drawChibiSlime62(e,y)}for(const s of shots){if(s.x<cam-30||s.x>cam+view+30)continue;
- if(s.empowered62){
+ if(s.empowered62==='prism'){
+  if(s.trail88&&s.trail88.length){
+   g.save();g.globalCompositeOperation='lighter';
+   g.strokeStyle='rgba(196,246,255,.55)';g.lineWidth=3.2;g.beginPath();
+   g.moveTo(s.trail88[0].x,s.trail88[0].y);
+   for(let ti=1;ti<s.trail88.length;ti++)g.lineTo(s.trail88[ti].x,s.trail88[ti].y);
+   g.lineTo(s.x,s.y);g.stroke();
+   g.strokeStyle='rgba(255,238,184,.72)';g.lineWidth=1.3;g.stroke();
+   g.restore();
+  }
+  g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.vy||0,s.vx||1));
+  g.globalCompositeOperation='lighter';
+  const prg=g.createRadialGradient(0,0,1,0,0,s.r*3.6);
+  prg.addColorStop(0,'rgba(255,255,255,.95)');prg.addColorStop(.45,'rgba(174,242,255,.52)');prg.addColorStop(1,'rgba(174,242,255,0)');
+  g.fillStyle=prg;g.beginPath();g.arc(0,0,s.r*3.6,0,7);g.fill();
+  g.fillStyle='#ffffff';
+  g.beginPath();g.moveTo(s.r*1.6,0);g.lineTo(0,-s.r*.95);g.lineTo(-s.r*1.2,0);g.lineTo(0,s.r*.95);g.closePath();g.fill();
+  g.strokeStyle='#ffeaa8';g.lineWidth=1.6;g.stroke();
+  g.restore();
+  drawShotTrail19(s,'#b8f4ff',32);
+ }else if(s.empowered62){
   const isEmber=s.empowered62==='ember';
   const col=s.empowered62==='fan'?'#c8e2ff':isEmber?'#ffbe6b':'#b6ffda';
   const trail=s.empowered62==='fan'?'#8ec5ff':isEmber?'#ff8642':'#76f2bd';
@@ -538,7 +558,7 @@ g.restore();if(level===1){sc22ForestFront(view,h);if(typeof forestDrawBossHud64=
   }
  }g.restore();
  moonDrawDeath(view,h);
-}g.restore()}let fpsEnabled=false,fpsCount=0,fpsTime=0,fpsNow=60;stats.addEventListener('click',()=>{fpsEnabled=!fpsEnabled});stats.style.pointerEvents='auto';function frame(t){let dt=Math.max(0,Math.min(.033,(t-last)/1000||.016));const elapsed=Math.max(0,(t-last)||16);last=t;fpsCount++;fpsTime+=elapsed;if(fpsTime>850){fpsNow=Math.round(fpsCount*1000/fpsTime);fpsCount=0;fpsTime=0;}supplyHud452();if(playing&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused&&!srPaused21&&!srFreeze22){if(devTools?.fly)devTools.flightStep(dt);else{update(dt);srTick21(dt)}if(typeof tickWorldBubbles81==='function')tickWorldBubbles81(dt);if(dlgZoom81>0){dlgZoom81+=(0-dlgZoom81)*Math.min(1,dt*14);if(dlgZoom81<0.0004)dlgZoom81=0}if(level===0&&time>moonIntroUntil)moonChapterTag.style.opacity='0';draw();srOverlay21();if(level===0)tombOverlay73();if(fpsEnabled){g.save();g.font='bold 13px system-ui';g.fillStyle='#c6f8ff';g.fillText('FPS '+fpsNow,18,145);g.restore()}}else{if(mendCast41)endMend41();const aliveUi81=playing&&!portraitPaused&&!window.stardustSettingsPaused&&!srPaused21&&((typeof dialogueActive81!=='undefined'&&dialogueActive81)||(typeof windBoardOpen81!=='undefined'&&windBoardOpen81)||(typeof bellShopOpen80!=='undefined'&&bellShopOpen80));if(aliveUi81){time+=dt*.82;for(const a of particles){a.x+=a.vx*dt*.5;a.y+=a.vy*dt*.5;a.life-=dt*.6}particles=particles.filter(a=>a.life>0);if(typeof tickWorldBubbles81==='function')tickWorldBubbles81(dt);const wantZ=(typeof dialogueActive81!=='undefined'&&dialogueActive81)?0.042:0.02;dlgZoom81+=(wantZ-dlgZoom81)*Math.min(1,dt*10);draw();srOverlay21();}else if(window.stardustLayoutEditing449&&playing&&player)draw()}requestAnimationFrame(frame)}requestAnimationFrame(frame);const km={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyK:'jump',KeyL:'dash',KeyJ:'attack',KeyU:'ranged',KeyH:'heal',KeyW:'aimUp',ArrowUp:'aimUp',KeyS:'aimDown',ArrowDown:'aimDown'};
+}g.restore()}let fpsEnabled=false,fpsCount=0,fpsTime=0,fpsNow=60;stats.addEventListener('click',()=>{fpsEnabled=!fpsEnabled});stats.style.pointerEvents='auto';function frame(t){let dt=Math.max(0,Math.min(.033,(t-last)/1000||.016));const elapsed=Math.max(0,(t-last)||16);last=t;fpsCount++;fpsTime+=elapsed;if(fpsTime>850){fpsNow=Math.round(fpsCount*1000/fpsTime);fpsCount=0;fpsTime=0;}supplyHud452();if(playing&&!portraitPaused&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused&&!srPaused21&&!srFreeze22){if(devTools?.fly)devTools.flightStep(dt);else{update(dt);srTick21(dt)}if(typeof tickWorldBubbles81==='function')tickWorldBubbles81(dt);if(dlgZoom81>0){dlgZoom81+=(0-dlgZoom81)*Math.min(1,dt*14);if(dlgZoom81<0.0004)dlgZoom81=0}if(level===0&&time>moonIntroUntil)moonChapterTag.style.opacity='0';draw();srOverlay21();if(level===0)tombOverlay73();if(fpsEnabled){g.save();g.font='bold 13px system-ui';g.fillStyle='#c6f8ff';g.fillText('FPS '+fpsNow,18,145);g.restore()}}else{if(mendCast41)endMend41();const aliveUi81=playing&&!portraitPaused&&!window.stardustSettingsPaused&&!srPaused21&&((typeof dialogueActive81!=='undefined'&&dialogueActive81)||(typeof windBoardOpen81!=='undefined'&&windBoardOpen81)||(typeof bellShopOpen80!=='undefined'&&bellShopOpen80)||(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88));if(aliveUi81){time+=dt*.82;for(const a of particles){a.x+=a.vx*dt*.5;a.y+=a.vy*dt*.5;a.life-=dt*.6}particles=particles.filter(a=>a.life>0);if(typeof tickWorldBubbles81==='function')tickWorldBubbles81(dt);const wantZ=(typeof dialogueActive81!=='undefined'&&dialogueActive81)?0.042:0.02;dlgZoom81+=(wantZ-dlgZoom81)*Math.min(1,dt*10);draw();srOverlay21();}else if(window.stardustLayoutEditing449&&playing&&player)draw()}requestAnimationFrame(frame)}requestAnimationFrame(frame);const km={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyK:'jump',KeyL:'dash',KeyJ:'attack',KeyU:'ranged',KeyH:'heal',KeyW:'aimUp',ArrowUp:'aimUp',KeyS:'aimDown',ArrowDown:'aimDown'};
 
 // 轻翅跟随飞行方向摆动，眼睛与身体保持圆润。
 function forestMoth61(e,y){

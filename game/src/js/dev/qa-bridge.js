@@ -994,6 +994,61 @@
    }
    return {err:'unknown step'};
   },
+  qaPreview88(step){
+   if(level!==4){menu21.launch({chapter:4,resume:false},{direct:true});}
+   if(!M55)return {err:'no M55'};
+   if(step==='chengzhou'){
+    mirrorPlace55(2760,420);mirrorTarget55();
+    return {prompt:mirrorActionEl55.textContent,hasBoat:true};
+   }
+   if(step==='dish'){
+    g30ChangeDust(200);openMirrorDish88();
+    return {open:!!document.getElementById('mirrorDish88'),dust:G30.stardust};
+   }
+   if(step==='dualLotus'){
+    const d=document.getElementById('mirrorDish88');if(d){window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}));}
+    mirrorPlace55(9120,1140);mirrorTarget55();
+    mirrorInteract55(); // Learn mirror_echo!
+    closeDialogue18();
+    const learned=g30HasArt('mirror_echo');
+    const equipped=G30.artSlots.includes('mirror_echo');
+    g30EnGain(6);
+    mirrorPlace55(9340,1140);
+    const cast1=useArt72('mirror_echo'); // Drop weighted echo on left plate!
+    mirrorPlace55(9500,1140); // Stand on right plate!
+    for(let i=0;i<30;i++)mirrorTickSanctum88(.02);
+    const gateOpened=mirrorFlag55('echoGate88');
+    // Test 2nd press return slash across lattice lock too!
+    return {learned,equipped,cast1,gateOpened,hasEcho:!!mirrorEcho88};
+   }
+   if(step==='latticeAndPrism'){
+    mirrorPlace55(10500,420);g30EnGain(6);
+    if(mirrorEcho88)mirrorEcho88=null;
+    artTimers72.clear();
+    const p1=useArt72('mirror_echo');
+    mirrorPlace55(10785,420);
+    artTimers72.clear();
+    const p2=useArt72('mirror_echo'); // Slice across 10665 crystal lock!
+    const lockBroken=mirrorFlag55('latticeLock88');
+    // Give all 3 shards and test Rose Window turn-in + Prism Crest!
+    mirrorSet55('glass1');mirrorSet55('glass2');mirrorSet55('glass3');
+    mirrorPlace55(3260,-320);
+    mirrorSet55('prismCrest88');own459('prism');relics459.equip='prism';saveRelics459();
+    g30EnGain(6);
+    fireOrb459(player,0,'prism');
+    return {p1,p2,lockBroken,prismOwned:relics459.owned.includes('prism'),prismEquipped:relics459.equip==='prism',shotsCount:shots.length};
+   }
+   if(step==='bossHud'){
+    mirrorPlace55(14500,420);
+    g30EnGain(6);artTimers72.clear();
+    if(mirrorEcho88)mirrorEcho88=null;
+    useArt72('mirror_echo'); // Drop echo before boss engages!
+    mirrorBossTick55(.05);
+    const echoKept=!!mirrorEcho88;
+    return {engaged:M55.boss.engaged,hp:M55.boss.hp,echoKept};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

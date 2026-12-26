@@ -29,4 +29,4 @@ python game/build.py --mode all
 
 ## 当前最新版本
 
-- **v5.18.0-preview87**（星屑遗迹 · v5.18.0 开发预览87《云城叠境》）
+- **v5.19.0-preview88**（镜影归心）
