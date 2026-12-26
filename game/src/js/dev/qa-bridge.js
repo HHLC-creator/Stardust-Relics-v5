@@ -944,6 +944,56 @@
    }
    return {err:'unknown step'};
   },
+  devVerify87(step){
+   if(step==='amoTease'){
+    wind23.inRoom=null;windSet23('letter');
+    player.x=3450;player.y=1650-player.h;player.vx=0;player.vy=0;player.on=true;
+    resetShaftView(player);cam=3050;camY=1160;
+    windUi23();
+    windInteract23();
+    return {speaker:speaker18.textContent,hasChoices:dialogue18.classList.contains('has-choices'),opt1:skipDialogue18.textContent,opt2:nextDialogue18.textContent};
+   }
+   if(step==='amoDeliver'){
+    skipDialogue18.click(); // pick teasing option -> delivers letter & opens East Aqueduct Gate!
+    return {windowDone:windFlag23('window'),aqueductOpen:windFlag23('aqueductOpen87'),gateLeft:platforms.some(b=>b.aqueductGate87)};
+   }
+   if(step==='catGrandma'){
+    closeDialogue18();
+    player.x=4360;player.y=365-player.h;player.vx=0;player.vy=0;player.on=true;
+    resetShaftView(player);cam=3960;camY=-40;
+    windUi23();
+    return {prompt:windAction23El.textContent};
+   }
+   if(step==='windBoyAndBell'){
+    player.x=5560;player.y=185-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=5200;camY=-150;
+    windUi23();
+    const boyPrompt=windAction23El.textContent;
+    return {boyPrompt};
+   }
+   if(step==='aqueductPigeon'){
+    player.x=4940;player.y=1650-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=4580;camY=1140;
+    windUi23();
+    return {pigeonPrompt:windAction23El.textContent};
+   }
+   if(step==='windAltarAndCast'){
+    player.x=5830;player.y=1650-player.h;player.vx=0;player.vy=0;player.on=true;
+    resetShaftView(player);cam=5360;camY=1140;
+    windUi23();
+    const altarPrompt=windAction23El.textContent;
+    windInteract23(); // resonate with altar -> learn wind_ascent!
+    const learned=g30HasArt('wind_ascent');
+    const equipped=G30.artSlots.includes('wind_ascent');
+    closeDialogue18();
+    g30EnGain(6);
+    const beforeY=player.y;
+    const castOk=useArt72('wind_ascent');
+    const afterVy=player.vy;
+    return {altarPrompt,learned,equipped,castOk,beforeY,afterVy,vfxActive:!!windAscent87};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

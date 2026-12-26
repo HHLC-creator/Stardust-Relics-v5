@@ -215,7 +215,7 @@ function wCached24(key,x0,y0,w,h,fn){
 function wCacheSweep24(){for(const [k,e] of WCACHE24)if(time-e.t>3||time<e.t){e.cv.width=e.cv.height=0;WCACHE24.delete(k)}}
 const WSTATIC24=new Set(['street','tunnel','eave','dock','ledge','wall','bellywall','bellyceil','rockceil','belly','pylon']);
 {const wh=windHouse23;windHouse23=function(hh){wCached24(hh,hh.x-46,hh.top-34,hh.w+92,(hh.base||610)+40-hh.top,()=>wh(hh))}}
-{const wp=windDrawPlatform23;windDrawPlatform23=function(b){if(WSTATIC24.has(b.kind)&&!b.arenaGate24&&!b.bell24&&!b.townDeck80&&!b.towerDeck80&&!b.cliffDeck80)wCached24(b,b.x-30,b.y-30,b.w+60,b.h+50,()=>wp(b));else wp(b)}}
+{const wp=windDrawPlatform23;windDrawPlatform23=function(b){if(WSTATIC24.has(b.kind)&&!b.arenaGate24&&!b.bell24&&!b.townDeck80&&!b.towerDeck80&&!b.cliffDeck80&&!b.skyBridge87&&!b.aqueductGate87)wCached24(b,b.x-30,b.y-30,b.w+60,b.h+50,()=>wp(b));else wp(b)}}
 {let sweepT=0;const wt=windTick23;windTick23=function(dt){wt(dt);sweepT+=dt;if(sweepT>1){sweepT=0;wCacheSweep24()}}}
 
 // ================= 长街大风：整条街都在风里 =================

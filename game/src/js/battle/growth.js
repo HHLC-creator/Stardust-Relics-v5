@@ -27,6 +27,12 @@ const STAR_ARTS_REG=Object.assign(Object.create(null),{
   source:'工匠街 · 调压器工位',color:'#ffd88a',story:'老调压员留在工位上的六棱星盾铭印，将炉火冲击化作反震余波返还掌心。',
   desc:'仅耗 1 格星能展开 0.60 秒熔金护幕，可挡开敌弹与敌方近身攻击；成功格挡即触发 165px 熔金反震波（清弹 + 2.4 倍范围伤害击退），并立刻返还 2 格星能（净赚 +1 格）！不挡激光、熔岩与坠落。',
   iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"><polygon points="50,12 83,31 83,69 50,88 17,69 17,31" fill="currentColor" fill-opacity=".22"/><polygon points="50,24 72,37 72,63 50,76 28,63 28,37" stroke-width="2" opacity=".78"/><path d="M50 32 54 46 68 50 54 54 50 68 46 54 32 50 46 46Z" fill="#fff5cf" stroke="none"/></svg>'
+ },
+ wind_ascent:{
+  id:'wind_ascent',name:'御风扶摇',shortName:'扶摇',subtitle:'升空 · 旋风清弹',cost:1,cooldown:.65,cast:castWindAscent87,
+  source:'风下长街 · 崖底风弦圣坛',color:'#8ef5e4',story:'古风道七管青铜风琴凝成的旋风星印，借云崖清风托翼扶摇直上九霄。',
+  desc:'仅耗 1 格星能，卷起三层青金风旋星环高速扶摇升空（空中可二次拔高并刷新冲刺），同时以风环斩伤近身敌人并震碎周围弹幕。',
+  iconSvg:'<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"><path d="M50 84V20m-16 18L50 16l16 22" stroke-width="4"/><path d="M22 66c10 10 46 10 56 0M28 50c8 8 36 8 44 0M36 35c6 5 22 5 28 0" opacity=".88"/><path d="M24 30l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#ffe9a6" stroke="none"/></svg>'
  }
 });
 function g30HasArt(id,state=G30){return !!STAR_ARTS_REG[id]&&state.skills.includes(id)}
@@ -96,6 +102,7 @@ const SHARDS30=[
  {id:'w1',ch:3,kind:'pick',x:8990,y:160,hint:'镇尾最高的那片屋顶'},
  {id:'w2',ch:3,kind:'cond',hint:'跑完追风邮路',test:()=>typeof windFlag23==='function'&&windFlag23('feather')},
  {id:'w3',ch:3,kind:'cond',hint:'守住纸鸢之巷',test:()=>typeof windFlag23==='function'&&windFlag23('arena')},
+ {id:'w5',ch:3,kind:'cond',hint:'共鸣崖底古风道的风弦圣坛',test:()=>typeof windFlag23==='function'&&windFlag23('windAltar87')},
  {id:'m5_1',ch:4,kind:'cond',hint:'潜镜深殿西翼 · 逆流银瀑后的秘坛',test:()=>typeof mirrorFlag55==='function'&&mirrorFlag55('shard1')},
  {id:'m5_2',ch:4,kind:'cond',hint:'琉璃钟顶 · 挥剑旋转棱镜合束金银虹光',test:()=>typeof mirrorFlag55==='function'&&mirrorFlag55('rainbowSolved')},
  {id:'m5_3',ch:4,kind:'stars',hint:'拾取第五章 3/4 的星屑'}

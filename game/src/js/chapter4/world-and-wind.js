@@ -59,18 +59,34 @@ function windLayout23(){
  // 房屋屋顶与雨棚
  for(const hh of WIND_HOUSES23)add(hh.x+14,hh.top,hh.w-28,18,'roof',{specialShortcut08:true,house:hh});
  for(const [x,y,w] of WIND_AWN23)add(x,y,w,16,'eave',{specialShortcut08:true});
- // 崖腹（藏在街面下方）
- add(1880,1650,1900,140,'belly');add(1840,1100,40,700,'bellywall');add(3780,1100,40,700,'bellywall');
+ // 预览87 · 上层「云脊天桥廊道」（全实木落地/屋脊双柱承重，连通风帆街屋顶与三层彩鸢高空云栈！）
+ add(4115,362,130,18,'dock',{specialShortcut08:true,townDeck80:1});
+ add(4500,355,300,18,'dock',{specialShortcut08:true,townDeck80:1});
+ add(5460,185,250,18,'dock',{specialShortcut08:true,skyBridge87:280});
+ add(5820,210,165,18,'dock',{specialShortcut08:true,skyBridge87:345});
+ add(6330,205,240,18,'dock',{specialShortcut08:true,skyBridge87:350});
+ // 预览87 · 下层「崖腹 + 东延古风道钟脉长廊」（x=1880..6280，直通 6000..6250 天然上升暖风竖井！）
+ add(1880,1650,1900,140,'belly');add(1840,1100,40,700,'bellywall');
+ add(3780,1100,40,380,'bellywall');add(3780,1480,40,170,'bellywall',{aqueductGate87:1});
+ add(3780,1650,740,140,'belly');
+ add(4590,1540,120,16,'ledge',{specialShortcut08:true});
+ add(4780,1650,1500,140,'belly');add(6280,1100,40,700,'bellywall');
  add(1880,1100,320,50,'bellyceil');add(2380,1100,320,50,'bellyceil');add(2780,1100,920,50,'bellyceil');
+ add(3760,1100,2240,50,'bellyceil');
  add(2950,1460,140,16,'ledge',{specialShortcut08:true});add(2480,1520,130,16,'ledge',{specialShortcut08:true});add(3150,1540,120,16,'ledge',{specialShortcut08:true});
+ add(4160,1510,130,16,'ledge',{specialShortcut08:true});add(5120,1490,140,16,'ledge',{specialShortcut08:true});
+ add(6050,1340,120,16,'ledge',{specialShortcut08:true});add(6080,1020,120,16,'ledge',{specialShortcut08:true});
  return P;
 }
 const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:935,y:610,name:'晴檐镇口'},{id:'l2',x:2795,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
- {id:'l4',x:6700,y:610,name:'断桥头'},{id:'l5',x:8220,y:610,name:'对岸塔站'},{id:'lh',x:2300,y:1650,name:'崖下灯'}];
+ {id:'l4',x:6700,y:610,name:'断桥头'},{id:'l5',x:8220,y:610,name:'对岸塔站'},{id:'lh',x:2300,y:1650,name:'崖下灯'},{id:'l9',x:5540,y:1650,name:'古风道圣坛'}];
 const WIND_STARS23=[[180,560],[420,560],[750,300],[1100,430],[1430,420],[1600,560],[1850,440],[2100,300],[2290,520],[2550,430],[3000,420],[3300,90],
  [3880,330],[4120,450],[4380,300],[4720,160],[4980,290],[5110,60],[5300,40],[5600,200],[5650,560],[5930,280],[6120,520],[6400,280],[6680,270],[6950,240],
  [7250,420],[7445,380],[7735,280],[7900,420],[8150,560],[8300,450],[8650,560],[8900,140],[9200,560],[9450,560],
- [2000,1600],[2480,1470],[2740,1300],[3010,1410],[3200,1490],[3550,1600]];
+ [2000,1600],[2480,1470],[2740,1300],[3010,1410],[3200,1490],[3550,1600],
+ // 预览87：上层云脊天桥 + 下层古风道钟脉长廊专属星屑！
+ [4180,312],[4650,305],[5580,138],[5900,160],[6450,152],
+ [4020,1595],[4225,1460],[4650,1485],[4980,1595],[5190,1440],[5420,1595],[6110,1285],[6140,965]];
 function windFresh23(){return {v:1,lamp:'l0',flags:{},stars:[],stamp:Date.now()}}
 function windLoad23(){try{const v=JSON.parse(localStorage.getItem(WIND_SAVE23));if(!v||v.v!==1||!WIND_LAMPS23.some(l=>l.id===v.lamp))return null;v.flags=v.flags&&typeof v.flags==='object'?v.flags:{};v.stars=Array.isArray(v.stars)?v.stars.filter(s=>typeof s==='string'):[];return v}catch{return null}}
 function windWrite23(){if(!wind23)return false;try{wind23.s.stars=collect.filter(c=>c.got).map(c=>c.key);wind23.s.stamp=Date.now();localStorage.setItem(WIND_SAVE23,JSON.stringify(wind23.s));return true}catch{return false}}
@@ -92,6 +108,7 @@ function windInit23(){
    saveWarningUntil:0,npcL:save?.flags.ride?3300:1745,npcFace:1,npcBasket:0};
  platforms=windLayout23();
  if(windFlag23('window')){platforms=platforms.filter(b=>!b.hatch23)}
+ if(windFlag23('window')||windFlag23('aqueductOpen87')){platforms=platforms.filter(b=>!b.aqueductGate87)}
  if(windFlag23('grille'))platforms=platforms.filter(b=>!b.grille23);
  platforms.push({x:2205,y:wind23.lift.y,w:170,h:20,kind:'lift',w23:1,lift23:1,specialShortcut08:true});
  collect=WIND_STARS23.map(([x,y])=>({x,y,key:x+':'+y,got:(wind23.s.stars||[]).includes(x+':'+y)}));
@@ -119,7 +136,7 @@ function windCamTarget23(p){
 function windSafeTick23(dt){
  const p=player;if(!wind23)return;
  if(p.on){const b=platforms.find(b=>!b.gone&&!b.lift23&&b.kind!=='cabin'&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x+8&&p.x<b.x+b.w-8);if(b&&b.w>=100)wind23.safe={x:Math.max(b.x+20,Math.min(b.x+b.w-40,p.x)),y:b.y}}
- const inBelly=p.x>1840&&p.x<3820&&p.y>700;
+ const inBelly=p.x>1840&&p.x<6320&&p.y>700;
  if(p.y>1900||(!inBelly&&p.y>950)){
    const s=wind23.safe,fallY=p.y;
    const alive=p.hp>1;
@@ -220,8 +237,8 @@ function windBackdrop23(){
  for(const hh of WIND_HOUSES23)if(wVisible(hh.x-40,hh.x+hh.w+40,hh.top-80,620))windHouse23(hh);
  // 索道
  windCable23();
- // 崖腹
- if(wVisible(1800,3850,700,1800))windBelly23();
+ // 崖腹与古风道（预览87：视野东延至 6340，覆盖整个地下钟脉长廊与东端上升天光竖井！）
+ if(wVisible(1800,6360,680,1800))windBelly23();
 }
 function windHouse23(hh){
  const {x,w,top}=hh,eave=top+44,base=hh.base||610,cols=['#efe2cf','#f3e8d6','#e7d6c2','#f6ecdc'];
@@ -426,12 +443,39 @@ function windCableFront80(){
 }
 function windBelly23(){
  g.save();
- // 预览80：左右延伸实心崖岩底衬，彻底消除旧版左侧死灰穿帮空底！
- g.fillStyle='#191112';g.fillRect(900,1060,3600,820);
- windTexture39('t_rock',1300,1080,2950,740);
+ // 预览87：左右延伸实心崖岩底衬覆盖 900..7500（彻底包住崖腹 + 古风道钟脉长廊 + 东壁外延零穿帮！）
+ g.fillStyle='#191112';g.fillRect(900,1060,6600,820);
+ windTexture39('t_rock',1300,1080,6100,740);
  // 深岩暗角与竖向石柱阴影，打散贴图拼缝
- const caveShade=g.createLinearGradient(0,1100,0,1660);caveShade.addColorStop(0,'rgba(14,8,10,.62)');caveShade.addColorStop(.5,'rgba(36,22,18,.35)');caveShade.addColorStop(1,'rgba(24,14,12,.52)');
- g.fillStyle=caveShade;g.fillRect(1840,1100,1980,700);
+ const caveShade=g.createLinearGradient(0,1100,0,1660);caveShade.addColorStop(0,'rgba(14,8,10,.58)');caveShade.addColorStop(.5,'rgba(36,22,18,.3)');caveShade.addColorStop(1,'rgba(24,14,12,.48)');
+ g.fillStyle=caveShade;g.fillRect(1840,1100,4460,700);
+ // 东段「古风道 · 钟脉长廊」（x=3780..6280）：暖灯石拱柱 + 泛微光星泉暗渠 + 垂挂青铜风铃暖灯 + 6000..6250 晴空天光竖井！
+ if(wVisible(3740,6340,680,1750)){
+  // 东端 6000..6250 天光竖井柔和青金光柱
+  const shaftG=g.createLinearGradient(0,680,0,1650);
+  shaftG.addColorStop(0,'rgba(162,226,255,.32)');shaftG.addColorStop(.55,'rgba(182,238,236,.16)');shaftG.addColorStop(1,'rgba(255,232,174,.14)');
+  g.fillStyle=shaftG;g.fillRect(6000,680,250,970);
+  // 古砖石拱廊柱与垂挂青铜风铃暖灯
+  for(const ax of [3960,4340,5020,5460,5840]){
+   if(!wVisible(ax-120,ax+120,1100,1680))continue;
+   g.fillStyle='#2c211e';g.fillRect(ax-26,1150,52,500);
+   g.fillStyle='rgba(232,206,166,.12)';g.fillRect(ax-24,1150,6,500);
+   g.strokeStyle='#5a4538';g.lineWidth=3;g.beginPath();g.arc(ax,1240,86,Math.PI,0);g.stroke();
+   // 拱顶垂下的暖金青铜风铃灯（温暖照亮整条地下风道，绝不黑洞洞！）
+   const sw=Math.sin(time*2.2+ax)*.12;
+   g.save();g.translate(ax,1152);g.rotate(sw);
+   g.strokeStyle='#b88e50';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,48);g.stroke();
+   g.globalCompositeOperation='lighter';g.globalAlpha=.46+.08*Math.sin(time*2.8+ax);g.drawImage(sc22GlowGold,-64,12,128,128);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+   g.fillStyle='#e5b858';g.beginPath();g.moveTo(-10,60);g.quadraticCurveTo(0,44,10,60);g.closePath();g.fill();
+   g.fillStyle='#fff2c2';g.beginPath();g.arc(0,62,4,0,7);g.fill();
+   g.restore();
+  }
+  // 地下暗渠泛着青蓝微光的星泉水脉
+  const waterG=g.createLinearGradient(0,1624,0,1650);waterG.addColorStop(0,'rgba(116,222,226,.22)');waterG.addColorStop(1,'rgba(72,168,186,.38)');
+  g.fillStyle=waterG;g.fillRect(3800,1632,715,18);g.fillRect(4785,1632,1485,18);
+  g.strokeStyle='rgba(216,252,255,.45)';g.lineWidth=1.4;
+  for(let wx=3840;wx<6200;wx+=90){if(wx>4500&&wx<4800)continue;const s=Math.sin(time*2.4+wx*.02)*10;g.beginPath();g.moveTo(wx+s,1638);g.lineTo(wx+34+s,1638);g.stroke();}
+ }
  for(const px of [2350,2900,3450]){const col=g.createLinearGradient(px-55,0,px+55,0);col.addColorStop(0,'rgba(16,10,12,0)');col.addColorStop(.5,'rgba(16,10,12,.34)');col.addColorStop(1,'rgba(16,10,12,0)');g.fillStyle=col;g.fillRect(px-55,1120,110,530)}
  // 崖腹人家：凿在岩壁里的拱门石屋（带门框、石檐与门前微光）
  for(const [x,lit] of [[2050,1],[2650,0],[3450,windFlag23('window')?2:0]]){
@@ -510,6 +554,18 @@ function windDrawPlatform23(b){
    for(let rx=x+12;rx<x+w-4;rx+=24){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-19);g.stroke();}
    g.beginPath();g.moveTo(x+2,y-19);g.lineTo(x+w-2,y-19);g.stroke();
   }
+  if(b.skyBridge87){
+   // 预览87：三层「彩鸢高空云栈」双实木支柱牢牢扎根下方屋脊，带护栏与彩旗，绝不浮空！
+   const hLeg=Math.max(18,b.skyBridge87-y-10);
+   for(const px of [x+18,x+w-26]){
+    g.fillStyle='#5c3d28';g.fillRect(px,y+10,8,hLeg);
+    g.fillStyle='#8c6242';g.fillRect(px+1,y+10,2,hLeg);
+    g.fillStyle='#3d2616';g.fillRect(px-3,b.skyBridge87-5,14,5);
+   }
+   g.strokeStyle='#7a5336';g.lineWidth=2.4;
+   for(let rx=x+6;rx<x+w-4;rx+=24){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-19);g.stroke();}
+   g.beginPath();g.moveTo(x+2,y-19);g.lineTo(x+w-2,y-19);g.stroke();
+  }
   if(b.towerDeck80){
    // 钟塔外墙悬挑木台：粗壮斜木撑 + 铁锚板牢牢钉入右端 x=3440 石墙！
    const wx=x+w;
@@ -522,7 +578,15 @@ function windDrawPlatform23(b){
   }
   g.fillStyle='rgba(255,244,218,.48)';g.fillRect(x+4,y+1,w-8,2);
  }else if(b.kind==='wall'||b.kind==='bellywall'||b.kind==='bellyceil'||b.kind==='rockceil'||b.kind==='belly'){
-  windTexture39(b.kind==='wall'?'t_stone':'t_rock',x,y,w,h);g.fillStyle=b.kind==='wall'?'rgba(255,240,220,.08)':'rgba(40,24,20,.3)';g.fillRect(x,y,w,h);g.fillStyle=b.kind==='wall'?'#fff6e4':'#c8a888';g.fillRect(x,y,w,3);if(b.kind==='wall'){g.fillStyle='#7cc46a';g.fillRect(x,y-2,w,4)}
+  if(b.aqueductGate87){
+   // 古风道青铜栓石拱门（给阿默送信或从东口进风道拉栓即可打开！）
+   g.fillStyle='#4a3b34';g.fillRect(x,y,w,h);
+   g.strokeStyle='#c99a52';g.lineWidth=2.2;g.strokeRect(x+4,y+6,w-8,h-12);
+   g.fillStyle='#d8ab56';g.fillRect(x+8,y+h/2-6,w-16,12);
+   g.fillStyle='#ffe8a4';g.beginPath();g.arc(x+w/2,y+h/2,4,0,7);g.fill();
+  }else{
+   windTexture39(b.kind==='wall'?'t_stone':'t_rock',x,y,w,h);g.fillStyle=b.kind==='wall'?'rgba(255,240,220,.08)':'rgba(40,24,20,.3)';g.fillRect(x,y,w,h);g.fillStyle=b.kind==='wall'?'#fff6e4':'#c8a888';g.fillRect(x,y,w,3);if(b.kind==='wall'){g.fillStyle='#7cc46a';g.fillRect(x,y-2,w,4)}
+  }
  }else if(b.kind==='pylon'){
   g.strokeStyle='#4a4450';g.lineWidth=4;g.beginPath();for(let yy=y;yy<y+h;yy+=40){g.moveTo(x,yy);g.lineTo(x+w,yy+40);g.moveTo(x+w,yy);g.lineTo(x,yy+40)}g.stroke();
   g.fillStyle='#5a5262';g.fillRect(x,y,6,h);g.fillRect(x+w-6,y,6,h);g.fillStyle='#7a7282';g.fillRect(x-6,y,w+12,8);
@@ -573,6 +637,10 @@ const WIND_FIELDS23=[
  {id:'bw',x:7000,y:0,w:1050,h:650,vx:-230,vy:0,mode:'steady',sailOff:'s2'},
  {id:'bc',x:7000,y:0,w:1050,h:650,vx:370,vy:-300,mode:'steady',sailOn:'s2'},
  {id:'hb',x:2680,y:760,w:120,h:560,vx:-50,vy:0,mode:'drag'},
+ // 预览87：三层云脊升空风柱 + 古风道穿堂风涧 + 东端 6000..6250 金色上升暖风竖井！
+ {id:'sky_up87',x:5260,y:130,w:115,h:240,vx:30,vy:-950,mode:'steady'},
+ {id:'aq_chasm87',x:4525,y:1260,w:250,h:460,vx:40,vy:-980,mode:'steady'},
+ {id:'aq_shaft87',x:6025,y:540,w:200,h:1120,vx:0,vy:-1060,mode:'steady'},
  {id:'ar',x:3180,y:-900,w:120,h:420,vx:0,vy:-1000,mode:'arena'},{id:'ar2',x:3720,y:-900,w:120,h:420,vx:0,vy:-1000,mode:'arena'}
 ];
 const WIND_SAILS23={s1:{x:4660,y:610,name:'街口风帆'},s2:{x:6940,y:300,name:'桥头大风帆'}};
@@ -728,10 +796,44 @@ function windInteract23(){
  if(t.k==='board'){wind23.ride={x:8900,v:0};windSay23('坐稳了 —— 回镇口',3);tone(523,.3,'sine',.04)}
  if(t.k==='basket'){windSet23('letter');openDialogue18('旧信 · 崖下第三户',['篮子卡在崖下的乱石里，绳子一直通到上面的邮亭。','里面有一封信，信封磨得发白：寄往 崖下第三户。','你把信小心收好。'],{skin:'parchment'})}
  if(t.k==='window'){
-  if(!windFlag23('letter')){openBubble81(3450,1575,'紧闭的窗','窗板钉得很牢，里面好像有人，但没有应声……',3.8);return}
-  openDialogue18('窗后的人',['（窗后有人轻轻敲了两下）谁？……这是，他的字。','我以为这条路早就没人走了。谢谢你。','从那边的楼梯上去，就是邮亭。以后这扇窗，我每晚都点着灯。']);
-  windSet23('window');platforms=platforms.filter(b=>!b.hatch23);windStairs23();burst(3450,1540,'#ffd99a',40);tone(587,.6,'sine',.04);
-  for(const s of collect)if(!s.got&&s.x===3550&&s.y===1600){}
+  // 预览87：立体有灵魂的多选项送信互动——嘴硬心软、怕风又爱偷看旧信的退隐调琴师「窗后人 · 阿默」！
+  const openChoice=(speaker,lines,leftLbl,rightLbl,onLeft,onRight)=>{
+   openDialogue18(speaker,lines);
+   if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+    skipDialogue18.hidden=false;skipDialogue18.textContent=leftLbl;nextDialogue18.textContent=rightLbl;
+    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+    if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+    skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onLeft,130);};
+    nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onRight,130);};
+    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+   }
+  };
+  const deliverFinish=(teased)=>{
+   windSet23('window');windSet23('aqueductOpen87');
+   platforms=platforms.filter(b=>!b.hatch23&&!b.aqueductGate87);
+   windStairs23();burst(3450,1540,'#ffd99a',40);burst(3790,1560,'#8ef5e4',28);
+   if(typeof g30Voice==='function')[523.3,659.3,784,1046.5].forEach((f,k)=>g30Voice(f,k*.08,.7,.015,[1,2],[1,.25]));
+   else tone(587,.6,'sine',.04);
+   openDialogue18('窗后人 · 阿默',teased
+    ?['（窗缝咔哒一响，一只沾着松香的手飞快把信抢了进去）哼……果然是那老糊涂歪歪扭扭的字！','“崖下风大，替你留了一壶热麦茶”……嘁，七年了还是这套词。','听着，小皮猴！我把右边回邮亭的木梯和东边「古风道石拱门」的铜栓都替你拉开了！','顺着东边古风道往里走，藏着我年轻时调过音的「七管风弦圣坛」——看你老被风吹得东倒西歪，去借一阵扶摇直上的清风吧！']
+    :['（窗后安静了两秒，随后传来木栓哗啦松开的声音）……这是邮差老头的字。','七年没见活人走这条崖底路了，我差点以为整座镇子都忘了这扇窗。','谢了，小旅人。右边回邮亭的楼梯我替你放下了，东边「古风道」的石拱门我也顺手拉开了栓。','里面深处藏着我年轻时调过音的「崖底风弦圣坛」——去共鸣它，能习得借风扶摇升空的星技，记得去试试看！']);
+  };
+  if(!windFlag23('letter')){
+   openChoice('窗后人 · 阿默',
+    ['（窗板后传来警惕的压低嗓音）……谁在外面敲窗？！要是上面派来收风税的，我可再把窗栓钉三根铁钉！'],
+    '假装风税官逗逗他','老实说：只是路过旅人',
+    ()=>openDialogue18('窗后人 · 阿默',['我就知道！！我这七年连窗帘都没拉开过半寸，一缕晴檐镇的风都没蹭过，凭什么交税！','快走快走，别踩坏我门槛！……除非你手里正好有谁托人捎给我的信，不然免谈！']),
+    ()=>openDialogue18('窗后人 · 阿默',['路过的旅人？这崖底下七年没听见脚步声了……','你要是回上面看见旧邮亭那个老糊涂，千万别说我还住在这儿。对了——他要是问起卡在石头里的旧信篮，也别替他多管闲事！'])
+   );
+   return;
+  }
+  openChoice('窗后人 · 阿默',
+   ['（木窗缝微微挑开一条小口，两只警觉的眼睛眨了眨）又是你？手里攥着张泛黄白纸干嘛……不会是催债单吧？'],
+   '故意逗他：猜对了才给你','递上邮差七年前的旧信',
+   ()=>deliverFinish(true),
+   ()=>deliverFinish(false)
+  );
  }
  if(t.k==='door')openBubble81(3520,520,'钟塔','塔门锁着，门缝里传来很低的钟声——索道修好那天才会敲响。',4.2);
  windUi23();
@@ -806,7 +908,7 @@ function windTick23(dt){
  if(windFlag23('window'))windStairs23();
  if(typeof windKiteTick23==='function')windKiteTick23(dt);
  // 换区提示
- const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'晴檐镇 · 集市':x<3760?'晴檐镇 · 邮亭广场':x<7000?(feet<420?'屋脊 · 断索道':'风帆街 · 纸鸢巷'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
+ const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?(x>=3780?'古风道 · 钟脉长廊':'崖腹 · 旧索道人家'):x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'晴檐镇 · 集市':x<3760?'晴檐镇 · 邮亭广场':x<7000?(feet<365?'云脊天桥 · 彩鸢云栈':'风帆街 · 纸鸢巷'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':x<17700?'观风台 · 大风车':'观风台 · 星镜云崖';
  if(row!==wind23.row){const first=!wind23.row;wind23.row=row;if(!first)windSay23('☁ '+row,2.2)}
  if(moonDeathCheck23())return;
  windUi23();

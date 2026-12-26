@@ -65,9 +65,13 @@ function srWindTarget21(){
    return point(WIND_STATION24.far.x,WIND_STATION24.far.y,'委任追踪 · 乘坐对岸索道车返程');
   }
  }
- if(feet>1000)return flag('window')
-  ?point(3730,1545,'沿崖腹东侧的楼梯回旧邮亭')
-  :point(2290,1640,'乘旧货梯回到街面');
+ if(feet>1000){
+  if((flag('window')||flag('aqueductOpen87'))&&!flag('windAltar87'))return point(5840,1650,'向东穿行古风道，共鸣崖底风弦圣坛习得《御风扶摇》');
+  if(x>=5200)return point(6125,1560,'乘东端金色暖风竖井或《御风扶摇》一飞冲天回长街');
+  return flag('window')
+   ?point(3730,1545,'沿崖腹东侧的楼梯回旧邮亭')
+   :point(2290,1640,'乘旧货梯回到街面');
+ }
  if(flag('boss'))return point(KITE24.mid,KITE24.floor,'钟声已经传到对岸 · 风下长街主线完成');
  if(flag('ride')){
   if(x>=8050)return point(WIND_STATION24.far.x,WIND_STATION24.far.y,'从对岸站台乘索道回镇口');

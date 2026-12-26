@@ -456,7 +456,7 @@ function g30ChargeDraw(){
  g.restore();
 }
 {const gt=growthTick30;growthTick30=function(dt){gt(dt);if(playing&&player){g30ChargeTick(dt);tickMend41(dt);tickSpear60(dt);tickAegis74(dt);tickArts72(dt)}}}
-{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60();drawCrescent73();drawAegis74();drawEmberBlasts74()}}
+{const gw=growthWorld30;growthWorld30=function(){gw();g30ChargeDraw();drawMend58();drawSpear60();drawCrescent73();drawAegis74();drawWindAscent87();drawEmberBlasts74()}}
 
 
 // 冷却随技能走，换槽或卸下再装备都不会重置。
@@ -499,6 +499,7 @@ const artButtons72=[0,1].map(i=>{
 mendButton41.after(...artButtons72);
 function tickArts72(dt){
  if(crescent73&&(crescent73.t+=dt)>=.44)crescent73=null;
+ if(windAscent87&&(windAscent87.t+=dt)>=.52)windAscent87=null;
  for(const [id,left] of artTimers72){
   if(left<=dt+1e-8)artTimers72.delete(id);
   else artTimers72.set(id,left-dt);
@@ -666,6 +667,68 @@ function castAegis74(){
  burst(p.x+p.w/2,p.y+20,'#ffe49e',16);
  hitRings.push({x:p.x+p.w/2,y:p.y+20,life:.22,max:.22,r:24,color:'#ffd88a'});
  tone(392,.14,'triangle',.06);tone(587.3,.22,'sine',.055);
+}
+// ===== 预览87：第四章专属升空主动星技《御风扶摇》（1 星能，三层青金风旋扶摇升空 + 刷新冲刺 + 破空斩伤 + 清弹！） =====
+let windAscent87=null;
+function castWindAscent87(){
+ const p=player;if(!p)return false;
+ const x=p.x+p.w/2,y=p.y+p.h/2,R=105,d=growthTestDamage30(1.45*growthNeedleK30());
+ p.on=false;p.vy=-660;p.dashReady=true;p.jumps=Math.max(1,p.jumps||0);
+ windAscent87={x,y,t:0};
+ burst(x,y+12,'#8ef5e4',22);burst(x,y-8,'#ffe8a6',12);
+ hitRings.push({x,y,life:.34,max:.34,r:34,color:'#8ef5e4'});
+ if(typeof g30Voice==='function'){
+  g30Noise(0,.34,.025,1400,.6,'bandpass');
+  [523.3,659.3,784,1046.5].forEach((f,k)=>g30Voice(f,k*.04,.32,.015,[1,2],[1,.22]));
+ }else{tone(523,.15,'sine',.05);tone(784,.22,'triangle',.04);}
+ // 震碎周围弹幕
+ let parried=0;
+ for(const s of enemyShots){
+  if(s.life<=0)continue;
+  if(Math.hypot(s.x-x,s.y-y)<=115){s.life=0;parried++;slashParries++;burst(s.x,s.y,'#b6fff2',6);}
+ }
+ // 破空风环斩击周身 105px 内各章敌人与首领
+ const near=(cx,cy,w,h)=>{const dx=Math.max(0,Math.abs(cx-x)-w),dy=Math.max(0,Math.abs(cy-y)-h);return dx*dx+dy*dy<=R*R;};
+ const inBox=b=>near(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2);
+ let hit=false;
+ for(const e of enemies){
+  if(!e.alive||e.arrival12>0||!near(e.x,e.y+13,16,15))continue;
+  e.hp-=d;e.flash=.18;hit=true;burst(e.x,e.y+10,'#9af7e8',8);if(e.hp<=0){e.alive=false;sfx('enemy_die');}
+ }
+ if(typeof mobs22!=='undefined')for(const m of mobs22){if(!m.alive)continue;const b=mobs22Box(m);if(inBox(b)){mobs22Hurt24(m,d);hit=true;}}
+ if(level===3&&wind23){
+  for(const m of windMobs24){if(!m.alive)continue;if(inBox(windMobBox24(m))){windMobHurt24(m,d);hit=true;}}
+  if(wind23.kite&&wind23.kite.st!=='down'&&inBox(windKiteBox24(wind23.kite))){windKiteHurt24(d,false,true);hit=true;}
+ }
+ if(level===4&&typeof M55!=='undefined'){
+  for(const e of M55.enemies)if(e.alive&&!e.submerged&&near(e.x,e.y,18,22)){mirrorDamage55(e,0,null,d);hit=true;}
+  const b=M55.boss;if(b.engaged&&b.alive&&near(b.x,b.y,48,48)){mirrorTideHit55(b,d,false,true);hit=true;}
+ }
+ if(hit||parried){combatHitstop=Math.max(combatHitstop,.035);shake=Math.max(shake,3.5);}
+ return true;
+}
+function drawWindAscent87(){
+ const s=windAscent87;if(!s||!player)return;
+ const u=Math.min(1,s.t/.52),fade=1-u*u;
+ const px=player.x+player.w/2,py=player.y+player.h/2;
+ g.save();
+ // 三层托翼上升的青金风旋星环
+ for(let i=0;i<3;i++){
+  const ry=py+26-i*24-u*18,rx=38+i*14+u*28;
+  g.globalAlpha=fade*(.82-i*.18);
+  g.strokeStyle=i===1?'#ffe9a6':'#8ef5e4';g.lineWidth=3.2-i*.6;
+  g.beginPath();g.ellipse(px,ry,rx,10+i*2,0,0,Math.PI*2);g.stroke();
+ }
+ // 脚下绽开的螺旋气流柱与升空羽辉
+ const col=g.createLinearGradient(0,s.y+20,0,py-30);
+ col.addColorStop(0,'rgba(142,245,228,0)');col.addColorStop(.5,'rgba(142,245,228,.28)');col.addColorStop(1,'rgba(255,240,186,.45)');
+ g.globalAlpha=fade;g.fillStyle=col;
+ g.beginPath();g.moveTo(s.x-36,s.y+22);g.quadraticCurveTo(px-18,(s.y+py)/2,px-14,py-26);g.lineTo(px+14,py-26);g.quadraticCurveTo(px+18,(s.y+py)/2,s.x+36,s.y+22);g.closePath();g.fill();
+ for(let k=0;k<8;k++){
+  const a=u*9+k*.785,rr=24+k*7,fx=px+Math.cos(a)*rr,fy=py+20-u*54-(k%3)*16;
+  g.fillStyle=k%2?'#ffe9a6':'#d6fff6';g.beginPath();g.ellipse(fx,fy,5,2,a,0,7);g.fill();
+ }
+ g.restore();
 }
 function aegisCounterBlast74(hitX,hitY,isTest=false){
  const a=aegis74,p=player;

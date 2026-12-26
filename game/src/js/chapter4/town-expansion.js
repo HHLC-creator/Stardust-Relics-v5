@@ -177,7 +177,9 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
 {const wm=windMobsInit24;windMobsInit24=function(){wm();const M=(...a)=>windMobs24.push(windMob24(...a));
  // 预览85：风铃集市 (9600..12260) 为晴檐东段热闹安全集市，野外风系怪优雅移至渠桥东与风车坡 (12550..18600)！
  M('puff',12580,470,{drift:1,big:1});M('kite',12920,435);M('chime',13460,410);
- M('puff',13920,320,{drift:1,big:1});M('kite',14650,210);M('chime',15660,145);M('puff',16120,75,{drift:1,big:1});M('kite',17120,65);M('chime',17860,145);M('kite',18520,80)}}
+ M('puff',13920,320,{drift:1,big:1});M('kite',14650,210);M('chime',15660,145);M('puff',16120,75,{drift:1,big:1});M('kite',17120,65);M('chime',17860,145);M('kite',18520,80);
+ // 预览87：下层「古风道 · 钟脉长廊」专属风道守卫
+ M('chime',4280,1575);M('puff',5240,1460,{drift:1,big:1});}}
 
 /* ---------- 镜头、云海、风、音乐：室内与滑索例外 ---------- */
 {const ct=windCamTarget23;windCamTarget23=function(p){const h=H/scale;
@@ -207,6 +209,14 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
   return T}
  if(near(3520,610,44))T.unshift({k:'enter31',room:6,from:{x:3520,y:610},label:'进入 古钟塔 · 巨摆殿'});
  for(const hh of WIND_HOUSES23){if(hh.room==null)continue;const d=windDoorOf31(hh);if(near(d.x,d.y,34))T.unshift({k:'enter31',room:hh.room,from:d,label:'进入 '+WIND_ROOMS31[hh.room].name})}
+ // 预览87：上层云脊天桥活人 NPC（晒云猫婆婆 / 观云少年阿风 / 云脊试音铜钟）
+ if(near(4380,365,64))T.unshift({k:'catGrandma31',label:'和晒云猫婆婆搭话'});
+ if(near(5580,185,64))T.unshift({k:'windBoy31',label:'和观云少年阿风搭话'});
+ if(near(6460,205,64))T.unshift({k:'skyBell31',label:windFlag23('skyBell87')?'再敲响云脊试音钟':'敲响云脊试音铜钟'});
+ // 预览87：下层古风道活人互动（内侧开门栓 / 迷路小信鸽咕咕 / 崖底风弦圣坛习得《御风扶摇》！）
+ if(!windFlag23('aqueductOpen87')&&!windFlag23('window')&&near(3845,1650,62))T.unshift({k:'aqBolt31',label:'从内侧拉开古风道铜栓'});
+ if(near(4960,1650,64))T.unshift({k:'pigeon31',label:'逗逗迷路的小信鸽咕咕'});
+ if(near(5840,1650,74))T.unshift({k:'windAltar31',label:windFlag23('windAltar87')?'倾听风弦圣坛余韵':'共鸣崖底风弦圣坛'});
  // 东段「风铃集市」三大互动地标（陶笛摊 / 蜜桃茶摊 / 寄愿风铃架）
  if(near(10160,610,64))T.unshift({k:'ocarina31',label:'试吹云釉陶笛'});
  if(near(11070,610,64))T.unshift({k:'tea31',label:windFlag23('teaFree85')?'品一杯云崖蜜桃茶（15 星屑）':'接过阿婆的免费蜜桃茶'});
@@ -264,6 +274,138 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
  }
  if(t.k==='towerLadderLocked31'){
   openDialogue18('塔顶检修梯',['一条粗麻绳梯被塔顶狂风卷在了高梁上，够不到底端。','若先修通对岸索道乘车返镇，便能顺塔外栈道登顶放下这座内部捷径梯。']);
+  return;
+ }
+ if(t.k==='catGrandma31'){
+  const openChoice=(speaker,lines,leftLbl,rightLbl,onLeft,onRight)=>{
+   openDialogue18(speaker,lines);
+   if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+    skipDialogue18.hidden=false;skipDialogue18.textContent=leftLbl;nextDialogue18.textContent=rightLbl;
+    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+    if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+    skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onLeft,130);};
+    nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onRight,130);};
+    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+   }
+  };
+  openChoice('晒云猫婆婆',
+   ['哎呀，难得有小旅人爬上屋顶云桥来晒太阳！我家橘猫团子正在打呼噜呢，要不要顺手摸一把？'],
+   '撸一把晒太阳的橘猫','打听云脊与崖底秘闻',
+   ()=>{
+    const first=!windFlag23('petCat87');
+    if(first){windSet23('petCat87');if(typeof g30ChangeDust==='function')g30ChangeDust(20);}
+    burst(4414,352,'#ffb8c8',18);if(typeof g30Voice==='function')[659.3,880,1046.5].forEach((f,k)=>g30Voice(f,k*.07,.35,.012,[1,2],[1,.2]));
+    openDialogue18('晒云猫婆婆',[
+     '（橘猫团子舒服地翻出圆肚皮，喉咙里呼噜呼噜响成一片！）',
+     first?'哈哈，小家伙真讨团子喜欢！这 20 枚从云缝里落进被单的星屑拿去买蜜桃茶喝吧～':'团子记住你的味道啦，下次路过屋顶随时再来挠挠它下巴！'
+    ]);
+   },
+   ()=>openDialogue18('晒云猫婆婆',[
+    '沿着高架木桥往东上风帆高墙，再借风跳上三层「彩鸢高空云栈」，尽头挂着老风铃匠留下的「云脊试音钟」呢。',
+    '还有呀——崖底下那个总说自己讨厌风的阿默，其实天天都在偷听楼上邮亭的信篮声，你要是帮他递了信，准会发现他藏着的好宝贝！'
+   ])
+  );
+  return;
+ }
+ if(t.k==='windBoy31'){
+  const openChoice=(speaker,lines,leftLbl,rightLbl,onLeft,onRight)=>{
+   openDialogue18(speaker,lines);
+   if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+    skipDialogue18.hidden=false;skipDialogue18.textContent=leftLbl;nextDialogue18.textContent=rightLbl;
+    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+    if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+    skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onLeft,130);};
+    nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onRight,130);};
+    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+   }
+  };
+  openChoice('观云少年 · 阿风',
+   ['哟！你竟然爬上三层彩鸢云栈啦！快看我手里这根风筝线——今天云海上的风速足足有三百节！'],
+   '拆台：烟囱上挂着只风筝吧？','夸他风筝放得真高真稳',
+   ()=>openDialogue18('观云少年 · 阿风',[
+    '（阿风的耳朵瞬间红透）什、什么挂民居烟囱上了！那叫高空战略性定点系留测风，懂不懂科学呀！！',
+    '……咳，那啥，要是你替风筝铺大叔摘下来了，千万别说是我的，拜托啦！'
+   ]),
+   ()=>openDialogue18('观云少年 · 阿风',[
+    '哈哈有眼光！站在这儿能把整条长街和断桥看得一清二楚——右边东头那口「云脊试音钟」敲起来老带劲了！',
+    windFlag23('windAltar87')?'哇你居然已经学会崖底圣坛的《御风扶摇》了！在这高空连跳带飞简直帅呆啦！':'听说崖底古风道深处藏着一座七管风弦圣坛，学会里面的升空星技就能在三层云栈之间自由扶摇直上！'
+   ])
+  );
+  return;
+ }
+ if(t.k==='skyBell31'){
+  const first=!windFlag23('skyBell87');
+  if(first){windSet23('skyBell87');if(typeof g30ChangeDust==='function')g30ChangeDust(35);}
+  wind23.skyBellSwing87=1;
+  burst(6460,152,'#ffe8a6',30);
+  if(typeof g30Voice==='function')[587.3,880,1174.7,1760].forEach((f,k)=>g30Voice(f,k*.06,1.1,.015,[1,2],[1,.25]));
+  windSay23(first?'云脊试音钟清鸣回荡云海 · 震落檐角珍藏（✦ 35 星屑）':'云脊试音钟发出清越泛音，惊起云海一串白燕',3.4);
+  return;
+ }
+ if(t.k==='aqBolt31'){
+  windSet23('aqueductOpen87');
+  platforms=platforms.filter(b=>!b.aqueductGate87);
+  burst(3800,1560,'#8ef5e4',28);shake=Math.max(shake,4);
+  if(typeof g30Voice==='function')[392,523.3,659.3].forEach((f,k)=>g30Voice(f,k*.07,.45,.016,[1,2],[1,.25]));
+  windSay23('拉开青铜门栓 · 古风道已与西侧崖腹双向打通！',3.4);
+  return;
+ }
+ if(t.k==='pigeon31'){
+  const openChoice=(speaker,lines,leftLbl,rightLbl,onLeft,onRight)=>{
+   openDialogue18(speaker,lines);
+   if(typeof skipDialogue18!=='undefined'&&typeof nextDialogue18!=='undefined'){
+    skipDialogue18.hidden=false;skipDialogue18.textContent=leftLbl;nextDialogue18.textContent=rightLbl;
+    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
+    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
+    if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+    skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onLeft,130);};
+    nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(onRight,130);};
+    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
+   }
+  };
+  openChoice('迷路小信鸽 · 咕咕',
+   ['咕咕？（一只脚环挂着小铜信筒的胖乎乎白鸽歪着脑袋打量你，好像在暗渠里找路迷糊了）'],
+   '喂两粒星角面包渣','问它圣坛和出口在哪',
+   ()=>{
+    const first=!windFlag23('feedPigeon87');
+    if(first){windSet23('feedPigeon87');if(typeof g30ChangeDust==='function')g30ChangeDust(20);}
+    burst(4960,1625,'#ffe8a6',18);if(typeof g30Voice==='function')[784,987.8,1174.7].forEach((f,k)=>g30Voice(f,k*.07,.3,.012,[1,2],[1,.2]));
+    openDialogue18('迷路小信鸽 · 咕咕',[
+     '咕咕咕！！（小信鸽开心得原地蹦了两下，把面包渣啄得干干净净！）',
+     first?'它感激地从翅膀底下抖出一小撮在星泉暗渠里捡到的亮晶晶星屑送给你（✦ 20 星屑）！':'小信鸽蹭了蹭你的鞋尖，看起来已经记起回旧邮亭的路啦！'
+    ]);
+   },
+   ()=>openDialogue18('迷路小信鸽 · 咕咕',[
+    '咕——咕！（它神气地朝东边扑棱了两下翅膀：再往前走几步就是泛着青金星光的「崖底风弦圣坛」！）',
+    '（接着它又抬头望了望更东边亮着天光的竖井：圣坛旁边还有一股直通晴檐长街的金色暖风井，可以直接飞上去哦！）'
+   ])
+  );
+  return;
+ }
+ if(t.k==='windAltar31'){
+  if(windFlag23('windAltar87')){
+   burst(5840,1570,'#8ef5e4',22);
+   if(typeof g30Voice==='function')[523.3,659.3,784,1046.5,1318.5].forEach((f,k)=>g30Voice(f,k*.08,.9,.014,[1,2],[1,.25]));
+   openDialogue18('崖底风弦圣坛',['七管青铜风琴应声轻鸣，一缕清冽的青金长风绕着你的肩头盘旋。','（已习得第四章主动星技《御风扶摇》，可按 Q 打开星纹行囊随时装入 I 或 ↑+I 槽位！）'],{skin:'parchment'});
+   return;
+  }
+  windSet23('windAltar87');
+  if(typeof g30LearnArt==='function')g30LearnArt('wind_ascent');
+  if(typeof g30EnGain==='function')g30EnGain(6);
+  burst(5840,1560,'#8ef5e4',42);burst(5840,1540,'#ffe9a6',26);
+  hitRings.push({x:5840,y:1565,life:.75,max:.75,r:48,color:'#8ef5e4'});
+  shake=Math.max(shake,6);
+  if(typeof g30Voice==='function'){
+   g30Noise(0,1.2,.03,900,.5,'bandpass');
+   [392,493.9,587.3,784,987.8,1174.7].forEach((f,k)=>g30Voice(f,k*.09,1.8,.018,[1,2,3],[1,.3,.1]));
+  }
+  openDialogue18('崖底风弦圣坛 · 星技传承',[
+   '七管古铜风琴齐声共鸣，积蓄多年的云崖清风化作青金星印汇入掌心！',
+   '习得全新第四章主动星技 —— 【御风扶摇】！（仅耗 1 格星能，卷起三层青金风旋扶摇直上高空、刷新冲刺并震碎周身弹幕；按 Q 可自由调整槽位！）',
+   '快转身试试用《御风扶摇》配合东侧金色暖风竖井一飞冲天，直上晴檐长街与三层云脊天桥吧！'
+  ],{skin:'parchment'});
   return;
  }
  if(t.k==='ocarina31'){
@@ -1129,10 +1271,103 @@ function windHighlandDraw86(){
  }
  g.restore();
 }
+// ===== 预览87：三层立体世界专属活人 NPC 与圣坛绘景（上层猫婆婆&橘猫 / 观云少年阿风 / 云脊试音钟；下层迷路信鸽咕咕 / 七管风弦圣坛！） =====
+function windVerticalWorld87(){
+ g.save();
+ // 1. 上层灯匠屋顶阳光露台：「晒云猫婆婆 & 橘猫团子」（x=4380, y=365）
+ if(wVisible(4300,4480,250,390)){
+  const x=4380,y=365,bob=Math.sin(time*1.8)*1;
+  // 竹篮与晒太阳的软被
+  g.fillStyle='#a87c4a';g.fillRect(x-38,y-18,26,18);g.fillStyle='#f4e8d2';g.beginPath();g.arc(x-25,y-20,12,Math.PI,0);g.fill();
+  // 猫婆婆
+  g.fillStyle='#6d5a84';g.beginPath();g.moveTo(x-13,y);g.lineTo(x-10,y-32+bob);g.lineTo(x+10,y-32+bob);g.lineTo(x+13,y);g.closePath();g.fill();
+  g.fillStyle='#f6e6d6';g.fillRect(x-8,y-26+bob,16,18);
+  g.fillStyle='#f6e2d0';g.beginPath();g.arc(x,y-42+bob,10,0,7);g.fill();
+  g.fillStyle='#e2ded8';g.beginPath();g.arc(x,y-46+bob,10,Math.PI,0);g.fill();g.beginPath();g.arc(x+9,y-48+bob,4.5,0,7);g.fill();
+  g.fillStyle='#2a2024';g.fillRect(x-4,y-43+bob,2,1.5);g.fillRect(x+2,y-43+bob,2,1.5);
+  // 旁边团成球的橘猫团子（尾巴轻轻一摆一摆！）
+  const cx=x+34,cy=y-7,tw=Math.sin(time*3.2)*5;
+  g.fillStyle='#e89a4c';g.beginPath();g.ellipse(cx,cy,13,8,0,0,7);g.fill();
+  g.fillStyle='#f4b86a';g.beginPath();g.arc(cx-8,cy-4,6.5,0,7);g.fill();
+  g.beginPath();g.moveTo(cx-13,cy-9);g.lineTo(cx-10,cy-15);g.lineTo(cx-7,cy-9);g.moveTo(cx-7,cy-9);g.lineTo(cx-4,cy-15);g.lineTo(cx-2,cy-9);g.fill();
+  g.strokeStyle='#d47c32';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(cx+11,cy);g.quadraticCurveTo(cx+20,cy-6+tw,cx+16,cy-14+tw);g.stroke();
+ }
+ // 2. 三层彩鸢高空云栈：「观云少年 · 阿风」（x=5580, y=185）
+ if(wVisible(5500,5700,40,210)){
+  const x=5580,y=185,bob=Math.sin(time*2.8)*1.4;
+  // 少年背影/侧身 + 青白围巾飘扬 + 放上蓝天的风筝线
+  g.fillStyle='#3c6e8c';g.beginPath();g.moveTo(x-12,y);g.lineTo(x-9,y-32+bob);g.lineTo(x+9,y-32+bob);g.lineTo(x+12,y);g.closePath();g.fill();
+  g.fillStyle='#e85c48';g.fillRect(x-9,y-34+bob,18,5);g.fillRect(x-20,y-33+bob+Math.sin(time*5)*2,12,4);
+  g.fillStyle='#f6e2d0';g.beginPath();g.arc(x,y-43+bob,9.5,0,7);g.fill();
+  g.fillStyle='#3d2c22';g.beginPath();g.arc(x,y-47+bob,10,Math.PI,0);g.fill();
+  // 黄铜防风护目镜
+  g.strokeStyle='#e8b852';g.lineWidth=1.8;g.strokeRect(x-7,y-50+bob,6,4);g.strokeRect(x+1,y-50+bob,6,4);
+  // 手里的线轴与飞在高空的彩筝
+  const kx=x+56+Math.sin(time*1.8)*14,ky=y-112+Math.sin(time*2.6)*8;
+  g.strokeStyle='rgba(255,250,238,.78)';g.lineWidth=1.3;g.beginPath();g.moveTo(x+10,y-24+bob);g.quadraticCurveTo(x+32,y-60,kx,ky+12);g.stroke();
+  windKiteToy31(kx,ky,'#68d4c8',time);
+ }
+ // 3. 东段三层云栈：「云脊试音铜钟」（x=6460, y=205）
+ if(wVisible(6380,6540,90,220)){
+  const x=6460,y=205;
+  if(wind23.skyBellSwing87>0)wind23.skyBellSwing87=Math.max(0,wind23.skyBellSwing87-.016);
+  const sw=Math.sin(time*14)*(wind23.skyBellSwing87||0)*.35+Math.sin(time*2)*.05;
+  g.fillStyle='#5a3a22';g.fillRect(x-30,y-96,7,96);g.fillRect(x+23,y-96,7,96);g.fillRect(x-36,y-102,72,9);
+  g.save();g.translate(x,y-93);g.rotate(sw);
+  g.strokeStyle='#b88e50';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(0,18);g.stroke();
+  g.fillStyle='#e5b856';g.beginPath();g.moveTo(-14,42);g.quadraticCurveTo(-12,18,0,18);g.quadraticCurveTo(12,18,14,42);g.closePath();g.fill();
+  g.fillStyle='#8c5a20';g.fillRect(-16,40,32,4);g.fillStyle='#fff4cc';g.beginPath();g.arc(0,46,3.5,0,7);g.fill();
+  g.restore();
+  if(!windFlag23('skyBell87')){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.12*Math.sin(time*3);g.drawImage(WIND_GLASS31,x-34,y-86,68,68);g.restore();}
+ }
+ // 4. 下层古风道：「迷路小信鸽 · 咕咕」（x=4960, y=1650）
+ if(wVisible(4880,5040,1560,1665)){
+  const x=4960,y=1650,hop=Math.abs(Math.sin(time*3.2))*3;
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y,10,3,0,0,7);g.fill();
+  g.fillStyle='#f8f6f0';g.beginPath();g.ellipse(x,y-10-hop,11,8,-.15,0,7);g.fill();
+  g.beginPath();g.arc(x+8,y-18-hop,5.5,0,7);g.fill();
+  g.fillStyle='#d8e4ec';g.beginPath();g.ellipse(x-2,y-10-hop,7,4,.2,0,7);g.fill();
+  g.fillStyle='#f09c44';g.beginPath();g.moveTo(x+13,y-18-hop);g.lineTo(x+18,y-16-hop);g.lineTo(x+13,y-15-hop);g.closePath();g.fill();
+  g.fillStyle='#2a2024';g.beginPath();g.arc(x+10,y-19-hop,1.3,0,7);g.fill();
+  // 脚环小铜信筒
+  g.fillStyle='#e5b852';g.fillRect(x+1,y-5-hop,5,3.5);
+ }
+ // 5. 下层终极圣地：「崖底风弦圣坛 · 七管古铜风琴」（x=5840, y=1650）
+ if(wVisible(5700,5980,1400,1670)){
+  const x=5840,y=1650,got=windFlag23('windAltar87');
+  // 向上绽放的青金星辉圣柱
+  const beam=g.createLinearGradient(0,y-220,0,y);
+  beam.addColorStop(0,'rgba(142,245,228,0)');beam.addColorStop(.55,got?'rgba(142,245,228,.16)':'rgba(142,245,228,.34)');beam.addColorStop(1,'rgba(255,232,174,.26)');
+  g.fillStyle=beam;g.fillRect(x-52,y-220,104,220);
+  // 两级古石雕台座
+  g.fillStyle='#4a4446';g.fillRect(x-68,y-12,136,12);g.fillStyle='#686062';g.fillRect(x-54,y-26,108,14);
+  g.fillStyle='#c99d56';g.fillRect(x-50,y-28,100,2.5);
+  // 七根高低错落的古铜风琴音管
+  const hs=[54,76,98,124,98,76,54];
+  for(let i=0;i<7;i++){
+   const px=x-36+i*12,h=hs[i];
+   g.fillStyle=i===3?'#e8c066':'#c49448';g.fillRect(px-3.5,y-28-h,7,h);
+   g.fillStyle='#fff4ce';g.fillRect(px-2.5,y-26-h,2,h-4);
+   g.fillStyle='#5c3a1c';g.fillRect(px-4.5,y-28-h,9,4);
+  }
+  // 圣坛上方缓缓旋转的青金风旋星印
+  const gy=y-170+Math.sin(time*2.6)*6;
+  g.save();g.translate(x,gy);
+  g.globalCompositeOperation='lighter';g.globalAlpha=got?.38:.75;g.drawImage(WIND_GLASS31,-48,-48,96,96);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  g.rotate(time*(got?.8:1.8));
+  g.strokeStyle=got?'rgba(142,245,228,.65)':'#8ef5e4';g.lineWidth=2.4;
+  g.beginPath();g.arc(0,0,18,0,Math.PI*1.6);g.stroke();
+  g.strokeStyle='#ffe9a6';g.lineWidth=2;g.beginPath();g.arc(0,0,11,Math.PI*.4,Math.PI*2);g.stroke();
+  g.fillStyle='#fff6d8';g.beginPath();g.arc(0,0,4,0,7);g.fill();
+  g.restore();
+ }
+ g.restore();
+}
 {const ww=windWorld23;windWorld23=function(){
  ww();if(level!==3||!wind23)return;
  if(!windRoomAt31()){
   windBazaarDraw85();
+  windVerticalWorld87();
   windZipDraw31();
   windTownPropsDraw80();
   for(const hh of WIND_HOUSES23)if(hh.room!=null)windDoorSign31(hh);
