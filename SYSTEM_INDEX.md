@@ -1,10 +1,10 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-26 23:47 · 对应目录：`development-v5.17.0-preview85/src/`（共 88 个文件，36510 行）
+> 自动生成于 2026-12-27 00:35 · 对应目录：`development-v5.17.1-preview86/src/`（共 88 个文件，36799 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
-- `js/core/world-entry.js:1` (2180 chars)、`js/battle/physics-and-collisions.js:297` (2654 chars)、`js/core/world-drawing.js:395` (2366 chars)、`js/ui/inventory-legacy.js:113` (2550 chars)、`js/ui/inventory-legacy.js:119` (3622 chars)、`js/ui/inventory-legacy.js:120` (2117 chars)、`js/chapter3/world.js:142` (2044 chars)、`js/chapter3/lift-train-and-locks.js:633` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:246` (4669 chars)、`js/ui/parchment-map.js:525` (6348 chars)、`js/ui/parchment-map.js:683` (4630 chars)
+- `js/core/world-entry.js:1` (2180 chars)、`js/battle/physics-and-collisions.js:297` (2623 chars)、`js/core/world-drawing.js:395` (2366 chars)、`js/ui/inventory-legacy.js:113` (2550 chars)、`js/ui/inventory-legacy.js:119` (3622 chars)、`js/ui/inventory-legacy.js:120` (2117 chars)、`js/chapter3/world.js:142` (2044 chars)、`js/chapter3/lift-train-and-locks.js:633` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:246` (4669 chars)、`js/ui/parchment-map.js:525` (6348 chars)、`js/ui/parchment-map.js:683` (4630 chars)
 
 ## 入口与内联主脚本 (`root`)
 - **`index.html`** (122.9KB, 1316L)
@@ -14,7 +14,7 @@
 ## 样式表 (`css`)
 - **`css/frontend-screens.css`** (24.7KB, 366L)
 - **`css/inventory-star-ring.css`** (20.1KB, 659L)
-- **`css/stardust-ui-luxury.css`** (27.7KB, 805L)
+- **`css/stardust-ui-luxury.css`** (28.0KB, 809L)
 - **`css/ui-v69-clarity.css`** (39.4KB, 1392L)
 
 ## 菜单、地图、星环、星引与 HUD (`js/ui`)
@@ -100,10 +100,10 @@
 
 ## 第四章 · 风下长街 (`js/chapter4`)
 - **`js/chapter4/world-and-wind.js`** (67.0KB, 855L)：`SC23W_SRC`:1, `SC23W`:5, `sc23wOk`:7, `WIND_SAVE23`:8, `wind23`:9, `WIND_HOUSES23`:13, `WIND_AWN23`:31, `windLayout23`:35, `WIND_LAMPS23`:68, `WIND_STARS23`:70, `windFresh23`:74, `windLoad23`:75, `windWrite23`:76, `windFlag23`:77 …(+54)
-- **`js/chapter4/encounters.js`** (23.9KB, 282L)：`windComplete24`:5, `WIND_BUNTING24`:14, `WIND_MILLS24`:15, `windDecor24`:16, `windBreak24`:36, `windGliding24`:42, `windGlideTick24`:43, `windGlideDraw24`:48, `windMobs24`:58, `windMob24`:59, `windMobBox24`:60, `windMobsInit24`:61, `windKiteRecover24`:68, `windMobHurt24`:74 …(+16)
-- **`js/chapter4/boss-and-rendering.js`** (24.3KB, 257L)：`KITE24`:8, `windKiteStart24`:9, `windKiteReset23`:11, `windKiteVuln24`:12, `windKiteBox24`:13, `windBellBox24`:14, `windKiteHurt24`:15, `windKiteMelee24`:21, `windKiteTick23`:23, `windToll24`:85, `windKiteDraw23`:86, `windKiteHud24`:114, `WCACHE24`:159, `wCached24`:160 …(+11)
+- **`js/chapter4/encounters.js`** (23.9KB, 283L)：`windComplete24`:5, `WIND_BUNTING24`:14, `WIND_MILLS24`:15, `windDecor24`:16, `windBreak24`:36, `windGliding24`:42, `windGlideTick24`:43, `windGlideDraw24`:48, `windMobs24`:58, `windMob24`:59, `windMobBox24`:60, `windMobsInit24`:61, `windKiteRecover24`:68, `windMobHurt24`:74 …(+16)
+- **`js/chapter4/boss-and-rendering.js`** (26.6KB, 302L)：`KITE24`:8, `windKiteStart24`:9, `windKiteReset23`:11, `windKiteVuln24`:12, `windKiteBox24`:13, `windBellBox24`:14, `windKiteHurt24`:15, `windKiteMelee24`:21, `windKiteTick23`:23, `windToll24`:104, `windKiteDraw23`:105, `windKiteHud24`:133, `WCACHE24`:204, `wCached24`:205 …(+11)
 - **`js/chapter4/music.js`** (1.7KB, 20L)：`WIND_MUSIC24`:2, `WIND_ZONES24`:7, `windMusicKey24v`:8, `windMusicKey24`:9
-- **`js/chapter4/town-expansion.js`** (122.6KB, 1595L)：`WIND_FY31`:6, `WIND_ROOMS31`:7, `windLampStats31`:44, `windTalkLines31`:45, `windInspectLines31`:84, `WIND_KITES31`:129, `WIND_MILL31`:131, `windEastLayout31`:132, `WIND_GLASS31`:151, `windDoorSfx31`:157, `windEnterRoom31`:158, `windLeaveRoom31`:161, `windRoomAt31`:164, `windDoorOf31`:191 …(+21)
+- **`js/chapter4/town-expansion.js`** (133.4KB, 1763L)：`WIND_FY31`:6, `WIND_ROOMS31`:7, `windLampStats31`:44, `windTalkLines31`:45, `windInspectLines31`:84, `WIND_KITES31`:129, `WIND_MILL31`:131, `windEastLayout31`:132, `WIND_GLASS31`:154, `windDoorSfx31`:160, `windEnterRoom31`:161, `windLeaveRoom31`:164, `windRoomAt31`:167, `windDoorOf31`:194 …(+22)
 
 ## js/chapter5 (`js/chapter5`)
 - **`js/chapter5/world.js`** (22.6KB, 449L)：`MIRROR_SAVE55`:3, `MIRROR_Y55`:4, `MIRROR_WORLD55`:5, `M55_ZONES`:9, `M55_LAMPS`:22, `M55_WELLS`:34, `mirrorFresh55`:45, `mirrorSaveIssue55`:58, `mirrorLoad55`:74, `mirrorWrite55`:86, `mirrorFlag55`:94, `mirrorSet55`:95, `mirrorZoneAt55`:97, `mirrorSay55`:117 …(+8)
@@ -114,4 +114,4 @@
 - **`js/chapter5/transition-and-music.js`** (9.6KB, 229L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (40.4KB, 932L)：`qaTick`:908
+- **`js/dev/qa-bridge.js`** (43.3KB, 1003L)：`qaTick`:979

@@ -419,32 +419,36 @@ body.mobile-ui05 #g30hud .art-hud72:not([hidden]) {display: none}
  background: linear-gradient(90deg, transparent, rgba(8, 17, 32, 0.88) 20%, rgba(8, 17, 32, 0.88) 80%, transparent) !important;
 }
 
-/* 统一全局电影字幕式提示流与底部互动胶囊 */
+/* 预览86：彻底消灭底部所有暗黑圆角胶囊 (#srToast21 与全章节交互提示统一改为绘本羊皮纸/木纹书签条，零 999px AI 药丸！) */
 html body.hud37 #srToast21 {
- padding: 9px 26px !important;
- border-radius: 999px !important;
- background: linear-gradient(90deg, rgba(8, 17, 32, 0.88), rgba(15, 29, 50, 0.94), rgba(8, 17, 32, 0.88)) !important;
- border: 1px solid rgba(243, 215, 150, 0.45) !important;
- color: var(--sr64-gold-bright) !important;
- letter-spacing: 0.06em;
- box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.82), 0 0 18px -8px rgba(243, 215, 150, 0.35) !important;
- backdrop-filter: blur(8px);
+ padding: 8px 22px !important;
+ border-radius: 4px !important;
+ background: linear-gradient(180deg, rgba(249, 240, 220, 0.96), rgba(235, 218, 184, 0.96)) !important;
+ border: 1.5px solid #8c6638 !important;
+ color: #362212 !important;
+ font: 600 13.5px/1.4 "Noto Serif CJK SC", "Songti SC", Georgia, serif !important;
+ letter-spacing: 0.7px !important;
+ box-shadow: 0 8px 24px rgba(18, 10, 4, 0.36), inset 0 0 0 2px rgba(255, 251, 240, 0.62), inset 0 0 0 3px rgba(140, 102, 56, 0.24) !important;
+ backdrop-filter: none !important;
 }
 html body.hud37 #prompts20 :is(#moonToast, #forestNotice, #forgeNotice460) {
- background: linear-gradient(90deg, transparent, rgba(8, 18, 32, 0.84) 16%, rgba(8, 18, 32, 0.84) 84%, transparent) !important;
- border-top: 1px solid rgba(243, 215, 150, 0.24) !important;
- border-bottom: 1px solid rgba(243, 215, 150, 0.24) !important;
- color: #f6eedb !important;
+ background: linear-gradient(90deg, transparent, rgba(248, 238, 216, 0.92) 14%, rgba(248, 238, 216, 0.92) 86%, transparent) !important;
+ border-top: 1px solid rgba(140, 102, 56, 0.55) !important;
+ border-bottom: 1px solid rgba(140, 102, 56, 0.55) !important;
+ color: #352213 !important;
+ font-family: "Noto Serif CJK SC", "Songti SC", Georgia, serif !important;
  letter-spacing: 0.06em !important;
 }
 html body.hud37 #prompts20 :is(#moonInteract, #forestAction, #forgeAction460) {
- background: linear-gradient(180deg, rgba(16, 30, 52, 0.92), rgba(9, 18, 34, 0.95)) !important;
- border: 1px solid rgba(243, 215, 150, 0.62) !important;
- border-radius: 999px !important;
- color: var(--sr64-gold-bright) !important;
- padding: 8px 20px !important;
- letter-spacing: 0.06em;
- box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.85), 0 0 18px -6px rgba(243, 215, 150, 0.35) !important;
+ background: linear-gradient(180deg, #f7ecd6, #e7d4b0) !important;
+ border: 1.5px solid #8a6436 !important;
+ border-radius: 4px !important;
+ color: #352213 !important;
+ padding: 7px 18px !important;
+ font: 600 13.5px/1.35 "Noto Serif CJK SC", "Songti SC", Georgia, serif !important;
+ letter-spacing: 0.7px !important;
+ box-shadow: 0 6px 20px rgba(18, 10, 4, 0.4), inset 0 0 0 2px rgba(255, 250, 238, 0.55), inset 0 0 0 3px rgba(142, 102, 54, 0.24) !important;
+ backdrop-filter: none !important;
 }
 /* 预览83：第四章晴檐镇交互提示去 AI 胶囊味 -> 暖米羊皮纸书签条 + 暗胡桃木方形键帽 [R] */
 #windAction23 {

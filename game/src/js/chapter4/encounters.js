@@ -102,9 +102,10 @@ function windMobsTick24(dt){
    }
    if(m.st==='dive'&&p.inv<=0&&overlap(p,windMobBox24(m)))hurt();
   }else if(m.t==='puff'){
-   // 预览82：活态蒲公英风灵（会朝玩家晃动眨眼、腮红耳绒+敌意暖环，一眼认出是可打可下劈弹高的萌系风灵怪！）
+   // 预览86：修复 m.ph*(1.8+near*2.4) 相位自激鬼畜抽搐 Bug -> 改为逐帧累加独立平滑相位 m.bobPh！
    const near=Math.max(0,1-dist/260);
-   if(m.drift){const wv=windLocalX23(m.x,m.y);m.x+=(wv*.15)*dt;m.x+=(m.hx-m.x)*dt*.45;m.y=m.hy+Math.sin(m.ph*(1.8+near*2.4))*(12+near*6)}
+   m.bobPh=(m.bobPh??m.ph)+dt*(1.8+near*2.2);
+   if(m.drift){const wv=windLocalX23(m.x,m.y);m.x+=(wv*.15)*dt;m.x+=(m.hx-m.x)*dt*.45;m.y=m.hy+Math.sin(m.bobPh)*(12+near*5)}
    m.face82=dx>=0?1:-1;
    if(m.st==='idle'&&dist<70&&!m.big){m.st='swell';m.T=.5}
    if(m.st==='swell'&&m.T<=0){m.alive=false;windSeeds24(m.x,m.y,7);burst(m.x,m.y,'#ffffff',20);tone(880,.15,'sine',.03)}

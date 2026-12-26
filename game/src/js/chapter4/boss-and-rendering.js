@@ -24,6 +24,25 @@ function windKiteTick23(dt){
  const p=player,cx=p.x+p.w/2,feet=p.y+p.h;
  if(!wind23.kite){if(windFlag23('ride')&&!windFlag23('boss')&&cx>KITE24.x0+20&&cx<KITE24.x1-20&&Math.abs(feet-KITE24.floor)<6&&p.on)windKiteStart24();return}
  const K=wind23.kite;K.T-=dt;K.flash=Math.max(0,K.flash-dt);K.clang=Math.max(0,K.clang-dt);K.wing+=dt*(K.st==='perch'||K.st==='rest'?2:K.st==='swoop'||K.st==='gale'?14:8);
+ // 预览86：彻底根治 Boss 战跌落塔顶后镜头锁死、人掉到街面还能交互卡死的严重 Bug！
+ if(K.st!=='down'){
+  // 左右高空乱风软界（保留二阶段两侧上升气流活动空间 3175..3845，防止被吹出塔界外）
+  if(p.x<KITE24.x0-95){p.x=KITE24.x0-95;p.vx=Math.max(0,p.vx)}
+  if(p.x+p.w>KITE24.x1+95){p.x=KITE24.x1+95-p.w;p.vx=Math.min(0,p.vx)}
+  // 跌破塔顶下缘：扣血并立刻由乱风卷回钟塔顶台中央；若致命则直接正常重开并重置 Boss！
+  if(p.y>KITE24.floor+115){
+   const alive=p.hp>1,fallY=p.y;
+   p.inv=0;hurt('env');
+   if(alive){
+    p.x=KITE24.mid-p.w/2;p.y=KITE24.floor-p.h-26;p.vx=0;p.vy=-250;p.on=false;p.inv=Math.max(p.inv,1.3);
+    burst(KITE24.mid,KITE24.floor-30,'#ffe4a8',24);
+    if(typeof g30Voice==='function')g30Voice(440,0,.35,.016,[1,2],[1,.25]);
+    windSay23('高空乱风把你托回了钟塔顶台',2.2);
+   }else if(p.y===fallY){
+    windRespawn23();
+   }
+  }
+ }
  const B=K.bell,F=KITE24.floor,windup=.8,swoop=1.2,entry=.85,galeLeg=1.2,lane=-730;
  const edge=(side,pad)=>side>0?KITE24.x1+pad:KITE24.x0-pad;
  const startFlight=(st,T)=>{K.st=st;K.T=T;K.sx=K.x;K.sy=K.y};
@@ -111,9 +130,33 @@ function windKiteDraw23(){
  if(K.clang>0){g.globalCompositeOperation='lighter';g.globalAlpha=K.clang*3;g.drawImage(sc22GlowGold,-80,-60,160,120)}
  g.restore();
 }
-function windKiteHud24(view){const K=wind23?.kite;if(!K||K.st==='intro')return;g.save();const w=Math.min(420,view*.5),x=view/2-w/2,y=50;
- g.fillStyle='rgba(20,40,70,.55)';g.fillRect(x-8,y-22,w+16,40);g.font='bold 14px system-ui';g.textAlign='center';g.fillStyle='#ffffff';g.fillText('负铃风鸢'+(K.phase===2?' · 断绳':''),view/2,y-6);
- g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y+2,w,8);g.fillStyle=K.phase===2?'#ff8a6a':'#ffc93c';g.fillRect(x,y+2,w*K.hp/KITE24.max,8);g.restore()}
+function windKiteHud24(view){
+ const K=wind23?.kite;if(!K||K.st==='intro')return;
+ // 预览86：星夜鎏金电影级首领血条（与鹿神/阿格尼斯统一美学，告别旧扁蓝条！）
+ K.hpLag86=K.hpLag86==null?K.hp:K.hpLag86+(K.hp-K.hpLag86)*.09;
+ const w=Math.min(440,view*.52),x=view/2-w/2,y=46,ratio=Math.max(0,K.hp/KITE24.max),lag=Math.max(ratio,K.hpLag86/KITE24.max);
+ g.save();
+ // 半透暮靛画框底衬 + 双细金线
+ const bg=g.createLinearGradient(x-18,0,x+w+18,0);
+ bg.addColorStop(0,'rgba(12,20,38,0)');bg.addColorStop(.12,'rgba(12,20,38,.78)');bg.addColorStop(.88,'rgba(12,20,38,.78)');bg.addColorStop(1,'rgba(12,20,38,0)');
+ g.fillStyle=bg;g.fillRect(x-18,y-26,w+36,44);
+ g.strokeStyle='rgba(242,212,148,.52)';g.lineWidth=1;
+ g.beginPath();g.moveTo(x-4,y-24);g.lineTo(x+w+4,y-24);g.moveTo(x-4,y+16);g.lineTo(x+w+4,y+16);g.stroke();
+ // 衬线标题
+ g.font='700 14px "Noto Serif CJK SC","Songti SC",Georgia,serif';g.textAlign='center';
+ g.fillStyle='#fff2cf';g.fillText(K.phase===2?'✦ 负铃风鸢 · 断绳狂风 ✦':'✦ 负铃风鸢 · 钟塔守卫 ✦',view/2,y-7);
+ // 血槽与平滑追尾残影条
+ g.fillStyle='rgba(255,244,218,.16)';g.fillRect(x,y+1,w,9);
+ g.fillStyle='rgba(255,232,174,.52)';g.fillRect(x,y+1,w*lag,9);
+ const bar=g.createLinearGradient(x,0,x+w,0);
+ if(K.phase===2){bar.addColorStop(0,'#c94b3b');bar.addColorStop(.55,'#ea824a');bar.addColorStop(1,'#ffd278');}
+ else{bar.addColorStop(0,'#b87c2e');bar.addColorStop(.55,'#e5b34c');bar.addColorStop(1,'#fff0b2');}
+ g.fillStyle=bar;g.fillRect(x,y+1,w*ratio,9);
+ g.strokeStyle='rgba(255,228,166,.7)';g.lineWidth=1;g.strokeRect(x-.5,y+.5,w+1,10);
+ // 两端菱形金饰
+ for(const dx of [x-8,x+w+8]){g.fillStyle='#f6d488';g.beginPath();g.moveTo(dx,y+1);g.lineTo(dx+4,y+5.5);g.lineTo(dx,y+10);g.lineTo(dx-4,y+5.5);g.closePath();g.fill();}
+ g.restore();
+}
 
 // ================= 接线：初始化、每帧、绘制、互动 =================
 {const wc=windCamTarget23;windCamTarget23=function(p){if(wind23&&wind23.kite){const h=H/scale;return KITE24.floor-h*.82}return wc(p)}}
@@ -129,7 +172,9 @@ function windKiteHud24(view){const K=wind23?.kite;if(!K||K.st==='intro')return;g
 }}
 {const ww=windWorld23;windWorld23=function(){ww();if(level!==3||!wind23)return;windArenaDraw24();windRaceDraw24();windMobsDraw24();windGlideDraw24()}}
 {const wf=windFront23;windFront23=function(view,h){wf(view,h);if(level!==3||!wind23)return;windRaceHud24(view);windKiteHud24(view)}}
-{const wtg=windTargets23;windTargets23=function(){const T=wtg(),p=player,cx=p.x+p.w/2,feet=p.y+p.h;
+{const wtg=windTargets23;windTargets23=function(){
+ if(wind23?.kite&&wind23.kite.st!=='down')return [];
+ const T=wtg(),p=player,cx=p.x+p.w/2,feet=p.y+p.h;
  if(!wind23.race&&Math.abs(cx-(WIND_RACE24.x+80))<72&&Math.abs(feet-610)<45)T.unshift({k:'race',label:'和风信童说话'});
  if(!wind23.arena&&!wind23.race&&!windFlag23('arena')&&Math.abs(cx-WIND_ARENA24.bellX)<68&&Math.abs(feet-610)<45)T.unshift({k:'arena80',label:'摇响风铃 · 开启纸鸢试炼'});
  return T}}

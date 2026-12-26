@@ -873,6 +873,77 @@
    }
    return {err:'unknown step'};
   },
+  devVerify86(step){
+   if(step==='puffCalm'){
+    wind23.inRoom=null;
+    const puff=windMobs24.find(m=>m.alive&&m.t==='puff'&&m.drift);
+    if(!puff)return {err:'no puff'};
+    puff.ph=420; // Simulate playing for 7 minutes (the exact condition that triggered 30Hz twitch!)
+    player.x=puff.x-80;player.y=puff.y;player.vx=0;player.vy=0;
+    const ys=[];
+    for(let i=0;i<10;i++){windMobsTick24(1/60);ys.push(Math.round(puff.y*10)/10);}
+    const maxStep=Math.max(...ys.slice(1).map((y,i)=>Math.abs(y-ys[i])));
+    return {ys,maxStep};
+   }
+   if(step==='magnetLockStart'){
+    if(!G30.skills.includes('bell_magnet'))G30.skills.push('bell_magnet');
+    const s=collect.find(c=>!c.got&&c.x>15000);
+    if(!s)return {err:'no star'};
+    qa._magStar86=s;
+    player.x=s.x-145;player.y=s.y-20;player.vx=0;player.vy=0;
+    return {starX:s.x,starY:s.y};
+   }
+   if(step==='magnetLockBackoff'){
+    const s=qa._magStar86;if(!s)return {err:'no star'};
+    const locked=!!s.mLock86;
+    player.x=s.x-225;player.vx=0;player.vy=0;
+    return {locked,gotAlready:!!s.got};
+   }
+   if(step==='magnetLockCheck'){
+    const s=qa._magStar86;
+    return {collectedAfterBackoff:!!s?.got,stillLocked:!!s?.mLock86};
+   }
+   if(step==='windmillRidge'){
+    wind23.inRoom=null;windSet23('millKey');
+    player.x=16650;player.y=220-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=16120;camY=-220;
+    windUi23();
+    windSay23('刹车松开了 · 大风车呼啸运转，风力顺着皮带传向对岸绞盘！',4);
+    const toastBr=getComputedStyle(document.getElementById('srToast21')).borderRadius;
+    return {toastBr,promptText:windAction23El.textContent};
+   }
+   if(step==='grainMeadow'){
+    wind23.inRoom=null;
+    player.x=15320;player.y=220-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=14920;camY=-140;
+    return {ok:true};
+   }
+   if(step==='highlandVista'){
+    wind23.inRoom=null;
+    player.x=18100;player.y=220-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=17560;camY=-140;
+    windUi23();
+    const prompt=windAction23El.textContent;
+    windInteract23();
+    return {prompt,vistaFlag:windFlag23('vista86'),dlgSkin:dialogue18.dataset.skin};
+   }
+   if(step==='bossFallGuard'){
+    closeDialogue18();
+    wind23.inRoom=null;windSet23('ride');
+    player.hp=5;
+    player.x=KITE24.mid-player.w/2;player.y=KITE24.floor-player.h;player.vx=0;player.vy=0;player.on=true;
+    windKiteStart24();wind23.kite.st='hover';wind23.kite.T=2;
+    const targetsDuringBoss=windTargets23().length;
+    // Simulate falling off the Clock Tower edge down below KITE24.floor + 115!
+    player.y=KITE24.floor+140;
+    windKiteTick23(1/60);
+    const rescuedY=Math.round(player.y);
+    const rescuedX=Math.round(player.x);
+    cam=KITE24.mid-W/scale/2;camY=KITE24.floor-H/scale*.82;
+    return {targetsDuringBoss,rescuedX,rescuedY,backOnRoof:rescuedY<KITE24.floor};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

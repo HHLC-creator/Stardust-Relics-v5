@@ -139,9 +139,12 @@ function windEastLayout31(){
  add(14900,220,2800,530,'street');add(14780,285,110,16,'eave',{specialShortcut08:true});
  add(17700,220,1500,24,'dock',{specialShortcut08:true});   // 观风台栈道
  add(17700,244,1500,500,'wall');
- // 坡上的高台与风车塔周围的架子
- add(14400,250,140,16,'ledge',{specialShortcut08:true});add(15150,190,120,16,'ledge',{specialShortcut08:true});
- add(16360,90,130,16,'ledge',{specialShortcut08:true});add(16760,-10,130,16,'ledge',{specialShortcut08:true});add(16540,-130,150,16,'ledge',{specialShortcut08:true});
+ // 预览86：风车坡与观风台高台全部配实木斜撑/落地脚手架（由 windHighlandDraw86 实打实接地，彻底告别蓝天浮板！）
+ add(14400,250,140,16,'ledge',{specialShortcut08:true,highlandScaffold86:350});
+ add(15150,190,120,16,'ledge',{specialShortcut08:true,highlandScaffold86:220});
+ add(16360,90,130,16,'ledge',{specialShortcut08:true,highlandScaffold86:220});
+ add(16760,-10,130,16,'ledge',{specialShortcut08:true,highlandScaffold86:220});
+ add(16540,-130,150,16,'ledge',{specialShortcut08:true,highlandScaffold86:220});
  // 室内（每间屋各有高低货架/床铺/ loft）
  for(const R of WIND_ROOMS31){const x0=R.x0;
   add(x0,WIND_FY31,1000,140,'roomfloor',{room31:1});add(x0-40,WIND_FY31-460,40,600,'roomwall',{room31:1});add(x0+1000,WIND_FY31-460,40,600,'roomwall',{room31:1});add(x0,WIND_FY31-480,1000,40,'roomwall',{room31:1});
@@ -174,7 +177,7 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
 {const wm=windMobsInit24;windMobsInit24=function(){wm();const M=(...a)=>windMobs24.push(windMob24(...a));
  // 预览85：风铃集市 (9600..12260) 为晴檐东段热闹安全集市，野外风系怪优雅移至渠桥东与风车坡 (12550..18600)！
  M('puff',12580,470,{drift:1,big:1});M('kite',12920,435);M('chime',13460,410);
- M('puff',13920,320,{drift:1,big:1});M('kite',14650,210);M('chime',15400,145);M('puff',16100,70,{drift:1,big:1});M('kite',16900,60);M('chime',17900,145);M('kite',18500,80)}}
+ M('puff',13920,320,{drift:1,big:1});M('kite',14650,210);M('chime',15660,145);M('puff',16120,75,{drift:1,big:1});M('kite',17120,65);M('chime',17860,145);M('kite',18520,80)}}
 
 /* ---------- 镜头、云海、风、音乐：室内与滑索例外 ---------- */
 {const ct=windCamTarget23;windCamTarget23=function(p){const h=H/scale;
@@ -185,7 +188,7 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
 if(typeof WIND_ZONES24!=='undefined'){const last=WIND_ZONES24[WIND_ZONES24.length-1];last[2]=9640;WIND_ZONES24.push(['street',9640,12400],['bridge',12400,15000],['dawn',15000,1e9])}
 {const mk=windMusicKey24;windMusicKey24=function(){const R=windRoomAt31();if(R&&!(wind23.kite&&wind23.kite.st!=='down'))return R.music;return mk()}}
 {const ge=windEnv23;windEnv23=function(view,h){const R=windRoomAt31();if(R){const c=R.env||['#1c120c','#0e0906'],gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.fillRect(0,0,view,h);return}ge(view,h)}}
-{const gb=windBackdrop23;windBackdrop23=function(){const R=windRoomAt31();if(R){windRoomDraw31(R,wind23.inRoom);return}gb()}}
+{const gb=windBackdrop23;windBackdrop23=function(){const R=windRoomAt31();if(R){windRoomDraw31(R,wind23.inRoom);return}gb();windHighlandDraw86();windMillDraw31();}}
 
 /* ---------- 互动目标 ---------- */
 function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
@@ -211,6 +214,7 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
  // 对岸绞盘：大风车没转之前没有动力
  if(!windFlag23('rope')&&!wind23.winchSeq85&&windFlag23('grille')&&!windFlag23('mill')&&near(8700,610,70)){T=T.filter(t=>t.k!=='winch');T.unshift({k:'winchDead31',label:'看看绞盘'})}
  if(near(WIND_MILL31.x,WIND_MILL31.base,74)&&!windFlag23('mill')&&!wind23.millSeq85)T.unshift({k:'brake31',label:windFlag23('millKey')?'用铜钥匙松开大风车刹车':'查看大风车刹车锁'});
+ if(near(18100,220,68))T.unshift({k:'telescope31',label:'透过观风铜镜远眺晴檐镇'});
  if(windFlag23('mill')&&near(18860,220,70)&&!wind23.zip)T.unshift({k:'zip31',label:'顺着滑索回对岸'});
  return T}}
 {const wint=windInteract23;windInteract23=function(){
@@ -307,6 +311,18 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
   if(typeof g30Voice==='function')[1046.5,1318.5].forEach((f,k)=>g30Voice(f,k*.09,.3,.014,[1,2],[1,.25]));
   windSay23('插入黄铜钥匙 · 拧开大风车刹车铜锁……',2.4);
   return}
+ if(t.k==='telescope31'){
+  const first=!windFlag23('vista86');
+  if(first){windSet23('vista86');if(typeof g30ChangeDust==='function')g30ChangeDust(40);}
+  burst(18100,165,'#ffe8a4',22);
+  if(typeof g30Voice==='function')[523.3,659.3,784,1046.5].forEach((f,k)=>g30Voice(f,k*.1,.9,.014,[1,2],[1,.25]));
+  openDialogue18('观风星镜 · 云海远眺',[
+   '黄铜镜筒越过翻涌的云海，将整座晴檐镇收进澄明光圈：红瓦与青瓦沿崖排开，旧邮亭旁的古钟塔直指晴空。',
+   windFlag23('boss')?'钟冠的铜钟在阳光下泛着柔和金光，长街的彩旗与风铃集市正顺着和风一起轻轻摇晃。':'高处的风穿过风车坡与断桥，正静静等着跨崖索道与钟声重新连成一线。',
+   first?'你在观风石台刻痕旁拾得前人留给远行客的星屑赠礼（✦ 40 星屑）。':'云海无边，风从这里吹向下一座遥远的岸边。'
+  ],{skin:'parchment'});
+  return;
+ }
  if(t.k==='zip31'){wind23.zip={t:0,dur:7.2};windSay23('抓紧了 —— 滑回对岸',2.6);if(typeof g30Noise==='function')g30Noise(0,7,.012,1800,.6);return}
 }}
 
@@ -961,11 +977,163 @@ function windBazaarDraw85(){
  }
  g.restore();
 }
+// ===== 预览86：风车坡与观风台（x=13300..19000）完整云崖风物景观（彻底告别“烂尾楼”空旷感，全实木落地零浮板！） =====
+function windHighlandDraw86(){
+ if(!wVisible(13250,19100,-240,560))return;
+ g.save();
+ // 1. 给风车坡与大风车周围 5 处高台补画实打实落地的木架/斜撑（告别蓝天光秃浮板！）
+ const scaffolds=[
+  [14400,250,140,350,0],[15150,190,120,220,0],
+  [16360,90,130,220,1],[16760,-10,130,220,-1],[16540,-130,150,220,0]
+ ];
+ for(const [sx,sy,sw,baseY,braceDir] of scaffolds){
+  if(!wVisible(sx-40,sx+sw+40,sy-30,baseY+10))continue;
+  if(braceDir===0&&sy>-80){
+   // 落地双木柱 + 交叉斜撑
+   for(const px of [sx+14,sx+sw-20]){
+    g.fillStyle='#5c3d28';g.fillRect(px,sy+10,7,baseY-sy-10);
+    g.fillStyle='#8c6242';g.fillRect(px+1,sy+10,2,baseY-sy-10);
+    g.fillStyle='#3d2616';g.fillRect(px-3,baseY-6,13,6);
+   }
+   g.strokeStyle='#6e4b30';g.lineWidth=2.5;
+   g.beginPath();g.moveTo(sx+17,sy+14);g.lineTo(sx+sw-17,baseY-10);g.moveTo(sx+sw-17,sy+14);g.lineTo(sx+17,baseY-10);g.stroke();
+  }else if(braceDir!==0){
+   // 锚入大风车塔身的粗木斜撑托架（左台向右撑入塔壁，右台向左撑入塔壁）
+   const wallX=braceDir>0?sx+sw-6:sx+6,farX=braceDir>0?sx+14:sx+sw-14;
+   g.fillStyle='#3e3338';g.fillRect(wallX-4,sy+6,8,64);
+   g.strokeStyle='#5c3d28';g.lineWidth=6;g.beginPath();g.moveTo(farX,sy+10);g.lineTo(wallX,sy+62);g.stroke();
+   g.strokeStyle='#8c6242';g.lineWidth=2;g.beginPath();g.moveTo(farX,sy+9);g.lineTo(wallX,sy+60);g.stroke();
+  }else{
+   // 顶层风车检修挑台：双斜木梁牢牢撑在大风车塔壁两侧
+   g.strokeStyle='#5c3d28';g.lineWidth=5;
+   g.beginPath();g.moveTo(sx+16,sy+10);g.lineTo(sx+46,sy+58);g.moveTo(sx+sw-16,sy+10);g.lineTo(sx+sw-46,sy+58);g.stroke();
+  }
+  // 细木护栏
+  g.strokeStyle='#7a5336';g.lineWidth=2;
+  for(let rx=sx+8;rx<sx+sw-4;rx+=24){g.beginPath();g.moveTo(rx,sy);g.lineTo(rx,sy-16);g.stroke();}
+  g.beginPath();g.moveTo(sx+4,sy-16);g.lineTo(sx+sw-4,sy-16);g.stroke();
+ }
+ // 2. 观风台长街石木矮栏 + 暖铜路灯 + 随风起伏的金麦与野雏菊（x=14920..18920, y=220）
+ const Y=220;
+ if(wVisible(14900,18960,120,240)){
+  // 错落有致的云崖木矮栅栏（留出风车门与交互点呼吸空档）
+  const fenceSegs=[[14930,15040],[15270,15780],[15920,16480],[16780,17000],[17240,17520],[17680,18010],[18200,18310],[18440,18680]];
+  for(const [x0,x1] of fenceSegs){
+   if(!wVisible(x0-20,x1+20,Y-40,Y+10))continue;
+   g.fillStyle='#6c4a30';for(let x=x0;x<=x1;x+=36)g.fillRect(x,Y-24,5,24);
+   g.fillStyle='#8c6240';g.fillRect(x0,Y-21,x1-x0+5,3.5);g.fillRect(x0,Y-11,x1-x0+5,3);
+  }
+  // 暖铜里程小风灯柱
+  for(const lx of [15030,15530,16100,17120,17680,18290]){
+   if(!wVisible(lx-50,lx+50,Y-110,Y+10))continue;
+   g.fillStyle='#4a3222';g.fillRect(lx-3,Y-78,6,78);g.fillRect(lx-3,Y-78,20,4);
+   const sw=Math.sin(time*2.2+lx)*.12;
+   g.save();g.translate(lx+14,Y-74);g.rotate(sw);
+   g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(WIND_GLASS31,-26,-16,52,52);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+   g.fillStyle='#ffd68a';g.beginPath();g.ellipse(0,10,6,8,0,0,7);g.fill();
+   g.fillStyle='#3d281a';g.fillRect(-4,1,8,2.5);g.fillRect(-4,17,8,2.5);g.restore();
+  }
+  // 沿崖摇曳的金色高地麦穗与小白雏菊
+  for(let x=14940;x<18900;x+=42){
+   if(!wVisible(x-20,x+20,Y-36,Y+6))continue;
+   if(Math.abs(x-WIND_MILL31.x)<125)continue;
+   const sw=Math.sin(time*2.8+x*.03)*4;
+   g.strokeStyle='#88b862';g.lineWidth=1.6;
+   g.beginPath();g.moveTo(x,Y);g.quadraticCurveTo(x+sw*.5,Y-10,x+sw,Y-18-(x%7));g.stroke();
+   g.beginPath();g.moveTo(x+6,Y);g.quadraticCurveTo(x+6+sw*.6,Y-8,x+8+sw,Y-14-(x%5));g.stroke();
+   if((x/42|0)%3===0){g.fillStyle='#f4cf6a';g.beginPath();g.ellipse(x+sw,Y-20-(x%7),3,5,.2,0,7);g.fill();}
+   else if((x/42|0)%3===1){g.fillStyle='#fffaf0';g.beginPath();g.arc(x+8+sw,Y-15-(x%5),3,0,7);g.fill();g.fillStyle='#f2c44c';g.beginPath();g.arc(x+8+sw,Y-15-(x%5),1.3,0,7);g.fill();}
+  }
+ }
+ // 3. 风车西侧「云崖晒麦坪」（x=15060..15250：木晒麦架 + 堆叠麦袋 + 石磨盘，呼应磨坊主题！）
+ if(wVisible(15000,15320,Y-120,Y+10)){
+  // 晒麦木架
+  g.fillStyle='#5c3a22';g.fillRect(15065,Y-88,7,88);g.fillRect(15145,Y-88,7,88);g.fillRect(15058,Y-86,100,6);g.fillRect(15065,Y-48,86,5);
+  for(let i=0;i<5;i++){
+   const wx=15078+i*16,sw=Math.sin(time*2.6+i)*2;
+   g.fillStyle='#e5bc5c';g.beginPath();g.moveTo(wx,Y-80);g.lineTo(wx-6+sw,Y-54);g.lineTo(wx+6+sw,Y-54);g.closePath();g.fill();
+   g.fillStyle='#b84c38';g.fillRect(wx-3,Y-74,6,3);
+  }
+  // 鼓鼓的面粉麦袋与圆石磨盘
+  for(const [bx,by,r] of [[15178,Y-16,16],[15206,Y-14,14],[15192,Y-32,12]]){
+   g.fillStyle='#e2d0aa';g.beginPath();g.ellipse(bx,by,r,r*.88,0,0,7);g.fill();
+   g.strokeStyle='#9c7e52';g.lineWidth=1.4;g.stroke();
+   g.fillStyle='#b84c38';g.fillRect(bx-5,by-r*.7,10,3);
+  }
+  g.fillStyle='#9e968c';g.beginPath();g.ellipse(15242,Y-14,18,14,0,0,7);g.fill();g.fillStyle='#6e6860';g.beginPath();g.arc(15242,Y-14,4.5,0,7);g.fill();
+ }
+ // 4. 风坡木路标 & 测风袖筒旗杆（x=15840）
+ if(wVisible(15780,15940,Y-160,Y+10)){
+  const mx=15840;
+  g.fillStyle='#5a3b24';g.fillRect(mx-4,Y-132,8,132);g.fillStyle='#3d2616';g.fillRect(mx-10,Y-7,20,7);
+  // 双指路牌
+  g.fillStyle='#f2e2c2';g.beginPath();g.moveTo(mx-4,Y-86);g.lineTo(mx+44,Y-86);g.lineTo(mx+54,Y-77);g.lineTo(mx+44,Y-68);g.lineTo(mx-4,Y-68);g.closePath();g.fill();
+  g.strokeStyle='#6e4c2e';g.lineWidth=1.4;g.stroke();
+  g.fillStyle='#5c3a20';g.font='bold 9.5px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('观风大风车',mx+22,Y-74);
+  // 随风飘舞的红白测风袖筒
+  const fl=Math.sin(time*5)*5;
+  for(let s=0;s<4;s++){
+   g.fillStyle=s%2?'#f6eedc':'#d85240';
+   g.beginPath();g.moveTo(mx+4+s*11,Y-128+s*1.2+fl*.2*s);g.lineTo(mx+15+s*11,Y-126+s*1.4+fl*.25*(s+1));
+   g.lineTo(mx+15+s*11,Y-114-s*1.2+fl*.25*(s+1));g.lineTo(mx+4+s*11,Y-112-s*1+fl*.2*s);g.closePath();g.fill();
+  }
+ }
+ // 5. 三棵云崖银桦风树（x=17020 / 17580 / 18360，石花坛扎根 + 柔和随风摇曳的苍翠树冠！）
+ for(const [tx,scaleT] of [[17020,1.0],[17580,1.15],[18360,.92]]){
+  if(!wVisible(tx-90,tx+90,Y-210,Y+10))continue;
+  const sw=Math.sin(time*1.9+tx*.02)*6*scaleT;
+  // 落地石砌树坛
+  g.fillStyle='#8d8376';g.fillRect(tx-24,Y-12,48,12);g.fillStyle='#b6ab9c';g.fillRect(tx-27,Y-15,54,4);
+  // 舒展微倾的银桦木干
+  g.strokeStyle='#6a4a32';g.lineWidth=9*scaleT;g.lineCap='round';
+  g.beginPath();g.moveTo(tx,Y-12);g.quadraticCurveTo(tx+6*scaleT,Y-68*scaleT,tx+12*scaleT+sw*.35,Y-118*scaleT);g.stroke();
+  g.strokeStyle='#8e6848';g.lineWidth=3*scaleT;
+  g.beginPath();g.moveTo(tx-2,Y-16);g.quadraticCurveTo(tx+4*scaleT,Y-68*scaleT,tx+10*scaleT+sw*.35,Y-114*scaleT);g.stroke();
+  // 三团层次分明的绘本柔绿树冠
+  const cx=tx+12*scaleT+sw,cy=Y-126*scaleT;
+  g.fillStyle='#4a8268';g.beginPath();g.arc(cx-24*scaleT,cy+14*scaleT,26*scaleT,0,7);g.arc(cx+26*scaleT,cy+10*scaleT,24*scaleT,0,7);g.fill();
+  g.fillStyle='#62a07e';g.beginPath();g.arc(cx,cy-6*scaleT,34*scaleT,0,7);g.fill();
+  g.fillStyle='#8cc49a';g.beginPath();g.arc(cx-8*scaleT,cy-16*scaleT,18*scaleT,0,7);g.arc(cx+14*scaleT,cy-4*scaleT,14*scaleT,0,7);g.fill();
+ }
+ // 6. 观风台互动秘境：「观风星镜台」（x=18100：石砌罗盘观景台 + 远眺黄铜天文望远镜！）
+ if(wVisible(17980,18220,Y-140,Y+10)){
+  const ox=18100;
+  g.fillStyle='#7c746a';g.fillRect(ox-58,Y-12,116,12);g.fillStyle='#a89e90';g.fillRect(ox-46,Y-20,92,8);
+  g.fillStyle='#d8ae5c';g.fillRect(ox-32,Y-22,64,2.5);
+  // 铜镜三脚架与倾斜指向西侧晴檐镇的望远镜筒
+  g.strokeStyle='#5c3d24';g.lineWidth=4;
+  g.beginPath();g.moveTo(ox-16,Y-20);g.lineTo(ox,Y-62);g.lineTo(ox+16,Y-20);g.stroke();
+  g.save();g.translate(ox,Y-66);g.rotate(-.24);
+  g.fillStyle='#d4a046';g.fillRect(-30,-6,52,12);g.fillStyle='#f4d482';g.fillRect(-26,-4,44,4);
+  g.fillStyle='#6b4620';g.fillRect(-34,-8,7,16);g.fillRect(20,-5,8,10);
+  g.fillStyle='#9ce4ff';g.beginPath();g.ellipse(-34,0,2.5,6,0,0,7);g.fill();
+  g.restore();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.32+.1*Math.sin(time*2.6);g.drawImage(WIND_GLASS31,ox-52,Y-102,72,72);g.restore();
+  g.fillStyle='#4a2e1a';g.fillRect(ox-40,Y-112,80,17);g.fillStyle='#f6ebd4';g.fillRect(ox-37,Y-109,74,11);
+  g.fillStyle='#5c381c';g.font='bold 10.5px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('观风星镜台',ox,Y-100);
+ }
+ // 7. 观风滑索启程亭（x=18690..18840：条纹帆布木凉亭 + 启程铜铃 + 盘绳长凳）
+ if(wVisible(18640,18940,Y-160,Y+10)){
+  const px=18690,pw=144;
+  g.fillStyle='#5b3a22';g.fillRect(px+6,Y-122,7,122);g.fillRect(px+pw-13,Y-122,7,122);
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4ebd6':'#2f7068';g.fillRect(px+i*18,Y-128,18,20);g.beginPath();g.arc(px+i*18+9,Y-108,9,0,Math.PI);g.fill();}
+  g.fillStyle='#4a2e1a';g.fillRect(px-3,Y-132,pw+6,5);
+  // 亭下木长凳与盘好的滑索备用绳圈
+  g.fillStyle='#784e2e';g.fillRect(px+22,Y-24,78,6);g.fillRect(px+28,Y-18,6,18);g.fillRect(px+88,Y-18,6,18);
+  g.strokeStyle='#c9a66c';g.lineWidth=3.5;g.beginPath();g.arc(px+116,Y-12,10,0,7);g.stroke();
+  // 亭檐小铜铃
+  const sw=Math.sin(time*3)*2.5;g.strokeStyle='#b88e50';g.lineWidth=1.4;g.beginPath();g.moveTo(px+pw-24,Y-108);g.lineTo(px+pw-24+sw,Y-90);g.stroke();
+  g.fillStyle='#e8b856';g.beginPath();g.arc(px+pw-24+sw,Y-88,5,0,7);g.fill();
+  g.fillStyle='#4a2e1a';g.fillRect(px+28,Y-150,88,18);g.fillStyle='#f6ebd4';g.fillRect(px+31,Y-147,82,12);
+  g.fillStyle='#24544c';g.font='bold 10.5px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('观风滑索亭',px+72,Y-137);
+ }
+ g.restore();
+}
 {const ww=windWorld23;windWorld23=function(){
  ww();if(level!==3||!wind23)return;
  if(!windRoomAt31()){
   windBazaarDraw85();
-  windMillDraw31();windZipDraw31();
+  windZipDraw31();
   windTownPropsDraw80();
   for(const hh of WIND_HOUSES23)if(hh.room!=null)windDoorSign31(hh);
   for(const k of WIND_KITES31)if(!windFlag23(k.id)&&wVisible(k.x-40,k.x+40,k.y-40,k.y+80)){
