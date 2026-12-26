@@ -34,7 +34,12 @@ const WIND_ROOMS31=[
   shelves:[[210,-118,165],[665,-118,175]],
   inspect:{x:745,k:'bellShelf',label:'端详琳琅货架'},
   env:['#23180f','#120b07'],
-  npc:{name:'晴铃',col:'#3e7c78',hat:'bell'}}
+  npc:{name:'晴铃',col:'#3e7c78',hat:'bell'}},
+ {name:'古钟塔 · 巨摆殿',sign:'古 钟 塔',x0:10200,music:'post',kind:'clocktower',npcX:null,
+  shelves:[[180,-115,175],[675,-115,235]],
+  inspect:{x:255,k:'towerLog',label:'翻阅古钟塔修缮手记'},
+  env:['#161d2c','#0c101a'],
+  npc:null,chest:{stardust:35}}
 ];
 function windLampStats31(){const list=typeof WIND_LAMPS23!=='undefined'?WIND_LAMPS23:[];const on=list.filter(L=>L.on||windFlag23('lamp_'+L.id)).length;return {on,total:list.length}}
 function windTalkLines31(R){
@@ -59,9 +64,9 @@ function windTalkLines31(R){
  }
  if(n==='磨坊工'){
   if(millOn)return bossDone?['听见吗？磨盘转得匀匀实实，连风里的谷壳香都比前几天甜些。','多亏你爬上观风台，我这双老寒腿才不用再硬撑着上陡坡啦。']:['听见了吗？磨盘又在唱歌了！','对面山崖的绞盘也吃上风力了，沿着风车旁那条滑索就能直接滑回对岸站台。'];
-  if(windFlag23('millKey'))return['铜钥匙你已经收好了，顺着东边风车坡一直爬上观风台就能找到大风车。','松开刹车之后，风车旁的滑索能直接荡回对岸塔站——风大时抓稳把手就行！'];
-  windSet23('millKey');setTimeout(()=>windSay23('获得 · 大风车的刹车钥匙',3),400);
-  return['大风车的刹车锈死好久了，铜钥匙就挂在我手边墙上，可我前阵子扭了脚爬不上观风台。','墙上那把钥匙你拿去吧！只要风车一转起来，整条缆绳和崖边的绞盘都有劲了。','风车旁边还绷着一条滑索，转完风车就能直接滑回对岸——别往下看云海就好。'];
+  if(windFlag23('millKey'))return['铜钥匙你已经亲手摘下来啦，顺着东边风车坡一直爬上观风台就能找到大风车。','松开刹车之后，风车旁的滑索能直接荡回对岸塔站——风大时抓稳把手就行！'];
+  windSet23('millAskedKey');
+  return['大风车的刹车锈死好久了，铜钥匙就挂在我左手边铁炉旁的黄铜墙钩上，可我前阵子扭了脚站不起来。','劳驾你走去墙边亲自把那把系着红穗的铜钥匙摘下来吧！','只要用它打开观风台大风车的刹车锁，整条缆绳和对岸的绞盘就全有劲了。'];
  }
  if(n==='退休的灯匠'){
  const {on,total}=windLampStats31();
@@ -97,6 +102,11 @@ function windInspectLines31(R){
   return bought>=BELL_SHOP_ITEMS80.length
    ?['三层胡桃木货架上已经贴满朱红的「已藏」小笺，几只琉璃试音铃仍在窗风里轻轻叮当。','晴铃在账簿末页添了一行小字：「此间珍藏，俱已逢主。」']
    :['胡桃木货架上井井有条地陈列着铜铃、燕羽风带与泛黄舆图，每件器物旁都压着晴铃手写的羊皮纸签。','想挑哪一件，走到柜台前找晴铃翻开货架账簿便是。'];
+ }
+ if(k==='towerLog'){
+  return windFlag23('boss')
+   ?['《古钟塔修缮手记 · 末页》','「今日大钟复鸣，卡涩七载的主摆齿轮竟自行咬合如新。原来那只负铃风鸢并非恶兽，只是守着风里残存的旧钟韵不肯离去。」','「塔中检修绳梯已长久放下，日后往来旅人可由大厅径直登台观云。——老钟表匠 记」']
+   :['《古钟塔修缮手记 · 节录》','「晴檐镇立于云崖之上，全凭这口大铜钟为远航风船定音。七年前大风吹断跨崖牵引索，一只背负碎铃的大鸟筑巢钟冠，谁敲钟它便顺风发狂。」','「塔顶检修绳梯也被狂风卷上了高梁。若有人能修通对岸索道、乘车返镇并自外栈道登顶平息风乱，便可从塔顶放下这座内部捷径梯。」'];
  }
  const {on,total}=windLampStats31();
  return['木架上支着一盏尚未糊完最后一面红绸的八角星灯，竹骨削得细匀笔直。','屋檐那排同步风街星灯的小灯笼里，已经亮起了 '+on+' / '+total+' 盏。'];
@@ -162,8 +172,9 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
  cam=Math.max(0,Math.min(WORLD-W/scale,player.x-W/scale*.4));
 }}
 {const wm=windMobsInit24;windMobsInit24=function(){wm();const M=(...a)=>windMobs24.push(windMob24(...a));
- M('kite',10150,435);M('puff',10900,360,{drift:1});M('chime',11420,520);M('puff',12380,470,{drift:1,big:1});M('kite',12900,435);
- M('puff',13900,320,{drift:1,big:1});M('kite',14650,210);M('chime',15400,145);M('puff',16100,70,{drift:1,big:1});M('kite',16900,60);M('chime',17900,145);M('kite',18500,80)}}
+ // 预览85：风铃集市 (9600..12260) 为晴檐东段热闹安全集市，野外风系怪优雅移至渠桥东与风车坡 (12550..18600)！
+ M('puff',12580,470,{drift:1,big:1});M('kite',12920,435);M('chime',13460,410);
+ M('puff',13920,320,{drift:1,big:1});M('kite',14650,210);M('chime',15400,145);M('puff',16100,70,{drift:1,big:1});M('kite',16900,60);M('chime',17900,145);M('kite',18500,80)}}
 
 /* ---------- 镜头、云海、风、音乐：室内与滑索例外 ---------- */
 {const ct=windCamTarget23;windCamTarget23=function(p){const h=H/scale;
@@ -182,14 +193,24 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
  let T=wtg();const p=player,cx=p.x+p.w/2,feet=p.y+p.h,near=(x,y,r=46)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<40,R=windRoomAt31();
  if(R){T=[];const i=wind23.inRoom;
   if(near(R.x0+110,WIND_FY31,58))T.push({k:'exit31',label:'出门'});
-  if(near(R.x0+R.npcX,WIND_FY31,58))T.push({k:'talk31',label:'和'+R.npc.name+'说话'});
+  if(R.npc&&near(R.x0+R.npcX,WIND_FY31,58))T.push({k:'talk31',label:'和'+R.npc.name+'说话'});
+  if(R.kind==='mill'&&!windFlag23('millKey')&&!wind23.keyAnim85&&near(R.x0+377,WIND_FY31,64))T.unshift({k:'pickKey31',label:'从墙钩摘下大风车铜钥匙'});
+  if(R.kind==='clocktower'&&near(R.x0+500,WIND_FY31,66)){
+   if(windFlag23('ride')||windFlag23('boss'))T.unshift({k:'towerClimb31',label:'沿塔内检修梯直登钟楼高台'});
+   else T.push({k:'towerLadderLocked31',label:'仰望高悬的塔顶检修梯'});
+  }
   if(R.inspect&&near(R.x0+R.inspect.x,WIND_FY31,54))T.push({k:'inspect31',label:R.inspect.label});
-  if(R.chest&&!windFlag23('chest'+i)&&near(R.x0+880,WIND_FY31,58))T.push({k:'chest31',label:'打开箱子'});
+  if(R.chest&&!windFlag23('chest'+i)&&near(R.x0+880,WIND_FY31,58))T.push({k:'chest31',label:R.kind==='clocktower'?'开启星铜礼匣':'打开箱子'});
   return T}
+ if(near(3520,610,44))T.unshift({k:'enter31',room:6,from:{x:3520,y:610},label:'进入 古钟塔 · 巨摆殿'});
  for(const hh of WIND_HOUSES23){if(hh.room==null)continue;const d=windDoorOf31(hh);if(near(d.x,d.y,34))T.unshift({k:'enter31',room:hh.room,from:d,label:'进入 '+WIND_ROOMS31[hh.room].name})}
+ // 东段「风铃集市」三大互动地标（陶笛摊 / 蜜桃茶摊 / 寄愿风铃架）
+ if(near(10160,610,64))T.unshift({k:'ocarina31',label:'试吹云釉陶笛'});
+ if(near(11070,610,64))T.unshift({k:'tea31',label:windFlag23('teaFree85')?'品一杯云崖蜜桃茶（15 星屑）':'接过阿婆的免费蜜桃茶'});
+ if(near(12010,610,64))T.unshift({k:'wishBell31',label:windFlag23('wishBell85')?'轻敲旅人星纹风铃':'挂上旅人星纹风铃'});
  // 对岸绞盘：大风车没转之前没有动力
- if(!windFlag23('rope')&&windFlag23('grille')&&!windFlag23('mill')&&near(8700,610,70)){T=T.filter(t=>t.k!=='winch');T.unshift({k:'winchDead31',label:'看看绞盘'})}
- if(near(WIND_MILL31.x,WIND_MILL31.base,70)&&!windFlag23('mill'))T.unshift({k:'brake31',label:'松开大风车的刹车'});
+ if(!windFlag23('rope')&&!wind23.winchSeq85&&windFlag23('grille')&&!windFlag23('mill')&&near(8700,610,70)){T=T.filter(t=>t.k!=='winch');T.unshift({k:'winchDead31',label:'看看绞盘'})}
+ if(near(WIND_MILL31.x,WIND_MILL31.base,74)&&!windFlag23('mill')&&!wind23.millSeq85)T.unshift({k:'brake31',label:windFlag23('millKey')?'用铜钥匙松开大风车刹车':'查看大风车刹车锁'});
  if(windFlag23('mill')&&near(18860,220,70)&&!wind23.zip)T.unshift({k:'zip31',label:'顺着滑索回对岸'});
  return T}}
 {const wint=windInteract23;windInteract23=function(){
@@ -221,14 +242,71 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
    lines=[...lines,'看你脸色有些发白，刚出窑还烫手的星角面包先掰一块垫垫肚子吧！']
   }
   openDialogue18(n,lines);return}
- if(t.k==='inspect31'){const R=windRoomAt31();if(typeof g30Voice==='function')g30Voice(659.3,0,.22,.01,[1,2],[1,.2]);openDialogue18(R.name,windInspectLines31(R));return}
+ if(t.k==='pickKey31'){
+  const R=windRoomAt31();if(!R||windFlag23('millKey'))return;
+  windSet23('millKey');
+  wind23.keyAnim85={sx:R.x0+377,sy:WIND_FY31-156,t:0};
+  burst(R.x0+377,WIND_FY31-156,'#ffe29a',20);
+  if(typeof g30Voice==='function')[880,1174.7,1568].forEach((f,k)=>g30Voice(f,k*.06,.45,.014,[1,2],[1,.25]));
+  windSay23('取下 · 大风车黄铜刹车钥匙（可以去观风台解锁大风车啦）',3.6);
+  return;
+ }
+ if(t.k==='towerClimb31'){
+  if(windDoorBusy31)return;windDoorBusy31=true;windDoorSfx31(true);windFade31.style.opacity='1';
+  setTimeout(()=>{const p=player;wind23.inRoom=null;p.x=3350-p.w/2;p.y=150-p.h;p.vx=0;p.vy=0;p.on=true;
+   resetShaftView(p);cam=Math.max(0,Math.min(WORLD-W/scale,p.x-W/scale*.4));
+   windSay23('沿古钟塔检修梯直抵钟楼高台',2.6);windFade31.style.opacity='0';setTimeout(()=>windDoorBusy31=false,240)},260);
+  return;
+ }
+ if(t.k==='towerLadderLocked31'){
+  openDialogue18('塔顶检修梯',['一条粗麻绳梯被塔顶狂风卷在了高梁上，够不到底端。','若先修通对岸索道乘车返镇，便能顺塔外栈道登顶放下这座内部捷径梯。']);
+  return;
+ }
+ if(t.k==='ocarina31'){
+  // 云釉陶笛摊：奏一段 6 音符云雀清风调 + 飘落金风花瓣 + 补满星能！
+  const notes=[523.3,587.3,659.3,784,880,1046.5];
+  if(typeof g30Voice==='function')notes.forEach((f,k)=>g30Voice(f,k*.11,.42,.014,[1,2],[1,.18],.02,'sine'));
+  if(typeof g30EnGain==='function')g30EnGain(6);
+  burst(10160,555,'#aee8ff',22);burst(10160,540,'#ffe49c',14);
+  if(typeof openBubble81==='function')openBubble81(10160,520,'陶笛艺匠','吹得真亮堂！风铃听见这支云雀调都会跟着和鸣，满格星能送你赶路～',4.2);
+  return;
+ }
+ if(t.k==='tea31'){
+  const free=!windFlag23('teaFree85');
+  if(!free&&typeof G30!=='undefined'&&G30.stardust<15){
+   if(typeof openBubble81==='function')openBubble81(11070,520,'茶摊阿婆','兜里星屑不够没关系呀，先去街上逛逛再来歇脚～',3.8);
+   return;
+  }
+  if(free)windSet23('teaFree85');
+  else if(typeof g30ChangeDust==='function')g30ChangeDust(-15);
+  const maxH=typeof growthMaxHp30==='function'?growthMaxHp30():4;
+  if(player.hp<maxH){player.hp=Math.min(maxH,player.hp+1);if(typeof hpEl!=='undefined')hpEl.textContent=growthHpText30();}
+  burst(player.x+player.w/2,player.y+player.h/2,'#ffc89c',24);
+  if(typeof g30Voice==='function')[587.3,739.9,880].forEach((f,k)=>g30Voice(f,k*.08,.5,.013,[1,2],[1,.2]));
+  windSay23(free?'阿婆请客 · 暖香云崖蜜桃茶（生命回复 +1）':'品过云崖蜜桃茶 · 浑身暖融融（生命回复 +1）',3.2);
+  if(typeof openBubble81==='function')openBubble81(11070,520,'茶摊阿婆',free?'远道来的小旅人，头一杯新摘的云崖蜜桃茶算阿婆请客，暖暖身子！':'慢慢喝别烫着，往东上风车坡可风大着呢！',4.2);
+  return;
+ }
+ if(t.k==='wishBell31'){
+  const first=!windFlag23('wishBell85');
+  if(first){windSet23('wishBell85');if(typeof g30ChangeDust==='function')g30ChangeDust(30);}
+  burst(12010,515,'#ffe8a4',28);
+  if(typeof g30Voice==='function')[659.3,784,987.8,1318.5,1568].forEach((f,k)=>g30Voice(f,k*.07,.85,.014,[1,2],[1,.3]));
+  windSay23(first?'挂上星纹风铃 · 清音传遍风铃集市（赠礼 ✦ 30 星屑）':'轻敲星纹风铃 · 满街长廊随之齐声和鸣',3.6);
+  if(typeof openBubble81==='function')openBubble81(11880,535,'集市街坊',first?'好清脆的星纹铃声！这枚风铃从此就留在晴檐集市替你守风啦！':'听这铃音，今天一定是个顺风的好日子！',4.2);
+  return;
+ }
+ if(t.k==='inspect31'){const R=windRoomAt31();if(typeof g30Voice==='function')g30Voice(659.3,0,.22,.01,[1,2],[1,.2]);openDialogue18(R.inspect.k==='towerLog'?'古钟塔修缮手记':R.name,windInspectLines31(R),R.inspect.k==='towerLog'?{skin:'parchment'}:null);return}
  if(t.k==='chest31'){const i=wind23.inRoom,R=WIND_ROOMS31[i];windSet23('chest'+i);g30ChangeDust(R.chest.stardust);
-  if(typeof g30Voice==='function'){g30Noise(0,.3,.03,600,.7,'lowpass');g30Voice(784,.1,.8,.016,[1,2],[1,.3])}windSay23('箱子里有 '+R.chest.stardust+' 枚星屑',2.4);return}
+  if(typeof g30Voice==='function'){g30Noise(0,.3,.03,600,.7,'lowpass');g30Voice(784,.1,.8,.016,[1,2],[1,.3])}windSay23((R.kind==='clocktower'?'老钟表匠的星铜礼匣藏着 ':'箱子里有 ')+R.chest.stardust+' 枚星屑',2.8);return}
  if(t.k==='winchDead31'){openDialogue18('绞盘',['绞盘锈得纹丝不动，皮带一直连到东边的坡上去。','往东看，坡顶那架大风车的叶片一动不动。','要让绞盘转起来，得先让大风车转起来。']);windSet23('millAsked');return}
- if(t.k==='brake31'){if(!windFlag23('millKey')){openDialogue18('大风车',['刹车被一把铜锁锁住了。','坡下磨坊宿舍里的人，大概有钥匙。']);return}
-  windSet23('mill');wind23.millSpinT=0;windSay23('刹车松开了 · 大风车转起来了！对岸的绞盘有劲了',4.2);
-  if(typeof g30Voice==='function'){g30Noise(0,1.6,.05,300,.6,'lowpass');[196,246.9,293.7,392].forEach((f,k)=>g30Voice(f,.4+k*.12,2.4,.02,[1,2,3],[1,.3,.1],.05))}
-  shake=Math.max(shake,6);burst(WIND_MILL31.x,WIND_MILL31.hub,'#fff6dc',40);return}
+ if(t.k==='brake31'){if(!windFlag23('millKey')){openDialogue18('大风车',['刹车杆被一把厚重的黄铜挂锁死死锁住了。','坡下磨坊宿舍里那位扭了脚的磨坊工，墙钩上正挂着开锁的铜钥匙。']);return}
+  // 预览85：2.6 秒真实机械解锁演出（插铜钥匙开锁 → 沉重木刹车杆轰然放下 → 巨型四叶风车震颤提速！）
+  wind23.millSeq85={t:0,stage:0};
+  burst(WIND_MILL31.x+66,WIND_MILL31.base-58,'#ffe69c',18);
+  if(typeof g30Voice==='function')[1046.5,1318.5].forEach((f,k)=>g30Voice(f,k*.09,.3,.014,[1,2],[1,.25]));
+  windSay23('插入黄铜钥匙 · 拧开大风车刹车铜锁……',2.4);
+  return}
  if(t.k==='zip31'){wind23.zip={t:0,dur:7.2};windSay23('抓紧了 —— 滑回对岸',2.6);if(typeof g30Noise==='function')g30Noise(0,7,.012,1800,.6);return}
 }}
 
@@ -246,6 +324,35 @@ function windZipPos31(t){
  }
  wt(dt);if(level!==3||!wind23)return;
  {const R=windRoomAt31();if(R){const v=W/scale;cam=v>=1080?R.x0+500-v/2:Math.max(R.x0-40,Math.min(R.x0+1040-v,player.x-v*.45))}}
+ // 预览85：磨坊墙钩摘取钥匙飞行动画
+ if(wind23.keyAnim85){wind23.keyAnim85.t+=dt;if(wind23.keyAnim85.t>=.9)wind23.keyAnim85=null;}
+ // 预览85：观风台大风车 2.6 秒机械解锁演出
+ if(wind23.millSeq85){
+  const S=wind23.millSeq85;S.t+=dt;
+  if(S.stage<1&&S.t>=.65){S.stage=1;burst(WIND_MILL31.x+66,WIND_MILL31.base-56,'#ffe496',26);shake=Math.max(shake,3);if(typeof g30Voice==='function')g30Voice(659.3,0,.35,.018,[1,2],[1,.25]);}
+  if(S.stage<2&&S.t>=1.35){S.stage=2;shake=Math.max(shake,5.5);burst(WIND_MILL31.x,WIND_MILL31.hub,'#fff6dc',36);if(typeof g30Noise==='function')g30Noise(0,1.2,.045,320,.6,'lowpass');}
+  if(S.t>=1.35)wind23.millSpin=Math.min(1,(S.t-1.35)/1.25);
+  if(S.t>=2.55){wind23.millSeq85=null;windSet23('mill');wind23.millSpin=1;
+   if(typeof g30Voice==='function')[196,246.9,293.7,392,587.3].forEach((f,k)=>g30Voice(f,k*.09,2.2,.018,[1,2,3],[1,.3,.1],.04));
+   burst(WIND_MILL31.x,WIND_MILL31.hub,'#ffe6a8',44);windSay23('刹车松开了 · 大风车呼啸运转，风力顺着皮带传向对岸绞盘！',4.2);}
+ }
+ // 预览85：对岸绞盘 2.4 秒机械咬合拉紧演出
+ if(wind23.winchSeq85){
+  const S=wind23.winchSeq85;S.t+=dt;
+  if(S.stage<1&&S.t>=.65){S.stage=1;shake=Math.max(shake,4);burst(8690,566,'#ffd888',24);if(typeof g30Noise==='function')g30Noise(0,1.1,.038,440,.7,'bandpass');}
+  if(S.stage<2&&S.t>=1.7){S.stage=2;burst(8650,480,'#8ef5c8',24);if(typeof g30Voice==='function')g30Voice(523.3,0,.45,.018,[1,2],[1,.25]);}
+  if(S.t>=2.4){wind23.winchSeq85=null;windSet23('rope');wind23.carGo=1;
+   if(typeof g30Voice==='function')[392,493.9,587.3,784].forEach((f,k)=>g30Voice(f,k*.08,1.2,.018,[1,2],[1,.25]));
+   burst(8690,550,'#ffe2a8',36);windSay23('牵引索咬合拉紧 · 跨崖索道重新通车，缆车正从晴檐镇驶来！',4.2);}
+ }
+ // 预览85：东段风铃集市街坊偶遇头顶气泡（不锁移动，鲜活热闹！）
+ if(!windRoomAt31()&&typeof openBubble81==='function'){
+  const px=player.x+player.w/2,py=player.y+player.h;
+  if(Math.abs(py-610)<60){
+   if(!wind23.bazGreetA&&Math.abs(px-10580)<85){wind23.bazGreetA=1;openBubble81(10580,535,'挑风铃的姑娘',windFlag23('rope')?'索道通车啦，集市今天挂出了压箱底的琉璃风铃！':'茶摊阿婆今天煮了新摘的云崖蜜桃，走累了去讨一杯呀～',4);}
+   if(!wind23.bazGreetB&&Math.abs(px-11440)<85){wind23.bazGreetB=1;openBubble81(11440,535,'听笛的旅商',windFlag23('wishBell85')?'刚挂上的那枚星纹风铃声音真透亮，听得人心里都敞亮！':'东边风铃长廊尽头有座寄愿风铃架，旅人都能亲手挂一枚铃呢。',4);}
+  }
+ }
  if(windFlag23('mill'))wind23.millSpin=Math.min(1,(wind23.millSpin||0)+dt*.25);
  const p=player,cx=p.x+p.w/2,cy=p.y+p.h/2;
  for(const k of WIND_KITES31){if(windFlag23(k.id))continue;if(Math.abs(cx-k.x)<30&&Math.abs(cy-k.y)<44){windSet23(k.id);const n=WIND_KITES31.filter(q=>windFlag23(q.id)).length;
@@ -281,10 +388,40 @@ function windMillDraw31(){const M=WIND_MILL31;if(!wVisible(M.x-320,M.x+320,M.hub
  g.fillStyle='rgba(120,80,50,.18)';g.beginPath();g.moveTo(M.x+20,M.base);g.lineTo(M.x+30,M.hub+40);g.lineTo(M.x+70,M.hub+40);g.lineTo(M.x+110,M.base);g.closePath();g.fill();
  g.fillStyle='#8a3a2a';g.beginPath();g.moveTo(M.x-90,M.hub+50);g.quadraticCurveTo(M.x,M.hub-60,M.x+90,M.hub+50);g.closePath();g.fill();
  g.fillStyle='#5a3a28';g.fillRect(M.x-24,M.base-80,48,80);g.fillStyle='#8fd0f0';g.fillRect(M.x-18,M.hub+110,36,40);g.fillRect(M.x-18,M.hub+230,36,40);
- // 刹车与锁
- if(!windFlag23('mill')){g.fillStyle='#7a5a3a';g.fillRect(M.x+60,M.base-60,10,60);g.fillStyle='#d8a848';g.beginPath();g.arc(M.x+65,M.base-66,7,0,7);g.fill()}
- // 叶片
- const ang=(wind23.millAngle31=(wind23.millAngle31||0)+(.002+(wind23.millSpin||0)*.035));
+ // 预览85：精工黄铜齿轮刹车座 + 可动厚木刹车杆 + 铜锁开锁机械演出！
+ {
+  const mSeq=wind23?.millSeq85,isUnlocked=windFlag23('mill');
+  const leverU=isUnlocked?1:(mSeq?Math.max(0,Math.min(1,(mSeq.t-.65)/.75)):0);
+  const bx=M.x+68,by=M.base;
+  // 木石底座与啮合铜棘轮
+  g.fillStyle='#4a3322';g.fillRect(bx-18,by-22,36,22);
+  g.save();g.translate(bx,by-26);g.rotate(isUnlocked||leverU>.5?(wind23.millAngle31||0)*3:0);
+  g.fillStyle='#b88946';g.beginPath();g.arc(0,0,14,0,7);g.fill();
+  for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.fillRect(-2.5,-17,5,5);}
+  g.fillStyle='#3d281a';g.beginPath();g.arc(0,0,5,0,7);g.fill();g.restore();
+  // 可动粗木刹车杆（从锁死 -0.35rad 轰然扳至松开 +0.58rad！）
+  g.save();g.translate(bx,by-22);g.rotate(-.35+leverU*.93);
+  g.fillStyle='#784e2e';g.fillRect(-4,-54,8,54);
+  g.fillStyle='#d8a84c';g.beginPath();g.arc(0,-54,6,0,7);g.fill();g.restore();
+  // 未完全开锁前的黄铜挂锁 + 开锁瞬间旋转的铜钥匙与弹开动画
+  if(!isUnlocked&&(!mSeq||mSeq.t<.82)){
+   const pop=mSeq&&mSeq.t>=.65?(mSeq.t-.65)/.17:0;
+   const lx=bx-8+pop*18,ly=by-58-pop*26;
+   g.save();g.translate(lx,ly);g.rotate(pop*1.4);g.globalAlpha=1-pop*.7;
+   g.strokeStyle='#e8c468';g.lineWidth=2.5;g.beginPath();g.arc(0,-6,6,Math.PI,0);g.stroke();
+   g.fillStyle='#d49b3c';g.fillRect(-8,-6,16,14);g.fillStyle='#3d2614';g.fillRect(-1.5,-1,3,6);
+   if(mSeq&&mSeq.t<.65){
+    // 正在旋转拧锁的黄铜钥匙！
+    g.save();g.translate(0,1);g.rotate(Math.sin(mSeq.t*16)*.55);
+    g.fillStyle='#ffe28a';g.fillRect(0,-2,18,4);g.beginPath();g.arc(20,0,5.5,0,7);g.fill();
+    g.fillStyle='#d49b3c';g.beginPath();g.arc(20,0,2.2,0,7);g.fill();g.restore();
+   }
+   g.restore();
+  }
+ }
+ // 叶片（启动中段带轻微震颤提速）
+ const shudder=wind23?.millSeq85&&wind23.millSeq85.t>1.1&&wind23.millSeq85.t<1.5?Math.sin(wind23.millSeq85.t*45)*.025:0;
+ const ang=(wind23.millAngle31=(wind23.millAngle31||0)+(.002+(wind23.millSpin||0)*.035))+shudder;
  g.translate(M.x,M.hub);g.rotate(ang);
  for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2);g.fillStyle='#6a4a30';g.fillRect(-4,-M.r,8,M.r);
   g.fillStyle='rgba(250,244,228,.92)';g.fillRect(6,-M.r+10,46,M.r-60);g.strokeStyle='#8a6a48';g.lineWidth=1.5;for(let y=-M.r+10;y<-60;y+=26){g.beginPath();g.moveTo(6,y);g.lineTo(52,y);g.stroke()}g.restore()}
@@ -441,6 +578,28 @@ function windRoomDraw31(R,i){
    g.beginPath();g.moveTo(bx+sw-6,FY-398+len+10);g.quadraticCurveTo(bx+sw,FY-398+len-4,bx+sw+6,FY-398+len+10);g.closePath();g.fill();
    g.fillStyle='#f6ebd4';g.fillRect(bx+sw-2,FY-398+len+12,4,13);
   }
+ }else if(k==='clocktower'){
+  // 预览85：古钟塔 · 巨摆殿（庄严拱顶石殿 + 双扇高挑晴空尖拱窗 + 温暖日光束 + 巨型黄铜钟摆与啮合齿轮群）
+  const wg=g.createLinearGradient(0,FY-480,0,FY);wg.addColorStop(0,'#1f2838');wg.addColorStop(.55,'#2e394e');wg.addColorStop(1,'#3c4352');
+  g.fillStyle=wg;g.fillRect(x0-40,FY-480,1080,480);
+  // 砌石砖缝暗纹与石柱
+  g.strokeStyle='rgba(16,20,30,.24)';g.lineWidth=1.4;
+  for(let y=FY-420;y<FY;y+=44){g.beginPath();g.moveTo(x0,y);g.lineTo(x0+1000,y);g.stroke();}
+  for(const px of [x0+160,x0+370,x0+630,x0+840]){
+   g.fillStyle='#242c3b';g.fillRect(px-14,FY-460,28,460);
+   g.fillStyle='rgba(220,202,168,.12)';g.fillRect(px-14,FY-460,4,460);
+  }
+  // 顶穹天窗漏光
+  const skyB=g.createLinearGradient(0,FY-460,0,FY);skyB.addColorStop(0,'rgba(255,232,174,.22)');skyB.addColorStop(1,'rgba(255,232,174,0)');
+  g.fillStyle=skyB;g.beginPath();g.moveTo(x0+430,FY-460);g.lineTo(x0+570,FY-460);g.lineTo(x0+650,FY);g.lineTo(x0+350,FY);g.closePath();g.fill();
+  // 左右高挑拱窗
+  for(const wx of [x0+265,x0+735]){
+   g.fillStyle='#19202e';g.beginPath();g.arc(wx,FY-342,42,Math.PI,0);g.lineTo(wx+42,FY-205);g.lineTo(wx-42,FY-205);g.closePath();g.fill();
+   const sg=g.createLinearGradient(0,FY-384,0,FY-205);sg.addColorStop(0,'#4f8ec7');sg.addColorStop(1,'#f2d8b2');
+   g.fillStyle=sg;g.beginPath();g.arc(wx,FY-342,36,Math.PI,0);g.lineTo(wx+36,FY-211);g.lineTo(wx-36,FY-211);g.closePath();g.fill();
+   g.strokeStyle='#19202e';g.lineWidth=3;g.beginPath();g.moveTo(wx,FY-378);g.lineTo(wx,FY-211);g.moveTo(wx-36,FY-295);g.lineTo(wx+36,FY-295);g.stroke();
+   g.fillStyle='rgba(255,234,186,.08)';g.beginPath();g.moveTo(wx-36,FY-211);g.lineTo(wx+36,FY-211);g.lineTo(wx+96,FY);g.lineTo(wx-24,FY);g.closePath();g.fill();
+  }
  }else{
   const wg=g.createLinearGradient(0,FY-480,0,FY);wg.addColorStop(0,'#392027');wg.addColorStop(1,'#522e36');g.fillStyle=wg;g.fillRect(x0-40,FY-480,1080,480);
   g.fillStyle='#46242a';g.fillRect(x0,FY-140,1000,140);g.fillStyle='#6b3a3f';g.fillRect(x0,FY-146,1000,6);
@@ -451,13 +610,13 @@ function windRoomDraw31(R,i){
   g.fillStyle='#fff2ca';g.beginPath();g.arc(wx-16,wy-16,13,0,7);g.fill();g.fillStyle='#24355a';g.beginPath();g.arc(wx-11,wy-19,11,0,7);g.fill();
   g.strokeStyle='#30181d';g.lineWidth=3;g.beginPath();g.moveTo(wx-60,wy);g.lineTo(wx+60,wy);g.moveTo(wx,wy-60);g.lineTo(wx,wy+60);g.stroke();
  }
- // 地板（随屋微调木色）
- const fCol=k==='clock'?'#3e2d22':k==='lamp'?'#4a2824':k==='kite'?'#5c4a38':k==='mill'?'#544838':'#734c2d';
- const pCol=k==='clock'?'#4f3b2c':k==='lamp'?'#5d352e':k==='kite'?'#6e5944':k==='mill'?'#635643':'#885b37';
+ // 地板（随屋微调木色/古石色）
+ const fCol=k==='clocktower'?'#353b47':k==='clock'?'#3e2d22':k==='lamp'?'#4a2824':k==='kite'?'#5c4a38':k==='mill'?'#544838':'#734c2d';
+ const pCol=k==='clocktower'?'#464e5e':k==='clock'?'#4f3b2c':k==='lamp'?'#5d352e':k==='kite'?'#6e5944':k==='mill'?'#635643':'#885b37';
  g.fillStyle=fCol;g.fillRect(x0-40,FY,1080,140);g.fillStyle=pCol;for(let x=x0-40;x<x0+1040;x+=88)g.fillRect(x,FY+2,84,10);
- g.fillStyle=k==='clock'?'#8a7052':'#b48658';g.fillRect(x0-40,FY,1080,3);
+ g.fillStyle=k==='clocktower'?'#8d97a8':k==='clock'?'#8a7052':'#b48658';g.fillRect(x0-40,FY,1080,3);
  // 通用吊灯（灯匠的家用自己的星灯串）
- const lamps=k==='bakery'?[x0+310,x0+620]:k==='bellshop'?[x0+385,x0+605]:k==='kite'?[x0+280,x0+740]:k==='clock'?[x0+240,x0+720]:k==='mill'?[x0+340,x0+790]:[];
+ const lamps=k==='bakery'?[x0+310,x0+620]:k==='bellshop'?[x0+385,x0+605]:k==='clocktower'?[x0+325,x0+675]:k==='kite'?[x0+280,x0+740]:k==='clock'?[x0+240,x0+720]:k==='mill'?[x0+340,x0+790]:[];
  for(const lx of lamps){
   g.strokeStyle='#231812';g.lineWidth=1.5;g.beginPath();g.moveTo(lx,FY-440);g.lineTo(lx,FY-358);g.stroke();
   g.globalCompositeOperation='lighter';g.globalAlpha=.48+.08*Math.sin(time*3+lx);g.drawImage(WIND_GLASS31,lx-86,FY-426,172,172);g.globalCompositeOperation='source-over';g.globalAlpha=1;
@@ -549,9 +708,32 @@ function windRoomDraw31(R,i){
   g.fillStyle='#242628';g.fillRect(x0+245,FY-78,44,78);g.fillRect(x0+261,FY-440,12,362);
   g.globalCompositeOperation='lighter';g.globalAlpha=.46+.16*Math.sin(time*6);g.drawImage(WIND_GLASS31,x0+218,FY-76,96,96);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.fillStyle='#ff7a38';g.fillRect(x0+255,FY-46,24,18);g.fillStyle='#8c949c';g.fillRect(x0+252,FY-92,24,14);
-  // 铜钥匙挂钩
-  g.fillStyle='#8a7254';g.fillRect(x0+370,FY-172,14,14);
-  if(!windFlag23('millKey')){g.fillStyle='#e5b84b';g.beginPath();g.arc(x0+377,FY-162,5,0,7);g.fill();g.fillRect(x0+375,FY-157,4,14)}
+  // 预览85：精工手绘木牌铜钩 + 雕花大风车黄铜刹车钥匙（带轻晃红流苏与微光呼吸提示，等玩家亲手摘下！）
+  g.fillStyle='#4a2e1a';g.fillRect(x0+360,FY-182,34,42);g.strokeStyle='#b88a4a';g.lineWidth=1.4;g.strokeRect(x0+362,FY-180,30,38);
+  g.fillStyle='#c99a4c';g.beginPath();g.arc(x0+377,FY-168,3.2,0,7);g.fill();
+  if(!windFlag23('millKey')){
+   const sw=Math.sin(time*2.4)*.08;
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.38+.14*Math.sin(time*3.2);g.drawImage(WIND_GLASS31,x0+345,FY-190,64,64);g.restore();
+   g.save();g.translate(x0+377,FY-166);g.rotate(sw);
+   // 钥匙环与雕花柄
+   g.strokeStyle='#f2c85c';g.lineWidth=3.2;g.beginPath();g.arc(0,4,7.5,0,7);g.stroke();
+   g.fillStyle='#e5b244';g.fillRect(-2.2,11,4.4,24);g.fillRect(2,24,6.5,3.2);g.fillRect(2,30,5,3.2);
+   g.fillStyle='#fff6d2';g.fillRect(-1,12,1.4,18);
+   // 系在钥匙环上的朱红编织穗子
+   g.strokeStyle='#c94234';g.lineWidth=2.4;g.beginPath();g.moveTo(-6,6);g.quadraticCurveTo(-13,16,-11+Math.sin(time*3.2)*2,27);g.stroke();
+   g.fillStyle='#e85c4a';g.beginPath();g.arc(-11+Math.sin(time*3.2)*2,28,3,0,7);g.fill();
+   g.restore();
+  }
+  if(wind23.keyAnim85){
+   // 摘下瞬间：黄铜钥匙划出金色弧线飞向主角手心！
+   const A=wind23.keyAnim85,u=Math.min(1,A.t/.85),e=1-Math.pow(1-u,3);
+   const tx=player.x+player.w/2,ty=player.y+18;
+   const kx=A.sx+(tx-A.sx)*e,ky=A.sy+(ty-A.sy)*e-Math.sin(u*Math.PI)*56;
+   g.save();g.translate(kx,ky);g.rotate(u*Math.PI*2);g.globalAlpha=1-u*.3;
+   g.strokeStyle='#ffe28a';g.lineWidth=3.4;g.beginPath();g.arc(0,-6,8,0,7);g.stroke();
+   g.fillStyle='#f4c652';g.fillRect(-2.2,2,4.4,22);g.fillRect(2,14,6,3);g.fillRect(2,20,5,3);
+   g.restore();
+  }
   // 谷袋与双层床架
   for(let b=0;b<2;b++){g.fillStyle='#d4c298';g.beginPath();g.ellipse(x0+196+b*24,FY-20,16,20,0,0,7);g.fill()}
   g.fillStyle='#5c4028';g.fillRect(x0+722,FY-225,8,225);g.fillRect(x0+910,FY-225,8,225);
@@ -603,6 +785,45 @@ function windRoomDraw31(R,i){
   g.fillStyle='#5c3a28';g.fillRect(x0+686,FY-78,8,78);g.fillRect(x0+668,FY-10,44,10);
   g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.drawImage(WIND_GLASS31,x0+650,FY-135,80,80);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.strokeStyle='#f2be72';g.lineWidth=2;g.strokeRect(x0+668,FY-116,44,44);g.fillStyle='rgba(235,90,70,.55)';g.fillRect(x0+674,FY-110,18,32);
+ }else if(k==='clocktower'){
+  // 预览85：古钟塔 · 巨摆殿核心机关（三组啮合古铜巨轮 + 庄严主钟摆 + 左手记石台 + 中央塔顶检修绳梯）
+  const bossDone=windFlag23('boss'),rideDone=windFlag23('ride');
+  const drawGear=(gx,gy,r,teeth,ang,col)=>{
+   g.save();g.translate(gx,gy);g.rotate(ang);
+   g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.arc(0,0,r,0,7);g.stroke();
+   g.fillStyle=col;for(let t=0;t<teeth;t++){g.rotate(Math.PI*2/teeth);g.fillRect(-3.5,-r-7,7,9);}
+   g.lineWidth=3;for(let s=0;s<6;s++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,r);g.stroke();}
+   g.fillStyle='#242c3b';g.beginPath();g.arc(0,0,r*.24,0,7);g.fill();g.stroke();g.restore();
+  };
+  const gt=bossDone?time*.48:Math.sin(time*.7)*.05;
+  drawGear(x0+425,FY-292,58,12,gt,bossDone?'#cfa052':'#7a6a58');
+  drawGear(x0+565,FY-250,44,10,-gt*1.3,bossDone?'#dfba6e':'#8a7864');
+  drawGear(x0+512,FY-368,36,9,gt*1.6,bossDone?'#b8883e':'#6d5e4e');
+  // 巨型黄铜主钟摆
+  const pAng=bossDone?Math.sin(time*1.55)*.28:Math.sin(time*.8)*.04;
+  g.save();g.translate(x0+500,FY-442);g.rotate(pAng);
+  g.fillStyle='#b88842';g.fillRect(-3.5,0,7,322);
+  g.fillStyle='#e5bc64';g.beginPath();g.arc(0,326,30,0,7);g.fill();
+  g.strokeStyle='#7a5220';g.lineWidth=3;g.stroke();
+  g.fillStyle='#fff4d2';g.beginPath();g.arc(0,326,11,0,7);g.fill();
+  if(bossDone){g.globalCompositeOperation='lighter';g.globalAlpha=.34+.1*Math.sin(time*3);g.drawImage(WIND_GLASS31,-64,262,128,128);g.globalCompositeOperation='source-over';g.globalAlpha=1;}
+  g.restore();
+  // 中央「塔顶检修绳梯」（索道修通/击败 Boss 后垂落至地面供直登钟楼高台！）
+  const ladderOpen=rideDone||bossDone,botY=ladderOpen?FY-6:FY-246;
+  g.strokeStyle='#9a7446';g.lineWidth=3;
+  g.beginPath();g.moveTo(x0+482,FY-460);g.lineTo(x0+482,botY);g.moveTo(x0+518,FY-460);g.lineTo(x0+518,botY);g.stroke();
+  g.fillStyle='#b88a54';for(let ly=FY-436;ly<botY-6;ly+=24)g.fillRect(x0+480,ly,40,4.5);
+  if(ladderOpen){
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.32+.1*Math.sin(time*2.6);g.drawImage(WIND_GLASS31,x0+452,FY-88,96,96);g.restore();
+  }else{
+   // 卷在半空的绳捆
+   g.fillStyle='#8c663b';g.beginPath();g.ellipse(x0+500,botY+4,24,10,0,0,7);g.fill();
+  }
+  // 左侧石雕读经台 + 《古钟塔修缮手记》（inspect）
+  g.fillStyle='#5c5654';g.fillRect(x0+242,FY-52,26,52);g.fillRect(x0+230,FY-58,50,8);
+  g.fillStyle='#f4e6c4';g.beginPath();g.moveTo(x0+234,FY-58);g.lineTo(x0+255,FY-66);g.lineTo(x0+276,FY-58);g.lineTo(x0+272,FY-50);g.lineTo(x0+238,FY-50);g.closePath();g.fill();
+  g.strokeStyle='#8c6a3c';g.lineWidth=1.2;g.stroke();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.28;g.drawImage(WIND_GLASS31,x0+215,FY-104,80,80);g.restore();
  }
  // 出口门
  g.fillStyle='#4a2e1e';g.fillRect(x0+76,FY-130,68,130);g.fillStyle='#6a4430';g.fillRect(x0+82,FY-124,56,124);g.fillStyle='#e8c080';g.fillRect(x0+128,FY-66,5,6);
@@ -610,7 +831,7 @@ function windRoomDraw31(R,i){
  // 宝箱
  if(R.chest){const open=windFlag23('chest'+i),cx=x0+880;g.fillStyle='#6a4024';g.fillRect(cx-30,FY-40,60,40);g.fillStyle='#d8a848';g.fillRect(cx-30,FY-24,60,4);g.fillRect(cx-4,FY-30,8,10);
   g.fillStyle='#7a4a2a';if(open){g.fillRect(cx-30,FY-62,60,10)}else{g.beginPath();g.moveTo(cx-30,FY-40);g.quadraticCurveTo(cx,FY-58,cx+30,FY-40);g.closePath();g.fill();g.globalCompositeOperation='lighter';g.globalAlpha=.3+.15*Math.sin(time*3);g.drawImage(WIND_GLASS31,cx-30,FY-70,60,60);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
- windNpc31(x0+R.npcX,FY,R.npc,R);
+ if(R.npc)windNpc31(x0+R.npcX,FY,R.npc,R);
  if(k==='bellshop'){
   // 胡桃木柜台前景（晴铃站在柜台后，旅人站在柜台前，账簿与铜摇铃置于台面）
   g.fillStyle='#5d3921';g.fillRect(x0+412,FY-29,166,29);
@@ -622,9 +843,128 @@ function windRoomDraw31(R,i){
  }
  g.restore();
 }
+// ===== 预览85：东段「风铃集市」（x=9600..12260）实景三大市集地标、风铃长廊与热闹街坊 =====
+function windBazaarDraw85(){
+ if(!wVisible(9600,12350,240,630))return;
+ const FY=610;
+ g.save();
+ // 1. 两段扎根地面的实木暖灯彩旗拱线（x=9740..10740 与 x=10740..11500，绝不浮空！）
+ for(const px of [9740,10740,11500]){
+  g.fillStyle='#5a3b24';g.fillRect(px-5,FY-224,10,224);g.fillStyle='#8c623d';g.fillRect(px-4,FY-224,3,224);
+  g.fillStyle='#3d2616';g.fillRect(px-10,FY-8,20,8);
+  g.fillStyle='#ffe098';g.beginPath();g.arc(px,FY-228,6,0,7);g.fill();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(WIND_GLASS31,px-34,FY-262,68,68);g.restore();
+ }
+ for(const [x0,x1] of [[9740,10740],[10740,11500]]){
+  g.strokeStyle='#4a3628';g.lineWidth=1.6;g.beginPath();g.moveTo(x0,FY-218);g.quadraticCurveTo((x0+x1)/2,FY-182,x1,FY-218);g.stroke();
+  for(let i=1;i<=9;i++){
+   const t=i/10,fx=x0+(x1-x0)*t,fy=FY-218+36*4*t*(1-t),sw=Math.sin(time*3+i)*2;
+   g.fillStyle=['#e86b58','#f2c95c','#6bc2ba','#f4e6ca','#8ab4e6'][i%5];
+   g.beginPath();g.moveTo(fx-6,fy);g.lineTo(fx+6,fy);g.lineTo(fx+sw,fy+16);g.closePath();g.fill();
+  }
+ }
+ // 2. 摊位一：「云釉陶笛摊」（x=10080..10240，陶笛艺匠吹奏）
+ if(wVisible(10020,10300,420,620)){
+  const sx=10080,sw=160;
+  // 落地木柱 + 蓝白条纹篷
+  g.fillStyle='#5b3a22';g.fillRect(sx+6,FY-128,7,128);g.fillRect(sx+sw-13,FY-128,7,128);
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4ebd6':'#3c7da8';g.fillRect(sx+i*20,FY-134,20,22);g.beginPath();g.arc(sx+i*20+10,FY-112,10,0,Math.PI);g.fill();}
+  g.fillStyle='#4a2e1a';g.fillRect(sx-2,FY-138,sw+4,5);
+  // 摊主陶笛艺匠
+  const nx=sx+78,bob=Math.sin(time*2.6)*1.2;
+  g.fillStyle='#2e5d7a';g.beginPath();g.moveTo(nx-13,FY-38);g.lineTo(nx-10,FY-70+bob);g.lineTo(nx+10,FY-70+bob);g.lineTo(nx+13,FY-38);g.closePath();g.fill();
+  g.fillStyle='#f6e2d0';g.beginPath();g.arc(nx,FY-80+bob,10,0,7);g.fill();
+  g.fillStyle='#3d2a20';g.beginPath();g.arc(nx,FY-84+bob,10,Math.PI,0);g.fill();
+  g.fillStyle='#68b8d8';g.beginPath();g.ellipse(nx+8,FY-75+bob,6,3.5,.2,0,7);g.fill();
+  // 飘浮小音符
+  const nt=(time*.8)%1;g.fillStyle='rgba(255,244,210,'+(1-nt)*.85+')';g.font='bold 13px system-ui';g.fillText('♪',nx+18+nt*18,FY-86-nt*24);
+  // 木柜台 + 格子桌布 + 5 只彩釉陶笛
+  g.fillStyle='#6c4529';g.fillRect(sx+8,FY-42,sw-16,42);g.fillStyle='#e8eff6';g.fillRect(sx+6,FY-46,sw-12,8);g.fillStyle='#4a88b5';g.fillRect(sx+6,FY-41,sw-12,3);
+  for(let j=0;j<5;j++){g.fillStyle=['#62b8d8','#f2c864','#e87c6c','#86d4c4','#a2b4e8'][j];g.beginPath();g.ellipse(sx+26+j*27,FY-50,8,4.8,-.15,0,7);g.fill();g.fillStyle='#fff';g.fillRect(sx+24+j*27,FY-52,2,2);}
+  g.fillStyle='#4a2e1a';g.fillRect(sx+32,FY-156,96,19);g.fillStyle='#f6ebd4';g.fillRect(sx+35,FY-153,90,13);
+  g.fillStyle='#2b536e';g.font='bold 11px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('云釉陶笛摊',sx+80,FY-143);
+ }
+ // 3. 摊位二：「晴空果茶摊」（x=10990..11150，茶摊阿婆 + 冒白气铜壶 + 蜜桃茶罐）
+ if(wVisible(10920,11220,420,620)){
+  const sx=10990,sw=160;
+  g.fillStyle='#5b3a22';g.fillRect(sx+6,FY-128,7,128);g.fillRect(sx+sw-13,FY-128,7,128);
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#f7edd8':'#c85b44';g.fillRect(sx+i*20,FY-134,20,22);g.beginPath();g.arc(sx+i*20+10,FY-112,10,0,Math.PI);g.fill();}
+  g.fillStyle='#4a2e1a';g.fillRect(sx-2,FY-138,sw+4,5);
+  // 茶摊阿婆
+  const nx=sx+82,bob=Math.sin(time*2.1)*1.1;
+  g.fillStyle='#9c4c3c';g.beginPath();g.moveTo(nx-14,FY-38);g.lineTo(nx-10,FY-70+bob);g.lineTo(nx+10,FY-70+bob);g.lineTo(nx+14,FY-38);g.closePath();g.fill();
+  g.fillStyle='#f6e6d6';g.fillRect(nx-8,FY-66+bob,16,22);
+  g.fillStyle='#f6e2d0';g.beginPath();g.arc(nx,FY-80+bob,10,0,7);g.fill();
+  g.fillStyle='#e2dcd4';g.beginPath();g.arc(nx,FY-84+bob,10,Math.PI,0);g.fill();g.beginPath();g.arc(nx-9,FY-87+bob,4.5,0,7);g.fill();
+  // 木茶柜 + 冒热气铜茶壶 + 蜜桃罐与釉瓷茶杯
+  g.fillStyle='#6c4529';g.fillRect(sx+8,FY-42,sw-16,42);g.fillStyle='#e8d4b2';g.fillRect(sx+6,FY-46,sw-12,6);
+  // 铜壶与热气
+  g.fillStyle='#d48a42';g.beginPath();g.ellipse(sx+38,FY-54,11,8,0,0,7);g.fill();g.strokeStyle='#b86e2e';g.lineWidth=2;g.beginPath();g.arc(sx+38,FY-58,8,Math.PI,0);g.stroke();
+  for(let s=0;s<3;s++){const st=(time*.7+s*.33)%1;g.fillStyle='rgba(255,250,240,'+(1-st)*.5+')';g.beginPath();g.arc(sx+38+Math.sin(time*3+s)*4,FY-64-st*22,3+st*3,0,7);g.fill();}
+  // 蜜桃罐与茶杯
+  g.fillStyle='#ff9f84';g.beginPath();g.arc(sx+110,FY-52,6.5,0,7);g.arc(sx+123,FY-52,6.5,0,7);g.fill();
+  g.fillStyle='#78b8a8';g.fillRect(sx+64,FY-54,9,8);g.fillRect(sx+78,FY-54,9,8);
+  g.fillStyle='#4a2e1a';g.fillRect(sx+32,FY-156,96,19);g.fillStyle='#f6ebd4';g.fillRect(sx+35,FY-153,90,13);
+  g.fillStyle='#8c3828';g.font='bold 11px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('晴空果茶摊',sx+80,FY-143);
+ }
+ // 4. 地标三：「彩羽风铃长廊」（x=11520..11880，三根落地实木柱 + 雕檐顶梁 + 14 串波浪摇曳的彩釉风铃！）
+ if(wVisible(11480,11940,360,620)){
+  const ax=11520,aw=360;
+  for(const px of [ax,ax+aw/2,ax+aw]){
+   g.fillStyle='#5c3a22';g.fillRect(px-6,FY-182,12,182);g.fillStyle='#8c6240';g.fillRect(px-4,FY-182,3,182);
+   g.fillStyle='#3d2616';g.fillRect(px-11,FY-9,22,9);
+  }
+  // 飞檐木拱梁
+  g.fillStyle='#4a2d1a';g.fillRect(ax-14,FY-190,aw+28,12);
+  g.fillStyle='#9c3e2e';g.fillRect(ax-18,FY-198,aw+36,8);g.fillStyle='#f2d49c';g.fillRect(ax-14,FY-190,aw+28,2);
+  // 14 串随风波浪起伏的琉璃/黄铜/青瓷风铃！
+  for(let i=0;i<14;i++){
+   const bx=ax+16+i*25,len=28+(i%3)*12,sw=Math.sin(time*2.8+i*.55)*6;
+   g.strokeStyle='rgba(232,196,126,.8)';g.lineWidth=1.2;g.beginPath();g.moveTo(bx,FY-178);g.lineTo(bx+sw,FY-178+len);g.stroke();
+   g.fillStyle=['#f2c85c','#76cfc6','#eb7c6c','#9ab8ee','#f4e2a8'][i%5];
+   g.beginPath();g.moveTo(bx+sw-5.5,FY-178+len+9);g.quadraticCurveTo(bx+sw,FY-178+len-3,bx+sw+5.5,FY-178+len+9);g.closePath();g.fill();
+   g.fillStyle='#fbf0da';g.fillRect(bx+sw-1.8,FY-178+len+10,3.6,11);
+  }
+ }
+ // 5. 地标四：「旅人寄愿风铃架」（x=11960..12060，挂上旅人专属星纹风铃后永久悬于此！）
+ if(wVisible(11920,12120,440,620)){
+  const rx=11960,rw=100;
+  g.fillStyle='#5c3a22';g.fillRect(rx+6,FY-126,8,126);g.fillRect(rx+rw-14,FY-126,8,126);
+  g.fillStyle='#4a2d1a';g.fillRect(rx-4,FY-132,rw+8,9);g.fillRect(rx+6,FY-78,rw-12,5);
+  // 街坊们的木愿风铃
+  for(let j=0;j<4;j++){
+   const bx=rx+20+j*16,sw=Math.sin(time*2.6+j*1.2)*3;
+   g.strokeStyle='#b88e50';g.lineWidth=1.2;g.beginPath();g.moveTo(bx,FY-123);g.lineTo(bx+sw,FY-104);g.stroke();
+   g.fillStyle=['#e8b85a','#7ecfc8','#e48c78','#a2b8e8'][j];g.beginPath();g.arc(bx+sw,FY-101,4.5,0,7);g.fill();
+   g.fillStyle='#f6ebd4';g.fillRect(bx+sw-2,FY-96,4,10);
+  }
+  // 旅人亲手挂上的星纹银金风铃（挂上后璀璨闪烁！）
+  if(windFlag23('wishBell85')){
+   const bx=rx+rw-24,sw=Math.sin(time*3.2)*4;
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5+.15*Math.sin(time*3.4);g.drawImage(WIND_GLASS31,bx-28,FY-126,56,56);g.restore();
+   g.strokeStyle='#ffe89c';g.lineWidth=1.6;g.beginPath();g.moveTo(bx,FY-123);g.lineTo(bx+sw,FY-100);g.stroke();
+   g.fillStyle='#ffe28a';g.beginPath();g.moveTo(bx+sw-7,FY-91);g.quadraticCurveTo(bx+sw,FY-105,bx+sw+7,FY-91);g.closePath();g.fill();
+   g.fillStyle='#fff9e4';g.fillRect(bx+sw-2.5,FY-90,5,13);
+  }
+  g.fillStyle='#4a2e1a';g.fillRect(rx+6,FY-150,88,17);g.fillStyle='#f6ebd4';g.fillRect(rx+9,FY-147,82,11);
+  g.fillStyle='#5c381c';g.font='bold 10.5px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('寄愿风铃架',rx+50,FY-138);
+ }
+ // 6. 两位悠闲逛集的街坊（挑风铃的姑娘 x=10580 / 听笛的旅商 x=11440）
+ for(const [vx,col,hair] of [[10580,'#d47a6a','#4a2e22'],[11440,'#4f7c6c','#2c3648']]){
+  if(!wVisible(vx-40,vx+40,FY-90,FY+10))continue;
+  const bob=Math.sin(time*2.2+vx)*1.2;
+  g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(vx,FY,14,3.5,0,0,7);g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(vx-12,FY);g.lineTo(vx-9,FY-32+bob);g.lineTo(vx+9,FY-32+bob);g.lineTo(vx+12,FY);g.closePath();g.fill();
+  g.fillStyle='#f6e2d0';g.beginPath();g.arc(vx,FY-42+bob,9.5,0,7);g.fill();
+  g.fillStyle=hair;g.beginPath();g.arc(vx,FY-46+bob,9.5,Math.PI,0);g.fill();
+  g.fillStyle='#2a2024';g.fillRect(vx-4,FY-43+bob,2,2);g.fillRect(vx+2,FY-43+bob,2,2);
+ }
+ g.restore();
+}
 {const ww=windWorld23;windWorld23=function(){
  ww();if(level!==3||!wind23)return;
  if(!windRoomAt31()){
+  windBazaarDraw85();
   windMillDraw31();windZipDraw31();
   windTownPropsDraw80();
   for(const hh of WIND_HOUSES23)if(hh.room!=null)windDoorSign31(hh);

@@ -81,12 +81,12 @@ function rv33Beckon(x,y,name){const n=rv33News(name);if(!n)return;const p=player
 }
 if(typeof windWorld23==='function'){const ww=windWorld23;windWorld23=function(){ww();if(level!==3||!wind23)return;
  const R=typeof windRoomAt31==='function'?windRoomAt31():null;
- if(R)rv33Beckon(R.x0+(R.npcX??640),WIND_FY31,R.npc.name);
- else{const N=windNpcs23();rv33Beckon(N.post.x,N.post.y,'邮差');rv33Beckon(N.laundry.x,N.laundry.y,'收衣服的人')}}}
+ if(R&&R.npc)rv33Beckon(R.x0+(R.npcX??640),WIND_FY31,R.npc.name);
+ else if(!R){const N=windNpcs23();rv33Beckon(N.post.x,N.post.y,'邮差');rv33Beckon(N.laundry.x,N.laundry.y,'收衣服的人')}}}
 // 对话时优先说新话
 if(typeof windInteract23==='function'){const wi=windInteract23;windInteract23=function(){
  if(!playing||level!==3||!wind23||tutorialOpen455)return wi();const t=windTargets23()[0];if(!t)return wi();
- let name=t.k==='post'?'邮差':t.k==='laundry'?'收衣服的人':t.k==='talk31'?windRoomAt31()?.npc.name:null;
+ let name=t.k==='post'?'邮差':t.k==='laundry'?'收衣服的人':t.k==='talk31'?windRoomAt31()?.npc?.name:null;
  const n=name&&rv33News(name);if(n){windSet23('heard_'+n.npc+'_'+n.id);openDialogue18(n.npc,n.lines);return}
  return wi()}}
 

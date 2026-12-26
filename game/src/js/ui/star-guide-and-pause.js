@@ -37,7 +37,8 @@ function srWindTarget21(){
  }
  const room=windRoomAt31();
  if(room){
-  if(room.kind==='mill'&&!flag('millKey'))return point(room.x0+(room.npcX??640),WIND_FY31,'和磨坊工说话，拿到刹车钥匙');
+  if(room.kind==='mill'&&!flag('millKey'))return flag('millAskedKey')?point(room.x0+377,WIND_FY31-110,'从铁炉旁木墙的铜钩上亲自摘下刹车钥匙'):point(room.x0+(room.npcX??640),WIND_FY31,'和磨坊工说话，打听刹车钥匙在哪');
+  if(room.kind==='clocktower'&&(flag('ride')||flag('boss'))&&!flag('boss'))return point(room.x0+500,WIND_FY31,'沿塔内检修梯直登钟楼高台');
   return point(room.x0+110,WIND_FY31,'从房门回到长街');
  }
  // 预览81：委任公告板星引追踪优先联动（完成后自动清除恢复主线指引）

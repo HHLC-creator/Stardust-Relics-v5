@@ -791,6 +791,88 @@
    }
    return {err:'unknown step'};
   },
+  devVerify85(step){
+   if(step==='shardShrine'){
+    wind23.inRoom=null;
+    player.x=8910;player.y=200-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=8640;camY=-140;
+    return {hasW1:g30Has('w1'),pickups:g30Pickups().map(s=>s.id)};
+   }
+   if(step==='triggerShardSingle'){
+    // Walk into w1 to verify g30InFlight prevents multi-fly!
+    player.x=8985;player.y=160-player.h/2;
+    return {started:true};
+   }
+   if(step==='countFlies'){
+    return {flyCount:document.querySelectorAll('.g30fly').length,inFlight:g30InFlight.size,hasW1:g30Has('w1')};
+   }
+   if(step==='millKeyRoom'){
+    const h=WIND_HOUSES23.find(x=>x.room===3);
+    wind23.inRoom=3;wind23.roomFrom=windDoorOf31(h);
+    const R=windRoomAt31();
+    player.x=R.x0+365;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    windUi23();
+    return {prompt:windAction23El.textContent,hasKeyBefore:windFlag23('millKey')};
+   }
+   if(step==='pickMillKey'){
+    windInteract23();
+    return {hasKeyAfter:windFlag23('millKey'),keyAnimActive:!!wind23.keyAnim85};
+   }
+   if(step==='windmillStart'){
+    wind23.inRoom=null;
+    player.x=16650;player.y=220-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=16200;camY=-240;
+    windUi23();
+    const prompt=windAction23El.textContent;
+    windInteract23();
+    return {prompt,seqActive:!!wind23.millSeq85};
+   }
+   if(step==='winchPavilion'){
+    wind23.inRoom=null;windSet23('grille');windSet23('mill');wind23.millSpin=1;
+    player.x=8670;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=8220;camY=110;
+    windUi23();
+    const prompt=windAction23El.textContent;
+    windInteract23();
+    return {prompt,seqActive:!!wind23.winchSeq85};
+   }
+   if(step==='bazaarStalls'){
+    wind23.inRoom=null;
+    player.x=10160;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=9900;camY=130;
+    windUi23();
+    const ocarinaPrompt=windAction23El.textContent;
+    windInteract23();
+    player.x=11070;windUi23();
+    const teaPrompt=windAction23El.textContent;
+    windInteract23();
+    return {ocarinaPrompt,teaPrompt,teaFreeUsed:windFlag23('teaFree85')};
+   }
+   if(step==='bazaarArcade'){
+    wind23.inRoom=null;
+    player.x=11980;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=11420;camY=120;
+    windUi23();
+    const wishPrompt=windAction23El.textContent;
+    windInteract23();
+    return {wishPrompt,wishHung:windFlag23('wishBell85')};
+   }
+   if(step==='clockTowerHall'){
+    wind23.inRoom=null;windSet23('ride');
+    player.x=3510;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    windUi23();
+    const extPrompt=windAction23El.textContent;
+    wind23.inRoom=6;wind23.roomFrom={x:3520,y:610};
+    const R=windRoomAt31();
+    player.x=R.x0+460;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    windUi23();
+    const ladderPrompt=windAction23El.textContent;
+    return {extPrompt,roomName:R.name,ladderPrompt};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

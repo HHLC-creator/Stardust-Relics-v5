@@ -254,6 +254,7 @@ g30QRender();
 
 /* ---------------- 世界里的物件：星屑、心之碎片 ---------------- */
 let g30Dust=[],g30Takes=[],g30Streak=0,g30StreakT=0,g30NearT=0;
+const g30InFlight=new Set();
 const g30AliveSeen=new WeakSet(),g30Dropped=new WeakSet();
 function g30DropDust(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=150+Math.random()*170;g30Dust.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,delay:.3+Math.random()*.22,trail:[]})}}
 function g30ScanDeaths(){
@@ -263,28 +264,31 @@ function g30ScanDeaths(){
  scan(typeof mobs22!=='undefined'?mobs22:null,m=>{const b=mobs22Box(m);return [b.x+b.w/2,b.y+b.h/2,m.t==='shell']});
  scan(typeof windMobs24!=='undefined'?windMobs24:null,m=>[m.x,m.y,m.type==='shell'||m.t==='shell'||m.elite]);
 }
-function g30Pickups(){return SHARDS30.filter(s=>s.ch===level&&s.kind==='pick'&&!g30Has(s.id)&&!g30Takes.some(t=>t.id===s.id))}
-function g30Award(s,x,y){if(g30Has(s.id)||g30Takes.some(t=>t.id===s.id))return;g30Takes.push({id:s.id,x,y,t:0});G30S.shardTake();combatHitstop=Math.max(combatHitstop,.08);
- hitRings.push({x,y,life:.5,max:.5,r:26,color:'#ffd0da'});burst(x,y,'#ffd0da',18)}
+function g30Pickups(){return SHARDS30.filter(s=>s.ch===level&&s.kind==='pick'&&!g30Has(s.id)&&!g30InFlight.has(s.id)&&!g30Takes.some(t=>t.id===s.id))}
+function g30Award(s,x,y){if(g30Has(s.id)||g30InFlight.has(s.id)||g30Takes.some(t=>t.id===s.id))return;g30InFlight.add(s.id);g30Takes.push({id:s.id,x,y,t:0});G30S.shardTake();combatHitstop=Math.max(combatHitstop,.08);
+ hitRings.push({x,y,life:.6,max:.6,r:34,color:'#ffd0da'});burst(x,y,'#ffe0e8',22)}
 function g30Screen(wx,wy){const cy=level===2&&typeof forgeCamera460!=='undefined'?forgeCamera460:camY;const r=document.getElementById('game').getBoundingClientRect();return [r.left+(wx-cam)*scale*(r.width/(W||r.width)),r.top+(wy-cy)*scale*(r.height/(H||r.height))]}
 function g30Fly(id,wx,wy){
  const [sx,sy]=g30Screen(wx,wy),q=g30Hud.querySelector('.g30q').getBoundingClientRect(),tx=q.left+q.width/2,ty=q.top+q.height/2;
- const el=document.createElement('div');el.className='g30fly';el.innerHTML='<svg viewBox="0 0 24 22"><path d="M12 20.5 C5 15 1.3 11 2 7 C3 2 9 2 12 6.2 C15 2 21 2 22 7 C22.7 11 19 15 12 20.5Z" fill="#ffb3c1" stroke="#fff" stroke-width=".8"/><path d="M12 6.5 L10.5 11 L13 13.5 L11.5 18" fill="none" stroke="#fff8" stroke-width=".7"/></svg>';document.body.appendChild(el);
- const mx=(sx+tx)/2+(sx<tx?-60:60),my=Math.min(sy,ty)-80,K=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t,x=u*u*sx+2*u*t*mx+t*t*tx,y=u*u*sy+2*u*t*my+t*t*ty;K.push({transform:`translate(${x}px,${y}px) scale(${1.3-.6*t}) rotate(${t*360}deg)`,opacity:t>.92?(1-t)*12:1})}
+ const el=document.createElement('div');el.className='g30fly';el.innerHTML='<svg viewBox="0 0 28 26"><defs><radialGradient id="g30fg" cx="40%" cy="35%"><stop offset="0%" stop-color="#fff4f7"/><stop offset="55%" stop-color="#ff9fb4"/><stop offset="100%" stop-color="#d45c7a"/></radialGradient></defs><path d="M14 23.5 C6 17.5 1.8 12.6 2.6 8 C3.8 2.4 10.4 2.4 14 7.2 C17.6 2.4 24.2 2.4 25.4 8 C26.2 12.6 22 17.5 14 23.5Z" fill="url(#g30fg)" stroke="#fff7f9" stroke-width="1.1"/><path d="M14 7.5 L12.3 12.5 L15.2 15.2 L13.4 20.4" fill="none" stroke="#fff9" stroke-width=".9"/></svg>';document.body.appendChild(el);
+ const mx=(sx+tx)/2+(sx<tx?-54:54),my=Math.min(sy,ty)-76,K=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t,x=u*u*sx+2*u*t*mx+t*t*tx,y=u*u*sy+2*u*t*my+t*t*ty;K.push({transform:`translate(${x}px,${y}px) scale(${1.35-.62*t}) rotate(${Math.sin(t*Math.PI)*22}deg)`,opacity:t>.9?(1-t)*10:1})}
  el.style.left='0px';el.style.top='0px';
- const an=el.animate(K,{duration:820,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'});
- const owner=player;an.onfinish=()=>{el.remove();if(owner===player&&playing)g30Gain(id)};
+ const an=el.animate(K,{duration:840,easing:'cubic-bezier(.38,0,.22,1)',fill:'forwards'});
+ const owner=player;
+ const done=()=>{el.remove();if(owner===player&&playing)g30Gain(id);else g30InFlight.delete(id)};
+ an.onfinish=done;an.oncancel=()=>{el.remove();g30InFlight.delete(id)};
 }
 function g30Gain(id){
+ g30InFlight.delete(id);
  if(g30Has(id))return;const before=growthMaxHp30();G30.shards.push(id);g30Save();
  const qn=G30.shards.length%4,qEl=g30Hud.querySelector('.g30q');
  if(growthMaxHp30()>before){
   g30QRender(4-0);qEl.classList.add('glow');G30S.heart();
   setTimeout(()=>{qEl.classList.remove('glow');g30QRender();player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();hpEl.classList.remove('g30grow');void hpEl.offsetWidth;hpEl.classList.add('g30grow');
    burst(player.x+14,player.y+20,'#ffd0da',26);hitRings.push({x:player.x+14,y:player.y+22,life:.6,max:.6,r:34,color:'#ffd0da'})},520);
-  g30Banner('心之容器','生命上限 +1','现在一共 '+growthMaxHp30()+' 颗心 · 已恢复全部生命',3200);
+  g30Banner('心之容器','生命上限 +1','四片归一 · 现在一共 '+growthMaxHp30()+' 颗心，已恢复全部生命',3200);
  }else{g30QRender();qEl.classList.add('glow');setTimeout(()=>qEl.classList.remove('glow'),420);G30S.quarter();
-  srToast21('心之碎片 · '+qn+' / 4');}
+  srToast21('拾得一枚心之碎片 · '+qn+' / 4（还差 '+(4-qn)+' 枚凝成新心）',3200);}
 }
 function growthTick30(dt){
  if(!playing||!player)return;
@@ -305,8 +309,8 @@ function growthTick30(dt){
  let near=false;
  for(const s of g30Pickups()){const by=s.y+Math.sin(time*2.2)*4;if(Math.hypot(pcx-s.x,pcy-by)<300)near=true;if(Math.abs(pcx-s.x)<24&&Math.abs(p.y+p.h/2-by)<36)g30Award(s,s.x,by)}
  g30NearT-=dt;if(near&&g30NearT<=0){g30NearT=3.2;G30S.shardNear()}
- // 条件类碎片
- for(const s of SHARDS30){if(s.ch!==level||g30Has(s.id)||g30Takes.some(t=>t.id===s.id))continue;
+ // 条件类碎片（严守 g30InFlight 去重，绝不连飞三枚！）
+ for(const s of SHARDS30){if(s.ch!==level||g30Has(s.id)||g30InFlight.has(s.id)||g30Takes.some(t=>t.id===s.id))continue;
   let ok=false;try{ok=s.kind==='cond'?!!s.test():s.kind==='stars'?(total>0&&score>=Math.ceil(total*.75)):false}catch(e){}
   if(ok){g30Award(s,pcx,p.y-30);g30Banner('心之碎片',s.kind==='stars'?'星屑收集 · 3/4':s.hint,'',2200)}}
  for(const t of g30Takes){t.t+=dt;if(!t.flown&&t.t>.55){t.flown=true;g30Fly(t.id,t.x,t.y-26)}}
@@ -346,8 +350,31 @@ function g30DrawShard(x,y,t,k=1,spin=1){
  const sw=((t*.42)%1)*30-15;g.save();g30HeartPath(g,1);g.clip();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(sw-3,-10);g.lineTo(sw+2,-10);g.lineTo(sw-6,10);g.lineTo(sw-11,10);g.closePath();g.fill();g.restore();
  g.restore();
 }
+function g30DrawShardShrine85(x,y,got){
+ // 预览85：心之碎片专属小石龛祭台（落地托座 + 古铜莲座 + 柔光柱 + 玻罩微弧，告别路边凭空浮一颗的随便感！）
+ const baseY=y+40;
+ g.save();
+ // 向上流淌的极轻星光柱
+ if(!got){
+  const beam=g.createLinearGradient(0,y-46,0,baseY-16);
+  beam.addColorStop(0,'rgba(255,214,228,0)');beam.addColorStop(.55,'rgba(255,198,218,.18)');beam.addColorStop(1,'rgba(255,232,200,.28)');
+  g.fillStyle=beam;g.fillRect(x-16,y-46,32,baseY-16-(y-46));
+ }
+ // 石龛基座（实打实落到下方地面 baseY）
+ g.fillStyle='#5c504a';g.fillRect(x-22,baseY-8,44,8);
+ g.fillStyle='#8c7c70';g.fillRect(x-18,baseY-18,36,10);
+ g.fillStyle='#a89888';g.fillRect(x-20,baseY-21,40,3);
+ // 鎏金莲花铜托
+ g.fillStyle='#c99b52';g.beginPath();g.moveTo(x-14,baseY-21);g.lineTo(x-18,baseY-28);g.lineTo(x+18,baseY-28);g.lineTo(x+14,baseY-21);g.closePath();g.fill();
+ g.fillStyle='#ffe2a8';g.fillRect(x-12,baseY-29,24,2);
+ // 细石小拱龛与微光玻璃钟罩轮廓
+ g.strokeStyle=got?'rgba(180,165,150,.38)':'rgba(255,236,226,.55)';g.lineWidth=1.5;
+ g.beginPath();g.arc(x,y+2,20,Math.PI,0);g.lineTo(x+20,baseY-28);g.moveTo(x-20,y+2);g.lineTo(x-20,baseY-28);g.stroke();
+ g.restore();
+}
 function growthWorld30(){
- for(const s of g30Pickups())g30DrawShard(s.x,s.y+Math.sin(time*2.2)*4,time);
+ for(const s of SHARDS30){if(s.ch===level&&s.kind==='pick')g30DrawShardShrine85(s.x,s.y,g30Has(s.id)||g30InFlight.has(s.id));}
+ for(const s of g30Pickups())g30DrawShard(s.x,s.y+Math.sin(time*2.2)*3.5,time);
  for(const tk of g30Takes){const k=Math.min(1,tk.t/.55),e=1-Math.pow(1-k,3);g30DrawShard(tk.x,tk.y-e*26,time*4+k*6,1,3)}
  for(const o of g30Dust){g.globalAlpha=.55;g.drawImage(g30DustGlow,o.x-10,o.y-10,20,20);
   if(o.t>o.delay&&o.trail.length>2){g.strokeStyle='rgba(162,240,255,.52)';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(o.trail[0][0],o.trail[0][1]);for(const q of o.trail)g.lineTo(q[0],q[1]);g.stroke()}

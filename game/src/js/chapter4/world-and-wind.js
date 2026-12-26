@@ -203,8 +203,15 @@ function windBackdrop23(){
   // 钟面
   g.fillStyle='#f4ecdc';g.beginPath();g.arc(x+w/2,-380,46,0,7);g.fill();g.strokeStyle='#5a4a3a';g.lineWidth=4;g.stroke();
   const tt=time*.05;g.lineWidth=3;g.beginPath();g.moveTo(x+w/2,-380);g.lineTo(x+w/2+Math.cos(tt)*30,-380+Math.sin(tt)*30);g.moveTo(x+w/2,-380);g.lineTo(x+w/2+Math.cos(tt*12)*38,-380+Math.sin(tt*12)*38);g.stroke();
-  // 塔门
-  g.fillStyle=windFlag23('ride')?'#2a1c14':'#5a3a28';g.fillRect(x+55,520,50,90);g.fillStyle='#d8b070';g.fillRect(x+78,560,4,8);
+  // 塔门：预览85打通为可推门步入的「古钟塔 · 巨摆殿」（拱形雕石门框 + 暖金门缝光 + 铜牌）
+  g.fillStyle='#4a3426';g.beginPath();g.arc(x+80,544,30,Math.PI,0);g.lineTo(x+110,610);g.lineTo(x+50,610);g.closePath();g.fill();
+  g.fillStyle='#6b472f';g.beginPath();g.arc(x+80,546,24,Math.PI,0);g.lineTo(x+104,610);g.lineTo(x+56,610);g.closePath();g.fill();
+  g.strokeStyle='#d6a85a';g.lineWidth=1.6;g.beginPath();g.arc(x+80,546,24,Math.PI,0);g.stroke();
+  g.fillStyle='#e8c072';g.beginPath();g.arc(x+94,574,3,0,7);g.fill();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.34+.1*Math.sin(time*2.2);g.drawImage(sc22GlowGold,x+38,546,84,84);g.restore();
+  g.fillStyle='#ffcf8a';g.fillRect(x+58,607,44,3);
+  g.fillStyle='#4a3020';g.fillRect(x+44,492,72,22);g.fillStyle='#f4e4c2';g.fillRect(x+47,495,66,16);
+  g.fillStyle='#4a3020';g.font='bold 11.5px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('古 钟 塔',x+80,507);
   // 塔顶钟架
   g.strokeStyle='#5a4a3a';g.lineWidth=8;g.beginPath();g.moveTo(3290,-520);g.lineTo(3290,-700);g.lineTo(3730,-700);g.lineTo(3730,-520);g.stroke();
   g.restore();
@@ -219,9 +226,57 @@ function windBackdrop23(){
 function windHouse23(hh){
  const {x,w,top}=hh,eave=top+44,base=hh.base||610,cols=['#efe2cf','#f3e8d6','#e7d6c2','#f6ecdc'];
  g.save();
- if(hh.station){ // 对岸塔站：石砌厅
+ if(hh.station){ // 对岸塔站：预览85升级为暖灯石砌绞盘机房（彻底告别黑洞洞！）
   windTexture39('t_stone',x,eave,w,base-eave);g.fillStyle='rgba(255,240,220,.1)';g.fillRect(x,eave,w,base-eave);
-  g.fillStyle='#2a2020';g.fillRect(x+180,eave+70,140,base-eave-70);
+  // 宽敞暖光拱形石亭机房（x+160..x+380，即世界坐标 8540..8760，正好包住 8700 绞盘！）
+  const ax=x+162,aw=218,ay=eave+58,ah=base-ay;
+  g.fillStyle='#3b2d26';g.beginPath();g.arc(ax+aw/2,ay+54,aw/2,Math.PI,0);g.lineTo(ax+aw,base);g.lineTo(ax,base);g.closePath();g.fill();
+  const wg=g.createLinearGradient(0,ay,0,base);wg.addColorStop(0,'#4e3a2d');wg.addColorStop(1,'#6a4e3a');
+  g.fillStyle=wg;g.beginPath();g.arc(ax+aw/2,ay+56,aw/2-10,Math.PI,0);g.lineTo(ax+aw-10,base);g.lineTo(ax+10,base);g.closePath();g.fill();
+  // 石亭内双盏暖琥珀壁灯（照亮机房绝不黑洞洞）
+  for(const lx of [ax+34,ax+aw-34]){
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.46+.08*Math.sin(time*2.6+lx);g.drawImage(sc22GlowGold,lx-52,ay+32,104,104);g.restore();
+   g.fillStyle='#4a3424';g.fillRect(lx-4,ay+72,8,6);g.fillStyle='#ffda90';g.beginPath();g.arc(lx,ay+82,6,0,7);g.fill();
+  }
+  // 真实机械绞盘：传动黄铜齿轮 + 卷筒钢索 + 连往站台顶滑轮的垂直牵引缆 + 三态信号灯
+  const hasMill=windFlag23('mill'),hasRope=windFlag23('rope'),wSeq=wind23?.winchSeq85;
+  const spinSpd=wSeq?6.5:(hasRope?2.2:(hasMill?1.4:0));
+  const ga=(wind23&&(wind23.winchGearA85=(wind23.winchGearA85||0)+spinSpd*.016))||0;
+  const gx=ax+78,gy=base-46,dx=ax+148,dy=base-44;
+  // 东侧传送皮带槽（直通观风台大风车）
+  g.strokeStyle=hasMill?'#b88848':'#5c4a3c';g.lineWidth=3.5;g.beginPath();g.moveTo(gx,gy-16);g.lineTo(x+w+20,gy-16);g.moveTo(gx,gy+16);g.lineTo(x+w+20,gy+16);g.stroke();
+  // 重木铁架底座
+  g.fillStyle='#4a3322';g.fillRect(ax+44,base-16,144,16);g.fillStyle='#785438';g.fillRect(ax+48,base-18,136,4);
+  // 传动大铜齿轮
+  g.save();g.translate(gx,gy);g.rotate(ga);
+  g.fillStyle=hasMill?'#c9964a':'#6e5d52';g.beginPath();g.arc(0,0,22,0,7);g.fill();
+  for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.fillRect(-3.5,-27,7,8);}
+  g.fillStyle='#3d2b1e';g.beginPath();g.arc(0,0,9,0,7);g.fill();g.fillStyle='#ffe2a0';g.beginPath();g.arc(0,0,3.5,0,7);g.fill();
+  g.restore();
+  // 绞盘卷筒与钢索绕圈
+  g.fillStyle='#5c4534';g.fillRect(dx-24,dy-26,48,44);
+  g.strokeStyle=hasRope||wSeq?'#e8c878':'#8a8078';g.lineWidth=2.4;
+  for(let k=-16;k<=16;k+=6){g.beginPath();g.moveTo(dx+k,dy-22);g.lineTo(dx+k,dy+14);g.stroke();}
+  g.fillStyle='#3a2b20';g.fillRect(dx-28,dy-28,6,48);g.fillRect(dx+22,dy-28,6,48);
+  // 向上通往塔顶的钢索与挂钩演出
+  if(hasRope||wSeq){
+   const u=wSeq?Math.min(1,wSeq.t/2.4):1;
+   const hookY=dy-24-(base-eave-40)*Math.min(1,u*1.4);
+   g.strokeStyle='#d6c6a2';g.lineWidth=2.2;g.beginPath();g.moveTo(dx,dy-24);g.lineTo(dx,eave-20);g.stroke();
+   if(wSeq&&u<.45){
+    g.fillStyle='#ffe08a';g.beginPath();g.arc(dx,dy-24+Math.sin(u*20)*3,5,0,7);g.fill();
+   }
+   if(wSeq&&u>.2&&u<.88&&Math.random()<.45)burst(dx+(Math.random()-.5)*24,dy-14,'#ffe2a0',3);
+   void hookY;
+  }
+  // 信号状态灯（红暗待机 / 暖金风力就绪 / 翠金索道通车）
+  const sigCol=hasRope?'#6ae8b4':(hasMill||wSeq?'#ffd066':'#c45448');
+  g.fillStyle='#34241a';g.fillRect(ax+aw/2-18,ay+12,36,16);
+  g.fillStyle=sigCol;g.beginPath();g.arc(ax+aw/2,ay+20,5,0,7);g.fill();
+  if(hasMill||hasRope){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.45;g.drawImage(sc22GlowGold,ax+aw/2-22,ay-2,44,44);g.restore();}
+  // 石拱门铭牌
+  g.fillStyle='#4a3020';g.fillRect(ax+aw/2-46,ay-14,92,20);g.fillStyle='#f4e4c2';g.fillRect(ax+aw/2-43,ay-11,86,14);
+  g.fillStyle='#4a3020';g.font='bold 11px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('牵引绞盘房',ax+aw/2,ay);
  }else{
   // 白墙 + 木框
   windTexture39('t_plaster',x,eave,w,base-eave);g.fillStyle=cols[hh.s%4]+'55';g.fillRect(x,eave,w,base-eave);
@@ -285,13 +340,15 @@ function windLaundry23(x0,y,len){
 function windCablePts23(){return [[3330,56],[5115,55],[7735,84],[8900,106]]}
 function windCableY23(x){const P=windCablePts23();for(let i=0;i<P.length-1;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1];if(x>=x0&&x<=x1){const t=(x-x0)/(x1-x0);return y0+(y1-y0)*t+Math.sin(t*Math.PI)*Math.min(16,(x1-x0)*.007)}}return P[0][1]}
 function windCable23(){
- const P=windCablePts23(),broken=!windFlag23('rope');
- const spin=(wind23.ride?wind23.ride.x:wind23.carX)*.04+(windFlag23('mill')?time*1.6:0);
+ const P=windCablePts23(),wSeq=wind23?.winchSeq85,pullU=wSeq?Math.max(0,Math.min(1,(wSeq.t-.55)/1.35)):(windFlag23('rope')?1:0);
+ const broken=pullU<0.02;
+ const spin=(wind23.ride?wind23.ride.x:wind23.carX)*.04+(windFlag23('mill')?time*1.6:0)+(wSeq?time*5.5:0);
  g.save();
- // 预览80：细腻悬索弧线（去除粗黑死线，加入金属高光与柔和底影）
+ // 预览85：接通牵引索时，峡谷断索在 1.35 秒内真实拉紧归位（不再一瞬间凭空接好！）
+ const sagExtra=(1-pullU)*(1-pullU)*180;
  for(const [dy,lw,col] of [[1.5,2.2,'rgba(36,42,58,.42)'],[0,1.6,'#525b6d'],[-.7,.8,'rgba(220,232,245,.55)'],[4.5,1.1,'rgba(72,80,96,.55)']]){
   g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let first=true;
-  for(let x=P[0][0];;x=Math.min(P.at(-1)[0],x+25)){if(broken&&x>7300&&x<8600){first=true;continue}const y=windCableY23(x)+dy;if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y);if(x===P.at(-1)[0])break}
+  for(let x=P[0][0];;x=Math.min(P.at(-1)[0],x+25)){if(broken&&x>7300&&x<8600){first=true;continue}let y=windCableY23(x)+dy;if(!broken&&sagExtra>1&&x>7200&&x<8900){const m=Math.sin((x-7200)/1700*Math.PI);y+=sagExtra*m}if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y);if(x===P.at(-1)[0])break}
   g.stroke();
  }
  if(broken){ // 断开的牵引索：两头带铜套箍随风摆荡
@@ -639,11 +696,10 @@ function windTargets23(){
  if(near(N.laundry.x,N.laundry.y))T.push({k:'laundry',label:'和收衣服的人说话'});
  if(near(N.post.x,N.post.y))T.push({k:'post',label:'和邮差说话'});
  for(const k in WIND_SAILS23){const S=WIND_SAILS23[k];if(near(S.x,S.y,70)&&!windFlag23(k))T.push({k:'sail',id:k,label:'转动'+S.name})}
- if(!windFlag23('rope')&&windFlag23('grille')&&near(8700,610,70))T.push({k:'winch',label:'接上牵引索'});
+ if(!windFlag23('rope')&&!wind23.winchSeq85&&windFlag23('grille')&&near(8700,610,70))T.push({k:'winch',label:'接上跨崖牵引索'});
  if(windFlag23('rope')&&!wind23.ride&&!windFlag23('rideDone')&&Math.abs(wind23.carX-8900)<5&&near(8900,200,90))T.push({k:'board',label:'上车 · 回镇口'});
  if(near(2740,1650,60)&&!windFlag23('letter'))T.push({k:'basket',label:'看看卡住的篮子'});
  if(near(3450,1650,70)&&!windFlag23('window'))T.push({k:'window',label:windFlag23('letter')?'把信递进窗口':'敲敲紧闭的窗'});
- if(near(3520,610,50)&&!windFlag23('ride'))T.push({k:'door',label:'钟塔的门'});
  return T;
 }
 function windInteract23(){
@@ -661,7 +717,14 @@ function windInteract23(){
  }
  if(t.k==='sail'){windSet23(t.id);wind23.sails[t.id]=0;burst(WIND_SAILS23[t.id].x,WIND_SAILS23[t.id].y-120,'#fff0d8',24);tone(392,.4,'triangle',.04);
   windSay23(t.id==='s1'?'风帆兜住了逆风 · 气流改成往上吹，借它上墙':'桥头大风帆转向了 · 风朝对岸吹，跳进去',3.6)}
- if(t.k==='winch'){windSet23('rope');burst(8700,560,'#ffe2a8',30);tone(330,.5,'triangle',.05);setTimeout(()=>tone(494,.5,'sine',.04),300);windSay23('牵引索接上了 · 索道车从镇口开过来了',4);wind23.carGo=1}
+ if(t.k==='winch'&&!wind23.winchSeq85){
+  // 预览85：2.4 秒真实绞盘挂钩→卷筒轰鸣→峡谷钢索拉紧→发车演出！
+  wind23.winchSeq85={t:0,stage:0};
+  burst(8690,566,'#ffe2a8',18);shake=Math.max(shake,3.5);
+  if(typeof g30Voice==='function'){g30Noise(0,.35,.04,520,.8,'bandpass');g30Voice(220,0,.3,.024,[1,2.2],[1,.3],.005,'triangle');}
+  else tone(260,.3,'triangle',.04);
+  windSay23('挂上铁钩 · 绞盘齿轮开始咬合拉紧牵引索……',2.3);
+ }
  if(t.k==='board'){wind23.ride={x:8900,v:0};windSay23('坐稳了 —— 回镇口',3);tone(523,.3,'sine',.04)}
  if(t.k==='basket'){windSet23('letter');openDialogue18('旧信 · 崖下第三户',['篮子卡在崖下的乱石里，绳子一直通到上面的邮亭。','里面有一封信，信封磨得发白：寄往 崖下第三户。','你把信小心收好。'],{skin:'parchment'})}
  if(t.k==='window'){
