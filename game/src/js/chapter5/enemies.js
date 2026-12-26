@@ -1,22 +1,26 @@
 // 镜海生灵 · 坐标取身体中心。剑侍的锚点在平台上方 28px。
 function mirrorSpawnEnemies55(){
  const groups={
-  prismJelly:[[2710,170],[6030,98],[2840,908],[7540,880],[8100,-833]],
+  prismJelly:[[2020,315],[2710,170],[6030,98],[2840,908],[7540,880],[8100,-833]],
   mirrorDuellist:[[4920,392],[5480,392],[4460,1047],[7950,1067],[3540,-788],[10740,392],[11560,392]],
   kaleidoPrism:[[4410,168],[5080,870],[5360,-760],[9540,-890]],
-  tideNautilus:[[8030,132],[8360,940]]
+  tideNautilus:[[8030,132],[8360,940]],
+  // 预览89 新增 2 种柔渐变矢量镜海新怪：① 折光水母灵 (5) ② 潜镜回影卫 (4) -> 全章 28 只！
+  refractJelly:[[3540,980],[4940,1150],[6820,980],[7740,1170],[8620,-780]],
+  echoSentinel:[[5250,1207],[5760,1152],[7520,1292],[11120,392]]
  };
  M55.enemies=[];
  for(const [type,points] of Object.entries(groups))for(const [x,y] of points){
-  const guard=type==='mirrorDuellist';
-  // 自动查找剑侍脚下平台边界，确保巡逻、逼近与突刺绝不掉下悬崖！
+  const guard=type==='mirrorDuellist'||type==='echoSentinel';
+  // 自动查找剑侍/回影卫脚下平台边界，确保巡逻、逼近与突刺绝不掉下悬崖！
   let minX=x-95,maxX=x+95;
   if(guard){
-   const plat=platforms.find(b=>!b.gone&&x>=b.x&&x<=b.x+b.w&&Math.abs((y+28)-b.y)<18);
+   const plat=platforms.find(b=>!b.gone&&x>=b.x&&x<=b.x+b.w&&Math.abs((y+28)-b.y)<22);
    if(plat){minX=plat.x+28;maxX=plat.x+plat.w-28}
   }
-  M55.enemies.push({type,x,y:guard?y+50:y,baseX:x,baseY:y,minX,maxX,hp:guard?4:3,alive:true,
-   submerged:guard,shield:guard,facing:-1,rise:guard?0:1,turn:0,flash:0,cool:1+x%7*.13,beam:null,
+  const startSub=type==='mirrorDuellist';
+  M55.enemies.push({type,x,y:startSub?y+50:y,baseX:x,baseY:y,minX,maxX,hp:type==='echoSentinel'?5:guard?4:3,alive:true,
+   submerged:startSub,shield:guard,facing:-1,rise:startSub?0:1,turn:0,flash:0,cool:1+x%7*.13,beam:null,
    state:'patrol',lungeT:0,recoverT:0,afterImg:[]});
  }
 }
@@ -37,6 +41,14 @@ function mirrorDamage55(e,side,shot,crescent=0){
  if(e.shield&&!crescent)mirrorBreakShield55(e);
  e.hp-=crescent||(shot?growthShot30(shot):growthDeal30(e.x,e.y-18,e));
  e.flash=.17;burst(e.x,e.y,'#baffff',10);sfx('impact');
+ // 新怪「折光水母灵」受击折射慢速银月光环（可被挥剑弹反或三章《返星护幕》完美反震！）
+ if(e.type==='refractJelly'&&e.hp>0){
+  for(let i=0;i<4;i++){
+   const a=i*Math.PI/2+M55.t*.7;
+   enemyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*102,vy:Math.sin(a)*102,life:3.1,r:7,col:'#ccf8ff',jelly55:true});
+  }
+  hitRings.push({x:e.x,y:e.y,life:.32,max:.32,r:34,color:'#b8f4ff'});
+ }
  if(e.hp<=0){e.alive=false;e.beam=null;burst(e.x,e.y,'#fff2b0',18);sfx('enemy_die')}
 }
 function mirrorHitEnemies55(ox,oy,angle,reach){
@@ -72,7 +84,7 @@ function mirrorTickEnemies55(dt){
   if(!e.alive||e.recoil73&&stepRecoil73(e,dt))continue;
   const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),t=M55.t+e.baseX;
   e.flash=Math.max(0,e.flash-dt);
-  if(e.type==='mirrorDuellist'){
+  if(e.type==='mirrorDuellist'||e.type==='echoSentinel'){
    if(e.submerged){
     if(d>=380)continue;
     e.submerged=false;e.facing=Math.sign(dx)||1;mirrorSpawnRipple55(e.x,e.baseY+28);
@@ -121,10 +133,11 @@ function mirrorTickEnemies55(dt){
    if(e.cool<=0){
     if(e.type==='kaleidoPrism'){
      e.beam={life:1.12,lines:mirrorLaser55(e.x,e.y,e.x+Math.sign(dx)*112,e.y-90,x,y,650)};
-    }else if(e.type==='prismJelly'){
-     for(let i=0;i<8;i++){
-      const a=i*Math.PI/4+e.aim.angle;
-      enemyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*114,vy:Math.sin(a)*114,life:2.8,r:6,col:spectrum55[i%7],jelly55:true});
+    }else if(e.type==='prismJelly'||e.type==='refractJelly'){
+     const n=e.type==='refractJelly'?6:8,spd=e.type==='refractJelly'?96:114;
+     for(let i=0;i<n;i++){
+      const a=i*(Math.PI*2/n)+e.aim.angle;
+      enemyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:3.0,r:6.5,col:e.type==='refractJelly'?'#b8f4ff':spectrum55[i%7],jelly55:true});
      }
     }else for(const k of [.92,1.26]){
      enemyShots.push({x:e.x,y:e.y,vx:e.aim.dx/k,vy:e.aim.dy/k-140*k,bubble55:true,life:2.4,r:10,col:'#ffedbd'});
@@ -171,6 +184,34 @@ function mirrorDrawEnemies55(view,h){
    grad.addColorStop(0,'#ffcdedad');grad.addColorStop(.55,'#ebffffeb');grad.addColorStop(1,'#88cefdaa');
    g.fillStyle=grad;g.beginPath();g.ellipse(0,3,24,21+2*Math.sin(t),0,Math.PI,2*Math.PI);g.fill();
    mirrorOval55(0,3,24,6,'#ceffff',2);mirrorGem55(0,2,9,'#d7a9fa');
+  }else if(e.type==='refractJelly'){
+   // 新怪① 折光水母灵：柔和银靛渐变伞盖 + 晶莹星丝触手 + 菱晶折射核
+   for(let i=-2;i<=2;i++){
+    const u=i*7.5;
+    g.beginPath();g.moveTo(u,2);g.bezierCurveTo(u+10,14,u-10,24,u+8*Math.sin(t+i),34+5*Math.cos(t+i));
+    g.strokeStyle=i%2?'#ccf8ff':'#ffe7a8';g.lineWidth=1.8;g.stroke();
+   }
+   const rg=g.createRadialGradient(-4,-10,2,0,0,26);
+   rg.addColorStop(0,hitW?'#ffffff':'#f0feff');rg.addColorStop(.55,'rgba(130,214,248,.82)');rg.addColorStop(1,'rgba(72,118,188,.55)');
+   g.fillStyle=rg;g.beginPath();g.ellipse(0,4,25,22+2*Math.sin(t),0,Math.PI,2*Math.PI);g.fill();
+   mirrorOval55(0,4,25,6.5,'#e2fbff',1.8);
+   mirrorGem55(0,-5,8.5,'#fff2be');
+  }else if(e.type==='echoSentinel'){
+   // 新怪② 潜镜回影卫：沉水银铠守卫 + 正面大弧度半透镜盾（鼓励镜影回溯绕背/连线破盾！）
+   const walkBob=(e.state==='patrol'&&e.recoverT<=0)?Math.sin(t*2.2)*2:0;
+   g.translate(0,walkBob);g.scale(e.facing,1);
+   const armG=g.createLinearGradient(-16,-24,18,26);
+   armG.addColorStop(0,hitW?'#ffffff':'#d6efff');armG.addColorStop(.5,'#5e88b0');armG.addColorStop(1,'#1e3654');
+   poly([[-18,28],[-14,-14],[0,-26],[14,-14],[16,28],[0,21]],armG);
+   g.strokeStyle='#ffe7a8';g.lineWidth=1.4;g.stroke();
+   mirrorGem55(2,-12,6,'#ccf8ff');
+   if(e.shield){
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(MC55.pearl,-2,-36,52,72);g.restore();
+    g.fillStyle='rgba(176,240,255,.45)';
+    g.beginPath();g.ellipse(23,2,9,31,0,0,Math.PI*2);g.fill();
+    g.strokeStyle='#fff0ba';g.lineWidth=2.4;g.stroke();
+    mirrorGem55(23,2,9,'#ffffff');
+   }
   }else if(e.type==='mirrorDuellist'){
    // 突刺银色残影
    for(const a of e.afterImg||[]){

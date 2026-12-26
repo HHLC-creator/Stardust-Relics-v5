@@ -128,6 +128,7 @@ function mirrorMelee55(ox,oy,angle,reach){
   mirrorTwin55(0,p.x+p.w/2,p.y+p.h);
  }
  mirrorHitEnemies55(ox,oy,angle,reach);mirrorBossMelee55(ox,oy,angle,reach);
+ if(typeof mirrorMeleeAtlantis89==='function')mirrorMeleeAtlantis89(ox,oy,angle,reach);
 }
 function mirrorReady55(){
  return level===4&&M55&&playing&&!tutorialOpen455&&!window.stardustSettingsPaused&&!portraitPaused&&!M55.diveAnim;
@@ -157,7 +158,9 @@ const mirrorSites55=[
 function mirrorTarget55(){
  const m=M55,p=player;
  let best=88,target=null;
- const allSites=typeof mirrorExtraSites88==='function'?[...mirrorSites55,...mirrorExtraSites88()]:mirrorSites55;
+ const extra88=typeof mirrorExtraSites88==='function'?mirrorExtraSites88():[];
+ const extra89=typeof mirrorExtraSites89==='function'?mirrorExtraSites89():[];
+ const allSites=[...mirrorSites55,...extra88,...extra89];
  if(!m.diveAnim&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88))for(const a of allSites){
   const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
   const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
@@ -211,6 +214,8 @@ function mirrorInteract55(){
   mirrorSpawnRipple55(a.x,a.y,2.2);sfx('mirror_dive');
  }else if(typeof mirrorInteractExtra88==='function'&&mirrorInteractExtra88(a)){
   // 由镜海圣所模块处理守望者、碑刻与机关交互
+ }else if(typeof mirrorInteractAtlantis89==='function'&&mirrorInteractAtlantis89(a)){
+  // 由亚特兰蒂斯大圣殿模块处理浑天仪、星潮日晷、管风琴月门与钟灵重战
  }else{
   if(a.kind==='shard1'){
    g30Gain('m5_1');mirrorSay55('逆流银瀑 · 获得心之碎片');
@@ -306,6 +311,7 @@ function mirrorTick55(dt){
   if(Math.random()<dt*14)for(const d of [-1,1])burst(x+d*19,y-25,'#c1fcff',1);
  }
  if(typeof mirrorTickSanctum88==='function')mirrorTickSanctum88(dt);
+ if(typeof mirrorTickAtlantis89==='function')mirrorTickAtlantis89(dt);
  mirrorFoot55(dt,x,y);mirrorTwin55(dt,x,y);mirrorTrace55();
  const zone=mirrorZoneAt55(x,p.y+p.h/2);
  if(zone.id!==m.zoneId){

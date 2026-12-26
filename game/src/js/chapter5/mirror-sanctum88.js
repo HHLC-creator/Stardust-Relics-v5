@@ -421,7 +421,7 @@ function mirrorTickSanctum88(dt){
   for(const wh of M88_WHISPERS){
    if(!s.whispersDone[wh.id]&&Math.hypot(px-wh.x,py-wh.y)<120){
     s.whispersDone[wh.id]=true;
-    openBubble81(wh.x,wh.y-64,wh.text,4.2);
+    openBubble81(wh.x,wh.y-64,'水镜旧影',wh.text,4.2);
     mirrorSpawnRipple55(wh.x,wh.y,1.15,'#ccf8ff');
    }
   }

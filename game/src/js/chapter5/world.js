@@ -158,6 +158,8 @@ function mirrorBuildLayout55(){
  add(4520,370,120,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(4060,420,580,22,'alabaster',{bridge55:true,gone:true,specialShortcut08:true}); // 镇海碑唤醒后现身！
  add(4640,420,580,96,'alabaster',{shallow:true});
+ // 预览89 物理破镜跃出水面隐藏高台（海底薄银裂镜天窗 x=4640 正上方！）
+ add(4520,175,240,18,'glass',{specialShortcut08:true});
 
  // ====== Zone 3: 沉月碎碑湾 (x: 5200..8400, y: 420) ======
  add(5220,420,420,96,'alabaster',{shallow:true});
@@ -176,6 +178,8 @@ function mirrorBuildLayout55(){
  add(7490,305,135,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(7740,350,145,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(7980,270,150,18,'alabaster',{specialShortcut08:true});
+ // 预览89 物理破镜跃出水面隐藏高台 #2（海底薄银裂镜天窗 x=7600 正上方！）
+ add(7490,155,220,18,'glass',{specialShortcut08:true});
  add(8180,420,260,96,'alabaster',{shallow:true});
 
  // ====== Zone 4A: 潜镜深殿 · 倒影水城 (里世界 x: 2000..6400, y: 660..1360) ======
@@ -192,7 +196,12 @@ function mirrorBuildLayout55(){
  add(4660,1020,155,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(4900,1080,260,24,'under',{specialShortcut08:true});
  add(5240,1130,155,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
- add(5460,1180,460,80,'under'); // 倒影镇海碑台 (5600,1180)
+ add(5460,1180,460,80,'under'); // 倒影镇海碑台 (5600,1180) + 星潮日晷银钟 (5800,1180)
+ // 预览89 亚特兰蒂斯下层大扩建：① 水晶气泡结界圣所 (x=4460..5140, y=1320) & ② 星潮日晷退潮显殿阶梯 (x=5480..6080, y=1345)
+ add(4460,1320,680,46,'under',{bubbleFloor89:true});
+ add(4280,1215,160,18,'under',{specialShortcut08:true});
+ add(5180,1235,180,18,'under',{specialShortcut08:true});
+ add(5460,1345,620,38,'under',{tideVault89:true,gone:true,specialShortcut08:true}); // 退潮后浮现的沉没星阶与秘殿！
  add(6010,1120,180,20,'under',{specialShortcut08:true});
  add(6220,1160,150,24,'under');
  // 预览88 趣味解谜②「镜渊探宝回溯」深凹秘台（无退路深坑，高台留影跃下拿碎月琉璃后一键带宝回溯！）
@@ -208,7 +217,10 @@ function mirrorBuildLayout55(){
  add(7800,1095,280,24,'under',{specialShortcut08:true});
  add(8170,1035,150,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(8410,1095,180,20,'under',{specialShortcut08:true});
- // 镜影圣坛主殿（星灯 8780 + 镜影圣坛 9120 + 双莲压重门 9580 + 跃入双面镜厅的归井C 9860）
+ // 预览89 亚特兰蒂斯下层大扩建：③ 水晶管风琴月门与回声琴阶大厅 (x=7140..8140, y=1320)
+ add(7140,1320,1000,44,'under',{organHall89:true});
+ add(8200,1215,180,18,'under',{specialShortcut08:true});
+ // 镜影圣坛主殿（星灯 8780 + 银穹摆钟灵战场 + 镜影圣坛 9120 + 双莲压重门 9580 + 归井C 9860）
  add(8660,1140,1360,96,'under');
  add(9576,940,26,200,'glass',{echoGate88:true,gone:false}); // 解谜① 双莲压重晶门！
  add(8960,980,320,18,'glass',{specialShortcut08:true}); // 圣坛上方星辉廊
@@ -237,6 +249,8 @@ function mirrorBuildLayout55(){
  add(6920,-640,280,22,'glass',{specialShortcut08:true});
  add(7420,-580,180,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(7920,-690,260,22,'glass',{specialShortcut08:true});
+ // 预览89 玫瑰花窗天桥中段：三面转镜折光显形「月光桥」！
+ add(8180,-645,290,18,'reflect',{moonBridge89:true,gone:true,specialShortcut08:true});
  add(8480,-610,180,18,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(8980,-720,320,24,'glass',{specialShortcut08:true}); // 高廊玫瑰观景台
  add(9580,-600,220,20,'glass',{specialShortcut08:true});
@@ -305,7 +319,13 @@ const M55_STARS=[
  // Zone 7 双面镜厅 (6)
  [8845,235],[9190,130],[9600,210],[10600,210],[11010,130],[11355,235],
  // Zone 8 黑镜长堤 (2)
- [12570,220],[13130,170]
+ [12570,220],[13130,170],
+ // 预览89 亚特兰蒂斯海底大圣殿 & 破镜跃出高台 & 花窗月光桥新增星屑 (24 -> 共 96 枚！)
+ [4580,120],[4700,120],[7550,100],[7660,100],
+ [4580,1265],[4720,1245],[4880,1245],[5020,1265],
+ [5560,1290],[5720,1290],[5880,1290],[6000,1290],
+ [7260,1265],[7420,1265],[7580,1265],[7740,1265],[7900,1265],[8040,1265],
+ [8260,-700],[8390,-700],[7460,-760],[7700,-780],[9800,-660],[10160,-540]
 ];
 
 function mirrorCamTargetY55(groundY,h){
@@ -350,11 +370,15 @@ function mirrorSyncWorldFlags55(){
  const twinOpen=mirrorFlag55('twinSolved');
  const rainbowDone=mirrorFlag55('rainbowSolved');
  const echoGateOpen=mirrorFlag55('echoGate88');
+ const tideEbbed=mirrorFlag55('sundialEbb89');
+ const moonBridgeUp=mirrorFlag55('moonBridge89');
  for(const b of platforms){
   if(b.bridge55)b.gone=!bridgeUp;
   if(b.twinGate55)b.gone=twinOpen;
   if(b.prismBloom55==='rainbow')b.gone=!rainbowDone;
   if(b.echoGate88)b.gone=echoGateOpen;
+  if(b.tideVault89)b.gone=!tideEbbed;
+  if(b.moonBridge89)b.gone=!moonBridgeUp;
  }
 }
 
@@ -413,6 +437,7 @@ function mirrorInit55(){
  if(s.flags?.mirrorEcho&&typeof g30LearnArt==='function'&&!g30HasArt('mirror_echo'))g30LearnArt('mirror_echo');
  if(s.flags?.prismCrest88&&typeof own459==='function'&&!relics459.owned.includes('prism'))own459('prism');
  if(typeof mirrorInitSanctum88==='function')mirrorInitSanctum88();
+ if(typeof mirrorInitAtlantis89==='function')mirrorInitAtlantis89();
  mirrorSyncWorldFlags55();
 
  const lp=M55_LAMPS.find(l=>l.id===s.lamp)||M55_LAMPS[0];

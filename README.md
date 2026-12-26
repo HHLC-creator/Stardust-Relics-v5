@@ -29,4 +29,4 @@ python game/build.py --mode all
 
 ## 当前最新版本
 
-- **v5.19.0-preview88**（镜影归心）
+- **v5.20.0-preview89**（银渊圣殿）

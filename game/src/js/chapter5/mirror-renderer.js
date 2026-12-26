@@ -302,8 +302,9 @@ function mirrorBackdrop55(view,h){
   }
  }
 
- // C. 潜镜深殿 / 逆流月渊（y > 540）：仅保留单一疏朗层次的淡雅倒悬水宫拱门（间距 900px 零重叠）+ 逆流银瀑
+ // C. 潜镜深殿 / 逆流月渊（y > 540）：仅保留单一疏朗层次的淡雅倒悬水宫拱门（间距 900px 零重叠）+ 逆流银瀑 + 远景沉没星环巨构
  if(camY+h>580&&under>.12){
+  if(typeof mirrorDrawAtlantisBg89==='function')mirrorDrawAtlantisBg89(view,h,under);
   if(ch5Ok('arch')){
    for(let i=0;i<10;i++){
     const ux=2320+i*900;
@@ -600,6 +601,7 @@ function mirrorWorld55(view,h){
   g.restore();
  }
  if(typeof mirrorDrawSanctum88==='function')mirrorDrawSanctum88(view,h);
+ if(typeof mirrorDrawAtlantis89==='function')mirrorDrawAtlantis89(view,h);
 
  // --- F. 机制、原创敌人与三阶段 Boss ---
  if(typeof mirrorDrawMechanics55==='function')mirrorDrawMechanics55(view,h);
@@ -722,7 +724,9 @@ function mirrorFront55(view,h){
   g.restore();
  }
 
- if(M55.zoneBanner&&M55.zoneBanner.t>0&&!document.getElementById('g30banner')?.classList.contains('on')){
+ const g30b89=document.getElementById('g30banner');
+ const g30Vis89=g30b89&&parseFloat(getComputedStyle(g30b89).opacity||'0')>.06;
+ if(M55.zoneBanner&&M55.zoneBanner.t>0&&!g30Vis89){
   const t=M55.zoneBanner.t,a=Math.min(1,t/.6,Math.max(0,(4.2-t)/.45));
   g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.textAlign='center';
   g.fillStyle='#f4fdff';

@@ -1049,6 +1049,45 @@
    }
    return {err:'unknown step'};
   },
+  qaPreview89(step){
+   if(level!==4){menu21.launch({chapter:4,resume:false},{direct:true});}
+   if(!M55||!M55.a89)return {err:'no a89'};
+   const bEl=document.getElementById('g30banner');if(bEl)bEl.style.opacity='0';
+   if(step==='bubbleSanctum'){
+    mirrorPlace55(4800,1320);
+    mirrorTickAtlantis89(.05);
+    const inBubble=M55.inBubble89;
+    mirrorTarget55();
+    mirrorInteract55();mirrorInteract55();mirrorInteract55(); // Align all 3 rings!
+    closeDialogue18();
+    return {inBubble,astroAlign:M55.a89.astroAlign,astrolabeDone:mirrorFlag55('astrolabe89'),totalStars:collect.length,totalEnemies:M55.enemies.length};
+   }
+   if(step==='organHall'){
+    mirrorPlace55(7600,1320);
+    for(let i=0;i<5;i++)mirrorLightOrgan89(i);
+    mirrorTickAtlantis89(.05);
+    mirrorTarget55();
+    return {organOpen:mirrorFlag55('organGate89'),prompt:mirrorActionEl55.textContent,bubbles:M55.a89.bubbles.length};
+   }
+   if(step==='midBoss'){
+    mirrorPlace55(8650,1140);
+    mirrorTickAtlantis89(.05);
+    const mb=M55.a89.midBoss;
+    return {midAlive:mb.alive,midEngaged:mb.engaged,midHp:mb.hp};
+   }
+   if(step==='causewayLamps'){
+    mirrorPlace55(12200,420);mirrorTickAtlantis89(.05);
+    mirrorPlace55(12800,420);mirrorTickAtlantis89(.05);
+    return {lit:M55.a89.causewayLit};
+   }
+   if(step==='mirrorBreak'){
+    mirrorPlace55(4640,680);
+    player.vy=-380;
+    mirrorTickAtlantis89(.05);
+    return {realm:M55.realm,playerY:Math.round(player.y),vy:Math.round(player.vy)};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();
