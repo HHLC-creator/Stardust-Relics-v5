@@ -7,36 +7,55 @@ for(const k in SC23W_SRC){const im=new Image();im.decoding='async';im.src=SC23W_
 const sc23wOk=k=>{const i=SC23W[k];return !!(i&&i.complete&&i.naturalWidth)};
 const WIND_SAVE23='stardust_wind_v470';
 let wind23=null,windResume23=false,windAction23El=null;
-// ---------- 地图数据 ----------
-// 房屋：x,w,top(屋脊=可站的屋顶面),style(0~3)；屋檐雨棚与屋顶都是可从下方跳上来的单向平台
+// ---------- 地图数据（v5.16.0 预览80《云崖钟心》：零穿模重排 + 钟心镇双层安全集市） ----------
+// 房屋：x,w,top(屋脊=可站的屋顶面),style(0~3)；严格保留 >=80px 呼吸间距，杜绝连体撞屋与埋墙穿模；
+// 真商铺/可进屋（room / bellShop80 / kiosk）有暖光门与独立招牌；背景民居（bgHouse80）不画干扰假门。
 const WIND_HOUSES23=[
- {x:960,w:280,top:380,s:0,lantern:1,banner:1},{x:1300,w:320,top:340,s:1,laundry:1},{x:1700,w:260,top:400,s:2,lantern:1},{x:1990,w:200,top:380,s:3,banner:1},
- {x:2420,w:240,top:400,s:1},{x:2860,w:200,top:470,s:9,kiosk:1},
- {x:3780,w:220,top:380,s:2,banner:1},{x:4250,w:270,top:360,s:0,lantern:1},{x:4600,w:300,top:220,s:3,tall:1},
- {x:5450,w:350,top:260,s:1,banner:1},{x:5850,w:150,top:330,s:2,lantern:1},{x:6260,w:260,top:340,s:0,banner:1},
+ // 【钟心镇主广场 x=960..3740 · 安全零怪双层枢纽】
+ {x:980,w:280,top:375,s:0,lantern:1,room:0},                  // 热窑面包房
+ {x:1380,w:300,top:350,s:1,banner:1,bellShop80:1},            // 风铃杂货铺（星屑商店）
+ {x:1810,w:260,top:385,s:2,lantern:1,bgHouse80:1},            // 暖光背景民居（留白呼吸，不画假门）
+ {x:2430,w:250,top:390,s:1,room:1},                           // 风筝铺（居中进镇！）
+ {x:2860,w:220,top:470,s:9,kiosk:1},                          // 旧邮亭（上方零雨棚遮字）
+ // 【风帆街 x=3760..4800 · 清晰留白，彻底移除埋墙屋 x=4600】
+ {x:3840,w:280,top:365,s:0,lantern:1,room:2},                 // 老钟表匠 · 星针锻造工坊
+ {x:4240,w:260,top:365,s:1,lantern:1,room:4},                 // 灯匠的家（与 4800 高墙留出 300px 舒展风帆广场）
+ // 【晾衣巷 & 断桥头 x=5300..7000】（每栋房脚 100% 实打实落在石街面上，绝不悬空探出断口！）
+ {x:5440,w:320,top:280,s:1,banner:1,bgHouse80:1},
+ {x:5810,w:175,top:345,s:2,lantern:1,bgHouse80:1},
+ {x:6320,w:260,top:350,s:0,banner:1,bgHouse80:1},
+ // 【对岸塔站】
  {x:8380,w:520,top:320,s:8,station:1}
 ];
-const WIND_AWN23=[[1010,480,140],[1360,470,150],[1740,490,130],[2010,480,120],[2460,490,130],[2880,560,150],[3790,500,110],[3950,500,110],[4100,500,110],[4270,480,120],[5370,480,140],[5520,470,130],[6280,490,130],[6620,330,120],[8420,480,130]];
+// 雨棚严格依附真实墙面侧翼、绝不悬空于蓝天、绝不遮挡门框/招牌或邮亭
+const WIND_AWN23=[
+ [992,502,86],[1392,502,96],[1845,495,190],[2440,502,78],
+ [3852,502,88],[4250,502,82],[5480,475,160],[6355,490,145],[8430,485,130]
+];
 function windLayout23(){
  const P=[];const add=(x,y,w,h,kind,extra={})=>P.push({x,y,w,h,kind,w23:1,...extra});
- // 隧道与出山口
- add(0,610,900,140,'tunnel');add(0,180,520,150,'rockceil');add(690,350,120,16,'ledge',{specialShortcut08:true});
- // 背风街西
+ // 隧道与出山口（木撑观景台替代孤立浮板）
+ add(0,610,900,140,'tunnel');add(0,180,520,150,'rockceil');add(620,360,150,18,'dock',{specialShortcut08:true,cliffDeck80:1});
+ // 钟心镇主街（一楼集市 + 巷间空中木桥，柱脚实打实落地，绝不横穿屋瓦）
  add(900,610,1300,140,'street');
- // 断街缺口 2200-2380：旧货梯在缺口里升降（见 wind23b）
+ add(1272,492,96,18,'dock',{specialShortcut08:true,townDeck80:1});
+ add(1248,378,144,18,'dock',{specialShortcut08:true,townDeck80:1});
+ add(1668,378,154,18,'dock',{specialShortcut08:true,townDeck80:1});
+ // 断街缺口 2200-2380：旧货梯在缺口里升降
  add(2380,610,320,140,'street');add(2780,610,920,140,'street');add(3700,610,60,34,'hatch',{hatch23:1});add(3760,610,1040,140,'street');
- // 风帆街高墙（墙顶 350）与下行
- add(4800,350,500,400,'wall');add(5300,610,700,140,'street');add(5290,460,120,18,'eave',{specialShortcut08:true});
+ // 风帆街高墙（墙顶 350，移除挡路的 5090 实心钢塔，让高墙通畅！）与下行
+ add(4800,350,500,400,'wall');add(5300,610,700,140,'street');add(5290,465,125,18,'dock',{specialShortcut08:true});
  add(6250,610,750,140,'street');add(6880,300,120,310,'wall',{bridgehead:1});
  // 断桥中段：悬着的旧吊箱、残塔
  add(7380,430,130,22,'cabin');add(7700,330,70,600,'pylon');
  // 对岸
  add(8050,610,1550,140,'street');add(8520,400,26,210,'grille',{grille23:1});
- add(8760,500,110,18,'eave',{specialShortcut08:true});add(8860,400,110,18,'eave',{specialShortcut08:true});add(8760,300,110,18,'eave',{specialShortcut08:true});add(8800,200,220,20,'dock',{specialShortcut08:true,farDock:1});
- // 邮亭 → 镇口索道站
- add(3050,360,110,18,'eave',{specialShortcut08:true});add(3160,255,110,18,'eave',{specialShortcut08:true});add(3240,150,240,20,'dock',{specialShortcut08:true,hubDock:1});
- // 上路：断索塔 P1（立在高墙上）
- add(5090,120,50,230,'pylon');
+ add(8760,500,110,18,'dock',{specialShortcut08:true});add(8860,400,110,18,'dock',{specialShortcut08:true});add(8760,300,110,18,'dock',{specialShortcut08:true});add(8800,200,220,20,'dock',{specialShortcut08:true,farDock:1});
+ // 钟塔外墙悬挑木栈道（右端实打实锚入 x=3440 钟塔石墙，告别浮空踏板！）
+ add(3310,488,130,18,'dock',{specialShortcut08:true,towerDeck80:1});
+ add(3275,372,165,18,'dock',{specialShortcut08:true,towerDeck80:1});
+ add(3310,258,130,18,'dock',{specialShortcut08:true,towerDeck80:1});
+ add(3240,150,240,20,'dock',{specialShortcut08:true,hubDock:1});
  // 房屋屋顶与雨棚
  for(const hh of WIND_HOUSES23)add(hh.x+14,hh.top,hh.w-28,18,'roof',{specialShortcut08:true,house:hh});
  for(const [x,y,w] of WIND_AWN23)add(x,y,w,16,'eave',{specialShortcut08:true});
@@ -46,7 +65,7 @@ function windLayout23(){
  add(2950,1460,140,16,'ledge',{specialShortcut08:true});add(2480,1520,130,16,'ledge',{specialShortcut08:true});add(3150,1540,120,16,'ledge',{specialShortcut08:true});
  return P;
 }
-const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:1180,y:610,name:'背风街'},{id:'l2',x:3110,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
+const WIND_LAMPS23=[{id:'l0',x:300,y:610,name:'出山口'},{id:'l1',x:935,y:610,name:'钟心镇口'},{id:'l2',x:2795,y:610,name:'旧邮亭'},{id:'l3',x:5000,y:350,name:'风帆街'},
  {id:'l4',x:6700,y:610,name:'断桥头'},{id:'l5',x:8220,y:610,name:'对岸塔站'},{id:'lh',x:2300,y:1650,name:'崖下灯'}];
 const WIND_STARS23=[[180,560],[420,560],[750,300],[1100,430],[1430,420],[1600,560],[1850,440],[2100,300],[2290,520],[2550,430],[3000,420],[3300,90],
  [3880,330],[4120,450],[4380,300],[4720,160],[4980,290],[5110,60],[5300,40],[5600,200],[5650,560],[5930,280],[6120,520],[6400,280],[6680,270],[6950,240],
@@ -70,17 +89,15 @@ function windInit23(){
  WORLD=9600;boss=null;saws=[];lasers=[];meteorites=[];bouncePads=[];windZones=[];spikes=[];bossMarks=[];enemyShots=[];
  const save=windResume23?windLoad23():null;windResume23=false;
   wind23={s:save||windFresh23(),t:0,safe:{x:120,y:610},row:'',lift:{y:1640,dir:-1,wait:2,t:0},peek:0,ride:null,carX:3330,gust:{},sails:{},frontWind:0,frontOffset:0,notice:'',hintT:0,swallows:[],dust:[],kite:null,
-   saveWarningUntil:0,npcL:save?.flags.ride?3300:1690,npcFace:1,npcBasket:0};
+   saveWarningUntil:0,npcL:save?.flags.ride?3300:1745,npcFace:1,npcBasket:0};
  platforms=windLayout23();
  if(windFlag23('window')){platforms=platforms.filter(b=>!b.hatch23)}
  if(windFlag23('grille'))platforms=platforms.filter(b=>!b.grille23);
  platforms.push({x:2205,y:wind23.lift.y,w:170,h:20,kind:'lift',w23:1,lift23:1,specialShortcut08:true});
  collect=WIND_STARS23.map(([x,y])=>({x,y,key:x+':'+y,got:(wind23.s.stars||[]).includes(x+':'+y)}));
  score=collect.filter(c=>c.got).length;
- const mob=(x,type,hp,l,r,y)=>({x,y,l,r,v:type==='wisp'?61:type==='charger'?85:56,vel:0,turn:0,hp,flash:0,alive:true,type,baseY:y,cool:1.2+(x%5)*.2});
- enemies=[mob(1880,'slime',2,1800,2150,577),mob(2560,'wisp',2,2420,2660,380),mob(4380,'slime',2,4300,4520,577),mob(5150,'wisp',2,5000,5260,200),
-  mob(5600,'slime',2,5450,5760,577),mob(6450,'archer',2,6400,6560,577),mob(5600,'wisp',2,5480,5780,120),mob(9100,'slime',2,8950,9350,577),
-  mob(2050,'slime',2,1950,2150,1617),mob(3400,'slime',2,3300,3600,1617)];
+ // 预览80：彻底清理所有不搭调的一章老史莱姆与鬼火，第四章全境纯净风系生态（且钟心镇 900..3760 零怪安全！）
+ enemies=[];
  for(const L of WIND_LAMPS23)L.on=L.id===wind23.s.lamp||!!wind23.s.flags['lamp_'+L.id];
  const L=WIND_LAMPS23.find(l=>l.id===wind23.s.lamp)||WIND_LAMPS23[0];
  player.x=save?L.x+20:120;player.y=(save?L.y:610)-player.h;player.vx=0;player.vy=0;player.on=true;
@@ -216,9 +233,17 @@ function windHouse23(hh){
    const xs=twoStory?Array.from({length:Math.max(1,Math.floor(w/110))},(_,i)=>x+30+i*(w-60)/Math.max(1,Math.floor(w/110))+(Math.floor(w/110)<=1?(w-60)/2-30:0)):(w>=220?[x+18,x+w-62]:[x+16]);
    for(const wx of xs){
     g.fillStyle='#7a4a2a';g.fillRect(wx-3,wy-3,50,42);g.fillStyle='#8fd0f0';g.fillRect(wx,wy,44,36);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(wx+3,wy+3,8,14);g.fillStyle='#7a4a2a';g.fillRect(wx-5,wy+36,54,6);for(let f=0;f<5;f++){g.fillStyle=['#ff6b8a','#ffd34d','#ffffff','#ff8f5a','#c58aff'][(f+Math.round(wx))%5];g.beginPath();g.arc(wx+3+f*10,wy+33,4,0,7);g.fill()}g.fillStyle='#5fae5a';g.fillRect(wx-3,wy+34,50,3);g.strokeStyle='#5a3a26';g.lineWidth=2;g.beginPath();g.moveTo(wx+22,wy);g.lineTo(wx+22,wy+36);g.moveTo(wx,wy+18);g.lineTo(wx+44,wy+18);g.stroke()}}
-  // 门：带木门框、石门槛与门板线脚，不再是平涂棕块
-  if(!hh.kiosk){const dx=x+w/2-22;g.fillStyle='#3e271a';g.fillRect(dx-4,base-114,52,114);g.fillStyle='#623e28';g.fillRect(dx,base-110,44,110);
+  // 门：仅真正可进屋/商铺画暖光木门；背景民居（bgHouse80）改画花格暖窗与石基，告别一堆进不去的假棕色大门！
+  if(!hh.kiosk&&!hh.bgHouse80){const dx=x+w/2-22;g.fillStyle='#3e271a';g.fillRect(dx-4,base-114,52,114);g.fillStyle='#623e28';g.fillRect(dx,base-110,44,110);
    g.fillStyle='#754d34';g.fillRect(dx+5,base-103,34,36);g.fillRect(dx+5,base-60,34,48);g.fillStyle='#d9cbb2';g.fillRect(dx-7,base-6,58,6);g.fillStyle='#e8c080';g.fillRect(dx+33,base-56,4,6)}
+  else if(hh.bgHouse80){const ax=x+w/2-28;g.fillStyle='#c4b49c';g.fillRect(x+14,base-20,w-28,20);g.fillStyle='#6e4a32';g.fillRect(ax-3,base-88,62,48);g.fillStyle='#9ad0ea';g.fillRect(ax,base-85,56,42);g.strokeStyle='#5c3d28';g.lineWidth=2;g.beginPath();g.moveTo(ax+28,base-85);g.lineTo(ax+28,base-43);g.moveTo(ax,base-64);g.lineTo(ax+56,base-64);g.stroke();}
+  if(hh.bellShop80){
+   // 风铃杂货铺：暖木挂铃柜台与醒目「风 铃 铺」门牌
+   const sx=x+w/2;
+   g.fillStyle='#3c2a1f';g.fillRect(sx-54,base-144,108,26);g.fillStyle='#f7e9ca';g.fillRect(sx-51,base-141,102,20);
+   g.fillStyle='#3b2718';g.font='bold 13px system-ui,"PingFang SC",sans-serif';g.textAlign='center';g.fillText('🔔 风铃杂货铺',sx,base-126);
+   for(let k=-2;k<=2;k++){const bx=sx+k*20,sw=Math.sin(time*2.8+k)*3;g.strokeStyle='#b89052';g.lineWidth=1.4;g.beginPath();g.moveTo(bx,eave+4);g.lineTo(bx+sw,eave+22);g.stroke();g.fillStyle=k%2?'#ffd27a':'#9fe8dc';g.beginPath();g.arc(bx+sw,eave+25,4.2,0,Math.PI*2);g.fill();}
+  }
   if(!hh.kiosk&&hh.s%2===0){const chx=x+w-56;g.fillStyle='#785a4e';g.fillRect(chx,top-16,18,24);g.fillStyle='#563d34';g.fillRect(chx-2,top-18,22,5);
    g.save();g.fillStyle='rgba(255,248,238,.28)';for(let k=0;k<3;k++){const p=((time*.35+k*.33+hh.s)%1),sx=chx+9+p*22*Math.sign(windLocalX23(chx,top)||1),sy=top-22-p*26;g.globalAlpha=(1-p)*.28;g.beginPath();g.arc(sx,sy,4+p*6,0,7);g.fill()}g.restore()}
   g.fillStyle='#5c3b28';g.fillRect(x+4,eave,10,9);g.fillRect(x+w-14,eave,10,9);
@@ -228,8 +253,8 @@ function windHouse23(hh){
  g.fillStyle='rgba(120,50,30,.18)';g.beginPath();g.moveTo(x-26,eave);g.lineTo(x+w+26,eave);g.lineTo(x+w+10,eave-8);g.lineTo(x-10,eave-8);g.closePath();g.fill();
  g.fillStyle=hh.s%2?'#1f6e6c':'#9c3a22';g.fillRect(x+8,top,w-16,7);g.fillStyle=hh.s%2?'#9be3d8':'#ffb08a';g.fillRect(x+8,top,w-16,2);
  g.strokeStyle=hh.s%2?'#1f6e6c':'#9c3a22';g.lineWidth=4;g.beginPath();g.moveTo(x-26,eave);g.quadraticCurveTo(x-34,eave-6,x-30,eave-16);g.moveTo(x+w+26,eave);g.quadraticCurveTo(x+w+34,eave-6,x+w+30,eave-16);g.stroke();
- // 屋脊上的小灯点：单向平台的统一记号（能从下面跳上来）
- g.save();g.globalCompositeOperation='lighter';for(let k=x+22;k<x+w-18;k+=28){g.globalAlpha=.5;g.drawImage(sc22GlowGold,k-8,top-10,16,16);g.globalAlpha=1;g.fillStyle='#ffe9b8';g.fillRect(k-1,top-1,2,2)}g.restore();
+ // 屋脊干净柔暖木梁线（去除旧版密密麻麻的小亮斑噪点）
+ g.fillStyle='rgba(255,244,218,.42)';g.fillRect(x+14,top+1,w-28,2);
  if(hh.kiosk){ // 旧邮亭：绿漆木亭 + 邮筒
   g.fillStyle='#3e6a5a';g.fillRect(x+10,eave,w-20,base-eave);g.fillStyle='#2a4a40';g.fillRect(x+10,eave,w-20,12);
   g.fillStyle='#f4ecd8';g.fillRect(x+40,eave+30,w-80,40);g.font='bold 16px system-ui';g.textAlign='center';g.fillStyle='#2a4a40';g.fillText('旧 邮 亭',x+w/2,eave+56);
@@ -265,63 +290,90 @@ function windCable23(){
  const P=windCablePts23(),broken=!windFlag23('rope');
  const spin=(wind23.ride?wind23.ride.x:wind23.carX)*.04+(windFlag23('mill')?time*1.6:0);
  g.save();
- // 上承载索（带金属高光）与下牵引索
- for(const [dy,lw,col] of [[0,3.2,'#2f2936'],[-1.2,1.1,'#847a90'],[4,1.5,'#574d5d']]){
+ // 预览80：细腻悬索弧线（去除粗黑死线，加入金属高光与柔和底影）
+ for(const [dy,lw,col] of [[1.5,2.2,'rgba(36,42,58,.42)'],[0,1.6,'#525b6d'],[-.7,.8,'rgba(220,232,245,.55)'],[4.5,1.1,'rgba(72,80,96,.55)']]){
   g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let first=true;
   for(let x=P[0][0];;x=Math.min(P.at(-1)[0],x+25)){if(broken&&x>7300&&x<8600){first=true;continue}const y=windCableY23(x)+dy;if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y);if(x===P.at(-1)[0])break}
   g.stroke();
  }
  if(broken){ // 断开的牵引索：两头带铜套箍随风摆荡
   const sw=Math.sin(time*1.4)*24,yL=windCableY23(7300),yR=windCableY23(8600);
-  g.strokeStyle='#3a3440';g.lineWidth=2.6;g.beginPath();
+  g.strokeStyle='#4c5364';g.lineWidth=1.8;g.beginPath();
   g.moveTo(7300,yL);g.quadraticCurveTo(7330+sw,yL+120,7300+sw*1.5,yL+260);
   g.moveTo(8600,yR);g.quadraticCurveTo(8570-sw,yR+100,8590-sw,yR+200);g.stroke();
-  g.fillStyle='#b88948';g.beginPath();g.arc(7300+sw*1.5,yL+260,3.5,0,7);g.arc(8590-sw,yR+200,3.5,0,7);g.fill();
+  g.fillStyle='#c99b52';g.beginPath();g.arc(7300+sw*1.5,yL+260,3.5,0,7);g.arc(8590-sw,yR+200,3.5,0,7);g.fill();
  }
- // 四座索道塔架（镇口站台 150、高墙石塔 120、断桥残塔 330、对岸站台 200）
- for(const [i,base] of [[0,150],[1,120],[2,330],[3,200]]){
+ // 四座索道塔架（高墙石塔 5090 改为纯背景优雅斜撑塔架，彻底不再挡路！）
+ for(const [i,base] of [[0,150],[1,350],[2,330],[3,200]]){
   const [x,y]=P[i],h=Math.max(36,base-y);
+  g.save();if(i===1)g.globalAlpha=.72;
   g.fillStyle='#4a3d38';g.fillRect(x-13,base-7,26,7);
   g.fillStyle='#5e4f46';g.fillRect(x-8,y+4,4,h-4);g.fillRect(x+4,y+4,4,h-4);
-  g.strokeStyle='#7a695e';g.lineWidth=2;g.beginPath();
-  for(let yy=y+12;yy<base-12;yy+=24){const yn=Math.min(base-6,yy+24);g.moveTo(x-6,yy);g.lineTo(x+6,yn);g.moveTo(x+6,yy);g.lineTo(x-6,yn)}
+  g.strokeStyle='#7a695e';g.lineWidth=1.8;g.beginPath();
+  for(let yy=y+12;yy<base-12;yy+=26){const yn=Math.min(base-6,yy+26);g.moveTo(x-6,yy);g.lineTo(x+6,yn);g.moveTo(x+6,yy);g.lineTo(x-6,yn)}
   g.stroke();
   g.fillStyle='#3d3540';g.fillRect(x-12,y+2,24,7);
-  // 旋转铜制天轮
   g.save();g.translate(x,y);g.rotate(spin*(i%2?-1:1));
   g.fillStyle='#504556';g.beginPath();g.arc(0,0,10,0,7);g.fill();
   g.strokeStyle='#d6ab62';g.lineWidth=2.2;g.beginPath();g.arc(0,0,8.5,0,7);
   for(let k=0;k<4;k++){const a=k*Math.PI/2;g.moveTo(-Math.cos(a)*8,-Math.sin(a)*8);g.lineTo(Math.cos(a)*8,Math.sin(a)*8)}
   g.stroke();g.fillStyle='#f4dfb0';g.beginPath();g.arc(0,0,2.5,0,7);g.fill();g.restore();
+  g.restore();
  }
- // 索道车（吊挂滑轮小车 + 木铜漆皮风厢 + 暖光吊灯）
+ // 索道车后景内壁（乘车时角色坐进车厢内部，前窗护栏由 windCableFront80 叠在角色前！）
  const cx=wind23.ride?wind23.ride.x:wind23.carX,cy=windCableY23(cx);
  if(wVisible(cx-100,cx+100,cy-40,cy+160)){
   g.fillStyle='#3b323b';g.fillRect(cx-14,cy-4,28,8);
   g.fillStyle='#d6ab62';g.beginPath();g.arc(cx-8,cy,4,0,7);g.arc(cx+8,cy,4,0,7);g.fill();
-  g.strokeStyle='#4a3a30';g.lineWidth=3.5;g.beginPath();g.moveTo(cx-7,cy+4);g.lineTo(cx-12,cy+28);g.moveTo(cx+7,cy+4);g.lineTo(cx+12,cy+28);g.stroke();
+  g.strokeStyle='#5a4a3c';g.lineWidth=3;g.beginPath();g.moveTo(cx-7,cy+4);g.lineTo(cx-12,cy+28);g.moveTo(cx+7,cy+4);g.lineTo(cx+12,cy+28);g.stroke();
   g.fillStyle='#5c2420';g.fillRect(cx-58,cy+26,116,8);g.fillStyle='#d49f58';g.fillRect(cx-56,cy+26,112,2.5);
-  g.fillStyle='#a63e34';g.fillRect(cx-54,cy+34,108,58);
-  g.strokeStyle='#d49f58';g.lineWidth=1.5;g.strokeRect(cx-53,cy+35,106,56);
-  for(const wx of [cx-46,cx-14,cx+18]){
-   g.fillStyle='#54291e';g.fillRect(wx-2,cy+40,32,24);
-   g.fillStyle='#ffe2ad';g.fillRect(wx,cy+42,28,20);
-   g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(wx+2,cy+42);g.lineTo(wx+11,cy+42);g.lineTo(wx+4,cy+62);g.lineTo(wx,cy+62);g.closePath();g.fill();
-   g.fillStyle='#6b3b28';g.fillRect(wx+13,cy+42,2,20);
+  // 车厢背板：暖深胡桃木舱壁 + 顶灯柔晕（让白蓝主角轮廓在暖暗窗格里一目了然、绝不发白融背景！）
+  g.fillStyle='#3b221c';g.fillRect(cx-54,cy+34,108,60);
+  g.fillStyle='#593528';g.fillRect(cx-46,cy+39,92,32);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.32;g.drawImage(sc22GlowGold,cx-28,cy+34,56,42);g.restore();
+  g.fillStyle='#ffd992';g.beginPath();g.arc(cx,cy+41,3.2,0,7);g.fill();
+  if(!wind23.ride){
+   g.fillStyle='#a63e34';g.fillRect(cx-54,cy+34,108,60);
+   g.strokeStyle='#d49f58';g.lineWidth=1.5;g.strokeRect(cx-53,cy+35,106,58);
+   for(const wx of [cx-46,cx-14,cx+18]){
+    g.fillStyle='#54291e';g.fillRect(wx-2,cy+40,32,26);
+    g.fillStyle='#ffe2ad';g.fillRect(wx,cy+42,28,22);
+    g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(wx+2,cy+42);g.lineTo(wx+11,cy+42);g.lineTo(wx+4,cy+64);g.lineTo(wx,cy+64);g.closePath();g.fill();
+    g.fillStyle='#6b3b28';g.fillRect(wx+13,cy+42,2,22);
+   }
+   g.fillStyle='#722720';g.fillRect(cx-58,cy+92,116,8);g.fillStyle='#f4ecd8';g.fillRect(cx-42,cy+71,84,16);
+   g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText(windFlag23('ride')?'钟心镇 ⇄ 对岸':'钟心镇口站',cx,cy+83);
   }
-  g.fillStyle='#722720';g.fillRect(cx-58,cy+90,116,8);g.fillStyle='#f4ecd8';g.fillRect(cx-42,cy+69,84,16);
-  g.fillStyle='#b88948';g.fillRect(cx-40,cy+71,3,3);g.fillRect(cx+37,cy+71,3,3);
-  g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText(windFlag23('ride')?'长街 ⇄ 对岸':'长街镇口站',cx,cy+81);
-  const sw=Math.sin(time*2.2)*.14;g.save();g.translate(cx,cy+98);g.rotate(sw);
+  const sw=Math.sin(time*2.2)*.14;g.save();g.translate(cx,cy+100);g.rotate(sw);
   g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(sc22GlowGold,-18,-4,36,36);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.strokeStyle='#3d3540';g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,7);g.stroke();
   g.fillStyle='#ffda94';g.beginPath();g.arc(0,10,4,0,7);g.fill();g.restore();
  }
  g.restore();
 }
+// 预览80：乘车前景车厢壳，宽景玻璃窗完整露出主角头肩，下半身稳坐红漆车厢内看云海风景！
+function windCableFront80(){
+ if(!wind23||!wind23.ride)return;
+ const cx=wind23.ride.x,cy=windCableY23(cx);
+ g.save();
+ // 左右立柱、顶部窄檐与下半红漆车门（宽景窗 cy+38..cy+71，清晰露出主角头肩！）
+ g.fillStyle='#a63e34';
+ g.fillRect(cx-54,cy+34,9,60);g.fillRect(cx+45,cy+34,9,60);
+ g.fillRect(cx-54,cy+34,108,5);g.fillRect(cx-54,cy+71,108,23);
+ // 窗间细木格 + 极轻透斜角玻璃反光（绝不糊住主角）
+ g.fillStyle='#6b3b28';g.fillRect(cx-20,cy+39,3,32);g.fillRect(cx+17,cy+39,3,32);
+ g.fillStyle='rgba(255,252,240,.15)';g.beginPath();g.moveTo(cx-42,cy+39);g.lineTo(cx-28,cy+39);g.lineTo(cx-38,cy+71);g.lineTo(cx-45,cy+71);g.closePath();g.fill();
+ g.strokeStyle='#d49f58';g.lineWidth=1.5;g.strokeRect(cx-53,cy+35,106,58);
+ g.fillStyle='#722720';g.fillRect(cx-58,cy+92,116,8);
+ g.fillStyle='#f4ecd8';g.fillRect(cx-42,cy+74,84,15);
+ g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#2f4f40';g.fillText('钟心镇 ⇄ 对岸',cx,cy+85);
+ g.restore();
+}
 function windBelly23(){
  g.save();
- windTexture39('t_rock',1840,1100,1980,700);
+ // 预览80：左右延伸实心崖岩底衬，彻底消除旧版左侧死灰穿帮空底！
+ g.fillStyle='#191112';g.fillRect(900,1060,3600,820);
+ windTexture39('t_rock',1300,1080,2950,740);
  // 深岩暗角与竖向石柱阴影，打散贴图拼缝
  const caveShade=g.createLinearGradient(0,1100,0,1660);caveShade.addColorStop(0,'rgba(14,8,10,.62)');caveShade.addColorStop(.5,'rgba(36,22,18,.35)');caveShade.addColorStop(1,'rgba(24,14,12,.52)');
  g.fillStyle=caveShade;g.fillRect(1840,1100,1980,700);
@@ -382,7 +434,29 @@ function windDrawPlatform23(b){
     g.fillStyle='#5c5060';g.fillRect(x+19,y+24,8,8);g.fillRect(x+w-27,y+24,8,8);
    }
   }
-  g.globalCompositeOperation='lighter';for(let k=x+12;k<x+w-8;k+=22){g.globalAlpha=.52;g.drawImage(sc22GlowGold,k-8,y-10,16,16);g.globalAlpha=1;g.fillStyle='#fff0c8';g.fillRect(k-1,y-1,2,2)}
+  if(b.townDeck80){
+   // 钟心镇巷间木桥双柱实打实落地（到 y=610 路面）+ 护栏
+   const hLeg=Math.max(20,610-y-10);
+   for(const px of [x+16,x+w-24]){
+    g.fillStyle='#5c3d28';g.fillRect(px,y+10,8,hLeg);
+    g.fillStyle='#8c6242';g.fillRect(px+1,y+10,2,hLeg);
+    g.fillStyle='#462d1c';g.fillRect(px-3,604,14,6);
+   }
+   g.strokeStyle='#7a5336';g.lineWidth=2.5;
+   for(let rx=x+6;rx<x+w-4;rx+=22){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-20);g.stroke();}
+   g.beginPath();g.moveTo(x+2,y-20);g.lineTo(x+w-2,y-20);g.stroke();
+  }
+  if(b.towerDeck80){
+   // 钟塔外墙悬挑木台：粗壮斜木撑 + 铁锚板牢牢钉入右端 x=3440 石墙！
+   const wx=x+w;
+   g.fillStyle='#3c343e';g.fillRect(wx-8,y,10,58);
+   g.strokeStyle='#5c3d28';g.lineWidth=6;g.beginPath();g.moveTo(x+14,y+10);g.lineTo(wx-2,y+52);g.stroke();
+   g.strokeStyle='#8c6242';g.lineWidth=2;g.beginPath();g.moveTo(x+15,y+9);g.lineTo(wx-3,y+50);g.stroke();
+   g.strokeStyle='#7a5336';g.lineWidth=2.4;
+   for(let rx=x+6;rx<wx-8;rx+=22){g.beginPath();g.moveTo(rx,y);g.lineTo(rx,y-19);g.stroke();}
+   g.beginPath();g.moveTo(x+2,y-19);g.lineTo(wx-2,y-19);g.stroke();
+  }
+  g.fillStyle='rgba(255,244,218,.48)';g.fillRect(x+4,y+1,w-8,2);
  }else if(b.kind==='wall'||b.kind==='bellywall'||b.kind==='bellyceil'||b.kind==='rockceil'||b.kind==='belly'){
   windTexture39(b.kind==='wall'?'t_stone':'t_rock',x,y,w,h);g.fillStyle=b.kind==='wall'?'rgba(255,240,220,.08)':'rgba(40,24,20,.3)';g.fillRect(x,y,w,h);g.fillStyle=b.kind==='wall'?'#fff6e4':'#c8a888';g.fillRect(x,y,w,3);if(b.kind==='wall'){g.fillStyle='#7cc46a';g.fillRect(x,y-2,w,4)}
  }else if(b.kind==='pylon'){
@@ -605,7 +679,7 @@ function windRopeTick23(dt){
  if(R.x<=3330){R.x=3330;wind23.ride=null;wind23.carX=3330;windSet23('ride');windSet23('rideDone');windTowerStairs23();
   p.x=3300;p.y=150-p.h;p.vx=0;p.vy=0;p.on=true;
   setTimeout(()=>{windSay23('钟塔里的钟响了 · 塔顶有什么东西被惊醒了',4);tone(196,1.2,'sine',.06);setTimeout(()=>tone(196,1.2,'sine',.05),900)},800);return}
- const cy=windCableY23(R.x);p.x=R.x-14;p.y=cy+94-p.h;p.vx=0;p.vy=0;p.on=true;p.inv=Math.max(p.inv,.2);
+ const cy=windCableY23(R.x);p.x=R.x-14;p.y=cy+84-p.h;p.vx=0;p.vy=0;p.on=true;p.inv=Math.max(p.inv,.2);
 }
 // 修好之后：信袋沿索道往对岸滑
 function windMailDraw23(){if(!windFlag23('ride'))return;for(let i=0;i<3;i++){const t=((time*.04+i/3)%1),x=3330+(8900-3330)*t,y=windCableY23(x);if(!wVisible(x-20,x+20,y-10,y+40))continue;g.fillStyle='#8a6a4a';g.fillRect(x-1,y,2,12);g.fillStyle='#e8d6a8';g.fillRect(x-9,y+12,18,14);g.fillStyle='#b5403a';g.fillRect(x-2,y+16,4,4)}}
@@ -643,7 +717,7 @@ function windTick23(dt){
  if(windFlag23('window'))windStairs23();
  if(typeof windKiteTick23==='function')windKiteTick23(dt);
  // 换区提示
- const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'背风街':x<3700?'旧邮亭':x<7000?(feet<420?'屋脊 · 断索道':'背风街 · 风帆街'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
+ const p=player,x=p.x,feet=p.y+p.h;const row=wind23.inRoom!=null?WIND_ROOMS31[wind23.inRoom].name:wind23.zip?'滑索':lowerView?'崖腹 · 旧索道人家':x<560?'出山口 · 断轨隧道':x<900?'出山口':x<2200?'钟心镇 · 集市':x<3760?'钟心镇 · 邮亭广场':x<7000?(feet<420?'屋脊 · 断索道':'风帆街 · 纸鸢巷'):x<8050?'断桥':x<9700?'对岸塔站':x<12400?'风铃集市':x<14900?'风车坡':'观风台';
  if(row!==wind23.row){const first=!wind23.row;wind23.row=row;if(!first)windSay23('☁ '+row,2.2)}
  if(moonDeathCheck23())return;
  windUi23();

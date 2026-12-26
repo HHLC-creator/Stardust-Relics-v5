@@ -498,6 +498,121 @@
    }
    return null;
   },
+  devVerify80(step){
+   if(level!==3||!wind23)return {err:'not in ch4'};
+   if(step==='eco'){
+    player.x=1520;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=1040;camY=-40;
+    return {
+     legacyMobs:enemies.length,
+     townWindMobs:windMobs24.filter(m=>m.x<3800).length,
+     gustInTown:windGustOn24(),
+     pylonAt5090:platforms.some(b=>b.kind==='pylon'&&b.x>5000&&b.x<5200),
+     houseAt4600:WIND_HOUSES23.some(h=>h.x>=4550&&h.x<=4750),
+     totalWindMobs:windMobs24.length
+    };
+   }
+   if(step==='square'){
+    player.x=3100;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=2540;camY=-50;
+    return {ok:true,row:wind23.row};
+   }
+   if(step==='dummy'){
+    player.x=3210;player.y=610-player.h;g30En=0;
+    const hit=windDummyHit80(3225,580,0,72);
+    return {hit,sway:WIND_DUMMY80.sway,v:WIND_DUMMY80.v,en:g30En};
+   }
+   if(step==='openShop'){
+    g30ChangeDust(1500);openBellShop80(true);
+    return {dust:G30.stardust,open:bellShopOpen80};
+   }
+   if(step==='buyShop'){
+    const btns=[...document.querySelectorAll('#bs80List button')];
+    const countBefore=btns.length;
+    for(let i=0;i<countBefore;i++){
+     const b=document.querySelector('#bs80List button:not(:disabled)');
+     if(b)b.click();
+    }
+    const res={countBefore,skills:[...G30.skills],hasShopShard:G30.shards.includes('w_shop'),dustLeft:G30.stardust};
+    openBellShop80(false);
+    return res;
+   }
+   if(step==='bread'){
+    player.hp=1;g30ChangeDust(200);
+    const bakery=WIND_HOUSES23.find(h=>h.room===0);
+    wind23.inRoom=0;wind23.roomFrom=windDoorOf31(bakery);
+    const R=windRoomAt31();
+    player.x=R.x0+564;player.y=WIND_FY31-player.h;
+    const hasBreadTarget=windTargets23().some(t=>t.k==='buyBread80');
+    windInteract23();
+    const hpAfterBuy=player.hp,maxHp=growthMaxHp30(),shieldAfterBuy=G30.breadShield80,hpTextWithShield=growthHpText30();
+    player.inv=0;hurt('enemy');
+    const hpAfterHit=player.hp,shieldAfterHit=G30.breadShield80;
+    wind23.inRoom=null;
+    return {hasBreadTarget,hpAfterBuy,maxHp,shieldAfterBuy,hpTextWithShield,hpAfterHit,shieldAfterHit};
+   }
+   if(step==='raceAndPlaza'){
+    windRaceStart24();
+    const raceStarted=!!wind23.race;
+    const lastRing=WIND_RACE24.rings[WIND_RACE24.rings.length-1];
+    player.x=5620;player.y=610-player.h;
+    windArenaTick24(0.016);
+    const arenaBlockedDuringRace=wind23.arena===null;
+    player.x=4560;player.y=610-player.h;
+    cam=4120;camY=-40;
+    return {raceStarted,lastRing,arenaBlockedDuringRace};
+   }
+   if(step==='arena'){
+    wind23.race=null;
+    player.x=5620;player.y=610-player.h;
+    const hasArenaPrompt=windTargets23().some(t=>t.k==='arena80');
+    windArenaStart80();
+    windArenaTick24(1.0);
+    const wave1=wind23.arena?.wave;
+    const mobTypes=windMobs24.filter(m=>m.arena).map(m=>({t:m.t,y:Math.round(m.y),hp:m.hp}));
+    const legacyMobsAfterArena=enemies.length;
+    windArenaReset24();windMobs24=windMobs24.filter(m=>!m.arena);
+    return {hasArenaPrompt,wave1,mobTypes,legacyMobsAfterArena};
+   }
+   if(step==='cable'){
+    windSet23('rope',true);
+    wind23.ride={x:4320,v:0};
+    wind23.carX=4320;
+    const cy=windCableY23(4320);
+    player.x=4320-14;player.y=cy+84-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=3820;camY=-210;
+    return {ok:true,rideX:wind23.ride.x,cy:Math.round(cy)};
+   }
+   if(step==='alley'){
+    wind23.ride=null;wind23.race=null;
+    player.x=5540;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=5120;camY=-40;
+    return {ok:true};
+   }
+   if(step==='belly'){
+    wind23.ride=null;
+    player.x=2020;player.y=1650-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=1580;camY=1140;
+    return {ok:true};
+   }
+   if(step==='bakeryRoom'){
+    const bakery=WIND_HOUSES23.find(h=>h.room===0);
+    wind23.inRoom=0;wind23.roomFrom=windDoorOf31(bakery);
+    const R=windRoomAt31();
+    player.x=R.x0+470;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    return {ok:true,room:R.name};
+   }
+   if(step==='forgeRoom'){
+    const clk=WIND_HOUSES23.find(h=>h.room===2);
+    wind23.inRoom=2;wind23.roomFrom=windDoorOf31(clk);
+    const R=windRoomAt31();
+    player.x=R.x0+450;player.y=WIND_FY31-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=R.x0+500-W/scale/2;camY=WIND_FY31-H/scale*.78;
+    return {ok:true,room:R.name};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

@@ -520,6 +520,7 @@ if(boss&&boss.alive&&boss.x>cam-150&&boss.x<cam+view+150){
 if(level!==1&&level!==3&&level!==4){if(checkpoint&&level!==0){g.shadowColor='#83e8ff';g.shadowBlur=22;g.fillStyle='#c6f7ff';g.fillRect(checkpoint-43,GROUND-90,7,90);g.beginPath();g.arc(checkpoint-40,GROUND-96,13,0,7);g.fill();g.shadowBlur=0}g.shadowColor='#a9edff';g.shadowBlur=28;g.strokeStyle='#a9edff';g.lineWidth=5;g.beginPath();g.ellipse(WORLD-100,GROUND-65,34,62,0,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#a8efff18';g.beginPath();g.ellipse(WORLD-100,GROUND-65,30,58,0,0,7);g.fill();}const p=player;
 drawChapterReward18();
 hero28Draw(p);
+if(level===3&&typeof windCableFront80==='function')windCableFront80();
 hero28Slash(p);
 for(const r of hitRings){g.save();g.globalAlpha=Math.max(0,r.life/r.max)*.9;g.strokeStyle=r.color;g.lineWidth=1.2+3.2*(r.life/r.max);g.shadowColor=r.color;g.shadowBlur=13;g.beginPath();g.arc(r.x,r.y,r.r,0,Math.PI*2);g.stroke();g.restore()}for(const a of particles){g.globalAlpha=Math.min(1,a.life*2);g.fillStyle=a.color;g.fillRect(a.x,a.y,a.r,a.r)}g.globalAlpha=1;
 if(combatTexts.length){g.save();g.textAlign='center';g.font='bold 19px system-ui';g.lineWidth=3;g.strokeStyle='#10213f';for(const t of combatTexts){if(level===1&&(t.y-camY)*scale<forestHudBottom60)continue;g.globalAlpha=Math.min(1,t.life*2);g.strokeText(t.text,t.x,t.y);g.fillStyle=t.strong?'#b6faff':'#ffe3ac';g.fillText(t.text,t.x,t.y)}g.restore()}

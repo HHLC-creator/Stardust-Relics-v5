@@ -9,6 +9,9 @@ function pogoBounce24(p,x,y,clang=false){
  shake=Math.max(shake,3.5);if(typeof combatHitstop!=='undefined')combatHitstop=Math.max(combatHitstop,.06);
  POGO24.fx=.22;POGO24.fxX=x;POGO24.fxY=y;burst(x,y,clang?'#ffe4a6':'#e8fffb',14);
  if(typeof hitRings!=='undefined')hitRings.push({x,y,life:.24,max:.24,r:12,color:clang?'#ffe4a6':'#e8fffb'});
+ if(typeof G30!=='undefined'&&G30.skills?.includes('bell_chime')&&typeof g30EnGain==='function'&&(time-(window._bellChimeCd80||0))>.75){
+  window._bellChimeCd80=time;g30EnGain(1);burst(p.x+14,p.y+10,'#ffe8a6',6);
+ }
  if(typeof sfx==='function')sfx(clang?'impact_armor':'pogo');
 }
 function pogoStart24(p){

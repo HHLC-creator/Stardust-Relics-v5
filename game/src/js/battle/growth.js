@@ -30,7 +30,7 @@ const STAR_ARTS_REG=Object.assign(Object.create(null),{
  }
 });
 function g30HasArt(id,state=G30){return !!STAR_ARTS_REG[id]&&state.skills.includes(id)}
-var G30=(function(){const d={v:3,skills:[],artSlots:[null,null],shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false};
+var G30=(function(){const d={v:3,skills:[],artSlots:[null,null],shards:[],stardust:0,stardustTotal:0,needle:1,cores:[],migrated:false,breadShield80:0};
  try{const v=JSON.parse(localStorage.getItem('stardust_growth30')||'null');if(v&&typeof v==='object'){
   if(Array.isArray(v.skills))d.skills=[...new Set(v.skills.filter(x=>typeof x==='string'))];
   // 老档未记录装备时沿用旧版默认，明确的空数组则保留卸下意图。
@@ -38,7 +38,7 @@ var G30=(function(){const d={v:3,skills:[],artSlots:[null,null],shards:[],stardu
    (Array.isArray(v.equippedSkills)?v.equippedSkills:d.skills).filter(id=>g30HasArt(id,d));
   for(let i=0;i<2;i++)if(g30HasArt(slots[i],d)&&!d.artSlots.includes(slots[i]))d.artSlots[i]=slots[i];
   if(Array.isArray(v.shards))d.shards=v.shards.filter(x=>typeof x==='string');if(Array.isArray(v.cores))d.cores=v.cores.filter(n=>n>=0&&n<5);
-  d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
+  d.stardust=Math.max(0,Math.floor(v.stardust??v.ore)||0);d.stardustTotal=Math.max(d.stardust,Math.floor(v.stardustTotal??v.oreTotal)||0);d.lamp=v.lamp;d.needle=Math.max(1,Math.min(5,v.needle|0||1));d.migrated=!!v.migrated;d.breadShield80=v.breadShield80?1:0;if(Number.isInteger(v.devHeartOffset))d.devHeartOffset=v.devHeartOffset}}catch(e){}
  return g30BridgeArts72(d)})();
 // 兼容旧接口与旧存档。紧凑列表只读派生，避免换槽后两份配置不一致。
 function g30BridgeArts72(state){
@@ -65,7 +65,7 @@ function g30ChangeDust(amount){
  g30Save();return G30.stardust;
 }
 function growthMaxHp30(){try{return Math.max(3,3+Math.floor(((G30&&G30.shards)||[]).length/4)+(G30.devHeartOffset||0))}catch(e){return 3}}
-function growthHpText30(hp){const m=growthMaxHp30(),h=Math.max(0,Math.min(m,hp===undefined?(typeof player!=='undefined'&&player?player.hp:m):hp));return '♥ '.repeat(h)+'♡ '.repeat(m-h)}
+function growthHpText30(hp){const m=growthMaxHp30(),h=Math.max(0,Math.min(m,hp===undefined?(typeof player!=='undefined'&&player?player.hp:m):hp));return '♥ '.repeat(h)+'♡ '.repeat(m-h)+(G30&&G30.breadShield80?'💛':'')}
 
 const NEEDLE30=[
  {lv:1,roman:'Ⅰ',name:'星针',line:'旧灯塔守夜人留下的细针，刃口里封着一线星光。'},
@@ -293,9 +293,11 @@ function growthTick30(dt){
  const p=player,pcx=p.x+p.w/2,pcy=p.y+p.h*.45;
  // 星屑
  g30StreakT-=dt;if(g30StreakT<=0)g30Streak=0;
+ const hasMagnet80=G30&&Array.isArray(G30.skills)&&G30.skills.includes('bell_magnet');
  for(const o of g30Dust){o.t+=dt;o.trail.unshift([o.x,o.y]);if(o.trail.length>5)o.trail.pop();
-  if(o.t<o.delay){o.vx*=Math.pow(.04,dt);o.vy=o.vy*Math.pow(.06,dt)+60*dt}
-  else{const dx=pcx-o.x,dy=pcy-o.y,d=Math.hypot(dx,dy)||1,sp=Math.min(1100,260+(o.t-o.delay)*1400);o.vx+=(dx/d*sp-o.vx)*Math.min(1,dt*9);o.vy+=(dy/d*sp-o.vy)*Math.min(1,dt*9);if(d<16){o.dead=true;dust++;G30S.dust(g30Streak++);g30StreakT=.45}}
+  const dl=hasMagnet80?o.delay*.22:o.delay;
+  if(o.t<dl){o.vx*=Math.pow(.04,dt);o.vy=o.vy*Math.pow(.06,dt)+60*dt}
+  else{const dx=pcx-o.x,dy=pcy-o.y,d=Math.hypot(dx,dy)||1,sp=Math.min(hasMagnet80?1550:1100,(hasMagnet80?460:260)+(o.t-dl)*(hasMagnet80?2000:1400));o.vx+=(dx/d*sp-o.vx)*Math.min(1,dt*10);o.vy+=(dy/d*sp-o.vy)*Math.min(1,dt*10);if(d<(hasMagnet80?24:16)){o.dead=true;dust++;G30S.dust(g30Streak++);g30StreakT=.45}}
   o.x+=o.vx*dt;o.y+=o.vy*dt}
  if(dust){g30Dust=g30Dust.filter(o=>!o.dead);g30ChangeDust(dust)}
  if(g30DustShown!==G30.stardust){g30DustShown=G30.stardust;g30Hud.querySelector('.g30wallet b').textContent=g30DustShown}

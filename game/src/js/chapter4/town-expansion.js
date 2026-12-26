@@ -85,15 +85,14 @@ function windInspectLines31(R){
  const {on,total}=windLampStats31();
  return['木架上支着一盏尚未糊完最后一面红绸的八角星灯，竹骨削得细匀笔直。','屋檐那排同步风街星灯的小灯笼里，已经亮起了 '+on+' / '+total+' 盏。'];
 }
-// 新房子（集市在地面 610；磨坊宿舍立在风车坡第一层台地 480）
+// 东半段民居改为背景层次屋（核心商铺已收束至钟心镇双层枢纽，保留坡上磨坊宿舍 room:3）
 WIND_HOUSES23.push(
- {x:9760,w:300,top:330,s:0,lantern:1,room:0},{x:10220,w:320,top:300,s:1,banner:1,room:1},{x:10700,w:240,top:360,s:2},
- {x:11120,w:280,top:260,s:3,lantern:1,tall:1},{x:11640,w:300,top:320,s:0,banner:1,room:2},{x:12560,w:260,top:360,s:1,lantern:1},
+ {x:9760,w:300,top:330,s:0,lantern:1,bgHouse80:1},{x:10240,w:300,top:310,s:1,banner:1,bgHouse80:1},{x:10740,w:240,top:360,s:2,bgHouse80:1},
+ {x:11160,w:280,top:280,s:3,lantern:1,tall:1,bgHouse80:1},{x:11660,w:290,top:325,s:0,banner:1,bgHouse80:1},{x:12580,w:260,top:360,s:1,lantern:1,bgHouse80:1},
  {x:13520,w:300,top:200,s:2,base:480,room:3}
 );
-{const h=WIND_HOUSES23.find(h=>h.x===4250);if(h)h.room=4}
-WIND_BUNTING24.push([9760,10540,300],[11120,11940,280],[15000,16300,150],[17000,18800,150]);WIND_MILLS24.push([10380,300],[11260,260],[13670,200],[15400,220],[17400,220],[18200,220]);
-WIND_AWN23.push([9940,490,120],[10580,480,110],[10990,470,120],[11460,490,130],[12000,480,140],[12880,470,130]);
+WIND_MILLS24.push([10390,310],[13670,200],[15400,220],[17400,220]);
+WIND_AWN23.push([9820,490,120],[10290,485,120],[11210,490,120],[11710,485,130],[12620,485,120]);
 WIND_LAMPS23.push({id:'l6',x:9690,y:610,name:'风铃集市'},{id:'l7',x:13360,y:480,name:'风车坡'},{id:'l8',x:15900,y:220,name:'观风台'});
 WIND_STARS23.push(
  [9860,290],[10380,260],[10840,320],[11260,220],[11500,430],[11790,280],[12050,430],[12380,420],[12700,320],[12940,420],
@@ -142,14 +141,12 @@ function windRoomAt31(){return wind23&&wind23.inRoom!=null?WIND_ROOMS31[wind23.i
  wi();if(!wind23)return;
  WORLD=19200;wind23.inRoom=null;wind23.zip=null;wind23.millSpin=windFlag23('mill')?1:0;
  platforms.push(...windEastLayout31());
- const mob=(x,type,hp,l,r,y)=>({x,y,l,r,v:type==='wisp'?61:56,vel:0,turn:0,hp,flash:0,alive:true,type,baseY:y,cool:1.2+(x%5)*.2});
- enemies.push(mob(10500,'slime',2,10300,10800,577),mob(11900,'slime',2,11700,12200,577),mob(11300,'wisp',2,11100,11500,300),mob(12900,'slime',2,12700,13200,577),
-  mob(13800,'slime',2,13500,14050,447),mob(14500,'wisp',2,14300,14800,200),mob(15600,'slime',2,15300,16000,187),mob(16200,'archer',2,16100,16300,187),mob(17400,'wisp',2,17100,17700,60),mob(18200,'slime',2,17900,18600,187));
+ // 预览80：不再塞入一章史莱姆/鬼火，东半段同样保持纯净风系怪！
  cam=Math.max(0,Math.min(WORLD-W/scale,player.x-W/scale*.4));
 }}
 {const wm=windMobsInit24;windMobsInit24=function(){wm();const M=(...a)=>windMobs24.push(windMob24(...a));
- M('kite',10100,260);M('puff',10900,330,{drift:1});M('chime',11420,534);M('puff',12380,470,{drift:1,big:1});M('kite',12900,260);
- M('puff',13900,300,{drift:1,big:1});M('kite',14650,120);M('chime',15400,144);M('puff',16100,40,{drift:1,big:1});M('kite',16900,-40);M('chime',17900,144);M('kite',18500,40)}}
+ M('kite',10150,435);M('puff',10900,360,{drift:1});M('chime',11420,520);M('puff',12380,470,{drift:1,big:1});M('kite',12900,435);
+ M('puff',13900,320,{drift:1,big:1});M('kite',14650,210);M('chime',15400,145);M('puff',16100,70,{drift:1,big:1});M('kite',16900,60);M('chime',17900,145);M('kite',18500,80)}}
 
 /* ---------- 镜头、云海、风、音乐：室内与滑索例外 ---------- */
 {const ct=windCamTarget23;windCamTarget23=function(p){const h=H/scale;
@@ -498,9 +495,217 @@ function windRoomDraw31(R,i){
  ww();if(level!==3||!wind23)return;
  if(!windRoomAt31()){
   windMillDraw31();windZipDraw31();
+  windTownPropsDraw80();
   for(const hh of WIND_HOUSES23)if(hh.room!=null)windDoorSign31(hh);
   for(const k of WIND_KITES31)if(!windFlag23(k.id)&&wVisible(k.x-30,k.x+30,k.y-30,k.y+70))windKiteToy31(k.x,k.y,k.id==='kA'?'#ff6b8a':k.id==='kB'?'#ffd34d':'#9be3d8',time);
+ }else{
+  windRoomPropsDraw80(windRoomAt31());
  }
+}}
+
+// ===== v5.16.0 预览80《云崖钟心》：钟心镇商铺生态（风铃杂货铺 / 热窑暖面包护盾心 / 实体锻造砧 / 委托板 / 练刀木桩） =====
+const BELL_SHOP_ITEMS80=[
+ {id:'bell_magnet',name:'磁星风铃',cost:160,tag:'全章常驻',desc:'大幅拓宽星屑与掉落物吸附范围，跑图自动收进怀里。'},
+ {id:'bell_stride',name:'疾步风带',cost:200,tag:'全章常驻',desc:'全章冲刺冷却缩短约 30%，走位与闪避更轻快利落。'},
+ {id:'bell_chime',name:'余韵铜铃',cost:240,tag:'全章常驻',desc:'每次下劈弹起额外恢复 +1 格星能（0.75 秒冷却），连招续航神装。'},
+ {id:'bell_shard',name:'心之碎片',cost:220,tag:'永久成长',desc:'立即获得 1 枚真实心之碎片（集齐 4 枚永久 +1 生命上限）。'},
+ {id:'bell_map',name:'云崖风图',cost:90,tag:'探索秘图',desc:'标明第四章崖腹入口、断线风筝位置与全部檐灯线索。'}
+];
+if(typeof SHARDS30!=='undefined'&&!SHARDS30.some(s=>s.id==='w_shop')){
+ SHARDS30.push({id:'w_shop',ch:3,kind:'cond',hint:'在钟心镇风铃杂货铺购得心之碎片',test:()=>typeof G30!=='undefined'&&G30.skills.includes('bell_shard')});
+}
+const bellShopCss80=document.createElement('style');
+bellShopCss80.textContent=`
+#bellShopModal80[hidden]{display:none!important}
+#bellShopModal80{position:fixed;inset:0;z-index:135;background:rgba(7,14,26,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f3e9d2}
+#bellShopModal80 .bs80-card{width:min(740px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(155deg,#172438,#0d1726);border:1px solid rgba(232,202,140,.52);border-radius:16px;padding:20px 24px;box-shadow:0 18px 54px rgba(0,0,0,.55)}
+#bellShopModal80 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(232,202,140,.25);padding-bottom:12px;margin-bottom:14px}
+#bellShopModal80 h2{margin:0;font-size:21px;font-weight:600;letter-spacing:2px;color:#ffe6aa}
+#bellShopModal80 .bs80-wallet{font-size:14px;color:#ffd982;font-weight:600}
+#bellShopModal80 .bs80-list{display:grid;gap:10px}
+#bellShopModal80 .bs80-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(232,202,140,.18)}
+#bellShopModal80 .bs80-row.owned{border-color:rgba(148,236,204,.35);background:rgba(120,220,190,.06)}
+#bellShopModal80 .bs80-name{font-size:15px;font-weight:600;color:#fff3d4}
+#bellShopModal80 .bs80-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;background:rgba(232,202,140,.16);color:#f2d28b}
+#bellShopModal80 .bs80-desc{margin:4px 0 0;font-size:12.5px;color:#bcc9d8;line-height:1.5}
+#bellShopModal80 button{cursor:pointer;font:600 13px system-ui;border-radius:999px;padding:8px 16px;border:1px solid rgba(232,202,140,.58);background:#24354c;color:#fff0cc;white-space:nowrap}
+#bellShopModal80 button:hover:not(:disabled){background:#334966}
+#bellShopModal80 button:disabled{opacity:.48;cursor:default}
+#bellShopModal80 .bs80-close{background:#182638;padding:7px 14px}
+`;
+document.head.appendChild(bellShopCss80);
+const bellShopModal80=document.createElement('section');
+bellShopModal80.id='bellShopModal80';bellShopModal80.hidden=true;bellShopModal80.setAttribute('role','dialog');bellShopModal80.setAttribute('aria-modal','true');
+bellShopModal80.innerHTML='<div class="bs80-card"><header><div><h2>🔔 风铃杂货铺 · 钟心镇</h2><div class="bs80-wallet" id="bs80Wallet"></div></div><button type="button" class="bs80-close" id="bs80Close">离开 · Esc</button></header><div class="bs80-list" id="bs80List"></div></div>';
+document.body.appendChild(bellShopModal80);
+let bellShopOpen80=false;
+function renderBellShop80(){
+ const dust=typeof G30!=='undefined'?G30.stardust:0;
+ document.getElementById('bs80Wallet').textContent='✦ 当前星屑：'+dust;
+ const list=document.getElementById('bs80List');list.innerHTML='';
+ for(const item of BELL_SHOP_ITEMS80){
+  const owned=typeof G30!=='undefined'&&G30.skills.includes(item.id);
+  const row=document.createElement('div');row.className='bs80-row'+(owned?' owned':'');
+  const btn=document.createElement('button');btn.type='button';
+  btn.textContent=owned?'已收入行囊 ✓':'✦ '+item.cost+' 购买';
+  btn.disabled=owned||dust<item.cost;
+  btn.onclick=()=>{
+   if(owned||G30.stardust<item.cost)return;
+   g30ChangeDust(-item.cost);
+   if(!G30.skills.includes(item.id))G30.skills.push(item.id);
+   g30Save();
+   if(item.id==='bell_shard'&&typeof g30Gain==='function')g30Gain('w_shop');
+   if(typeof g30Voice==='function')[587.3,880,1174.7].forEach((f,i)=>g30Voice(f,i*.06,.55,.018,[1,2],[1,.25]));
+   windSay23('🔔 已购得「'+item.name+'」· '+(item.id==='bell_map'?'风筝位置：背风街屋顶 / 断桥残塔 / 风车坡高处':'全章即刻生效！'),4.2);
+   renderBellShop80();
+  };
+  row.innerHTML='<div><div class="bs80-name">'+item.name+'<span class="bs80-tag">'+item.tag+'</span></div><p class="bs80-desc">'+item.desc+'</p></div>';
+  row.appendChild(btn);list.appendChild(row);
+ }
+}
+function openBellShop80(open=true){
+ bellShopOpen80=open;bellShopModal80.hidden=!open;tutorialOpen455=open;resetButtons();
+ if(open){renderBellShop80();document.getElementById('bs80Close').focus();}
+}
+document.getElementById('bs80Close').onclick=()=>openBellShop80(false);
+{const prevClose=closeLesson455;closeLesson455=function(){if(bellShopOpen80){openBellShop80(false);return}prevClose()};}
+UIManager.game(e=>{if(bellShopOpen80&&e.code==='Escape'){openBellShop80(false);return true;}});
+
+// 练刀草人木桩（钟心广场 x=3245, y=610）：打完回能、爆真实伤害数字，方便试刀与试星技
+const WIND_DUMMY80={x:3245,y:610,sway:0,v:0,flash:0};
+function windDummyHit80(ox,oy,angle,reach){
+ if(level!==3||!wind23||windRoomAt31())return;
+ const D=WIND_DUMMY80;
+ if(attackArcHits(ox,oy,angle,D.x,D.y-34,26,reach+12)){
+  const dmg=growthDeal30(D.x,D.y-52);
+  D.v=(player.x+player.w/2<D.x?1:-1)*10;D.flash=.22;
+  burst(D.x,D.y-36,'#ffe29c',12);shake=Math.max(shake,2.2);sfx('impact');
+  if(typeof g30EnGain==='function')g30EnGain(1);
+ }
+}
+{const wt=windTick23;windTick23=function(dt){
+ wt(dt);
+ if(level!==3||!wind23)return;
+ const D=WIND_DUMMY80;D.flash=Math.max(0,D.flash-dt);
+ D.v+=(-D.sway*48-D.v*7)*dt;D.sway+=D.v*dt;
+ if(!windRoomAt31()){
+  for(const s of shots)if(s.life>0&&Math.abs(s.x-D.x)<22&&s.y>D.y-66&&s.y<D.y){
+   s.life=0;growthShot30(s);D.v=(s.vx>=0?1:-1)*7;D.flash=.2;burst(D.x,D.y-36,'#b8f6ff',10);sfx('impact');
+  }
+ }
+}}
+
+function windTownPropsDraw80(){
+ // 1) 小镇委托公告板（旧邮亭旁 x=3135）
+ if(wVisible(3075,3195,500,620)){
+  const x=3135,y=610;
+  g.save();
+  g.fillStyle='#5a3c28';g.fillRect(x-28,y-64,6,64);g.fillRect(x+22,y-64,6,64);
+  g.fillStyle='#4a3020';g.fillRect(x-36,y-106,72,50);
+  g.fillStyle='#d8be92';g.fillRect(x-32,y-102,64,42);
+  // 贴在板上的委托纸条（完成变绿勾）
+  const done=[windFlag23('ride'),windFlag23('window'),windFlag23('kiteDone'),windFlag23('arena')];
+  for(let i=0;i<4;i++){
+   const px=x-26+(i%2)*30,py=y-96+Math.floor(i/2)*19;
+   g.fillStyle=done[i]?'#c8ebd8':'#fff6e2';g.fillRect(px,py,22,14);
+   g.fillStyle=done[i]?'#2f8058':'#b85842';g.fillRect(px+9,py-2,4,4);
+  }
+  g.fillStyle='rgba(20,30,48,.82)';g.fillRect(x-34,y-126,68,16);
+  g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#ffe8aa';g.fillText('小镇委托板',x,y-114);
+  g.restore();
+ }
+ // 2) 练刀草人木桩（x=3245）
+ if(wVisible(3195,3295,520,620)){
+  const D=WIND_DUMMY80,f=D.flash>0;
+  g.save();g.translate(D.x,D.y);
+  g.fillStyle='rgba(10,16,24,.28)';g.beginPath();g.ellipse(0,1,20,4,0,0,Math.PI*2);g.fill();
+  g.rotate(D.sway*.09);
+  g.fillStyle='#5c3d28';g.fillRect(-4,-60,8,60);g.fillRect(-20,-42,40,6);
+  g.fillStyle=f?'#fff7df':'#cfa86e';g.beginPath();g.roundRect(-13,-56,26,32,6);g.fill();
+  g.strokeStyle='#7a5832';g.lineWidth=1.8;g.stroke();
+  g.fillStyle=f?'#fff7df':'#e0be84';g.beginPath();g.arc(0,-66,11,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#4a3426';g.fillRect(-5,-68,2.5,2.5);g.fillRect(3,-68,2.5,2.5);
+  g.restore();
+ }
+ // 3) 小镇随委托完成点亮的庆典暖灯串
+ const doneCnt=[windFlag23('ride'),windFlag23('window'),windFlag23('kiteDone'),windFlag23('arena')].filter(Boolean).length;
+ if(doneCnt>0&&wVisible(1000,3200,240,360)){
+  g.save();
+  for(let i=0;i<doneCnt*3;i++){
+   const lx=1120+i*170,ly=296+Math.sin(i*1.1)*12;
+   g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(sc22GlowGold,lx-26,ly-26,52,52);
+   g.globalCompositeOperation='source-over';g.globalAlpha=1;
+   g.fillStyle='#ffd67a';g.beginPath();g.arc(lx,ly,4.2,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+ }
+}
+function windRoomPropsDraw80(R){
+ if(!R)return;
+ const x0=R.x0,FY=WIND_FY31;
+ if(R.kind==='bakery'){
+  // 热窑面包房柜台：暖金「星角暖面包 · 25 星屑」牌子
+  g.save();
+  g.fillStyle='#6b4428';g.fillRect(x0+516,FY-42,96,42);g.fillStyle='#f6e6c8';g.fillRect(x0+520,FY-46,88,6);
+  g.fillStyle='#e8a84a';g.beginPath();g.ellipse(x0+564,FY-53,16,9,0,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(20,30,48,.82)';g.fillRect(x0+504,FY-84,120,20);
+  g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#ffe8a2';g.fillText('🍞 暖面包 · 25星屑',x0+564,FY-70);
+  g.restore();
+ }
+ if(R.kind==='clock'){
+  // 老钟表匠工坊内的实体星针锻造砧！
+  const ax=x0+540;
+  g.save();
+  g.fillStyle='#3d2c22';g.fillRect(ax-26,FY-28,52,28);
+  g.fillStyle='#5c6e78';g.beginPath();g.moveTo(ax-36,FY-42);g.lineTo(ax+28,FY-42);g.lineTo(ax+40,FY-34);g.lineTo(ax+22,FY-26);g.lineTo(ax-24,FY-26);g.closePath();g.fill();
+  g.fillStyle='#d9c496';g.fillRect(ax-32,FY-43,60,3);
+  g.fillStyle='rgba(20,30,48,.82)';g.fillRect(ax-52,FY-74,104,20);
+  g.font='bold 11px system-ui';g.textAlign='center';g.fillStyle='#ffe8a2';g.fillText('⚒ 星针锻造砧 · R',ax,FY-60);
+  g.restore();
+ }
+}
+{const wtg=windTargets23;windTargets23=function(){
+ const T=wtg(),p=player,cx=p.x+p.w/2,feet=p.y+p.h,R=windRoomAt31();
+ const near=(x,y,r=56)=>Math.abs(cx-x)<r&&Math.abs(feet-y)<46;
+ if(R){
+  if(R.kind==='bakery'&&near(R.x0+564,WIND_FY31,64))T.unshift({k:'buyBread80',label:'买星角暖面包（25星屑 · 满血+金盾心）'});
+  if(R.kind==='clock'&&near(R.x0+540,WIND_FY31,64))T.unshift({k:'anvil80',label:'使用实体星针锻造砧'});
+  return T;
+ }
+ if(near(1530,610,64))T.unshift({k:'bellShop80',label:'逛风铃杂货铺'});
+ if(near(3135,610,54))T.unshift({k:'board80',label:'查看小镇委托板'});
+ return T;
+}}
+{const wint=windInteract23;windInteract23=function(){
+ if(!playing||level!==3||!wind23||tutorialOpen455||windDoorBusy31)return;
+ const t=windTargets23()[0];
+ if(t?.k==='bellShop80'){openBellShop80(true);return;}
+ if(t?.k==='buyBread80'){
+  if(G30.stardust<25){windSay23('星屑不足 25 · 面包师冲你笑笑说下次再来',2.6);return;}
+  g30ChangeDust(-25);
+  player.hp=growthMaxHp30();
+  G30.breadShield80=1;g30Save();
+  if(typeof hpEl!=='undefined')hpEl.textContent=growthHpText30();
+  burst(player.x+14,player.y+18,'#ffe28a',26);
+  if(typeof g30Voice==='function')[523.3,659.3,784,1046.5].forEach((f,i)=>g30Voice(f,i*.05,.5,.016,[1,2],[1,.25]));
+  windSay23('🍞 咬下热腾腾的星角暖面包 · 生命回满并获得金色护盾心 💛！',4);
+  return;
+ }
+ if(t?.k==='anvil80'){
+  if(typeof openGrowth30==='function'){if(typeof g30Voice==='function')g30Voice(880,0,.3,.02,[1,2.4],[1,.3]);openGrowth30();}
+  return;
+ }
+ if(t?.k==='board80'){
+  const items=[
+   (windFlag23('ride')?'✓ ':'○ ')+'修通长街索道（去对岸绞盘接通牵引索）',
+   (windFlag23('window')?'✓ ':'○ ')+'崖下第三户送信（从旧货梯或篮子绳下潜崖腹）',
+   (windFlag23('kiteDone')?'✓ ':'○ ')+'风筝铺委托（找回三只断线风筝 '+WIND_KITES31.filter(k=>windFlag23(k.id)).length+'/3）',
+   (windFlag23('arena')?'✓ ':'○ ')+'驱散纸鸢之巷（晾衣巷内摇响风铃试炼）'
+  ];
+  openDialogue18('钟心镇 · 委托公告板',['每完成一项委托，钟心广场就会多点亮一串暖灯：',items.join('；')+'。']);
+  return;
+ }
+ wint();
 }}
 
 // 第三章：接通传动 / 冷却 / 点燃中央炉时，奏一句短回应，再由主线进入下一层编配

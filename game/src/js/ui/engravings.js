@@ -89,6 +89,14 @@ function srLampPickup21(star){
  if(srHas21('vigil')&&!srVigilReady21&&++srVigilCount21>=8){srVigilReady21=true;srVigilCount21=0;srToast21('守候重新点亮')}
 }
 function srVigil21(){
+ if(typeof G30!=='undefined'&&G30.breadShield80>0&&player.inv<=0&&!(level===2&&forgeRun09?.kind==='escape'&&player.y+player.h>=forgeRun09.lava)){
+  G30.breadShield80=0;g30Save();player.inv=1.35;shake=Math.max(shake,6);
+  burst(player.x+14,player.y+20,'#ffe28a',28);
+  hitRings.push({x:player.x+14,y:player.y+20,life:.5,max:.5,r:28,color:'#ffe28a'});
+  if(typeof hpEl!=='undefined')hpEl.textContent=growthHpText30();
+  srToast21('🍞 星角暖面包 · 金色护盾心替你挡下了这一击！');
+  return true;
+ }
  if(!srHas21('vigil')||!srVigilReady21||player.hp>1||player.inv>0||(level===2&&forgeRun09))return false;
  srVigilReady21=false;srVigilCount21=0;player.inv=1.6;shake=Math.max(shake,7);
  burst(player.x+14,player.y+20,'#ffe6a8',34);hitRings.push({x:player.x+14,y:player.y+20,life:.5,max:.5,r:28,color:'#ffe6a8'});

@@ -46,13 +46,13 @@ function srWindTarget21(){
  if(flag('boss'))return point(KITE24.mid,KITE24.floor,'钟声已经传到对岸 · 风下长街主线完成');
  if(flag('ride')){
   if(x>=8050)return point(WIND_STATION24.far.x,WIND_STATION24.far.y,'从对岸站台乘索道回镇口');
-  if(x<3260||x>3760||feet>180)return point(WIND_STATION24.town.x,WIND_STATION24.town.y,'从旧邮亭的雨棚登上镇口索道站');
+  if(x<3260||x>3760||feet>180)return point(WIND_STATION24.town.x,WIND_STATION24.town.y,'沿旧邮亭旁的木栈道登上镇口索道站');
   return point(KITE24.mid,KITE24.floor,'沿钟塔外墙的台阶登顶，迎战负铃风鸢');
  }
  if(flag('rope'))return point(WIND_STATION24.far.x,WIND_STATION24.far.y,windCarAt24('far')
   ?'在对岸站台上车，坐索道回镇口':'登上对岸站台，等索道车来或按 R 呼叫');
- if(x<900)return point(760,610,'走出断轨隧道，沿背风街去旧邮亭');
- if(x<3110&&!flag('metPost'))return point(2985,610,'到旧邮亭找邮差 · 从旧货梯横过断街');
+ if(x<900)return point(760,610,'走出断轨隧道，进入钟心镇集市');
+ if(x<3110&&!flag('metPost'))return point(2985,610,'穿过钟心镇双层集市，到旧邮亭找邮差');
  if(x<4800&&!flag('s1'))return point(WIND_SAILS23.s1.x,WIND_SAILS23.s1.y,'转动街口风帆，借上升气流登上高墙');
  if(x<8050)return point(WIND_SAILS23.s2.x,WIND_SAILS23.s2.y,flag('s2')
   ?'从桥头跃入顺风，借残塔落脚，到对岸塔站':'登上桥头高台，转动大风帆');
