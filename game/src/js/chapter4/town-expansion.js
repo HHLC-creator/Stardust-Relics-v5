@@ -571,7 +571,249 @@ document.getElementById('bs80Close').onclick=()=>openBellShop80(false);
 {const prevClose=closeLesson455;closeLesson455=function(){if(bellShopOpen80){openBellShop80(false);return}prevClose()};}
 UIManager.game(e=>{if(bellShopOpen80&&e.code==='Escape'){openBellShop80(false);return true;}});
 
-// 练刀草人木桩（钟心广场 x=3245, y=610）：打完回能、爆真实伤害数字，方便试刀与试星技
+// ================= 预览81：手绘木框火漆印章委任公告板（独立面板 + 图钉倾斜羊皮纸条 + 点击联动星引追踪） =================
+let windBoardOpen81=false,windBoardTrack81=null,windBoardCloseTimer81=0,windBoardFocusIdx81=0;
+const windBoardCss81=document.createElement('style');
+windBoardCss81.textContent=`
+#windBoardModal81[hidden]{display:none!important}
+#windBoardModal81{position:fixed;inset:0;z-index:248;display:grid;place-items:center;padding:18px;
+ background:radial-gradient(ellipse 80% 72% at 50% 48%,rgba(8,14,26,.46),rgba(4,8,16,.78));
+ backdrop-filter:blur(4px);opacity:0;pointer-events:none;
+ transition:opacity 240ms cubic-bezier(.22,1,.36,1);
+ font-family:"Noto Serif CJK SC","Songti SC","PingFang SC",serif}
+#windBoardModal81.is-open{opacity:1;pointer-events:auto}
+#windBoardModal81.is-leaving{opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(.4,0,1,1)}
+/* 外层手绘胡桃木拼接画框 */
+#windBoardModal81 .wb81-frame{position:relative;width:min(820px,94vw);max-height:90dvh;overflow:visible;
+ padding:16px;border-radius:14px;
+ background:linear-gradient(155deg,#6c4429 0%,#4e2f1b 45%,#3c2213 100%);
+ border:2px solid #8a5c38;
+ box-shadow:0 26px 68px rgba(2,5,12,.74),inset 0 2px 0 rgba(255,222,174,.22),inset 0 -3px 8px rgba(18,8,2,.55);
+ transform:translateY(16px) scale(.97);opacity:0;
+ transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 260ms cubic-bezier(.22,1,.36,1)}
+#windBoardModal81.is-open .wb81-frame{transform:translateY(0) scale(1);opacity:1}
+#windBoardModal81.is-leaving .wb81-frame{transform:translateY(12px) scale(.98);opacity:0;
+ transition:transform 200ms cubic-bezier(.4,0,1,1),opacity 200ms cubic-bezier(.4,0,1,1)}
+/* 四角古铜包角与铆钉 */
+#windBoardModal81 .wb81-corner{position:absolute;width:20px;height:20px;pointer-events:none;
+ border:3px solid #c69a57;opacity:.82}
+#windBoardModal81 .wc-tl{top:6px;left:6px;border-right:0;border-bottom:0;border-radius:5px 0 0 0}
+#windBoardModal81 .wc-tr{top:6px;right:6px;border-left:0;border-bottom:0;border-radius:0 5px 0 0}
+#windBoardModal81 .wc-bl{bottom:6px;left:6px;border-right:0;border-top:0;border-radius:0 0 0 5px}
+#windBoardModal81 .wc-br{bottom:6px;right:6px;border-left:0;border-top:0;border-radius:0 0 5px 0}
+/* 顶部雕花木牌匾 */
+#windBoardModal81 .wb81-plaque{position:relative;margin:-30px auto 12px;width:fit-content;padding:7px 26px;
+ border-radius:9px;background:linear-gradient(180deg,#5d3920,#3f2414);
+ border:1.5px solid #c99d58;box-shadow:0 8px 20px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,232,188,.25);
+ color:#ffe6ae;font-size:clamp(16px,2vw,20px);font-weight:700;letter-spacing:2.4px;text-align:center}
+/* 软木衬底面板 */
+#windBoardModal81 .wb81-cork{position:relative;padding:20px 22px 16px;border-radius:8px;
+ background:radial-gradient(circle at 22% 18%,rgba(222,178,124,.22),transparent 46%),
+  radial-gradient(circle at 78% 82%,rgba(74,42,20,.26),transparent 52%),
+  repeating-radial-gradient(circle at 12px 14px,rgba(56,30,14,.09) 0 1px,transparent 1px 11px),
+  linear-gradient(160deg,#9b704a,#845b39 58%,#734d2f);
+ box-shadow:inset 0 4px 16px rgba(24,10,3,.52),inset 0 0 0 1px rgba(48,24,10,.45)}
+#windBoardModal81 .wb81-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+@media (max-width:640px){#windBoardModal81 .wb81-grid{grid-template-columns:1fr;gap:14px}}
+/* 4 张微斜手写羊皮委托纸条 */
+#windBoardModal81 .wb81-note{position:relative;text-align:left;cursor:pointer;padding:18px 18px 14px;
+ border-radius:4px 4px 6px 4px;border:1px solid #b59262;
+ background:linear-gradient(164deg,#fbf2de,#efe0be 72%,#e4cfa4);
+ color:#352414;font-family:inherit;
+ box-shadow:2px 7px 18px rgba(26,12,4,.38),inset 0 0 18px rgba(145,102,48,.14);
+ transform:rotate(var(--rot,0deg));
+ transition:transform 190ms cubic-bezier(.22,1,.36,1),box-shadow 190ms ease,border-color 190ms ease}
+#windBoardModal81 .wb81-note:hover,#windBoardModal81 .wb81-note:focus-visible{
+ transform:rotate(0deg) translateY(-4px) scale(1.015);
+ box-shadow:0 14px 28px rgba(18,8,2,.48),0 0 0 2px #f6cf7c;
+ border-color:#d89c42;outline:none;z-index:2}
+#windBoardModal81 .wb81-note.is-tracked{
+ border-color:#d4922c;box-shadow:0 10px 24px rgba(26,12,4,.42),0 0 0 2px rgba(255,214,118,.88)}
+#windBoardModal81 .wb81-note.is-done{
+ background:linear-gradient(164deg,#f4ebd4,#e5d6b4 75%,#d8c499);color:#523e2a}
+/* 立体圆头图钉 */
+#windBoardModal81 .wb81-pin{position:absolute;top:-7px;left:50%;transform:translateX(-50%);
+ width:14px;height:14px;border-radius:50%;
+ background:radial-gradient(circle at 35% 32%,#ff9b85,#b63a2c 68%,#6e1c14);
+ box-shadow:0 3px 5px rgba(20,8,2,.5),inset 0 1px 1px rgba(255,255,255,.55)}
+#windBoardModal81 .wb81-note.is-tracked .wb81-pin{
+ background:radial-gradient(circle at 35% 32%,#fff6cc,#e8b038 65%,#9c6410);
+ box-shadow:0 0 12px rgba(255,212,102,.85),0 3px 5px rgba(20,8,2,.45)}
+#windBoardModal81 .wb81-note.is-done .wb81-pin{
+ background:radial-gradient(circle at 35% 32%,#9ed4be,#3b7f64 68%,#224e3c)}
+#windBoardModal81 .wb81-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#windBoardModal81 .wb81-from{font:600 11px system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;
+ color:#7e5832;padding:2px 7px;border-radius:999px;background:rgba(136,96,48,.13)}
+#windBoardModal81 .wb81-prog{font:600 11.5px system-ui,"PingFang SC",sans-serif;color:#8c4e1f}
+#windBoardModal81 .wb81-note.is-done .wb81-prog{color:#2d6e52}
+#windBoardModal81 .wb81-title{margin:0 0 5px;font-size:16.5px;font-weight:700;color:#2e1d0f;letter-spacing:.6px}
+#windBoardModal81 .wb81-desc{margin:0 0 11px;font-size:12.8px;line-height:1.58;color:#543d26;
+ font-family:system-ui,"PingFang SC",sans-serif}
+#windBoardModal81 .wb81-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding-top:8px;border-top:1px dashed rgba(132,96,52,.36);font-family:system-ui,"PingFang SC",sans-serif}
+#windBoardModal81 .wb81-reward{font-size:11.5px;font-weight:600;color:#6c4820;display:inline-flex;align-items:center;gap:4px}
+#windBoardModal81 .wb81-track{font-size:11.5px;font-weight:600;color:#9d5818}
+#windBoardModal81 .wb81-note.is-tracked .wb81-track{color:#b35f0a}
+/* 完成后压盖的绯红星纹火漆印章 */
+#windBoardModal81 .wb81-seal{position:absolute;right:12px;bottom:10px;width:54px;height:54px;border-radius:50%;
+ display:grid;place-items:center;pointer-events:none;transform:rotate(-14deg);
+ background:radial-gradient(circle at 36% 32%,#d85242,#9d2720 62%,#6d1410);
+ border:2px dashed rgba(255,216,184,.48);
+ box-shadow:0 4px 10px rgba(48,8,6,.45),inset 0 2px 4px rgba(255,198,176,.35);
+ color:#ffebd2;font-size:11px;font-weight:700;line-height:1.15;text-align:center;letter-spacing:.5px}
+/* 底部灯串进度与返回提示 */
+#windBoardModal81 .wb81-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+ margin-top:14px;padding:8px 6px 0;color:#f6e2b8;font:500 12.5px system-ui,"PingFang SC",sans-serif}
+#windBoardModal81 .wb81-lamps{display:inline-flex;align-items:center;gap:8px}
+#windBoardModal81 .wb81-lamp{display:inline-block;width:11px;height:14px;border-radius:6px;
+ background:#4d382c;border:1px solid rgba(255,220,160,.28);transition:all 200ms ease}
+#windBoardModal81 .wb81-lamp.on{background:radial-gradient(circle at 45% 40%,#fff5c8,#f4a63a 70%,#c4542a);
+ border-color:#ffe8a4;box-shadow:0 0 10px rgba(255,204,102,.85)}
+#windBoardModal81 .wb81-close{cursor:pointer;background:rgba(36,22,14,.68);color:#ffe8ba;
+ border:1px solid rgba(232,196,132,.52);border-radius:999px;padding:5px 14px;
+ font:500 12px system-ui,"PingFang SC",sans-serif;transition:background 160ms ease}
+#windBoardModal81 .wb81-close:hover{background:rgba(68,42,24,.88)}
+`;
+document.head.appendChild(windBoardCss81);
+
+const windBoardModal81=document.createElement('section');
+windBoardModal81.id='windBoardModal81';
+windBoardModal81.hidden=true;
+windBoardModal81.setAttribute('role','dialog');
+windBoardModal81.setAttribute('aria-modal','true');
+windBoardModal81.setAttribute('aria-label','风下长街镇民委任板');
+windBoardModal81.innerHTML=
+ '<div class="wb81-frame">' +
+  '<i class="wb81-corner wc-tl" aria-hidden="true"></i><i class="wb81-corner wc-tr" aria-hidden="true"></i>' +
+  '<i class="wb81-corner wc-bl" aria-hidden="true"></i><i class="wb81-corner wc-br" aria-hidden="true"></i>' +
+  '<div class="wb81-plaque">✦ 风下长街 · 镇民委任板 ✦</div>' +
+  '<div class="wb81-cork">' +
+   '<div class="wb81-grid" id="wb81Grid"></div>' +
+  '</div>' +
+  '<div class="wb81-foot">' +
+   '<div class="wb81-lamps" id="wb81Lamps"></div>' +
+   '<div style="display:flex;align-items:center;gap:12px">' +
+    '<span style="opacity:.78">点击纸条或按 K 联动星引追踪</span>' +
+    '<button type="button" class="wb81-close" id="wb81Close">收起 · Esc</button>' +
+   '</div>' +
+  '</div>' +
+ '</div>';
+document.body.appendChild(windBoardModal81);
+
+function windBoardItems81(){
+ const kiteN=WIND_KITES31.filter(k=>windFlag23(k.id)).length;
+ return [
+  {id:'ride',rot:'-1.6deg',from:'邮差托付',title:'修通长街索道',
+   desc:'渡过断桥、撞开检修格栅并重振坡顶大风车，替街坊重新接通跨崖索道。',
+   reward:'🚡 索道通航 · 钟塔启封',done:windFlag23('ride'),
+   prog:windFlag23('ride')?'已完成':windFlag23('rope')?'索道已通 · 待返程':windFlag23('mill')?'风车已转 · 接绞盘':'待修牵引索'},
+  {id:'window',rot:'1.4deg',from:'崖下旧信',title:'崖下第三户送信',
+   desc:'乘旧货梯或沿邮亭旁篮子绳下潜崖腹，寻回卡住的信篮并送抵那扇紧闭的窗。',
+   reward:'🪜 崖腹捷径 · 暖窗点亮',done:windFlag23('window'),
+   prog:windFlag23('window')?'已完成':windFlag23('letter')?'已拾旧信 · 找窗门':'待寻信篮'},
+  {id:'kiteDone',rot:'1.1deg',from:'风筝铺托付',title:'寻回三只断线风筝',
+   desc:'帮风筝铺找回被大风刮走的 3 只断线风筝，带回铺里换取店主珍藏的心碎谢礼。',
+   reward:'💎 心之碎片 · 铺主谢礼',done:windFlag23('kiteDone'),
+   prog:windFlag23('kiteDone')?'已完成':(kiteN===3?'已集 3/3 · 回风筝铺':'已寻 '+kiteN+' / 3')},
+  {id:'arena',rot:'-1.3deg',from:'街巷守望',title:'平息纸鸢之巷风乱',
+   desc:'前往东侧晾衣巷敲响「风铃战柱」，击退作乱的风系小怪，还街巷一份安宁。',
+   reward:'✦ 4 枚星屑 · 巷道安宁',done:windFlag23('arena'),
+   prog:windFlag23('arena')?'已完成':'待敲风铃战柱'}
+ ];
+}
+
+function renderWindBoard81(){
+ const items=windBoardItems81();
+ if(windBoardTrack81&&windFlag23(windBoardTrack81))windBoardTrack81=null;
+ const grid=document.getElementById('wb81Grid');grid.innerHTML='';
+ items.forEach((it,idx)=>{
+  const tracked=!it.done&&windBoardTrack81===it.id;
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='wb81-note'+(it.done?' is-done':'')+(tracked?' is-tracked':'');
+  btn.style.setProperty('--rot',it.rot);
+  btn.dataset.idx=String(idx);
+  btn.innerHTML=
+   '<span class="wb81-pin" aria-hidden="true"></span>' +
+   '<div class="wb81-top"><span class="wb81-from">'+it.from+'</span><span class="wb81-prog">'+(it.done?'✓ ':'◦ ')+it.prog+'</span></div>' +
+   '<h3 class="wb81-title">'+it.title+'</h3>' +
+   '<p class="wb81-desc">'+it.desc+'</p>' +
+   '<div class="wb81-meta"><span class="wb81-reward">'+it.reward+'</span>' +
+    (it.done?'':'<span class="wb81-track">'+(tracked?'✦ 星引追踪中':'点击追踪 ✦')+'</span>') +
+   '</div>' +
+   (it.done?'<span class="wb81-seal" aria-hidden="true">已结<br>✦</span>':'');
+  btn.onclick=()=>{
+   windBoardFocusIdx81=idx;
+   if(it.done){
+    windSay23('✦ 「'+it.title+'」已盖上火漆印章结案啦！',2.6);
+    return;
+   }
+   if(windBoardTrack81===it.id){
+    windBoardTrack81=null;
+    renderWindBoard81();
+    windSay23('已取消委任追踪 · 星引恢复主线引导',2.6);
+    return;
+   }
+   windBoardTrack81=it.id;
+   if(typeof g30Voice==='function')[587.3,880].forEach((f,i)=>g30Voice(f,i*.07,.45,.016,[1,2],[1,.2]));
+   openWindBoard81(false);
+   windSay23('✦ 星引已锁定委任「'+it.title+'」',3.2);
+   setTimeout(()=>{if(level===3&&playing&&typeof srGuide21==='function')srGuide21();},180);
+  };
+  grid.appendChild(btn);
+ });
+ const doneCnt=items.filter(it=>it.done).length;
+ let lampsHtml='<span>🏮 广场庆典暖灯 '+doneCnt+' / 4</span>';
+ for(let i=0;i<4;i++)lampsHtml+='<i class="wb81-lamp'+(i<doneCnt?' on':'')+'" aria-hidden="true"></i>';
+ document.getElementById('wb81Lamps').innerHTML=lampsHtml;
+}
+
+function openWindBoard81(open=true){
+ if(open){
+  if(windBoardCloseTimer81){clearTimeout(windBoardCloseTimer81);windBoardCloseTimer81=0;}
+  windBoardOpen81=true;tutorialOpen455=true;resetButtons();
+  windBoardModal81.hidden=false;windBoardModal81.classList.remove('is-leaving');
+  renderWindBoard81();
+  if(typeof g30Voice==='function')g30Voice(392,0,.22,.012,[1,2],[1,.2]);
+  requestAnimationFrame(()=>{
+   if(!windBoardOpen81)return;
+   windBoardModal81.classList.add('is-open');
+   const first=windBoardModal81.querySelector('.wb81-note:not(.is-done)')||windBoardModal81.querySelector('.wb81-note');
+   if(first)first.focus({preventScroll:true});
+  });
+ }else{
+  if(!windBoardOpen81&&windBoardModal81.hidden)return;
+  windBoardOpen81=false;tutorialOpen455=false;resetButtons();
+  windBoardModal81.classList.remove('is-open');windBoardModal81.classList.add('is-leaving');
+  if(windBoardCloseTimer81)clearTimeout(windBoardCloseTimer81);
+  windBoardCloseTimer81=setTimeout(()=>{
+   windBoardCloseTimer81=0;
+   if(!windBoardOpen81){windBoardModal81.hidden=true;windBoardModal81.classList.remove('is-leaving');}
+  },210);
+ }
+}
+document.getElementById('wb81Close').onclick=()=>openWindBoard81(false);
+windBoardModal81.addEventListener('click',e=>{if(e.target===windBoardModal81)openWindBoard81(false);});
+{const prevClose=closeLesson455;closeLesson455=function(){if(windBoardOpen81){openWindBoard81(false);return}prevClose()};}
+UIManager.register('windBoardModal81',{
+ priority:72,visible:()=>windBoardOpen81,back:()=>openWindBoard81(false),
+ initial:()=>windBoardModal81.querySelector('.wb81-note:not(.is-done)')||document.getElementById('wb81Close'),
+ onKey(e){
+  if(!windBoardOpen81)return false;
+  if(e.code==='Escape'){if(!e.repeat)openWindBoard81(false);return true;}
+  const notes=[...windBoardModal81.querySelectorAll('.wb81-note')];
+  if(!notes.length)return false;
+  let idx=notes.indexOf(document.activeElement);if(idx<0)idx=windBoardFocusIdx81;
+  if(e.code==='ArrowRight'||e.code==='KeyD'){idx=(idx+1)%notes.length;windBoardFocusIdx81=idx;notes[idx].focus();return true;}
+  if(e.code==='ArrowLeft'||e.code==='KeyA'){idx=(idx+notes.length-1)%notes.length;windBoardFocusIdx81=idx;notes[idx].focus();return true;}
+  if(e.code==='ArrowDown'||e.code==='KeyS'){idx=(idx+2)%notes.length;windBoardFocusIdx81=idx;notes[idx].focus();return true;}
+  if(e.code==='ArrowUp'||e.code==='KeyW'){idx=(idx+notes.length-2)%notes.length;windBoardFocusIdx81=idx;notes[idx].focus();return true;}
+  if(e.code==='KeyK'||e.code==='Enter'||e.code==='Space'){if(!e.repeat&&notes[idx])notes[idx].click();return true;}
+  return false;
+ }
+});
+
+// 练刀草人木桩（广场 x=3245, y=610）：打完回能、爆真实伤害数字，方便试刀与试星技
 const WIND_DUMMY80={x:3245,y:610,sway:0,v:0,flash:0};
 function windDummyHit80(ox,oy,angle,reach){
  if(level!==3||!wind23||windRoomAt31())return;
@@ -696,13 +938,7 @@ function windRoomPropsDraw80(R){
   return;
  }
  if(t?.k==='board80'){
-  const items=[
-   (windFlag23('ride')?'✓ ':'○ ')+'修通长街索道（去对岸绞盘接通牵引索）',
-   (windFlag23('window')?'✓ ':'○ ')+'崖下第三户送信（从旧货梯或篮子绳下潜崖腹）',
-   (windFlag23('kiteDone')?'✓ ':'○ ')+'风筝铺委托（找回三只断线风筝 '+WIND_KITES31.filter(k=>windFlag23(k.id)).length+'/3）',
-   (windFlag23('arena')?'✓ ':'○ ')+'驱散纸鸢之巷（晾衣巷内摇响风铃试炼）'
-  ];
-  openDialogue18('钟心镇 · 委托公告板',['每完成一项委托，钟心广场就会多点亮一串暖灯：',items.join('；')+'。']);
+  openWindBoard81(true);
   return;
  }
  wint();

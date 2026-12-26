@@ -1,4 +1,9 @@
-// Local dialogue, chapter guidance and guardian rewards.
+// Local dialogue (v5.16.1 预览81《星笺寄风》：柔雾呼吸三皮肤对话系统 + 不锁移动头顶气泡 + 柔和语气微音), chapter guidance and guardian rewards.
+const dlgVignette81 = document.createElement('div');
+dlgVignette81.id = 'dlgVignette81';
+dlgVignette81.setAttribute('aria-hidden', 'true');
+document.body.append(dlgVignette81);
+
 const dialogue18 = document.createElement('section');
 dialogue18.id = 'dialogue18';
 dialogue18.hidden = true;
@@ -6,52 +11,296 @@ dialogue18.setAttribute('role','dialog');
 dialogue18.setAttribute('aria-modal','true');
 dialogue18.setAttribute('aria-labelledby','speaker18');
 dialogue18.setAttribute('aria-describedby','speech18');
-dialogue18.innerHTML = '<article><h2 id="speaker18"></h2><p id="speech18" aria-live="polite"></p><footer><button type="button" id="skipDialogue18">结束</button><button type="button" id="nextDialogue18">继续</button></footer></article>';
+dialogue18.innerHTML =
+ '<article class="dlg81-card">' +
+  '<i class="dlg81-corner c-tl" aria-hidden="true">✦</i><i class="dlg81-corner c-tr" aria-hidden="true">✦</i>' +
+  '<i class="dlg81-corner c-bl" aria-hidden="true">✦</i><i class="dlg81-corner c-br" aria-hidden="true">✦</i>' +
+  '<div class="dlg81-nameplate"><span class="dlg81-seal" aria-hidden="true">✦</span><h2 id="speaker18"></h2></div>' +
+  '<p id="speech18" aria-live="polite"></p>' +
+  '<footer class="dlg81-foot">' +
+   '<div class="dlg81-dots" id="dlgDots81" aria-hidden="true"></div>' +
+   '<div class="dlg81-choices">' +
+    '<button type="button" id="skipDialogue18" class="dlg81-btn">结束</button>' +
+    '<button type="button" id="nextDialogue18" class="dlg81-btn">继续</button>' +
+   '</div>' +
+   '<div class="dlg81-cues">' +
+    '<span class="dlg81-esc" id="dlgEscHint81" role="button" tabindex="-1">Esc 跳过</span>' +
+    '<span class="dlg81-star" id="dlgStarCue81" aria-hidden="true">✦</span>' +
+   '</div>' +
+  '</footer>' +
+ '</article>';
 document.body.append(dialogue18);
 const speaker18 = document.getElementById('speaker18');
 const speech18 = document.getElementById('speech18');
 const nextDialogue18 = document.getElementById('nextDialogue18');
 const skipDialogue18 = document.getElementById('skipDialogue18');
+const dlgDots81 = document.getElementById('dlgDots81');
+const dlgStarCue81 = document.getElementById('dlgStarCue81');
+const dlgEscHint81 = document.getElementById('dlgEscHint81');
 let dialoguePages18 = [], dialogueIndex18 = 0, dialogueFocus18 = null;
+let dialogueActive81 = false, dlgCloseTimer81 = 0, dlgTypeTimer81 = 0, dlgFlipTimer81 = 0;
+let dlgTyping81 = false, dlgFullText81 = '', dlgCharPos81 = 0, dlgSpeaker81 = '', dlgSkin81 = 'npc';
 
-function showDialoguePage18() {
- speech18.textContent = dialoguePages18[dialogueIndex18];
- const more=dialogueIndex18 + 1 < dialoguePages18.length;
- nextDialogue18.textContent = more ? '继续 ›' : '返回游戏';
- skipDialogue18.hidden=!more;
+// 不锁移动的头顶浮动气泡队列（单句闲聊 / 路过招呼）
+const worldBubbles81 = [];
+function openBubble81(x, y, speaker, text, dur = 3.8) {
+ const clean = Array.isArray(text) ? text.join(' ') : String(text || '');
+ if (!clean) return;
+ for (let i = worldBubbles81.length - 1; i >= 0; i--) {
+  if (worldBubbles81[i].speaker === speaker) worldBubbles81.splice(i, 1);
+ }
+ worldBubbles81.push({ x, y, speaker: speaker || '', text: clean, t: 0, dur: Math.max(2.6, dur) });
+ dlgVoiceTick81(speaker, 'npc', true);
+}
+function tickWorldBubbles81(dt) {
+ for (let i = worldBubbles81.length - 1; i >= 0; i--) {
+  worldBubbles81[i].t += dt;
+  if (worldBubbles81[i].t >= worldBubbles81[i].dur) worldBubbles81.splice(i, 1);
+ }
+}
+function drawWorldBubbles81(view, h) {
+ if (!worldBubbles81.length) return;
+ g.save();
+ for (const b of worldBubbles81) {
+  const fadeIn = Math.min(1, b.t / 0.22);
+  const fadeOut = Math.min(1, Math.max(0, (b.dur - b.t) / 0.28));
+  const a = fadeIn * fadeOut;
+  if (a <= 0.01) continue;
+  const easeUp = 1 - Math.pow(1 - fadeIn, 3);
+  g.font = '500 13px "Noto Serif CJK SC","PingFang SC",system-ui,sans-serif';
+  // 自动分 1~2 行，保持小巧不挡画面
+  const lines = [];
+  let cur = '';
+  for (const ch of b.text) {
+   if (g.measureText(cur + ch).width > 228 && cur.length) { lines.push(cur); cur = ch; }
+   else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  const bw = Math.min(256, Math.max(108, ...lines.map(l => g.measureText(l).width + 26)));
+  const bh = 16 + lines.length * 19 + (b.speaker ? 14 : 0);
+  const bx = Math.max(cam + 16, Math.min(cam + view - bw - 16, b.x - bw / 2));
+  const by = b.y - bh - 16 - easeUp * 7;
+  const tailX = Math.max(bx + 14, Math.min(bx + bw - 14, b.x));
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = 'rgba(13,22,42,.86)';
+  g.beginPath();
+  if (g.roundRect) g.roundRect(bx, by, bw, bh, 11);
+  else g.rect(bx, by, bw, bh);
+  g.fill();
+  g.strokeStyle = 'rgba(232,202,140,.58)';
+  g.lineWidth = 1.2;
+  g.stroke();
+  // 气泡小尖角
+  g.beginPath(); g.moveTo(tailX - 6, by + bh - 1); g.lineTo(tailX, by + bh + 7); g.lineTo(tailX + 6, by + bh - 1); g.closePath();
+  g.fillStyle = 'rgba(13,22,42,.88)'; g.fill();
+  g.strokeStyle = 'rgba(232,202,140,.52)'; g.beginPath(); g.moveTo(tailX - 6, by + bh); g.lineTo(tailX, by + bh + 7); g.lineTo(tailX + 6, by + bh); g.stroke();
+  let ty = by + 18;
+  if (b.speaker) {
+   g.font = '600 11px system-ui,"PingFang SC",sans-serif';
+   g.fillStyle = '#f2d394';
+   g.textAlign = 'left';
+   g.fillText('✦ ' + b.speaker, bx + 12, ty - 2);
+   ty += 16;
+  }
+  g.font = '500 13px "Noto Serif CJK SC","PingFang SC",system-ui,sans-serif';
+  g.fillStyle = '#f5eedc';
+  g.textAlign = 'left';
+  for (const ln of lines) { g.fillText(ln, bx + 13, ty); ty += 19; }
+  g.restore();
+ }
+ g.restore();
 }
 
-function openDialogue18(speaker, pages) {
+// 极轻柔角色语气微音（不同说话人与碑文书信区分声线，绝不刺耳）
+function dlgVoiceTick81(speaker, skin, once = false) {
+ try {
+  if (typeof muted !== 'undefined' && muted) return;
+  if (typeof music === 'undefined' || !music || music.state !== 'running') return;
+  const s = String(speaker || '');
+  let base = 420, wave = 'sine', vol = 0.012, dur = 0.055;
+  if (skin === 'parchment') { base = 760; wave = 'sine'; vol = 0.01; dur = 0.09; }
+  else if (/童|小G|团子|猫|燕|风筝/.test(s)) { base = 560; wave = 'triangle'; vol = 0.012; dur = 0.05; }
+  else if (/守炉|阿岑|钟表|邮差|钟塔|磨坊|匠|长老|守望/.test(s)) { base = 265; wave = 'sine'; vol = 0.015; dur = 0.065; }
+  const jitter = (Math.random() - 0.5) * 38;
+  const t = music.currentTime;
+  const o = music.createOscillator(), gn = music.createGain();
+  o.type = wave;
+  o.frequency.setValueAtTime(base + jitter, t);
+  o.frequency.exponentialRampToValueAtTime((base + jitter) * (once ? 1.06 : 0.96), t + dur);
+  gn.gain.setValueAtTime(0.0001, t);
+  gn.gain.linearRampToValueAtTime(vol, t + 0.008);
+  gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(gn); gn.connect(music.destination);
+  o.start(t); o.stop(t + dur + 0.015);
+ } catch {}
+}
+
+function dlgInferSkin81(speaker, opts) {
+ if (opts && opts.skin) return opts.skin;
+ const s = String(speaker || '');
+ if (/碑|手记|札|信|笺|残页|日记|铭|石刻|记录|篮子|紧闭|公告|指南|残碑|石板/.test(s)) return 'parchment';
+ return 'npc';
+}
+
+function dlgSyncChoices81() {
+ const customSkip = skipDialogue18.textContent && skipDialogue18.textContent !== '结束' && !skipDialogue18.hidden;
+ const customNext = nextDialogue18.textContent && nextDialogue18.textContent !== '继续 ›' && nextDialogue18.textContent !== '返回游戏' && nextDialogue18.textContent !== '继续';
+ dialogue18.classList.toggle('has-choices', !!(customSkip || customNext));
+}
+
+function dlgStopType81() {
+ if (dlgTypeTimer81) { clearTimeout(dlgTypeTimer81); dlgTypeTimer81 = 0; }
+ if (dlgFlipTimer81) { clearTimeout(dlgFlipTimer81); dlgFlipTimer81 = 0; }
+}
+
+function dlgFinishType81() {
+ dlgStopType81();
+ dlgTyping81 = false;
+ dlgCharPos81 = dlgFullText81.length;
+ speech18.textContent = dlgFullText81;
+ dialogue18.classList.add('is-ready');
+ dialogue18.classList.remove('is-typing');
+}
+
+function dlgRenderDots81() {
+ if (dialoguePages18.length <= 1) { dlgDots81.innerHTML = ''; return; }
+ let h = '';
+ for (let i = 0; i < dialoguePages18.length; i++) {
+  h += '<i class="' + (i === dialogueIndex18 ? 'on' : i < dialogueIndex18 ? 'past' : '') + '"></i>';
+ }
+ dlgDots81.innerHTML = h;
+}
+
+function showDialoguePage18(isFlip = false) {
+ dlgStopType81();
+ dlgFullText81 = String(dialoguePages18[dialogueIndex18] || '');
+ dlgCharPos81 = 0;
+ dlgTyping81 = true;
+ const more = dialogueIndex18 + 1 < dialoguePages18.length;
+ nextDialogue18.textContent = more ? '继续 ›' : '返回游戏';
+ skipDialogue18.hidden = !more;
+ dlgRenderDots81();
+ dialogue18.classList.remove('is-ready');
+ dialogue18.classList.add('is-typing');
+ speech18.innerHTML = '';
+ const startTyping = () => {
+  const step = () => {
+   if (!dialogueActive81 || !dlgTyping81) return;
+   if (dlgCharPos81 >= dlgFullText81.length) {
+    dlgTyping81 = false;
+    dialogue18.classList.add('is-ready');
+    dialogue18.classList.remove('is-typing');
+    return;
+   }
+   const ch = dlgFullText81[dlgCharPos81++];
+   const sp = document.createElement('span');
+   sp.className = 'dlg81-ch';
+   sp.textContent = ch;
+   speech18.appendChild(sp);
+   const isPunct = /[，、；：。！？…—,.!?;:\s]/.test(ch);
+   if (!isPunct && dlgCharPos81 % 3 === 1) dlgVoiceTick81(dlgSpeaker81, dlgSkin81);
+   let delay = 25;
+   if (/[。！？…—.!?]/.test(ch)) delay = 205;
+   else if (/[，、；：,;:]/.test(ch)) delay = 115;
+   dlgTypeTimer81 = setTimeout(step, delay);
+  };
+  step();
+ };
+ if (isFlip) {
+  speech18.classList.add('dlg81-flip');
+  dlgFlipTimer81 = setTimeout(() => {
+   speech18.classList.remove('dlg81-flip');
+   startTyping();
+  }, 100);
+ } else {
+  startTyping();
+ }
+ setTimeout(dlgSyncChoices81, 0);
+}
+
+function openDialogue18(speaker, pages, opts = null) {
  if (!mobile05CanAct()) return;
+ const list = Array.isArray(pages) ? pages : [String(pages || '')];
+ const skin = dlgInferSkin81(speaker, opts);
+ if (skin === 'bubble') {
+  const bx = opts?.x ?? (typeof player !== 'undefined' && player ? player.x + player.w / 2 : 0);
+  const by = opts?.y ?? (typeof player !== 'undefined' && player ? player.y - 12 : 0);
+  openBubble81(bx, by, speaker, list.join(' '), opts?.dur || 3.8);
+  return;
+ }
+ if (dlgCloseTimer81) { clearTimeout(dlgCloseTimer81); dlgCloseTimer81 = 0; }
  dialogueFocus18 = document.activeElement;
- dialoguePages18 = pages;
+ dialoguePages18 = list;
  dialogueIndex18 = 0;
+ dlgSpeaker81 = speaker;
+ dlgSkin81 = skin;
  speaker18.textContent = speaker;
- showDialoguePage18();
+ dialogue18.dataset.skin = skin;
+ dialogue18.dataset.ch = String(typeof level === 'number' ? level : 0);
+ dialogue18.classList.remove('is-leaving', 'has-choices');
+ skipDialogue18.textContent = '结束';
+ dialogueActive81 = true;
  resetButtons();
  tutorialOpen455 = true;
  dialogue18.hidden = false;
- nextDialogue18.focus();
+ dlgVignette81.classList.add('is-open');
+ showDialoguePage18(false);
+ requestAnimationFrame(() => {
+  if (!dialogueActive81) return;
+  dialogue18.classList.add('is-open');
+  dlgSyncChoices81();
+ });
+ nextDialogue18.focus({ preventScroll: true });
 }
 
 function closeDialogue18() {
- dialogue18.hidden = true;
+ if (!dialogueActive81 && dialogue18.hidden) return;
+ dlgStopType81();
+ dialogueActive81 = false;
+ dlgTyping81 = false;
+ dialogue18.classList.remove('is-open', 'is-typing', 'is-ready');
+ dialogue18.classList.add('is-leaving');
+ dlgVignette81.classList.remove('is-open');
  tutorialOpen455 = false;
  resetButtons();
  if (dialogueFocus18?.isConnected) dialogueFocus18.focus();
  resumeMusicAtPosition();
+ if (dlgCloseTimer81) clearTimeout(dlgCloseTimer81);
+ dlgCloseTimer81 = setTimeout(() => {
+  dlgCloseTimer81 = 0;
+  if (!dialogueActive81) {
+   dialogue18.hidden = true;
+   dialogue18.classList.remove('is-leaving', 'has-choices');
+  }
+ }, 210);
+}
+
+function dlgAdvance81() {
+ if (!dialogueActive81) return;
+ if (dlgTyping81) { dlgFinishType81(); return; }
+ if (dialogueIndex18 + 1 >= dialoguePages18.length) closeDialogue18();
+ else { dialogueIndex18++; showDialoguePage18(true); }
 }
 
 skipDialogue18.onclick = closeDialogue18;
-nextDialogue18.onclick = () => {
- if (dialogueIndex18 + 1 >= dialoguePages18.length) closeDialogue18();
- else { dialogueIndex18++; showDialoguePage18(); }
-};
+nextDialogue18.onclick = dlgAdvance81;
+dlgEscHint81.onclick = e => { e.stopPropagation(); closeDialogue18(); };
+dialogue18.querySelector('.dlg81-card').addEventListener('click', e => {
+ if (e.target.closest('button') || e.target.closest('#dlgEscHint81')) return;
+ dlgAdvance81();
+});
 UIManager.register('dialogue18',{
- priority:70,initial:()=>nextDialogue18,back:()=>closeDialogue18(),
+ priority:70,visible:()=>dialogueActive81,initial:()=>nextDialogue18,back:()=>closeDialogue18(),
  onKey(e){
-  if(e.code!=='KeyR'&&km[e.code]!=='interact')return false;
-  if(!e.repeat)(document.activeElement===skipDialogue18?skipDialogue18:nextDialogue18).click();
+  if(!dialogueActive81)return false;
+  if(e.code==='Escape'){if(!e.repeat)closeDialogue18();return true;}
+  const isAdv = e.code==='KeyR'||e.code==='KeyK'||e.code==='Space'||e.code==='Enter'||km[e.code]==='interact'||km[e.code]==='jump';
+  if(!isAdv)return false;
+  if(!e.repeat){
+   if(dialogue18.classList.contains('has-choices')&&document.activeElement===skipDialogue18) skipDialogue18.click();
+   else dlgAdvance81();
+  }
   return true;
  }
 });
@@ -419,16 +668,93 @@ for (const name of ['selectstart','contextmenu']) {
 
 const readingStyle18=document.createElement('style');
 readingStyle18.textContent=`
- #dialogue18[hidden], #dialogue18 button[hidden], #audioRetry18[hidden] {display:none!important}
- #dialogue18 {position:fixed;inset:0;z-index:250;box-sizing:border-box;display:grid;justify-items:center;align-items:start;
-  padding:max(65px,15dvh) 16px 12px;background:linear-gradient(#02090ce8,#040c1170 53%,#050c1040);color:#eee8d7}
- #dialogue18 article {width:min(650px,85vw);padding:clamp(13px,3dvh,26px) clamp(18px,4vw,39px);box-sizing:border-box;
-  border-block:1px solid #c6b5908c;border-radius:4px;background:radial-gradient(ellipse at 48% 0,#20323c,#101a25 72%);
-  box-shadow:0 13px 48px #02090d9c;font-family:"Noto Serif CJK SC","Songti SC","SimSun",Georgia,serif}
- #dialogue18 h2 {margin:0 0 8px;font-size:clamp(17px,2.3vw,24px);font-weight:600;color:#f3dbab}
- #dialogue18 p {font-size:clamp(16px,2.05vw,22px);line-height:1.68;margin:0;min-height:3.5em;overflow-wrap:anywhere}
- #dialogue18 footer {display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
- #dialogue18 button,#audioRetry18 {background:#253745;border:1px solid #ad9870;border-radius:7px;color:#fff0ce;
+ #dialogue18[hidden], #audioRetry18[hidden] {display:none!important}
+ #dlgVignette81 {position:fixed;inset:0;z-index:245;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 76% 64% at 50% 42%,transparent 42%,rgba(4,9,18,.52) 100%);
+  transition:opacity 260ms cubic-bezier(.22,1,.36,1)}
+ #dlgVignette81.is-open {opacity:1}
+ #dialogue18 {position:fixed;inset:0;z-index:250;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-end;
+  padding:0 20px max(22px,calc(4.4dvh + env(safe-area-inset-bottom))) 20px;background:transparent;pointer-events:none}
+ #dialogue18.is-open {pointer-events:auto}
+ #dialogue18.is-leaving {pointer-events:none}
+ #dialogue18 .dlg81-card {position:relative;width:min(720px,90vw);padding:26px 34px 18px;box-sizing:border-box;
+  border-radius:14px;cursor:pointer;user-select:none;
+  opacity:0;transform:translateY(16px) scale(.988);
+  transition:opacity 260ms cubic-bezier(.22,1,.36,1),transform 260ms cubic-bezier(.22,1,.36,1);
+  font-family:"Noto Serif CJK SC","Songti SC","STSong",Georgia,serif}
+ #dialogue18.is-open .dlg81-card {opacity:1;transform:translateY(0) scale(1)}
+ #dialogue18.is-leaving .dlg81-card {opacity:0;transform:translateY(12px) scale(.99);
+  transition:opacity 200ms cubic-bezier(.4,0,1,1),transform 200ms cubic-bezier(.4,0,1,1)}
+ /* 皮肤一：NPC 半透夜靛星轨柔纱笺（带独立浮雕名牌与章节微光） */
+ #dialogue18[data-skin="npc"] {--dlg-accent:#ffe09c;--dlg-glow:rgba(255,222,148,.16)}
+ #dialogue18[data-skin="npc"][data-ch="0"] {--dlg-accent:#cfe4ff;--dlg-glow:rgba(168,210,255,.18)}
+ #dialogue18[data-skin="npc"][data-ch="1"] {--dlg-accent:#9cf0cc;--dlg-glow:rgba(128,232,190,.18)}
+ #dialogue18[data-skin="npc"][data-ch="2"] {--dlg-accent:#ffca86;--dlg-glow:rgba(255,180,104,.2)}
+ #dialogue18[data-skin="npc"][data-ch="3"] {--dlg-accent:#ffe39a;--dlg-glow:rgba(255,222,142,.2)}
+ #dialogue18[data-skin="npc"][data-ch="4"] {--dlg-accent:#9ee8ff;--dlg-glow:rgba(130,224,255,.2)}
+ #dialogue18[data-skin="npc"] .dlg81-card {
+  color:#f4eedc;
+  background:radial-gradient(ellipse 80% 95% at 50% 0%,var(--dlg-glow),transparent 62%),linear-gradient(164deg,rgba(13,22,42,.87),rgba(8,14,28,.93));
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(232,202,140,.46);
+  box-shadow:0 18px 50px rgba(2,7,18,.62),inset 0 0 0 1px rgba(255,240,200,.08),inset 0 1px 0 rgba(255,234,184,.22)}
+ #dialogue18[data-skin="npc"] .dlg81-card::before {content:'';position:absolute;inset:6px;border-radius:9px;
+  border:1px solid rgba(232,202,140,.14);pointer-events:none}
+ #dialogue18 .dlg81-corner {position:absolute;font-style:normal;font-size:9px;line-height:1;color:var(--dlg-accent,#f0d494);opacity:.58;pointer-events:none}
+ #dialogue18 .c-tl{top:8px;left:10px}#dialogue18 .c-tr{top:8px;right:10px}#dialogue18 .c-bl{bottom:8px;left:10px}#dialogue18 .c-br{bottom:8px;right:10px}
+ #dialogue18 .dlg81-nameplate {position:absolute;top:-16px;left:26px;display:inline-flex;align-items:center;gap:7px;
+  padding:4px 16px 5px 12px;border-radius:999px;
+  background:linear-gradient(155deg,#1d2d4a,#101a30);border:1px solid rgba(236,206,144,.62);
+  box-shadow:0 6px 18px rgba(3,8,18,.52),inset 0 1px 0 rgba(255,244,212,.2)}
+ #dialogue18 .dlg81-seal {font-size:11px;color:var(--dlg-accent,#ffe39a)}
+ #dialogue18 h2 {margin:0;font-size:clamp(14px,1.55vw,17px);font-weight:600;letter-spacing:1.4px;color:var(--dlg-accent,#ffe6aa)}
+ /* 皮肤二：古羊皮纸书信风（碑文 / 手记 / 旧信） */
+ #dialogue18[data-skin="parchment"] .dlg81-card {
+  color:#312214;
+  background:radial-gradient(ellipse 90% 80% at 50% 0%,rgba(255,251,240,.72),transparent 65%),linear-gradient(166deg,#f6ecd6,#e9d8b5 72%,#ddc69a);
+  border:1.5px solid #967547;
+  box-shadow:0 18px 50px rgba(8,6,4,.58),inset 0 0 26px rgba(132,94,44,.18)}
+ #dialogue18[data-skin="parchment"] .dlg81-card::before {content:'';position:absolute;inset:7px;border-radius:8px;
+  border:1px solid rgba(138,104,58,.36);pointer-events:none}
+ #dialogue18[data-skin="parchment"] .dlg81-corner {color:#8a6434;opacity:.62}
+ #dialogue18[data-skin="parchment"] .dlg81-nameplate {
+  background:linear-gradient(160deg,#fbf4e2,#ead8b4);border:1px solid #9e7a48;
+  box-shadow:0 4px 14px rgba(32,20,8,.28)}
+ #dialogue18[data-skin="parchment"] .dlg81-seal {color:#a8362a}
+ #dialogue18[data-skin="parchment"] h2 {color:#52341b}
+ #dialogue18[data-skin="parchment"] .dlg81-esc {color:rgba(76,52,28,.56)}
+ #dialogue18[data-skin="parchment"] .dlg81-star {color:#a8362a;text-shadow:0 0 10px rgba(168,54,42,.36)}
+ #dialogue18[data-skin="parchment"] .dlg81-dots i {background:rgba(104,74,40,.28)}
+ #dialogue18[data-skin="parchment"] .dlg81-dots i.on {background:#9c382c}
+ /* 正文：柔雾逐字浮现 + 100ms 翻页淡入 */
+ #dialogue18 p {font-size:clamp(16px,1.9vw,20px);line-height:1.8;letter-spacing:.35px;margin:2px 0 0;min-height:2.9em;
+  overflow-wrap:anywhere;transition:opacity 100ms ease}
+ #dialogue18 p.dlg81-flip {opacity:0}
+ #dialogue18 .dlg81-ch {display:inline;opacity:0;animation:dlgChMist81 170ms cubic-bezier(.22,1,.36,1) forwards}
+ @keyframes dlgChMist81 {from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+ /* 底部呼吸指示区：去灰框按钮，改为鎏金星芒 ✦ + 极淡 Esc 跳过 */
+ #dialogue18 .dlg81-foot {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;min-height:22px}
+ #dialogue18 .dlg81-dots {display:flex;align-items:center;gap:6px}
+ #dialogue18 .dlg81-dots i {display:block;width:5px;height:5px;border-radius:999px;background:rgba(232,202,140,.26);transition:all 200ms ease}
+ #dialogue18 .dlg81-dots i.past {background:rgba(232,202,140,.52)}
+ #dialogue18 .dlg81-dots i.on {width:16px;background:var(--dlg-accent,#ffe39a)}
+ #dialogue18 .dlg81-choices {display:none;align-items:center;gap:10px;margin-left:auto}
+ #dialogue18.has-choices .dlg81-choices {display:flex}
+ #dialogue18.has-choices .dlg81-star {display:none}
+ #dialogue18 .dlg81-btn {background:rgba(28,44,68,.72);border:1px solid rgba(232,202,140,.52);border-radius:999px;color:#fff0cc;
+  font:500 13px system-ui,"PingFang SC",sans-serif;padding:5px 15px;cursor:pointer;touch-action:manipulation;transition:background 160ms ease}
+ #dialogue18 .dlg81-btn:hover {background:rgba(48,70,104,.86)}
+ #dialogue18 .dlg81-btn[hidden] {display:none!important}
+ #dialogue18 .dlg81-cues {display:flex;align-items:center;gap:14px;margin-left:auto}
+ #dialogue18.has-choices .dlg81-cues {margin-left:6px}
+ #dialogue18 .dlg81-esc {font:500 11.5px system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;color:rgba(232,216,184,.44);
+  cursor:pointer;transition:color 160ms ease}
+ #dialogue18 .dlg81-esc:hover {color:rgba(255,236,192,.85)}
+ #dialogue18 .dlg81-star {font-size:15px;line-height:1;color:var(--dlg-accent,#ffe39a);opacity:.38;
+  text-shadow:0 0 12px rgba(255,224,144,.55);transition:opacity 180ms ease}
+ #dialogue18.is-ready .dlg81-star {opacity:1;animation:dlgStarBreath81 1.6s ease-in-out infinite}
+ @keyframes dlgStarBreath81 {0%,100%{transform:translateY(0) scale(1);opacity:.72}50%{transform:translateY(-2.5px) scale(1.16);opacity:1}}
+ #audioRetry18 {background:#253745;border:1px solid #ad9870;border-radius:7px;color:#fff0ce;
   font:600 13px system-ui;min-height:34px;padding:4px 12px;cursor:pointer;touch-action:manipulation}
  #dialogue18 button:focus-visible,#audioRetry18:focus-visible {outline:2px solid #ffe8ae;outline-offset:2px}
  #audioRetry18 {position:fixed;z-index:31;top:max(87px,calc(54px + env(safe-area-inset-top)));right:max(12px,env(safe-area-inset-right))}
@@ -440,7 +766,9 @@ readingStyle18.textContent=`
  body.mobile-ui05 #mobileNotice05 {font-size:clamp(12px,2dvh,15px);max-width:63vw}
  #bag459 .emptyShelf18 {padding:9px;color:#b8c9bf}
  @media (orientation:landscape) and (max-height:520px) {
-  body.mobile-ui05 #dialogue18 {padding-top:max(42px,calc(14dvh + env(safe-area-inset-top)))}
+  body.mobile-ui05 #dialogue18 {padding-bottom:max(12px,calc(2.5dvh + env(safe-area-inset-bottom)))}
+  body.mobile-ui05 #dialogue18 .dlg81-card {width:min(680px,92vw);padding:18px 22px 12px}
+  body.mobile-ui05 #dialogue18 p {font-size:15px;line-height:1.58;min-height:2.8em}
   body.mobile-ui05 #forgeMap460 {padding:6px}
   body.mobile-ui05 #forgeMap460 article {width:min(97vw,940px);height:calc(100dvh - 12px);max-height:none;overflow:hidden;
    display:flex;flex-direction:column;padding:8px 11px;font-size:11px;gap:3px}

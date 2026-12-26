@@ -40,6 +40,30 @@ function srWindTarget21(){
   if(room.kind==='mill'&&!flag('millKey'))return point(room.x0+(room.npcX??640),WIND_FY31,'和磨坊工说话，拿到刹车钥匙');
   return point(room.x0+110,WIND_FY31,'从房门回到长街');
  }
+ // 预览81：委任公告板星引追踪优先联动（完成后自动清除恢复主线指引）
+ if(typeof windBoardTrack81!=='undefined'&&windBoardTrack81){
+  if(flag(windBoardTrack81))windBoardTrack81=null;
+  else if(windBoardTrack81==='window'){
+   if(feet<=1000)return point(2290,610,'委任追踪 · 从旧货梯或邮亭旁篮子绳下潜崖腹');
+   if(!flag('letter'))return point(2740,1650,'委任追踪 · 崖腹乱石处寻回卡住的信篮');
+   return point(3450,1650,'委任追踪 · 将旧信递进崖下第三户窗门');
+  }else if(windBoardTrack81==='kiteDone'){
+   const nextK=typeof WIND_KITES31!=='undefined'&&WIND_KITES31.find(k=>!flag(k.id));
+   if(nextK)return {x:nextK.x,y:nextK.y,text:'委任追踪 · 寻回下一只断线风筝'};
+   const shop=WIND_HOUSES23.find(h=>h.room===1);
+   return shop?point(shop.x+shop.w/2,610,'委任追踪 · 带回三只断线风筝给风筝铺'):point(2555,610,'委任追踪 · 回到风筝铺');
+  }else if(windBoardTrack81==='arena'){
+   return point(5620,610,'委任追踪 · 前往晾衣巷敲响风铃战柱');
+  }else if(windBoardTrack81==='ride'){
+   if(!flag('grille'))return point(8520,610,'委任追踪 · 冲刺撞开对岸检修格栅');
+   if(!flag('mill')){
+    if(!flag('millKey')){const dorm=windDoorOf31(WIND_HOUSES23.find(h=>h.room===3));return point(dorm.x,dorm.y,'委任追踪 · 去磨坊宿舍向磨坊工拿刹车钥匙');}
+    return point(WIND_MILL31.x,WIND_MILL31.base,'委任追踪 · 松开坡顶大风车刹车');
+   }
+   if(!flag('rope'))return point(8700,610,'委任追踪 · 接通对岸牵引绞盘');
+   return point(WIND_STATION24.far.x,WIND_STATION24.far.y,'委任追踪 · 乘坐对岸索道车返程');
+  }
+ }
  if(feet>1000)return flag('window')
   ?point(3730,1545,'沿崖腹东侧的楼梯回旧邮亭')
   :point(2290,1640,'乘旧货梯回到街面');

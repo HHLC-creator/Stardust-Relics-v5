@@ -613,6 +613,62 @@
    }
    return {err:'unknown step'};
   },
+  devVerify81(step){
+   if(step==='npcOpen'){
+    player.x=2960;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=2480;camY=-40;
+    const t0=time;
+    openDialogue18('邮差',['从山里出来的？那就是炉城的火又着了。','那根牵引索断了好些年，风一大就往塔上敲，当、当的。']);
+    return {t0,skin:dialogue18.dataset.skin,ch:dialogue18.dataset.ch,typing:dlgTyping81,hasChoices:dialogue18.classList.contains('has-choices')};
+   }
+   if(step==='npcCheck'){
+    const tNow=time,zoom=dlgZoom81;
+    const cardRect=dialogue18.querySelector('.dlg81-card').getBoundingClientRect();
+    const isBottom=cardRect.top>window.innerHeight*0.58;
+    const beforeComplete=dlgTyping81;
+    dlgAdvance81(); // complete page 1
+    const afterCompleteTyping=dlgTyping81;
+    const page1Text=speech18.textContent;
+    return {tNow,zoom:+zoom.toFixed(4),isBottom,beforeComplete,afterCompleteTyping,page1Len:page1Text.length,isOpen:dialogue18.classList.contains('is-open')};
+   }
+   if(step==='npcFlip'){
+    dlgAdvance81(); // advance to page 2
+    return {idx:dialogueIndex18};
+   }
+   if(step==='parchment'){
+    closeDialogue18();
+    openDialogue18('旧信 · 崖下第三户',['信封被风沙磨得发白，封口还粘着半枚褪色的火漆：寄往 崖下第三户。','若有人沿着篮子绳找到这里，请帮我把这封迟到七年的信递进窗缝。'],{skin:'parchment'});
+    dlgFinishType81();
+    return {skin:dialogue18.dataset.skin,isOpen:dialogueActive81};
+   }
+   if(step==='bubble'){
+    closeDialogue18();
+    player.x=1710;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=1220;camY=-40;
+    const N=windNpcs23();
+    openBubble81(N.laundry.x,N.laundry.y-68,'收衣服的人','索道又能坐了！得赶早班车把晒好的被单送去对岸。',5);
+    return {bubbleCount:worldBubbles81.length,locked:tutorialOpen455};
+   }
+   if(step==='boardOpen'){
+    player.x=3120;player.y=610-player.h;player.vx=0;player.vy=0;player.on=true;
+    cam=2620;camY=-40;
+    // Mark 2 done so visual shot showcases BOTH 3D crimson wax seals & active tracked note!
+    windSet23('ride',true);windSet23('arena',true);
+    windBoardTrack81='kiteDone';
+    openWindBoard81(true);
+    const notes=windBoardModal81.querySelectorAll('.wb81-note').length;
+    const seals=windBoardModal81.querySelectorAll('.wb81-seal').length;
+    return {open:windBoardOpen81,notes,seals,tracked:windBoardTrack81};
+   }
+   if(step==='boardTrack'){
+    // Click the unfinished 'window' note (index 1) and verify Star Guide locks onto it!
+    const note=windBoardModal81.querySelectorAll('.wb81-note')[1];
+    note.click();
+    const target=srWindTarget21();
+    return {boardOpen:windBoardOpen81,tracked:windBoardTrack81,target};
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

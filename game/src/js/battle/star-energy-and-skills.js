@@ -467,7 +467,7 @@ function resetArts72(){spear60=crescent73=aegis74=null;aegisEmpower74=0;emberBla
 function artCooldown72(id){return artTimers72.get(id)||0}
 function combatReady72(){
  return mobile05CanAct()&&player?.hp>0&&!UIManager.top()&&!srPaused21&&!srFreeze22&&
-  dialogue18.hidden&&!mobile05MoreOpen&&!spearRitualActive62()&&!tombRitual73()&&
+  (typeof dialogueActive81!=='undefined'?!dialogueActive81:dialogue18.hidden)&&!mobile05MoreOpen&&!spearRitualActive62()&&!tombRitual73()&&
   !(typeof forgeRitualActive74==='function'&&forgeRitualActive74())&&
   !(level===2&&(forgeRide12||forgeRun09?.failed||forgeWarden17?.stage==='wake'))&&
   !(level===4&&(M55.diveAnim>0||M55.boss.finale>0))&&

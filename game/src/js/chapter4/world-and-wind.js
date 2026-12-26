@@ -637,21 +637,28 @@ function windTargets23(){
 function windInteract23(){
  if(!playing||level!==3||!wind23||tutorialOpen455)return;
  const t=windTargets23()[0];if(!t)return;
- if(t.k==='laundry')openDialogue18('收衣服的人',windFlag23('ride')?WIND_TALK23.laundryAfter:WIND_TALK23.laundry);
- if(t.k==='post'){const met=windFlag23('metPost');
-  openDialogue18('邮差',windFlag23('window')?WIND_TALK23.postWindow:windFlag23('ride')?WIND_TALK23.postAfter:met?WIND_TALK23.post2:WIND_TALK23.post1);if(!met)windSet23('metPost')}
+ if(t.k==='laundry'){
+  const N=windNpcs23();
+  if(windFlag23('ride'))openBubble81(N.laundry.x,N.laundry.y-68,'收衣服的人','索道又能坐了！得赶早班车把晒好的被单送去对岸。',4.2);
+  else openDialogue18('收衣服的人',WIND_TALK23.laundry);
+ }
+ if(t.k==='post'){const met=windFlag23('metPost'),N=windNpcs23();
+  if(windFlag23('window'))openBubble81(N.post.x,N.post.y-68,'邮差','崖下那扇窗亮了……那封信总算送到了，谢谢你。',4.2);
+  else openDialogue18('邮差',windFlag23('ride')?WIND_TALK23.postAfter:met?WIND_TALK23.post2:WIND_TALK23.post1);
+  if(!met)windSet23('metPost');
+ }
  if(t.k==='sail'){windSet23(t.id);wind23.sails[t.id]=0;burst(WIND_SAILS23[t.id].x,WIND_SAILS23[t.id].y-120,'#fff0d8',24);tone(392,.4,'triangle',.04);
   windSay23(t.id==='s1'?'风帆兜住了逆风 · 气流改成往上吹，借它上墙':'桥头大风帆转向了 · 风朝对岸吹，跳进去',3.6)}
  if(t.k==='winch'){windSet23('rope');burst(8700,560,'#ffe2a8',30);tone(330,.5,'triangle',.05);setTimeout(()=>tone(494,.5,'sine',.04),300);windSay23('牵引索接上了 · 索道车从镇口开过来了',4);wind23.carGo=1}
  if(t.k==='board'){wind23.ride={x:8900,v:0};windSay23('坐稳了 —— 回镇口',3);tone(523,.3,'sine',.04)}
- if(t.k==='basket'){windSet23('letter');openDialogue18('卡住的篮子',['篮子卡在崖下的乱石里，绳子一直通到上面的邮亭。','里面有一封信，信封磨得发白：寄往 崖下第三户。','你把信收好。'])}
+ if(t.k==='basket'){windSet23('letter');openDialogue18('旧信 · 崖下第三户',['篮子卡在崖下的乱石里，绳子一直通到上面的邮亭。','里面有一封信，信封磨得发白：寄往 崖下第三户。','你把信小心收好。'],{skin:'parchment'})}
  if(t.k==='window'){
-  if(!windFlag23('letter')){openDialogue18('紧闭的窗',['窗板钉得很牢。里面好像有人，但没有应声。']);return}
+  if(!windFlag23('letter')){openBubble81(3450,1575,'紧闭的窗','窗板钉得很牢，里面好像有人，但没有应声……',3.8);return}
   openDialogue18('窗后的人',['（窗后有人轻轻敲了两下）谁？……这是，他的字。','我以为这条路早就没人走了。谢谢你。','从那边的楼梯上去，就是邮亭。以后这扇窗，我每晚都点着灯。']);
   windSet23('window');platforms=platforms.filter(b=>!b.hatch23);windStairs23();burst(3450,1540,'#ffd99a',40);tone(587,.6,'sine',.04);
   for(const s of collect)if(!s.got&&s.x===3550&&s.y===1600){}
  }
- if(t.k==='door')openDialogue18('钟塔',['塔门锁着。门缝里传来很低的钟声。','守塔的人说过：索道修好那天，才敲这口钟。']);
+ if(t.k==='door')openBubble81(3520,520,'钟塔','塔门锁着，门缝里传来很低的钟声——索道修好那天才会敲响。',4.2);
  windUi23();
 }
 function windStairs23(){if(platforms.some(b=>b.stair23))return;for(let i=0;i<9;i++)platforms.push({x:3702,y:1545-i*105,w:56,h:14,kind:'eave',w23:1,stair23:1,specialShortcut08:true})}
