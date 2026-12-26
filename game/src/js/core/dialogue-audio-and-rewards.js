@@ -254,11 +254,17 @@ function openDialogue18(speaker, pages, opts = null) {
  nextDialogue18.focus({ preventScroll: true });
 }
 
+let dlgChoiceCleanup84 = null;
 function closeDialogue18() {
  if (!dialogueActive81 && dialogue18.hidden) return;
  dlgStopType81();
  dialogueActive81 = false;
  dlgTyping81 = false;
+ if (typeof dlgChoiceCleanup84 === 'function') {
+  const fn = dlgChoiceCleanup84;
+  dlgChoiceCleanup84 = null;
+  fn();
+ }
  dialogue18.classList.remove('is-open', 'is-typing', 'is-ready');
  dialogue18.classList.add('is-leaving');
  dlgVignette81.classList.remove('is-open');
@@ -295,10 +301,23 @@ UIManager.register('dialogue18',{
  onKey(e){
   if(!dialogueActive81)return false;
   if(e.code==='Escape'){if(!e.repeat)closeDialogue18();return true;}
+  const hasCh=dialogue18.classList.contains('has-choices');
+  if(hasCh&&!skipDialogue18.hidden&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD')){
+   if(!e.repeat){
+    const wantSkip=(e.code==='ArrowLeft'||e.code==='KeyA')?true:(e.code==='ArrowRight'||e.code==='KeyD'?false:document.activeElement!==skipDialogue18);
+    const targetBtn=wantSkip?skipDialogue18:nextDialogue18;
+    if(document.activeElement!==targetBtn){
+     targetBtn.focus({preventScroll:true});
+     if(typeof g30Voice==='function')g30Voice(wantSkip?523.3:659.3,0,.1,.008,[1,2],[1,.15]);
+    }
+   }
+   return true;
+  }
   const isAdv = e.code==='KeyR'||e.code==='KeyK'||e.code==='Space'||e.code==='Enter'||km[e.code]==='interact'||km[e.code]==='jump';
   if(!isAdv)return false;
   if(!e.repeat){
-   if(dialogue18.classList.contains('has-choices')&&document.activeElement===skipDialogue18) skipDialogue18.click();
+   if(dlgTyping81) dlgFinishType81();
+   else if(hasCh) (document.activeElement===skipDialogue18&&!skipDialogue18.hidden?skipDialogue18:nextDialogue18).click();
    else dlgAdvance81();
   }
   return true;
@@ -741,9 +760,9 @@ readingStyle18.textContent=`
  #dialogue18 .dlg81-choices {display:none;align-items:center;gap:10px;margin-left:auto}
  #dialogue18.has-choices .dlg81-choices {display:flex}
  #dialogue18.has-choices .dlg81-star {display:none}
- #dialogue18 .dlg81-btn {background:rgba(28,44,68,.72);border:1px solid rgba(232,202,140,.52);border-radius:999px;color:#fff0cc;
-  font:500 13px system-ui,"PingFang SC",sans-serif;padding:5px 15px;cursor:pointer;touch-action:manipulation;transition:background 160ms ease}
- #dialogue18 .dlg81-btn:hover {background:rgba(48,70,104,.86)}
+ #dialogue18 .dlg81-btn {background:rgba(28,44,68,.72);border:1px solid rgba(232,202,140,.42);border-radius:999px;color:#e8dcbf;
+  font:500 13px system-ui,"PingFang SC",sans-serif;padding:5px 15px;cursor:pointer;touch-action:manipulation;transition:background 160ms ease,border-color 160ms ease,box-shadow 160ms ease}
+ #dialogue18 .dlg81-btn:hover,#dialogue18 .dlg81-btn:focus {background:rgba(52,76,112,.92);border-color:#ffe49c;color:#fff7e2;box-shadow:0 0 0 2px rgba(255,232,174,.55);outline:none}
  #dialogue18 .dlg81-btn[hidden] {display:none!important}
  #dialogue18 .dlg81-cues {display:flex;align-items:center;gap:14px;margin-left:auto}
  #dialogue18.has-choices .dlg81-cues {margin-left:6px}

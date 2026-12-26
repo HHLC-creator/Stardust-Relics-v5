@@ -146,8 +146,9 @@ function windKiteHud24(view){const K=wind23?.kite;if(!K||K.st==='intro')return;g
    nextDialogue18.textContent='迎风出发';
    const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
    const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
-   nextDialogue18.onclick=()=>{restore();wind23.raceArm=1;closeDialogue18();};
-   skipDialogue18.onclick=()=>{restore();wind23.raceArm=0;closeDialogue18();};
+   if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+   nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;wind23.raceArm=1;closeDialogue18();};
+   skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;wind23.raceArm=0;closeDialogue18();};
    if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
   }
   return}

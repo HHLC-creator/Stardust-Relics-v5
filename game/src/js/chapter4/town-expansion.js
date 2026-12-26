@@ -206,8 +206,9 @@ function windDoorOf31(hh){const base=hh.base||610;return {x:hh.x+hh.w/2,y:base}}
     nextDialogue18.textContent='翻看货架账簿';
     const prevNext=nextDialogue18.onclick,prevSkip=skipDialogue18.onclick;
     const restore=()=>{nextDialogue18.onclick=prevNext;skipDialogue18.onclick=prevSkip;};
-    nextDialogue18.onclick=()=>{restore();closeDialogue18();setTimeout(()=>openBellShop80(true),120);};
-    skipDialogue18.onclick=()=>{restore();closeDialogue18();setTimeout(()=>openDialogue18('晴铃',windTalkLines31(R)),140);};
+    if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=restore;
+    nextDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(()=>openBellShop80(true),120);};
+    skipDialogue18.onclick=()=>{restore();if(typeof dlgChoiceCleanup84!=='undefined')dlgChoiceCleanup84=null;closeDialogue18();setTimeout(()=>openDialogue18('晴铃',windTalkLines31(R)),140);};
     if(typeof dlgSyncChoices81==='function')dlgSyncChoices81();
    }
    return;
