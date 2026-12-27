@@ -387,9 +387,18 @@ var devTools=(()=>{
    [
     point('m5-reflect','浅滩初镜 · 水中藏真阶梯',1230,420),
     point('m5-wellA','潮汐拱廊 · 月井镜池 A',3640,420),
-    point('m5-obelisk','潜镜深殿 · 倒影镇海碑',5550,1180,prep('underObelisk')),
+    point('m5-obelisk','潜镜深殿 · 倒影镇海碑',5550,1300,prep('underObelisk')),
     point('m5-shard1','潜镜深殿 · 逆流银瀑心之碎片',2260,940,prep('shard1')),
-    point('m5-echo','逆流月渊 · 镜影圣坛（领悟镜影步）',9080,1140,prep('mirrorEcho')),
+    point('m5-temple-gate','沉穹圣殿 · 西侧外正门',4240,1315),
+    point('m5-bubble-sanctum','水晶气泡圣所',4800,1520),
+    point('m5-sundial','星潮日晷殿',5840,1300),
+    point('m5-organ-hall','琉璃管风琴月门',7660,1520),
+    point('m5-inner-sanctum','沉穹镜心内殿（2.5D主镜）',17180,1520,()=>{
+     M55.s.flags.organGate89=true;M55.a89.organLit.fill(true);
+     mirrorSyncWorldFlags55();
+    }),
+    point('m5-mid-boss','银穹摆钟灵中Boss',8640,1340),
+    point('m5-echo','逆流月渊 · 镜影圣坛（领悟镜影步）',9080,1340,prep('mirrorEcho')),
     point('m5-dome','琉璃钟顶 · 棱镜折光圣穹',3920,-860,()=>{prep('rainbowSolved','shard2')();mirrorSetupMechanics55()}),
     point('m5-sky','玫瑰花窗天桥 · 旋镜滑翔高廊',7020,-640),
     point('m5-twin','双面镜厅 · 通天晶镜',9580,265,()=>{
@@ -421,7 +430,12 @@ var devTools=(()=>{
   const center=p.y+p.h/2-H/scale*.5;
   if(level===2)forgeCamera460=free?center:feet-H/scale*.70;
   if(level===0||level===3)resetShaftView(p,free?center:undefined);
-  else if(level===4)camY=clamp(center,-1380,1040);
+  else if(level===4){
+   if(M55.innerSanctum90){
+    cam=mirrorInnerCamX90(p.x+p.w/2,view);
+    camY=mirrorInnerCamY90(H/scale);
+   }else camY=clamp(center,-1380,1380);
+  }
   else camY=free?center:level===1?clamp(center,-3450,rootCameraLimit454()):0;
  }
  // First entry per chapter is the safe starting point for a full replay.
@@ -519,12 +533,12 @@ var devTools=(()=>{
   if(level===2)forgeSync460();
   if(level===4)mirrorBossReset55();
   if(!Number.isFinite(to.x)||!Number.isFinite(to.y))return false;
-  Object.assign(player,{x:clamp(to.x,0,WORLD-player.w),y:to.y-player.h,vx:0,vy:0,on:false,
+  Object.assign(player,{x:level===4?to.x-player.w/2:clamp(to.x,0,WORLD-player.w),y:to.y-player.h,vx:0,vy:0,on:false,
    climb45:null,mantle451:false,dash:0,dashCooldown21:0,dashSurge21:0,jumps:0,dashReady:true,
    attack:0,attackCD:0,shootCD:0,attackWindow:0});
   if(replay){setHp(growthMaxHp30());player.inv=1;player.on=true;player.face=1}
   if(to.id==='forge-shaft'&&!forgeStart09('escape'))return false;
-  if(level===4)mirrorPlace55(to.x+player.w/2,to.y);
+  if(level===4)mirrorPlace55(to.x,to.y);
   resetButtons();
   syncCamera(state.fly);
   if(level===3&&to.interior!=null)windEnterRoom31(to.interior,{x:to.x,y:to.y});
@@ -589,12 +603,18 @@ var devTools=(()=>{
   return state[name];
  }
  function flightStep(dt){
+  if(level===4&&M55.depthWalk90){mirrorTick55(dt);return}
   const p=player;
   const dx=Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'));
   const dy=Number(held.has('KeyS')||held.has('ArrowDown'))-Number(held.has('KeyW')||held.has('ArrowUp'));
   const step=dt*950/(Math.hypot(dx,dy)||1);
-  p.x=clamp(p.x+dx*step,0,WORLD-p.w);
-  p.y+=dy*step;
+  if(level===4&&M55.innerSanctum90){
+   p.x=clamp(p.x+dx*step,M90_INNER_ROOM.left,M90_INNER_ROOM.right-p.w);
+   p.y=Math.min(M90_INNER_ROOM.floorY-p.h,p.y+dy*step);
+  }else{
+   p.x=clamp(p.x+dx*step,0,WORLD-p.w);
+   p.y+=dy*step;
+  }
   p.vx=p.vy=0;p.on=false;
   if(dx)p.face=dx;
   just={};

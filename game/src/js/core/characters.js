@@ -533,7 +533,133 @@ function xiaogCat52Draw(p){
   g.fillStyle='#f3e8ff';g.fillText(C.say,x,y-18);g.restore();
  }
 }
-{const old=hero28Draw;hero28Draw=function(p){old(p);const pet=window.selectedPet52||(typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog'?'cat':'paper');if(p!==player||!playing||(pet!=='cat'&&pet!=='both')){XIAOG_CAT52.init=false;XIAOG_CAT52.sayT=0;return}try{const dt=XIAOG_CAT52.t<0?0:Math.max(0,Math.min(.05,time-XIAOG_CAT52.t));XIAOG_CAT52.t=time;xiaogCat52Update(p,dt);xiaogCat52Draw(p)}catch(e){}}}
+// ===== 预览90：2.5D 纵深白玉阶梯 · 全四位角色专属精致背影行走动画 =====
+function hero28DrawBackView90(p,ds){
+ const cx=p.x+p.w/2,fy=p.y+p.h;
+ const av=typeof selectedAvatar!=='undefined'?selectedAvatar:'default';
+ const stepPh=(typeof M55!=='undefined'&&M55&&M55.depthWalk90)?M55.depthWalk90.t*13:time*10;
+ const lStep=Math.max(0,Math.sin(stepPh))*3.8,rStep=Math.max(0,-Math.sin(stepPh))*3.8;
+ const sway=Math.sin(stepPh)*.06,bob=Math.abs(Math.sin(stepPh))*1.5;
+
+ // 脚下白玉台阶柔和背影倒影（仅主通道绘制，防倒影套娃！）
+ if(!window.mirrorReflectPass88){
+  g.save();g.globalAlpha=.24;
+  g.translate(cx,fy+2);g.scale(ds,-ds*.42);
+  g.fillStyle='#a8dcfa';g.beginPath();g.ellipse(0,-20,12,22,0,0,Math.PI*2);g.fill();
+  g.restore();
+ }
+
+ g.save();
+ g.translate(cx,fy);
+ g.scale(ds,ds);
+ g.rotate(sway);
+
+ // 交替迈上台阶的双脚
+ const boot=av==='xiaog'?'#4c3a78':av==='snow'?'#334b71':av==='jian'?'#4a3424':'#1c354c';
+ const sock=av==='xiaog'?'#f6f2ff':av==='snow'?'#eef3ff':av==='jian'?'#efe3c4':'#b8d6eb';
+ for(const [lx,lift] of [[-4.2,lStep],[4.2,rStep]]){
+  g.fillStyle=sock;g.fillRect(lx-2.1,-10-lift,4.2,7);
+  g.fillStyle=boot;g.beginPath();g.ellipse(lx,-2.6-lift,3.1,2.2,0,0,Math.PI*2);g.fill();
+ }
+
+ if(av==='xiaog'){
+  // 小G 专属精致背影：奶白星紫卫衣 + 星夜百褶裙 + 星空双层披风 + 摇晃小猫尾 + 银紫双马尾 + 猫耳 + 黑色金星蝴蝶结！
+  const tailSway=Math.sin(stepPh*.8)*4.5;
+  // 百褶裙与卫衣背
+  g.fillStyle='#4f3e7d';g.beginPath();g.moveTo(-11,-11);g.lineTo(11,-11);g.lineTo(13,-5);g.quadraticCurveTo(0,-2,-13,-5);g.closePath();g.fill();
+  g.strokeStyle='#ecd497';g.lineWidth=.8;g.beginPath();g.moveTo(-12.2,-5.4);g.quadraticCurveTo(0,-2.8,12.2,-5.4);g.stroke();
+  g.fillStyle='#f8f6ff';g.beginPath();g.moveTo(-10,-25-bob);g.quadraticCurveTo(0,-28-bob,10,-25-bob);g.lineTo(12,-9);g.quadraticCurveTo(0,-6,-12,-9);g.closePath();g.fill();
+  // 星夜紫小披风背面 + 细碎星点
+  g.fillStyle='#725bb0';g.strokeStyle='rgba(240,215,154,.8)';g.lineWidth=.9;
+  g.beginPath();g.moveTo(-9,-24-bob);g.quadraticCurveTo(0,-26-bob,9,-24-bob);g.lineTo(12,-11+Math.sin(stepPh)*.8);g.quadraticCurveTo(0,-8.5,-12,-11-Math.sin(stepPh)*.8);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#fff6d6';g.beginPath();g.arc(-4,-16,1,0,7);g.arc(3,-13,.85,0,7);g.arc(5,-19,.75,0,7);g.fill();
+  // 摇摆毛茸茸星空猫尾
+  g.strokeStyle='#8f79cb';g.lineWidth=3.6;g.lineCap='round';
+  g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(tailSway,-4,tailSway*1.45,-14);g.stroke();
+  g.strokeStyle='#f1ecff';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(tailSway*.9,-7.5);g.lineTo(tailSway*1.45,-14);g.stroke();
+  // 俏皮双猫耳
+  for(const dir of [-1,1]){
+   g.fillStyle='#7d68b8';g.strokeStyle='#534085';g.lineWidth=.85;
+   g.beginPath();g.moveTo(dir*4,-44-bob);g.lineTo(dir*10.5,-54-bob);g.lineTo(dir*11.5,-42-bob);g.closePath();g.fill();g.stroke();
+  }
+  // 银紫圆润后脑勺 + 蓬松柔亮左右飘晃双马尾（带柔白顶光与霞粉梢！）
+  const hy=-35-bob;
+  for(const dir of [-1,1]){
+   const tw=Math.sin(stepPh+dir)*2.6;
+   const hg=g.createLinearGradient(dir*11,hy-8,dir*19,hy+23);
+   hg.addColorStop(0,'#f6f2ff');hg.addColorStop(.58,'#d0c4f8');hg.addColorStop(1,'#f6cbf0');
+   g.fillStyle=hg;g.strokeStyle='#9684cc';g.lineWidth=.85;
+   g.beginPath();g.moveTo(dir*9,hy-7);g.quadraticCurveTo(dir*21+tw,hy+4,dir*16+tw,hy+22);g.quadraticCurveTo(dir*10,hy+18,dir*8,hy+4);g.closePath();g.fill();g.stroke();
+  }
+  const headG=g.createLinearGradient(0,hy-14,0,hy+13);
+  headG.addColorStop(0,'#fcfaff');headG.addColorStop(.62,'#e2daff');headG.addColorStop(1,'#f2ccf0');
+  g.fillStyle=headG;g.beginPath();g.ellipse(0,hy,12.8,13.5,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#a290d6';g.lineWidth=.85;g.stroke();
+  // 后发柔亮高光弧
+  g.strokeStyle='rgba(255,255,255,.78)';g.lineWidth=1.4;
+  g.beginPath();g.arc(0,hy-2,8.5,Math.PI*1.18,Math.PI*1.82);g.stroke();
+  // 后脑勺左侧黑色蝴蝶结 + 暖金星扣
+  g.save();g.translate(-9,hy-7);g.rotate(-.18);
+  g.fillStyle='#252236';
+  g.beginPath();g.moveTo(0,0);g.lineTo(-4.8,-2.8);g.lineTo(-4,2.4);g.closePath();
+  g.moveTo(0,0);g.lineTo(4.2,-2.6);g.lineTo(3.6,2.2);g.closePath();g.fill();
+  g.fillStyle='#ffd875';g.beginPath();g.arc(0,0,1.2,0,7);g.fill();g.restore();
+ }else if(av==='snow'){
+  // 汐雪背影：浅蓝白卫衣 + 蓝披风 + 冰蓝月白后发与侧马尾
+  g.fillStyle='#f3f6ff';g.beginPath();g.moveTo(-10,-25-bob);g.quadraticCurveTo(0,-28-bob,10,-25-bob);g.lineTo(12,-7);g.quadraticCurveTo(0,-4,-12,-7);g.closePath();g.fill();
+  g.fillStyle='#6c8ec0';g.beginPath();g.moveTo(-9,-24-bob);g.lineTo(9,-24-bob);g.lineTo(11,-11);g.quadraticCurveTo(0,-8,-11,-11);g.closePath();g.fill();
+  const hy=-35-bob;
+  g.fillStyle='#e5f0ff';g.strokeStyle='#9cb6dc';g.lineWidth=.8;
+  g.beginPath();g.ellipse(0,hy,12.6,13.5,0,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#c5d7f2';g.beginPath();g.moveTo(-10,hy-4);g.quadraticCurveTo(-18+Math.sin(stepPh)*2,hy+8,-12,hy+21);g.quadraticCurveTo(-7,hy+16,-6,hy+4);g.closePath();g.fill();
+  g.fillStyle='#a3edff';g.save();g.translate(-10,hy-5);g.rotate(Math.PI/4);g.fillRect(-2.6,-2.6,5.2,5.2);g.restore();
+ }else if(av==='jian'){
+  // 星笺背影：羊皮纸制图斗篷 + 纸页长围巾 + 墨发橙梢
+  g.fillStyle='#f1e6c9';g.beginPath();g.moveTo(-10,-25-bob);g.quadraticCurveTo(0,-28-bob,10,-25-bob);g.lineTo(11.5,-7);g.quadraticCurveTo(0,-4,-11.5,-7);g.closePath();g.fill();
+  g.fillStyle='#ccb486';g.strokeStyle='#8a6a40';g.lineWidth=.8;
+  g.beginPath();g.moveTo(-9,-24-bob);g.lineTo(9,-24-bob);g.lineTo(11,-11);g.quadraticCurveTo(0,-8,-11,-11);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#f3e9cf';g.fillRect(2,-23-bob,5,15);g.strokeRect(2,-23-bob,5,15);
+  const hy=-35-bob;
+  g.fillStyle='#3d2b1f';g.beginPath();g.ellipse(0,hy,12.4,13.2,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#c8794a';g.beginPath();g.arc(0,hy+8,8,.15,Math.PI-.15);g.fill();
+ }else{
+  // 默认小星背影：深蓝星袍 + 双层青蓝披风 + 发光围巾 + 雪白尖发后脑
+  g.fillStyle='#244864';g.beginPath();g.moveTo(-9,-24-bob);g.lineTo(9,-24-bob);g.lineTo(11,-7);g.quadraticCurveTo(0,-4,-11,-7);g.closePath();g.fill();
+  g.fillStyle='#5f9bbf';g.beginPath();g.moveTo(-9,-24-bob);g.lineTo(9,-24-bob);g.lineTo(11,-9);g.quadraticCurveTo(0,-6,-11,-9);g.closePath();g.fill();
+  g.fillStyle='#9ceaff';g.fillRect(-8,-25-bob,16,3.2);g.fillRect(2,-24-bob,4,13);
+  const hy=-35-bob;
+  g.fillStyle='#eef8ff';g.beginPath();g.arc(0,hy,12.4,0,Math.PI*2);g.fill();
+  g.beginPath();g.moveTo(-11,hy-4);g.lineTo(-10,hy-14);g.lineTo(-4,hy-9);g.lineTo(0,hy-18);g.lineTo(5,hy-10);g.lineTo(11,hy-5);g.closePath();g.fill();
+ }
+ g.restore();
+}
+
+{const old=hero28Draw;hero28Draw=function(p){
+ const dw=(level===4&&p===player&&typeof M55!=='undefined'&&M55&&M55.depthWalk90);
+ const ds=dw?(M55.depthScale90||1):1;
+ if(dw&&M55.depthBack90){
+  hero28DrawBackView90(p,ds);
+ }else if(dw&&ds!==1){
+  const cx=p.x+p.w/2,fy=p.y+p.h;
+  g.save();g.translate(cx,fy);g.scale(ds,ds);g.translate(-cx,-fy);
+  old(p);
+  g.restore();
+ }else{
+  old(p);
+ }
+ const pet=window.selectedPet52||(typeof selectedAvatar!=='undefined'&&selectedAvatar==='xiaog'?'cat':'paper');
+ if(p!==player||!playing||(pet!=='cat'&&pet!=='both')){XIAOG_CAT52.init=false;XIAOG_CAT52.sayT=0;return}
+ try{
+  const dt=XIAOG_CAT52.t<0?0:Math.max(0,Math.min(.05,time-XIAOG_CAT52.t));
+  XIAOG_CAT52.t=time;
+  if(!window.mirrorReflectPass88)xiaogCat52Update(p,dt);
+  if(dw&&ds!==1){
+   g.save();g.translate(XIAOG_CAT52.x,XIAOG_CAT52.y);g.scale(ds,ds);g.translate(-XIAOG_CAT52.x,-XIAOG_CAT52.y);
+   xiaogCat52Draw(p);g.restore();
+  }else xiaogCat52Draw(p);
+ }catch(e){}
+}}
 if(typeof srSessionReset21==='function'){const old=srSessionReset21;srSessionReset21=function(){old.apply(this,arguments);XIAOG_CAT52.init=false;XIAOG_CAT52.sayT=0;XIAOG_CAT52.lastSay=-99}}
 
 

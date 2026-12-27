@@ -1088,6 +1088,62 @@
    }
    return {err:'unknown step'};
   },
+  async qaPreview90(step,arg){
+   if(step==='boot'){
+    localStorage.removeItem(MIRROR_SAVE55);
+    selectedAvatar='xiaog';
+    window.selectedPet52='cat';
+    await menu21.launch({chapter:4,resume:false},{direct:true});
+    const entries=Object.entries(CH5_ART||{});
+    await Promise.all(entries.map(([,im])=>im&&im.decode?im.decode().catch(()=>{}):null));
+    return {
+     level,playing,
+     art:entries.map(([k,im])=>({k,ok:!!(im&&im.complete&&im.naturalWidth>0),w:im?.naturalWidth||0,h:im?.naturalHeight||0}))
+    };
+   }
+   if(!M55||!M55.a89)return {err:'no M55'};
+   const cleanHud=()=>{
+    const bEl=document.getElementById('g30banner');if(bEl)bEl.style.opacity='0';
+    M55.zoneBanner.t=0;M55.noticeUntil=0;mirrorNoticeEl55.style.opacity='0';
+   };
+   if(step==='place'){
+    const o=arg||{};
+    if(o.resetMid)mirrorResetMidBoss89();
+    if(o.flags)Object.assign(M55.s.flags,o.flags);
+    if(o.reinitAtlantis)mirrorInitAtlantis89();
+    if(o.organAll)M55.a89.organLit=[true,true,true,true,true];
+    if(typeof o.astroAlign==='number')M55.a89.astroAlign=o.astroAlign;
+    if(typeof o.tideLevel==='number')M55.a89.tideLevel=o.tideLevel;
+    if(o.causewayAll)M55.a89.causewayLit=[true,true,true];
+    mirrorSyncWorldFlags55();
+    mirrorPlace55(o.x,o.y);
+    if(o.face)player.face=o.face;
+    mirrorTickAtlantis89(.05);
+    cleanHud();
+    return {
+     x:Math.round(player.x),y:Math.round(player.y),realm:M55.realm,
+     inner:!!M55.innerSanctum90,sanctumInside:M55.sanctumInside90,
+     midAlive:M55.a89.midBoss.alive,midEngaged:M55.a89.midBoss.engaged,midHp:M55.a89.midBoss.hp
+    };
+   }
+   if(step==='depthWalk'){
+    const mode=arg?.mode||'enter';
+    if(mode==='enter')mirrorPlace55(7660,1520);
+    else mirrorPlace55(17160,1520);
+    mirrorStartDepthWalk90(mode);
+    cleanHud();
+    return {started:!!M55.depthWalk90,mode};
+   }
+   if(step==='state'){
+    return {
+     x:Math.round(player.x),y:Math.round(player.y),realm:M55.realm,
+     inner:!!M55.innerSanctum90,depthWalk:!!M55.depthWalk90,
+     depthScale:M55.depthScale90,depthBack:!!M55.depthBack90,
+     midAlive:M55.a89.midBoss.alive,midEngaged:M55.a89.midBoss.engaged,midHp:M55.a89.midBoss.hp
+    };
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

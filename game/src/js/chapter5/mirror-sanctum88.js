@@ -3,8 +3,8 @@ let mirrorUiOpen88=false;
 
 // --- 1. 静态设定：潮汐镜莲（自动回能）、5座古羊皮纸潮汐碑刻、3处水镜旧影气泡、3片碎月琉璃 ---
 const M88_LOTUSES=[
- {x:9245,y:1140,name:'双莲镜莲'},
- {x:6290,y:1160,name:'渊岸镜莲'},
+ {x:9245,y:1340,name:'双莲镜莲'},
+ {x:6290,y:1300,name:'渊岸镜莲'},
  {x:10455,y:420,name:'东廊镜莲'},
  {x:13460,y:420,name:'黑镜镜莲'}
 ];
@@ -14,7 +14,7 @@ const M88_STELES=[
   pages:['「抬头望月者仅见半轮，低眉观水者方得满圆。」','初入镜海的行人总以为海面只是虚影——殊不知沉在倒影里的，才是旧日真正筑起过的石阶。']},
  {id:'stele2',x:3920,y:1160,title:'潮汐碑刻 · 银渊沉纪',
   pages:['「当表海静谧如冰，旧城便缓缓沉入镜背，以液态月光守望千秋。」','若在深渊听见极远处传来缓慢钟鸣，不必惊慌——那是失落银殿仍在随潮呼吸。']},
- {id:'stele3',x:8700,y:1140,title:'潮汐碑刻 · 镜影铭文',
+ {id:'stele3',x:8700,y:1340,title:'潮汐碑刻 · 镜影铭文',
   pages:['「留影于岸，纵身入渊；一线银丝不断，故人不失归途。」','月影分身具实体之重，可代你镇压银莲符板；回溯刹那所绽银芒，亦能隔栅斩裂顽晶。']},
  {id:'stele4',x:4960,y:-680,title:'潮汐碑刻 · 折光圣诗',
   pages:['「金阳与银月本不相逢，唯借五面古镜，方在花窗心头合为一瞬虹霓。」','三片碎月琉璃散落于渊底、东廊与高穹，归位之时，七彩星河将重降钟顶。']},
@@ -29,7 +29,7 @@ const M88_WHISPERS=[
 ];
 
 const M88_GLASS_SHARDS=[
- {id:'glass1',x:6480,y:1302,label:'渊底碎月琉璃',area:'潜镜深殿西深渊'},
+ {id:'glass1',x:6480,y:1472,label:'渊底碎月琉璃',area:'潜镜深殿西深渊'},
  {id:'glass2',x:10665,y:362,label:'镜廊碎月琉璃',area:'双面镜厅东廊晶栅'},
  {id:'glass3',x:9140,y:-776,label:'穹顶碎月琉璃',area:'玫瑰花窗天桥高廊'}
 ];
@@ -236,7 +236,7 @@ function mirrorExtraSites88(){
   ...M88_STELES.map(st=>({x:st.x,y:st.y,kind:'stele88',stele:st,name:'端详 '+st.title,repeatable88:true}))
  ];
  if(mirrorFlag55('echoGate88')&&!mirrorFlag55('echoCache88')){
-  sites.push({x:9690,y:1140,kind:'echoCache88',flag88:'echoCache88',name:'开启双莲银星匣'});
+  sites.push({x:9690,y:1340,kind:'echoCache88',flag88:'echoCache88',name:'开启双莲银星匣'});
  }
  return sites;
 }
@@ -372,15 +372,15 @@ function mirrorTickSanctum88(dt){
  if(!mirrorFlag55('echoGate88')){
   const echo=typeof mirrorEcho88!=='undefined'&&mirrorEcho88&&mirrorEcho88.ch===4?mirrorEcho88:null;
   const ex=echo?echo.x+p.w/2:-9999,ey=echo?echo.y+p.h:-9999;
-  const onLeft=(p.on&&Math.abs(px-9340)<42&&Math.abs(py-1140)<10)||(echo&&Math.abs(ex-9340)<46&&Math.abs(ey-1140)<32);
-  const onRight=(p.on&&Math.abs(px-9500)<42&&Math.abs(py-1140)<10)||(echo&&Math.abs(ex-9500)<46&&Math.abs(ey-1140)<32);
+  const onLeft=(p.on&&Math.abs(px-9340)<42&&Math.abs(py-1340)<10)||(echo&&Math.abs(ex-9340)<46&&Math.abs(ey-1340)<32);
+  const onRight=(p.on&&Math.abs(px-9500)<42&&Math.abs(py-1340)<10)||(echo&&Math.abs(ex-9500)<46&&Math.abs(ey-1340)<32);
   s.dual.left=Math.max(0,Math.min(1,s.dual.left+dt*(onLeft?4:-3)));
   s.dual.right=Math.max(0,Math.min(1,s.dual.right+dt*(onRight?4:-3)));
   if(onLeft&&onRight){
    s.dual.hold+=dt;
    if(s.dual.hold>=.32){
     mirrorSet55('echoGate88');mirrorSyncWorldFlags55();
-    mirrorScatter55(9576,940,26,38,200);
+    mirrorScatter55(9576,1140,26,38,200);
     if(typeof sfx==='function')sfx('glass_shatter');
     mirrorSay55('✦ 双莲同明 · 晶镜闸门开启！东侧银星匣与圣坛镜井畅通无阻！',4.4);
    }
@@ -388,9 +388,9 @@ function mirrorTickSanctum88(dt){
  }
 
  // C. 解谜②「镜渊探宝回溯」防卡死安全脱困涡流（万一未学镜影回溯或忘留影跌落坑底，踩左侧银涡可温柔浮回高台！）
- if(px>6355&&px<6420&&py>1310&&py<1360&&p.vy>=-10){
-  p.vy=-610;p.on=false;p.jumps=1;p.dashReady=true;
-  burst(6388,1340,'#b8f4ff',12);if(typeof sfx==='function')sfx('prism_turn');
+ if(px>6355&&px<6420&&py>1475&&py<1535&&p.vy>=-10){
+  p.vy=-735;p.on=false;p.jumps=1;p.dashReady=true;
+  burst(6388,1520,'#b8f4ff',12);if(typeof sfx==='function')sfx('prism_turn');
  }
 
  // D. 解谜③「隔栅穿影切光」脉冲激光预警（仅在晶锁未破时每 2.9s 扫过 0.55s，清晰有预警不阴人）
@@ -483,38 +483,68 @@ function mirrorDrawSanctum88(view,h){
   g.restore();
  }
 
- // 3) 守望者 1：潮汐拱廊银舟上的「拾镜老人 · 澄舟」 (x=2760, y=420)
- if(2760>cam-140&&2760<cam+view+140&&420>camY-140&&420<camY+h+140){
-  const bob=Math.sin(t*1.6)*3.2;
+ // 3) 守望者 1：潮汐拱廊白玉月舟上的「拾镜老人 · 澄舟」（彻底告别黑煤球！优雅月白长袍 + 银须 + 雕花月舟 + 暖金水晶提灯 + 柔和船影！）
+ if(2760>cam-160&&2760<cam+view+160&&420>camY-160&&420<camY+h+160){
+  const bob=Math.sin(t*1.5)*2.8;
   g.save();g.translate(2760,418+bob);
-  // 柔和月光船影
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.32;
-  g.drawImage(MC55.pearl,-52,-68,104,104);g.restore();
-  // 银月孤舟船身
-  const boatG=g.createLinearGradient(-56,-12,56,8);
-  boatG.addColorStop(0,'#d4ecfa');boatG.addColorStop(.5,'#87aec9');boatG.addColorStop(1,'#4d7192');
+  // 船下镜海柔和月光倒影
+  g.save();g.globalAlpha=.28;g.translate(0,12);g.scale(1,-.42);
+  g.fillStyle='#9ad8f4';g.beginPath();g.ellipse(0,8,58,14,0,0,Math.PI*2);g.fill();
+  g.restore();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.36;
+  g.drawImage(MC55.pearl,-60,-78,120,104);g.restore();
+  // 老人绘本侧影：分层月白青蓝长袍 + 素雅斗篷 + 飘逸雪白银须 + 慈祥眉眼 + 轻盈银丝草笠/冠饰
+  // 后摆披风
+  const cloakG=g.createLinearGradient(-22,-50,16,-4);
+  cloakG.addColorStop(0,'#d8ecfb');cloakG.addColorStop(.55,'#7da8cf');cloakG.addColorStop(1,'#476e98');
+  g.fillStyle=cloakG;
+  g.beginPath();g.moveTo(-22,-6);g.quadraticCurveTo(-20,-42,-2,-49);g.quadraticCurveTo(14,-44,18,-6);g.closePath();g.fill();
+  g.strokeStyle='#f6dc9b';g.lineWidth=1.3;g.stroke();
+  // 内层珍珠白交领长衫
+  const innerG=g.createLinearGradient(0,-46,0,-6);
+  innerG.addColorStop(0,'#f7fcff');innerG.addColorStop(1,'#c6dff2');
+  g.fillStyle=innerG;
+  g.beginPath();g.moveTo(-10,-6);g.quadraticCurveTo(-8,-36,0,-45);g.quadraticCurveTo(10,-36,12,-6);g.closePath();g.fill();
+  // 暖金细腰带与袖口
+  g.fillStyle='#f6dc9b';g.fillRect(-11,-22,22,2.6);
+  // 头部与慈祥面容
+  g.fillStyle='#ffe6da';g.beginPath();g.arc(1,-52,9,0,Math.PI*2);g.fill();
+  // 银白头发与柔和宽沿月白风帽
+  g.fillStyle='#eaf5ff';g.strokeStyle='#9abed9';g.lineWidth=1.1;
+  g.beginPath();g.ellipse(-1,-58,15,5.5,-.08,0,Math.PI*2);g.fill();g.stroke();
+  g.beginPath();g.arc(-1,-60,8.5,Math.PI,0);g.fill();g.stroke();
+  // 温柔眯笑眉眼 + 飘逸银白长须
+  g.strokeStyle='#4c6885';g.lineWidth=1.2;g.beginPath();g.arc(5,-52,2.2,Math.PI*1.1,Math.PI*1.9);g.stroke();
+  const beardG=g.createLinearGradient(0,-47,2,-24);
+  beardG.addColorStop(0,'#ffffff');beardG.addColorStop(1,'#cce4f7');
+  g.fillStyle=beardG;
+  g.beginPath();g.moveTo(-3,-47);g.quadraticCurveTo(3,-23,11,-46);g.quadraticCurveTo(4,-42,-3,-47);g.closePath();g.fill();
+  // 雕花汉白玉弯月孤舟（遮住腰部以下，自然坐于舟中！）
+  const boatG=g.createLinearGradient(-66,-18,66,10);
+  boatG.addColorStop(0,'#f4fbff');boatG.addColorStop(.52,'#b8d8f0');boatG.addColorStop(1,'#5f8bb8');
   g.fillStyle=boatG;
-  g.beginPath();g.moveTo(-58,-12);g.quadraticCurveTo(0,12,58,-12);g.quadraticCurveTo(38,6,0,7);g.quadraticCurveTo(-38,6,-58,-12);g.closePath();g.fill();
-  g.strokeStyle='#ffe7a8';g.lineWidth=1.5;g.stroke();
-  // 老人素雅深靛斗篷与银须
-  g.fillStyle='#243b57';
-  g.beginPath();g.moveTo(-14,-4);g.quadraticCurveTo(-11,-38,0,-44);g.quadraticCurveTo(14,-36,16,-4);g.closePath();g.fill();
-  g.strokeStyle='#a8d8f0';g.lineWidth=1.2;g.stroke();
-  g.fillStyle='#eef6ff';g.beginPath();g.arc(0,-47,8,0,Math.PI*2);g.fill();
-  g.fillStyle='#d8e6f4';g.beginPath();g.moveTo(-5,-41);g.quadraticCurveTo(0,-27,7,-41);g.closePath();g.fill();
-  // 船头弯杆与银镜提灯
-  g.strokeStyle='#e4c57e';g.lineWidth=2;
-  g.beginPath();g.moveTo(22,-6);g.quadraticCurveTo(42,-48,46,-42);g.stroke();
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75+.2*Math.sin(t*3);
-  g.drawImage(MC55.gold,20,-62,52,52);g.restore();
-  mirrorGem55(46,-36,7,'#fff2be');
+  g.beginPath();
+  g.moveTo(-68,-18);g.quadraticCurveTo(-52,-4,-36,-4);g.lineTo(36,-4);
+  g.quadraticCurveTo(54,-4,68,-22);g.quadraticCurveTo(50,12,0,12);
+  g.quadraticCurveTo(-50,12,-68,-18);g.closePath();g.fill();
+  g.strokeStyle='#f6dc9b';g.lineWidth=1.8;g.stroke();
+  // 舟身精致水波银雕纹
+  g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=1.1;
+  g.beginPath();g.moveTo(-42,1);g.quadraticCurveTo(0,7,42,1);g.stroke();
+  // 船头弯弧黄铜提灯杆 + 六角暖金水晶灯笼
+  g.strokeStyle='#eccd82';g.lineWidth=2.2;g.lineCap='round';
+  g.beginPath();g.moveTo(42,-8);g.quadraticCurveTo(64,-54,54,-62);g.quadraticCurveTo(46,-66,42,-58);g.stroke();
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.78+.18*Math.sin(t*2.8);
+  g.drawImage(MC55.gold,12,-82,64,64);g.restore();
+  g.fillStyle='#fff6d4';g.strokeStyle='#f6dc9b';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(42,-58);g.lineTo(49,-48);g.lineTo(46,-36);g.lineTo(38,-36);g.lineTo(35,-48);g.closePath();g.fill();g.stroke();
+  mirrorGem55(42,-46,4.5,'#ffffff');
   g.restore();
  }
 
- // 4) 守望者 2：琉璃钟顶彩窗下的「折光修女 · 琉音」 (x=3260, y=-320)
- if(3260>cam-140&&3260<cam+view+140&&-320>camY-160&&-320<camY+h+160){
+ // 4) 守望者 2：琉璃钟顶彩窗下的「折光修女 · 琉音」（双层珍珠白星蓝圣袍 + 金纹披肩 + 三色悬浮棱镜权杖！）
+ if(3260>cam-160&&3260<cam+view+160&&-320>camY-180&&-320<camY+h+180){
   g.save();g.translate(3260,-320);
-  // 若已补全三片碎月琉璃，穹顶永久倾泻七彩星河光柱！
   if(mirrorFlag55('prismCrest88')){
    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.36+.08*Math.sin(t*2);
    for(let k=0;k<spectrum55.length;k++){
@@ -525,56 +555,80 @@ function mirrorDrawSanctum88(view,h){
    }
    g.restore();
   }
-  const breath=Math.sin(t*2.1)*1.5;
-  // 月白淡青修女长袍
-  const robe=g.createLinearGradient(0,-56,0,0);
-  robe.addColorStop(0,'#e8f6ff');robe.addColorStop(1,'#8eb5d4');
-  g.fillStyle=robe;
-  g.beginPath();g.moveTo(-15,0);g.quadraticCurveTo(-11,-38,0,-52+breath);g.quadraticCurveTo(11,-38,15,0);g.closePath();g.fill();
-  g.strokeStyle='#ffe7a6';g.lineWidth=1.3;g.stroke();
-  // 素雅兜帽与微光棱镜
-  g.fillStyle='#f6fbff';g.beginPath();g.arc(0,-54+breath,8.5,0,Math.PI*2);g.fill();
-  g.strokeStyle='#9ec8e4';g.lineWidth=1.4;g.stroke();
-  mirrorGem55(14,-30+breath,6.5,'#ccf8ff');
+  const breath=Math.sin(t*2.1)*1.4;
+  // 背后轻柔月银光晕
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.34;
+  g.drawImage(MC55.pearl,-48,-82,96,96);g.restore();
+  // 外层星蓝修女长裙
+  const skirt=g.createLinearGradient(0,-54,0,0);
+  skirt.addColorStop(0,'#d4ebff');skirt.addColorStop(.6,'#7eaad4');skirt.addColorStop(1,'#4972a4');
+  g.fillStyle=skirt;
+  g.beginPath();g.moveTo(-19,0);g.quadraticCurveTo(-15,-34,0,-54+breath);g.quadraticCurveTo(15,-34,19,0);g.closePath();g.fill();
+  g.strokeStyle='#f6dc9b';g.lineWidth=1.4;g.stroke();
+  // 中央月白圣带 + 香槟金十字星绣
+  g.fillStyle='#f6fbff';
+  g.beginPath();g.moveTo(-7,0);g.lineTo(-4,-46+breath);g.lineTo(4,-46+breath);g.lineTo(7,0);g.closePath();g.fill();
+  mirrorGem55(0,-28+breath,4.5,'#f6dc9b');
+  // 珍珠白披肩
+  g.fillStyle='#eef7ff';g.strokeStyle='#f6dc9b';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(-16,-36+breath);g.quadraticCurveTo(0,-52+breath,16,-36+breath);g.quadraticCurveTo(0,-30+breath,-16,-36+breath);g.closePath();g.fill();g.stroke();
+  // 优雅银蓝头纱 + 温柔面容
+  g.fillStyle='#d8ecfc';g.beginPath();g.arc(0,-57+breath,11,Math.PI*.85,Math.PI*2.15);g.lineTo(13,-38+breath);g.lineTo(-13,-38+breath);g.closePath();g.fill();
+  g.fillStyle='#ffe8e0';g.beginPath();g.arc(0,-56+breath,7.6,0,Math.PI*2);g.fill();
+  g.fillStyle='#f5fbff';g.strokeStyle='#a8cde8';g.lineWidth=1.2;
+  g.beginPath();g.arc(0,-58+breath,9.2,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  // 温柔闭目祈祷眉眼
+  g.strokeStyle='#4e6d92';g.lineWidth=1.1;
+  g.beginPath();g.arc(-2.6,-55.5+breath,1.8,0,Math.PI);g.stroke();
+  g.beginPath();g.arc(2.6,-55.5+breath,1.8,0,Math.PI);g.stroke();
+  // 纤细香槟金棱镜权杖 + 三色悬浮折光晶钻
+  mirrorLine55(18,0,18,-56+breath,'#f6dc9b',2.2);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.68;
+  g.drawImage(MC55.pearl,-4,-84+breath,44,44);g.restore();
+  mirrorGem55(18,-62+breath,7.5,'#ccf8ff');
+  mirrorGem55(12,-70+breath,3.5,'#ffb8dc');
+  mirrorGem55(25,-69+breath,3.5,'#ffe89e');
   g.restore();
  }
 
  // 5) 解谜①「双莲压重门」(x=9340, 9500, 9576, 9690)
- if(9780>cam&&9240<cam+view&&camY+h>900&&camY<1240){
+ if(9780>cam&&9240<cam+view&&camY+h>1100&&camY<1400){
   for(const [px,glow] of [[9340,s.dual.left],[9500,s.dual.right]]){
-   g.save();g.translate(px,1140);
-   g.fillStyle='#214468';g.fillRect(-34,-5,68,6);
-   g.fillStyle=glow>.2?'#ccf8ff':'#6896b8';g.fillRect(-28,-7,56,4);
+   g.save();g.translate(px,1340);
+   g.fillStyle='#3b648f';g.fillRect(-36,-5,72,6);
+   g.fillStyle=glow>.2?'#e2fcff':'#86b4d4';g.fillRect(-30,-8,60,4.5);
    if(glow>.1){
     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=glow*.85;
     g.drawImage(MC55.gold,-34,-34,68,48);g.restore();
    }
-   mirrorGem55(0,-9,4.5+glow*3,glow>.2?'#fff0b2':'#92d6f0');
+   mirrorGem55(0,-10,4.5+glow*3,glow>.2?'#fff0b2':'#92d6f0');
    g.restore();
   }
   if(!mirrorFlag55('echoGate88')){
    g.save();
-   g.fillStyle='rgba(154,234,255,.32)';g.fillRect(9576,940,26,200);
-   g.strokeStyle='#dffaff';g.lineWidth=2;g.strokeRect(9576,940,26,200);
-   for(let y=964;y<1130;y+=36)mirrorGem55(9589,y,8,'#ffe9a6');
+   // 雕花汉白玉双莲晶镜拱门（取代生硬半透绿条！）
+   const gg=g.createLinearGradient(9576,1140,9602,1340);
+   gg.addColorStop(0,'rgba(228,252,255,.55)');gg.addColorStop(.5,'rgba(136,222,255,.42)');gg.addColorStop(1,'rgba(78,148,212,.52)');
+   g.fillStyle=gg;g.fillRect(9576,1140,26,200);
+   g.strokeStyle='#eefaff';g.lineWidth=2.2;g.strokeRect(9576,1140,26,200);
+   g.strokeStyle='#f6dc9b';g.lineWidth=1.4;g.strokeRect(9580,1146,18,188);
+   // 居中双莲符徽
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.58;
+   g.drawImage(MC55.pearl,9553,1204,72,72);g.restore();
+   for(let y=1174;y<1320;y+=44)mirrorGem55(9589,y,8.5,'#ffe9a6');
    g.restore();
   }
-  // 东侧双莲银星匣 (9690, 1140)
-  const opened=mirrorFlag55('echoCache88');
-  g.save();g.translate(9690,1140);
-  g.fillStyle=opened?'#2a4a68':'#39658c';g.fillRect(-20,-24,40,24);
-  g.strokeStyle=opened?'#86aec9':'#ffe6a2';g.lineWidth=1.8;g.strokeRect(-20,-24,40,24);
-  if(!opened){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.25*Math.sin(t*3);g.drawImage(MC55.gold,-36,-50,72,72);g.restore();}
-  g.restore();
+  // 东侧双莲鎏金白玉圣匣 (9690, 1340)
+  if(typeof mirrorDrawReliquary90==='function')mirrorDrawReliquary90(9690,1340,mirrorFlag55('echoCache88'),false);
  }
 
- // 6) 解谜②「镜渊探宝回溯」坑底柔和回升银涡提示 (x=6388, y=1350)
- if(6640>cam&&6300<cam+view&&camY+h>1150){
+ // 6) 解谜②「镜渊探宝回溯」坑底柔和回升银涡提示 (x=6388, y=1520)
+ if(6640>cam&&6300<cam+view&&camY+h>1320){
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.2*Math.sin(t*4);
   g.strokeStyle='#aef4ff';g.lineWidth=2;
   for(let k=0;k<3;k++){
    const u=(t*.9+k/3)%1;
-   g.beginPath();g.ellipse(6388,1346-u*42,20-u*8,5,0,0,Math.PI*2);g.stroke();
+   g.beginPath();g.ellipse(6388,1520-u*42,20-u*8,5,0,0,Math.PI*2);g.stroke();
   }
   g.restore();
  }
@@ -645,9 +699,19 @@ if(typeof srGuideTarget21==='function'){
  const prevGuide88=srGuideTarget21;
  srGuideTarget21=function(){
   if(level===4&&M55){
-   if(!mirrorFlag55('underObelisk'))return {x:3680,y:420,text:'前往潮汐拱廊「月井镜池」潜入潜镜深殿唤醒镇海碑'};
-   if(!mirrorFlag55('mirrorEcho'))return {x:9120,y:1140,text:'前往逆流月渊「镜影圣坛」领悟主动星技《镜影回溯》'};
-   if(!mirrorFlag55('echoGate88'))return {x:9420,y:1140,text:'在圣坛东侧以《镜影回溯》分身与真身同压双莲门'};
+   if(M55.depthWalk90||M55.a89.midBoss.engaged)return null;
+   if(M55.innerSanctum90){
+    if(!mirrorFlag55('innerSanctumChest90'))return {x:17980,y:1520,text:'开启沉穹秘藏圣匣'};
+    return {x:M90_STAIR_ANCHOR.innerX,y:M90_STAIR_ANCHOR.innerY,text:'沿白玉阶梯返回镜心大殿'};
+   }
+   if(!mirrorFlag55('underObelisk'))return prevGuide88();
+   if(M55.realm==='under'&&mirrorFlag55('organGate89')&&!mirrorFlag55('innerSanctumVisited90')){
+    const {x,y}=M90_STAIR_ANCHOR;
+    return {x,y,text:'沿白玉阶梯走向沉穹主神镜'};
+   }
+   if(!mirrorFlag55('midBoss89'))return {x:M89_MID_ARENA.x,y:M89_MID_ARENA.y,text:'前往逆流月渊 · 迎战「银穹摆钟灵」'};
+   if(!mirrorFlag55('mirrorEcho'))return {x:9120,y:1340,text:'前往逆流月渊「镜影圣坛」领悟主动星技《镜影回溯》'};
+   if(!mirrorFlag55('echoGate88'))return {x:9420,y:1340,text:'在圣坛东侧以《镜影回溯》分身与真身同压双莲门'};
    if(!mirrorFlag55('rainbowSolved'))return {x:4680,y:-820,text:'攀上琉璃钟顶 · 挥剑转动古铜棱镜合束虹光'};
    if(mirrorGlassCount88()>=3&&!mirrorFlag55('prismCrest88'))return {x:3260,y:-320,text:'三片碎月琉璃已齐 · 回琉璃钟顶找折光修女琉音补全花窗'};
    if(!mirrorFlag55('twinSolved'))return {x:9600,y:265,text:'在双面镜厅与星光倒影合鸣解开通天晶镜'};

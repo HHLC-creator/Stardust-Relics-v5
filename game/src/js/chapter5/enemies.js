@@ -1,13 +1,13 @@
 // 镜海生灵 · 坐标取身体中心。剑侍的锚点在平台上方 28px。
 function mirrorSpawnEnemies55(){
  const groups={
-  prismJelly:[[2020,315],[2710,170],[6030,98],[2840,908],[7540,880],[8100,-833]],
-  mirrorDuellist:[[4920,392],[5480,392],[4460,1047],[7950,1067],[3540,-788],[10740,392],[11560,392]],
-  kaleidoPrism:[[4410,168],[5080,870],[5360,-760],[9540,-890]],
-  tideNautilus:[[8030,132],[8360,940]],
+  prismJelly:[[2020,315],[2710,170],[6030,98],[2840,908],[7430,1075],[8100,-833]],
+  mirrorDuellist:[[4920,392],[5480,392],[4540,1312],[8235,1327],[3540,-788],[10740,392],[11560,392]],
+  kaleidoPrism:[[4410,168],[5080,1090],[5360,-760],[9540,-890]],
+  tideNautilus:[[8030,132],[8360,1190]],
   // 预览89 新增 2 种柔渐变矢量镜海新怪：① 折光水母灵 (5) ② 潜镜回影卫 (4) -> 全章 28 只！
-  refractJelly:[[3540,980],[4940,1150],[6820,980],[7740,1170],[8620,-780]],
-  echoSentinel:[[5250,1207],[5760,1152],[7520,1292],[11120,392]]
+  refractJelly:[[3540,980],[4940,1300],[6820,1120],[7830,1245],[8620,-780]],
+  echoSentinel:[[5190,1492],[5760,1272],[7320,1362],[11120,392]]
  };
  M55.enemies=[];
  for(const [type,points] of Object.entries(groups))for(const [x,y] of points){
@@ -197,20 +197,45 @@ function mirrorDrawEnemies55(view,h){
    mirrorOval55(0,4,25,6.5,'#e2fbff',1.8);
    mirrorGem55(0,-5,8.5,'#fff2be');
   }else if(e.type==='echoSentinel'){
-   // 新怪② 潜镜回影卫：沉水银铠守卫 + 正面大弧度半透镜盾（鼓励镜影回溯绕背/连线破盾！）
-   const walkBob=(e.state==='patrol'&&e.recoverT<=0)?Math.sin(t*2.2)*2:0;
+   // 预览90 精雕重绘 · 潜镜回影卫：修长沉水月银圣殿骑士（飘逸星蓝披风 + 汉白玉尖冠面甲 + 银月刺枪 + 华丽菱形香槟金玻璃塔盾！）
+   for(const a of e.afterImg||[]){
+    g.save();g.translate(a.x-e.x,a.y-e.y);g.scale(a.f,1);g.globalAlpha=a.a*.45;
+    poly([[-18,28],[-12,-24],[12,-24],[16,28]],'#a4f4ff');g.restore();
+   }
+   const walkBob=(e.state==='patrol'&&e.recoverT<=0)?Math.sin(t*2.4)*2.2:0;
+   const capeSway=Math.sin(t*2.8)*4.5;
    g.translate(0,walkBob);g.scale(e.facing,1);
-   const armG=g.createLinearGradient(-16,-24,18,26);
-   armG.addColorStop(0,hitW?'#ffffff':'#d6efff');armG.addColorStop(.5,'#5e88b0');armG.addColorStop(1,'#1e3654');
-   poly([[-18,28],[-14,-14],[0,-26],[14,-14],[16,28],[0,21]],armG);
-   g.strokeStyle='#ffe7a8';g.lineWidth=1.4;g.stroke();
-   mirrorGem55(2,-12,6,'#ccf8ff');
+   // 背后飘逸星靛披风
+   const cpG=g.createLinearGradient(-22,-18,-4,28);
+   cpG.addColorStop(0,'#4f79a8');cpG.addColorStop(1,'#1e365a');
+   g.fillStyle=cpG;
+   g.beginPath();g.moveTo(-6,-18);g.quadraticCurveTo(-24-capeSway,4,-20-capeSway,26);g.lineTo(-4,22);g.closePath();g.fill();
+   // 骑士胸铠与白玉裙甲
+   const armG=g.createLinearGradient(-12,-20,14,28);
+   armG.addColorStop(0,hitW?'#ffffff':'#f0f9ff');armG.addColorStop(.52,'#9bc2e2');armG.addColorStop(1,'#426894');
+   g.fillStyle=armG;
+   g.beginPath();g.moveTo(-11,-16);g.lineTo(10,-16);g.lineTo(13,26);g.lineTo(0,22);g.lineTo(-12,26);g.closePath();g.fill();
+   g.strokeStyle='#f6dc9b';g.lineWidth=1.3;g.stroke();
+   // 汉白玉哥特尖冠头盔 + 发光冰蓝十字面甲缝
+   g.fillStyle=hitW?'#ffffff':'#eef8ff';
+   g.beginPath();g.moveTo(-9,-18);g.quadraticCurveTo(-11,-34,0,-40);g.quadraticCurveTo(12,-34,11,-18);g.quadraticCurveTo(0,-14,-9,-18);g.closePath();g.fill();
+   g.strokeStyle='#f6dc9b';g.lineWidth=1.3;g.stroke();
+   mirrorLine55(-2,-27,9,-27,'#7ef4ff',2.4);mirrorLine55(4,-33,4,-21,'#7ef4ff',1.8);
+   // 银月刺枪（蓄力举枪 / 突刺出击！）
+   const windup=e.state==='windup',lunge=e.state==='lunge';
+   mirrorLine55(-6,4,lunge?76:windup?4:36,lunge?-2:windup?-34:-22,lunge||windup?'#ffe496':'#eefaff',lunge?4.2:2.8);
+   mirrorGem55(lunge?78:windup?4:38,lunge?-2:windup?-36:-23,5.5,'#fff7d2');
+   // 正面华丽雕花菱形香槟金玻璃塔盾（绝非白肥皂块！）
    if(e.shield){
-    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.drawImage(MC55.pearl,-2,-36,52,72);g.restore();
-    g.fillStyle='rgba(176,240,255,.45)';
-    g.beginPath();g.ellipse(23,2,9,31,0,0,Math.PI*2);g.fill();
-    g.strokeStyle='#fff0ba';g.lineWidth=2.4;g.stroke();
-    mirrorGem55(23,2,9,'#ffffff');
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.44;
+    g.drawImage(MC55.pearl,0,-34,48,74);g.restore();
+    const shG=g.createLinearGradient(14,-30,32,30);
+    shG.addColorStop(0,'rgba(240,253,255,.78)');shG.addColorStop(.5,'rgba(126,216,252,.52)');shG.addColorStop(1,'rgba(72,138,204,.64)');
+    g.fillStyle=shG;
+    g.beginPath();g.moveTo(22,-32);g.lineTo(32,-8);g.lineTo(29,22);g.lineTo(22,32);g.lineTo(15,22);g.lineTo(13,-8);g.closePath();g.fill();
+    g.strokeStyle='#f6dc9b';g.lineWidth=2.2;g.stroke();
+    mirrorLine55(22,-24,22,24,'rgba(255,255,255,.75)',1.2);
+    mirrorGem55(22,0,8.5,'#fff8d6');
    }
   }else if(e.type==='mirrorDuellist'){
    // 突刺银色残影

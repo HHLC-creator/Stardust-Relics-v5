@@ -131,7 +131,14 @@ function mirrorMelee55(ox,oy,angle,reach){
  if(typeof mirrorMeleeAtlantis89==='function')mirrorMeleeAtlantis89(ox,oy,angle,reach);
 }
 function mirrorReady55(){
- return level===4&&M55&&playing&&!tutorialOpen455&&!window.stardustSettingsPaused&&!portraitPaused&&!M55.diveAnim;
+ return level===4&&M55&&playing&&!tutorialOpen455&&!window.stardustSettingsPaused&&!portraitPaused&&!M55.diveAnim&&!M55.depthWalk90;
+}
+{
+ const combatBefore90=combatReady72,chargeBefore90=g30ChargeTick,mendBefore90=mendStill41;
+ const walking=()=>level===4&&M55?.depthWalk90;
+ combatReady72=()=>!walking()&&combatBefore90();
+ mendStill41=()=>!walking()&&mendBefore90();
+ g30ChargeTick=dt=>{if(!walking())chargeBefore90(dt)};
 }
 function mirrorEchoTrigger55(){
  if(!mirrorReady55()||!mirrorFlag55('mirrorEcho')||M55.echoCD>0)return;
@@ -151,20 +158,21 @@ function mirrorEchoTrigger55(){
 }
 const mirrorSites55=[
  ...M55_LAMPS.map(l=>({...l,kind:'lamp'})),...M55_WELLS.map(w=>({...w,kind:'well'})),
- {x:5600,y:1180,kind:'underObelisk',name:'唤醒倒影镇海碑'},
- {x:9120,y:1140,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
+ {x:5600,y:1300,kind:'underObelisk',name:'唤醒倒影镇海碑'},
+ {x:9120,y:1340,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
  {x:2180,y:940,kind:'shard1',name:'拾取心之碎片'}
 ];
 function mirrorTarget55(){
  const m=M55,p=player;
  let best=88,target=null;
- const extra88=typeof mirrorExtraSites88==='function'?mirrorExtraSites88():[];
- const extra89=typeof mirrorExtraSites89==='function'?mirrorExtraSites89():[];
- const allSites=[...mirrorSites55,...extra88,...extra89];
- if(!m.diveAnim&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88))for(const a of allSites){
-  const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
-  const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
-  if(d<best&&!done){target=a;best=d}
+ if(!m.diveAnim&&!m.depthWalk90&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88)){
+  const extra89=mirrorExtraSites89();
+  const allSites=m.innerSanctum90?extra89:[...mirrorSites55,...mirrorExtraSites88(),...extra89];
+  for(const a of allSites){
+   const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
+   const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
+   if(d<best&&!done){target=a;best=d}
+  }
  }
  m.target=target;
  mirrorActionEl55.classList.toggle('hide',!target);
@@ -272,6 +280,18 @@ function mirrorTick55(dt){
  for(const a of m.prisms)a.glow=Math.max(0,a.glow-dt*2);
  for(const a of m.bouncePrisms){a.cool=Math.max(0,a.cool-dt);a.glow=Math.max(0,a.glow-dt*2)}
  mirrorParticles55(dt);
+ if(m.depthWalk90){
+  mirrorTickAtlantis89(dt);
+  if(m.depthWalk90?.mode==='enter'&&!m.depthWalk90.swapped){
+   const s=M90_STAIR_ANCHOR;
+   const tx=Math.max(0,Math.min(Math.max(0,WORLD-view),s.x-view*.5));
+   const ty=mirrorCamTargetY55(s.y,h)-(1-m.depthScale90)/.44*110;
+   cam+=(tx-cam)*(1-Math.exp(-5*dt));
+   camY+=(ty-camY)*(1-Math.exp(-4*dt));
+  }
+  mirrorTarget55();
+  return;
+ }
  if(m.diveAnim>0){
   // 1.35 秒诗意入水/浮水缓冲过渡：先渐入水幕与上升气泡流，中段在柔和湛蓝水幕后平滑切换海域，再徐徐揭开海底圣殿！
   m.diveAnim=Math.max(0,m.diveAnim-dt/1.35);
@@ -290,12 +310,12 @@ function mirrorTick55(dt){
  }
  // 表海与海底严格分界：在表海失足落水于 y>545 即刻激起水花并就近返岸（绝不再一头穿模掉进海底背景画里！）
  const fellSurface=!m.boss.engaged&&m.realm!=='under'&&p.y>545;
- const fellUnder=!m.boss.engaged&&m.realm==='under'&&p.y>1440;
+ const fellUnder=!m.innerSanctum90&&!m.boss.engaged&&m.realm==='under'&&p.y>1760;
  if(p.hp<=0){
   mirrorRespawn55();mirrorTarget55();return;
  }
  if(fellSurface||fellUnder){
-  mirrorSpawnRipple55(x,fellSurface?MIRROR_Y55:1380,1.8);sfx('mirror_dive');
+  mirrorSpawnRipple55(x,fellSurface?MIRROR_Y55:1660,1.8);sfx('mirror_dive');
   if(!devTools?.invincible&&p.inv<=0){
    p.hp--;hpEl.textContent=growthHpText30();sfx('hurt');
   }
@@ -306,24 +326,32 @@ function mirrorTick55(dt){
   mirrorSay55('✦ 镜波轻托，回到最近的安全踏石',2.0);
   mirrorTarget55();return;
  }
- if(!p.on&&p.vy>110&&input('jump')&&p.dash<=0){
+ if(!m.innerSanctum90&&!p.on&&p.vy>110&&input('jump')&&p.dash<=0){
   p.vy+=(155-p.vy)*Math.min(1,dt*11);
   if(Math.random()<dt*14)for(const d of [-1,1])burst(x+d*19,y-25,'#c1fcff',1);
  }
- if(typeof mirrorTickSanctum88==='function')mirrorTickSanctum88(dt);
- if(typeof mirrorTickAtlantis89==='function')mirrorTickAtlantis89(dt);
- mirrorFoot55(dt,x,y);mirrorTwin55(dt,x,y);mirrorTrace55();
- const zone=mirrorZoneAt55(x,p.y+p.h/2);
+ if(!m.innerSanctum90)mirrorTickSanctum88(dt);
+ mirrorTickAtlantis89(dt);
+ const cx=p.x+p.w/2,feetY=p.y+p.h;
+ const zone=mirrorZoneAt55(cx,p.y+p.h/2);
  if(zone.id!==m.zoneId){
   m.zoneId=zone.id;m.zoneBanner={name:zone.name,sub:zone.sub,t:4.2};
   if(!m.s.visited.includes(zone.id)){m.s.visited.push(zone.id);mirrorWrite55()}
  }
+ if(m.innerSanctum90){
+  cam+=(mirrorInnerCamX90(cx,view)-cam)*(1-Math.exp(-8*dt));
+  cam=mirrorInnerCamX90(cam+view*.5,view);
+  camY+=(mirrorInnerCamY90(h)-camY)*(1-Math.exp(-5.2*dt));
+  mirrorTarget55();
+  return;
+ }
+ mirrorFoot55(dt,cx,feetY);mirrorTwin55(dt,cx,feetY);mirrorTrace55();
  mirrorTickEnemies55(dt);mirrorBossTick55(dt);
  if(p.hp<=0){mirrorRespawn55();return}
  mirrorTarget55();
  // 窄屏只在安全边距内锁定中央；全海拔采用「落脚锚点 + 垂直死区 + 平滑过渡 + 限速跟随」镜头，
  // 彻底根治上层/中层/主海面跳跃时的镜头瞬移与上下乱抖！
- const cx=p.x+p.w/2,feetY=p.y+p.h,lock=Math.max(cx-view*.32,Math.min(cx+view*.32,14920));
+ const lock=Math.max(cx-view*.32,Math.min(cx+view*.32,14920));
  const tx=m.boss.engaged?lock-view*.5:cx-view*.46;
  if(typeof m.groundY!=='number')m.groundY=feetY;
  if(p.on){

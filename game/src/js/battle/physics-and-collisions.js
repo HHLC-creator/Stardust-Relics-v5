@@ -48,7 +48,17 @@ function shoot72(p){
  if(!kind)burst(p.x+14+Math.cos(angle)*25,p.y+18+Math.sin(angle)*25,'#9dfaff',7);
  sfx('ranged');
 }
-function update(dt){collectionTick459(dt);rewardTick452();if(tap('heal'))useFlask452();adaptiveMusicTick451(dt);if(combatHitstop>0){combatHitstop=Math.max(0,combatHitstop-dt);if(settings69.get().hitstop)dt*=.12}time+=dt;
+function update(dt){
+ const mirror=level===4&&typeof M55!=='undefined'&&M55;
+ if(mirror?.depthWalk90){
+  adaptiveMusicTick451(dt);
+  time+=dt;
+  player.inv=Math.max(0,player.inv-dt);
+  just={};return;
+ }
+ collectionTick459(dt);rewardTick452();if(tap('heal'))useFlask452();adaptiveMusicTick451(dt);if(combatHitstop>0){combatHitstop=Math.max(0,combatHitstop-dt);if(settings69.get().hitstop)dt*=.12}time+=dt;
+ // The Chapter 5 tick runs after update clears the frame's tap input.
+ if(mirror)mirror.bubbleJump89=tap('jump');
 if(level===0&&moonDeath){moonDeathTime+=dt;
  for(const a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=160*dt;a.life-=dt}particles=particles.filter(a=>a.life>0);for(const r of hitRings){r.life-=dt;r.r+=155*dt}hitRings=hitRings.filter(r=>r.life>0);
  if(moonDeathTime>=1.05){moonDeath=0;moonRespawn()}
@@ -132,7 +142,7 @@ if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comb
 }
 if(level===1&&tap('jump')&&input('aimDown')&&ea59AtOpening(p))ea59Drop(p);
 if(p.on||p.vy>=0||p.dash>0||jumpBuffer>0)p.arc61=false;
-const underAqua89=level===4&&typeof M55!=='undefined'&&M55&&M55.realm==='under'&&!M55.inBubble89;
+const underAqua89=mirror&&mirror.realm==='under'&&!mirror.inBubble89&&!mirror.innerSanctum90;
 const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=(quick?.18:.24)*(srHas21('gale')?.85:1);p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(underAqua89){let dx=Number(input('right'))-Number(input('left')),dy=Number(input('aimDown'))-Number(input('aimUp'));if(!dx&&!dy)dx=p.face||1;const mag=Math.hypot(dx,dy)||1;p.dashVx89=dx/mag*690;p.dashVy89=dy/mag*690;hitRings.push({x:p.x+14,y:p.y+22,life:.32,max:.32,r:28,color:'#ccf8ff'});burst(p.x+14,p.y+22,'#d8fcff',18);}else{p.dashVx89=p.dashVy89=null;}if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=underAqua89?(first?-435:-405):(first?-610:-565);p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,underAqua89?'#ccf8ff':'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
  for(const b of platforms){if(b.moving){let old=b.x;b.x=b.baseX+Math.sin(time*1.2+b.phase)*b.range;
  if(p.on&&Math.abs(p.y+p.h-b.y)<9&&p.x+p.w>b.x-6&&p.x<b.x+b.w+6)p.x+=b.x-old;}
@@ -140,7 +150,9 @@ const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash
  let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);if(p.dashVx89!=null){p.vx=p.dashVx89;p.vy=p.dashVy89;if(rand()<.82)burst(p.x+14,p.y+22,'#d4fcff',2)}else{p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}}else{p.dashVx89=p.dashVy89=null;p.vx+=(dir*(srDashSurge21()?316.25:275)*(srHas21('gale')?1.14:1)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')||p.arc61?1500:2650):2350;if(underAqua89){gravity*=.42;p.vy=Math.min(380,p.vy+gravity*dt)}else{p.vy=Math.min(1050,p.vy+gravity*dt)}}
  p.x+=p.vx*dt;
  if(level===1)ea61CrossLip(p,oldX);
- p.x=Math.max(0,Math.min(WORLD-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&!(level===1&&ea59Nest&&b.ea61==='midRest'&&p.x+p.w>6920&&p.x<7085)&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
+ const leftBound=mirror?.innerSanctum90?M90_INNER_ROOM.left:0;
+ const rightBound=mirror?.innerSanctum90?M90_INNER_ROOM.right:WORLD;
+ p.x=Math.max(leftBound,Math.min(rightBound-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&!(level===1&&ea59Nest&&b.ea61==='midRest'&&p.x+p.w>6920&&p.x<7085)&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
  for(const pad of bouncePads){pad.pulse=Math.max(0,pad.pulse-dt);
   if(p.vy>=0&&oldY+p.h<=pad.y+19&&p.y+p.h>=pad.y&&p.x+p.w>pad.x&&p.x<pad.x+pad.w){
    p.y=pad.y-p.h;p.vy=-(pad.power21||805);p.on=false;p.jumps=1;p.dashReady=true;pad.pulse=.34;

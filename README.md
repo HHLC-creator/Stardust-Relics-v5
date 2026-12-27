@@ -29,4 +29,4 @@ python game/build.py --mode all
 
 ## 当前最新版本
 
-- **v5.20.0-preview89**（银渊圣殿）
+- **v5.21.0-preview90**（第五章水下镜之圣殿手绘重铸与2.5D纵深阶梯）

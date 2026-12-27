@@ -187,8 +187,11 @@ if(typeof srGuideTarget21==='function'){
  const og55=srGuideTarget21;
  srGuideTarget21=function(){
   if(level===4&&M55){
-   if(!mirrorFlag55('underObelisk'))return {x:3680,y:420,text:'前往潮汐拱廊「月井镜池」潜入潜镜深殿'};
-   if(!mirrorFlag55('mirrorEcho'))return {x:9120,y:1140,text:'前往逆流月渊「镜影圣坛」领悟镜影步'};
+   if(!mirrorFlag55('underObelisk')){
+    if(M55.realm==='under')return {x:5600,y:1300,text:'前往沉穹圣殿 · 唤醒倒影镇海碑'};
+    return {x:3680,y:420,text:'前往潮汐拱廊「月井镜池」潜入潜镜深殿'};
+   }
+   if(!mirrorFlag55('mirrorEcho'))return {x:9120,y:1340,text:'前往逆流月渊「镜影圣坛」领悟镜影步'};
    if(!mirrorFlag55('rainbowSolved'))return {x:4680,y:-820,text:'攀上琉璃钟顶 · 挥剑旋转棱镜合束虹光'};
    if(!mirrorFlag55('twinSolved'))return {x:9600,y:265,text:'在双面镜厅与星光倒影同步解开晶镜门'};
    if(!M55.s.cleared)return {x:14920,y:420,text:'步过黑镜长堤 · 迎战「潮汐观测者」'};
@@ -201,29 +204,30 @@ if(typeof srGuideTarget21==='function'){
 // 4) 羊皮纸手绘地图：动态生成第五章《镜海回廊》完整地理坐标、星灯、月井与九大区域名网格！
 if(typeof MAP37_GEO!=='undefined'&&typeof M37_REG!=='undefined'&&M37_REG[4]){
  const layout=mirrorBuildLayout55();
- const plats=layout.filter(b=>!b.bossWall55&&!b.bossShard55).map(b=>[
+ const plats=layout.filter(b=>!b.bossWall55&&!b.bossShard55&&!b.innerSanctum90).map(b=>[
   Math.round(b.x),Math.round(b.y),Math.round(b.w),Math.round(Math.min(b.h,48)),
   b.kintsugi55?'c':b.reflectTruth55?'p':b.twinGate55?'s':b.specialShortcut08?'p':''
  ]);
- const labels=M55_ZONES.map(z=>[z.name,Math.round((z.x0+z.x1)/2),Math.round(z.y0>500?1020:z.y1<0?-820:260)]);
+ const zones=M55_ZONES.filter(z=>z.id!=='innerSanctum');
+ const labels=zones.map(z=>[z.name,Math.round((z.x0+z.x1)/2),z.y0>500?1200:z.y1<0?-820:260]);
  const lamps=M55_LAMPS.map(l=>[l.x,l.y,l.name,l.id]);
  const gates=M55_WELLS.map(w=>[w.x,w.y,w.name,w.id]);
- const S=400,gx0=0,gy0=-4,gw=41,gh=8;
- const names=['',...M55_ZONES.map(z=>z.name)];
+ const S=400,gx0=0,gy0=-4,gw=41,gh=9;
+ const names=['',...zones.map(z=>z.name)];
  const arr=[];
  for(let j=0;j<gh;j++){
   for(let i=0;i<gw;i++){
    const wx=(gx0+i+.5)*S,wy=(gy0+j+.5)*S;
-   const zIdx=M55_ZONES.findIndex(z=>wx>=z.x0&&wx<z.x1&&wy>=z.y0&&wy<z.y1);
+   const zIdx=zones.findIndex(z=>wx>=z.x0&&wx<z.x1&&wy>=z.y0&&wy<z.y1);
    arr.push(zIdx>=0?zIdx+1:0);
   }
  }
  MAP37_GEO[4]={
-  bounds:[0,-1300,16200,1520],
+  bounds:[0,-1300,16200,1920],
   rects:plats,labels,lamps,gates,marks:[],decor:{},
   grid:{S,gx0,gy0,gw,gh,names,cells:arr.join(','),arr}
  };
  const R=M37_REG[4];
- R.bx0=0;R.by0=-1300;R.bx1=16200;R.by1=1520;
+ [R.bx0,R.by0,R.bx1,R.by1]=MAP37_GEO[4].bounds;
  R.mx0=R.ox;R.my0=R.oy;R.mx1=R.ox+(R.bx1-R.bx0)*R.s;R.my1=R.oy+(R.by1-R.by0)*R.s;
 }
