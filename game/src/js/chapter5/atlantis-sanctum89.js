@@ -22,11 +22,12 @@ const M89_SUNDIAL_CHEST={x:5920,y:1520};
 
 // 4) 水晶管风琴 5 根琉璃巨柱 + 五音回声琴阶（C5-D5-E5-G5-A5，与第五章 BGM 完美同调！）
 const M89_ORGAN_PILLARS=[
- {x:23516,y:1520,freq:523.25,note:'Do'},
- {x:23628,y:1520,freq:587.33,note:'Re'},
- {x:23740,y:1520,freq:659.25,note:'Mi'},
- {x:23852,y:1520,freq:783.99,note:'Sol'},
- {x:23964,y:1520,freq:880.00,note:'La'}
+
+ {x:23470,y:1520,freq:523.25,note:'1 Do'},
+ {x:23605,y:1520,freq:587.33,note:'2 Re'},
+ {x:23740,y:1520,freq:659.25,note:'3 Mi'},
+ {x:23875,y:1520,freq:698.46,note:'4 Fa'},
+ {x:24010,y:1520,freq:783.99,note:'5 Sol'}
 ];
 
 const M90_SANCTUM_BOUNDS={x0:4440,x1:10120,yTop:720,yBot:1680,portalLeft:4460,portalRight:10100};
@@ -60,7 +61,7 @@ function mirrorInitAtlantis89(){
   astroAlign:mirrorFlag55('astrolabe89')?3:0, // 浑天仪已对齐环数 0..3
   tideLevel:mirrorFlag55('sundialEbb89')?0:1, // 1=暗银重潮覆盖, 0=退潮显殿！
   organLit:M89_ORGAN_PILLARS.map(()=>mirrorFlag55('organSolved89')),
-  pianoCD:[0,0,0,0,0],
+  progress95:0,pianoCD:[0,0,0,0,0],
   skyLit:M89_SKY_MIRRORS.map(()=>mirrorFlag55('moonBridge89')),
   skyTrial:{active:false,wave:0,done:mirrorFlag55('skyTrial89'),mobs:[]},
   causewayLit:[false,false,false],
@@ -178,7 +179,7 @@ function mirrorExtraSites89(){
  }
  const sites=[{x:s.x,y:s.y,kind:'mirrorStairEnter90',repeatable88:true,name:mirrorFlag55('organSolved89')
   ?'沿纵深白玉阶梯步入主神镜 · 沉穹镜心内殿'
-  :'仰望沉穹主神镜（需先奏响五音管风琴 '+a.organLit.filter(Boolean).length+'/5）'}];
+  :'仰望沉穹主神镜（需先奏响星律 '+a.progress95+'/4）'}];
  // 1) 浅滩中段潮汐涨落隐匣 (x=1480, y=432)
  if(!mirrorFlag55('shoreCache89')&&M55.tide<.35){
   sites.push({x:1480,y:432,kind:'shoreCache89',flag88:'shoreCache89',name:'开启潮汐隐匣'});
@@ -219,8 +220,8 @@ function mirrorInteractAtlantis89(t){
  if(t.kind==='mirrorStairEnter90'){
   if(mirrorFlag55('organSolved89'))mirrorStartDepthWalk90('enter');
   else{
-   const litN=a.organLit.filter(Boolean).length;
-   mirrorSay55('✦ 五音未齐（'+litN+'/5），请向西回到琉璃琴室，踏响五枚星阶唤醒主神镜',3.4);
+   const litN=a.progress95;
+   mirrorSay55('✦ 星律未齐（'+litN+'/4），请向西回到琉璃琴室，聆听晶柱示范',3.4);
   }
   return true;
  }
@@ -371,37 +372,53 @@ function mirrorTriggerBreak89(sk,dir){
  }
 }
 
-// 点亮水晶管风琴巨柱（潜冲/挥剑/折光星纹都可点亮！）
-function mirrorPlayKey94(i){
- const a=M55.a89,pil=M89_ORGAN_PILLARS[i];
- a.pianoCD[i]=.78;
- if(!a.organLit[i])mirrorLightOrgan89(i);
- else tone(pil.freq,.45,'sine',.05);
- sfx('prism_turn');
+const organSources95=[
+ 'assets/audio/organ_n1.mp3','assets/audio/organ_n2.mp3','assets/audio/organ_n3.mp3',
+ 'assets/audio/organ_n4.mp3','assets/audio/organ_n5.mp3','assets/audio/organ_chord_win.mp3'
+];
+const organVoices95=organSources95.map(()=>[]),melody95=[0,2,4,3];
+function organSound95(i){
+ const pool=organVoices95[i];
+ let voice=pool.find(v=>v.paused||v.ended);
+ if(!voice){
+  voice=pool.length<4?new Audio(organSources95[i]):pool.shift();
+  pool.push(voice);
+ }
+ voice.volume=sfxOutput69(settings69.get())*(i===5?.58:.52);voice.currentTime=0;
+ voice.play().catch(err=>{if(err.name!=='AbortError')console.warn('琴音播放失败',err.name)});
+}
+settings69.subscribe(p=>organVoices95.forEach((pool,i)=>pool.forEach(v=>v.volume=sfxOutput69(p)*(i===5?.58:.52))));
+function mirrorPlayKey94(i,demo=false){
+ const a=M55.a89,k=M89_ORGAN_PILLARS[i];
+ organSound95(i);a.pianoCD[i]=.78;
+ burst(k.x,k.y-15,'#fff1a5',12);
+ if(demo||mirrorFlag55('organSolved89')||a.demo95)return;
+ const ok=melody95[a.progress95]===i;
+ a.progress95=ok?a.progress95+1:0;
+ a.organLit.fill(false);
+ for(let j=0;j<a.progress95;j++)a.organLit[melody95[j]]=true;
+ if(a.progress95<4){
+  mirrorSay55((ok?'':'再试一次 · ')+'星律共鸣 '+a.progress95+'/4 · 西侧晶柱可重听',2);
+  return;
+ }
+ a.organLit.fill(true);a.pianoCD.fill(.78);organSound95(5);
+ M55.s.flags.organGate89=true;mirrorSet55('organSolved89');g30ChangeDust(60);
+ refillFlask452();
+ mirrorSay55('✦ 星律合鸣 · 中央圣坛主神镜已苏醒 · +60 ✦',5);
 }
 function mirrorTickHall94(dt,p,x,y){
- const a=M55.a89;
- const key=p.on&&Math.abs(y-1520)<8?M89_ORGAN_PILLARS.findIndex(k=>Math.abs(x-k.x)<48):-1;
- if(key>=0&&key!==a.foot94)mirrorPlayKey94(key);
- a.foot94=key;
+ const a=M55.a89,d=a.demo95;
  for(let i=0;i<5;i++)a.pianoCD[i]=Math.max(0,a.pianoCD[i]-dt);
- mirrorTickMidBoss89(dt,p);
-}
-function mirrorLightOrgan89(i){
- const a=M55.a89,pil=M89_ORGAN_PILLARS[i];
- if(a.organLit[i])return;
- a.organLit[i]=true;
- burst(pil.x,pil.y,'#ccf8ff',20);burst(pil.x,pil.y,'#ffeaa8',10);
- hitRings.push({x:pil.x,y:pil.y,life:.36,max:.36,r:34,color:'#ccf8ff'});
- if(typeof tone==='function'){tone(pil.freq,.48,'sine',.07);tone(pil.freq*2,.34,'triangle',.03);}
- if(a.organLit.every(Boolean)&&!mirrorFlag55('organSolved89')){
-  M55.s.flags.organGate89=true;mirrorSet55('organSolved89');g30ChangeDust(60);
-  if(typeof refillFlask452==='function')refillFlask452();
-  if(typeof sfx==='function')sfx('harp_awaken');
-  // 演奏五音空灵和声！
-  M89_ORGAN_PILLARS.forEach((p,idx)=>setTimeout(()=>{if(typeof tone==='function')tone(p.freq,.55,'sine',.055)},idx*110));
-  mirrorSay55('✦ 水晶管风琴五音合鸣！中央圣坛主神镜已共鸣开启 · +60 ✦ 星屑！',5.2);
+ if(d&&(d.wait-=dt)<=0){
+  const i=melody95[d.index++];
+  mirrorPlayKey94(i,true);d.wait=.87;
+  mirrorSay55('聆听星律 · '+M89_ORGAN_PILLARS[i].note+'   '+d.index+'/4',.85);
+  if(d.index===4)a.demo95=null;
  }
+ const key=p.on&&Math.abs(y-1520)<8?M89_ORGAN_PILLARS.findIndex(k=>Math.abs(x-k.x)<48):-1;
+ if(key>=0&&key!==a.foot94&&!d)mirrorPlayKey94(key);
+ a.foot94=key;
+ mirrorTickMidBoss89(dt,p);
 }
 
 // 近战联动：银月镜泡猛击、管风琴巨柱、天桥三面转镜、银穹摆钟灵中 Boss！
@@ -411,9 +428,8 @@ function mirrorMeleeAtlantis89(ox,oy,angle,reach){
  for(const b of a.bubbles){
   if(b.cool<=0&&hit(b.x,b.y,b.r+18)){mirrorSlingshotBubble89(b);break;}
  }
- M89_ORGAN_PILLARS.forEach((pil,i)=>{
-  if(!a.organLit[i]&&hit(pil.x,pil.y,36))mirrorLightOrgan89(i);
- });
+ const key=M89_ORGAN_PILLARS.findIndex(k=>hit(k.x,k.y-18,29));
+ if(key>=0)mirrorPlayKey94(key);
  if(!mirrorFlag55('moonBridge89')){
   M89_SKY_MIRRORS.forEach((sm,i)=>{
    if(!a.skyLit[i]&&hit(sm.x,sm.y,34)){
@@ -458,6 +474,10 @@ function mirrorNewMidBoss89(cleared){
 
 function mirrorLockMidBoss89(mb,engaged){
  mb.engaged=engaged;
+ if(M55.roomId93==='sanctuary'){
+  M55.enemies=engaged?[]:M55.sanctuaryEnemies95;
+  if(engaged)for(const b of enemyShots)if(b.echo95)b.life=0;
+ }
  for(const wall of platforms)if(wall.midBossWall89)wall.gone=!engaged;
 }
 
@@ -793,23 +813,13 @@ function mirrorDrawInnerSanctum90(view,h){
  if(ch5Ok('gate')){
   const gw=368,gh=gw*(CH5_ART.gate.naturalHeight/CH5_ART.gate.naturalWidth);
   g.drawImage(CH5_ART.gate,gx-gw/2,gy-18-gh,gw,gh);
-  // 门心「镜中之我」温柔星辉映影（呼应“照见自我”！）
-  const px=player?player.x+player.w/2:gx;
-  const dist=Math.abs(px-gx);
-  if(dist<290&&player){
-   const reflA=Math.max(0,(1-dist/290))*.56;
-   g.save();
-   g.beginPath();g.arc(gx,gy-156,74,0,Math.PI*2);g.clip();
-   g.globalCompositeOperation='lighter';g.globalAlpha=reflA;
-   g.drawImage(MC55.pearl,gx-70,gy-226,140,140);
-   const mirrorOff=(px-gx)*.18;
-   g.translate(gx-mirrorOff,gy-116);g.scale(-1.15,1.15);
-   g.fillStyle='rgba(235,252,255,.78)';
-   g.beginPath();g.arc(0,-34,11,0,Math.PI*2);g.fill();
-   g.beginPath();g.moveTo(-10,-22);g.quadraticCurveTo(0,-25,10,-22);g.lineTo(13,0);g.lineTo(-13,0);g.closePath();g.fill();
-   mirrorGem55(0,-15,5,'#fff4be');
-   g.restore();
-  }
+  const cy=gy-18-gh*.49;
+  g.save();g.beginPath();g.arc(gx,cy,76,0,Math.PI*2);g.clip();
+  g.globalAlpha=.36+.08*Math.sin(t*2);
+  g.drawImage(MC55.pearl,gx-88,cy-88,176,176);
+  g.globalAlpha=1;g.translate(0,Math.sin(t*1.8)*2);
+  mirrorDrawLiveReflect92(gx,cy,76,76,0,.94,440,1.22);
+  g.restore();
   mirrorDrawStarCross90(gx,gy-18-gh-34,1.08,t);
  }
  mirrorDrawCrystalCluster90(gx-210,gy,1.08);
@@ -1383,7 +1393,7 @@ const M93_ROUTES=[
 }));
 function canEnterSanctum93(){return {ok:true}}
 const sanctumAudio93=new Audio('assets/audio/sanctum_enter.mp3');
-settings69.subscribe(prefs=>{sanctumAudio93.volume=sfxOutput69(prefs)});
+settings69.subscribe(prefs=>{sanctumAudio93.volume=sfxOutput69(prefs)*.65});
 function mirrorDoor93(){
  return M93_ROUTES.find(d=>d.from===M55.roomId93&&Math.abs(player.x+player.w/2-d.x)<96&&Math.abs(player.y+player.h-d.y)<48);
 }
@@ -1417,7 +1427,7 @@ function mirrorTickRoute93(dt){
    w.sound=true;
    if(w.mode==='enter_sanctuary'){
     sanctumAudio93.currentTime=0;
-    sanctumAudio93.volume=sfxOutput69(settings69.get());
+    sanctumAudio93.volume=sfxOutput69(settings69.get())*.65;
     sanctumAudio93.play().catch(()=>{});
    }else sfx('prism_turn');
   }

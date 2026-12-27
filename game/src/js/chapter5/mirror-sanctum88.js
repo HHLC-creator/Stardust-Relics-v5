@@ -702,8 +702,7 @@ if(typeof srGuideTarget21==='function'){
    if(M55.depthWalk90||M55.a89.midBoss.engaged)return null;
    if(mirrorSample93()){
     if(M55.roomId93==='courtyard')return {x:6960,y:1260,text:'沿白玉海径向东，在外庭按 R 进入沉穹银殿'};
-    const i=M55.a89.organLit.indexOf(false);
-    if(i>=0)return {...M89_ORGAN_PILLARS[i],text:'琉璃琴室 · 踏响五音或按 R 奏鸣'};
+    if(!mirrorFlag55('organSolved89'))return {x:23330,y:1520,text:'琉璃琴室 · 聆听晶柱，依次奏响四音'};
     if(!mirrorFlag55('innerSanctumVisited90'))return {x:24760,y:1520,text:'中央圣坛 · 按 R 步入主神镜'};
     if(!mirrorFlag55('mirrorEcho'))return {x:25200,y:1520,text:'中央圣坛 · 领悟镜影回溯'};
     if(!mirrorFlag55('underObelisk'))return {x:25760,y:1520,text:'东翼钟庭 · 唤醒镇海古碑'};

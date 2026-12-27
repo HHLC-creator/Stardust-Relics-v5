@@ -35,12 +35,15 @@ function mirrorDamage55(e,side,shot,crescent=0){
    prismBounce88(shot,e);
   }else shot.life=0;
  }
+ const guard=e.type==='knight95'&&side===e.facing&&!crescent&&!shot?.empowered62&&!shot?.damage459&&!e.stagger95;
+ if(guard){burst(e.x+side*18,e.y,'#ffdf99',8);sfx('impact_armor')}
+ else if(e.type==='knight95'){e.stagger95=.8;e.wind95=0}
  if(e.shield&&side===e.facing){
   burst(e.x+side*20,e.y,'#ffdf99',8);sfx('impact_armor');return;
  }
  if(e.shield&&!crescent)mirrorBreakShield55(e);
- e.hp-=crescent||(shot?growthShot30(shot):growthDeal30(e.x,e.y-18,e));
- e.flash=.17;burst(e.x,e.y,'#baffff',10);sfx('impact');
+ e.hp-=guard ? .5 : crescent||(shot?growthShot30(shot):growthDeal30(e.x,e.y-18,e));
+ e.flash=.17;burst(e.x,e.y,'#baffff',10);if(!guard)sfx('impact');
  // 新怪「折光水母灵」受击折射慢速银月光环（可被挥剑弹反或三章《返星护幕》完美反震！）
  if(e.type==='refractJelly'&&e.hp>0){
   for(let i=0;i<4;i++){
@@ -54,7 +57,7 @@ function mirrorDamage55(e,side,shot,crescent=0){
 function mirrorHitEnemies55(ox,oy,angle,reach){
  for(const e of M55.enemies){
   if(!e.alive||e.submerged||e.last===player.attackId||!attackArcHits(ox,oy,angle,e.x,e.y,23,reach))continue;
-  e.last=player.attackId;mirrorDamage55(e,Math.sign(ox-e.x));
+  e.last=player.attackId;mirrorDamage55(e,e.new95&&Math.sin(angle)>.58?0:Math.sign(ox-e.x));
   if(e.type==='prismJelly'&&Math.sin(angle)>.58){
    Object.assign(player,{on:false,vy:-560,dash:0,jumps:1,dashReady:true,inv:Math.max(player.inv,.14)});
   }
@@ -84,7 +87,8 @@ function mirrorTickEnemies55(dt){
   if(!e.alive||e.recoil73&&stepRecoil73(e,dt))continue;
   const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),t=M55.t+e.baseX;
   e.flash=Math.max(0,e.flash-dt);
-  if(e.type==='mirrorDuellist'||e.type==='echoSentinel'){
+  if(e.new95)mirrorMove95(e,dt,dx,dy,d,t);
+  else if(e.type==='mirrorDuellist'||e.type==='echoSentinel'){
    if(e.submerged){
     if(d>=380)continue;
     e.submerged=false;e.facing=Math.sign(dx)||1;mirrorSpawnRipple55(e.x,e.baseY+28);
@@ -159,7 +163,8 @@ function mirrorDrawEnemies55(view,h){
   if(e.x<cam-120||e.x>cam+view+120||e.y<camY-100||e.y>camY+h+100)continue;
   const t=M55.t*3+e.baseX;
   g.save();g.translate(e.x,e.y);
-  // 禁用 g.filter（Chromium Canvas2D filter 会触发整帧软件回退导致掉帧！改用受击纯白高光）
+  if(e.new95){mirrorCreature95(e,t);g.restore();continue}
+  // 禁用滤镜（Chromium Canvas2D filter 会触发整帧软件回退导致掉帧！改用受击纯白高光）
   const hitW=e.flash>0;
   g.drawImage(MC55.pearl,-34,-34,68,68);
   if(e.aim){
@@ -277,4 +282,47 @@ function mirrorDrawEnemies55(view,h){
   if(s.bubble55)mirrorGem55(s.x,s.y,6,'#fff9b9');
  }
  g.restore();
+}
+
+function mirrorGroup95(court){
+ const rows=court?[
+  ['jelly95',4260,1090],['jelly95',4630,1110],['jelly95',5020,1085],['jelly95',5390,1120],
+  ['wisp95',4470,982],['wisp95',5190,990],['wisp95',5600,1060]
+ ]:[
+  ['knight95',21880,1489],['knight95',22180,1148],['knight95',22960,1489],
+  ['seraph95',22360,1020],['seraph95',23140,1160],['seraph95',25640,1100]
+ ];
+ return rows.map(([type,x,y],i)=>({type,x,y,baseX:x,baseY:y,alive:true,new95:true,
+  hp:type==='knight95'?6:3,flash:0,last:-1,facing:-1,cool:1.1+i*.27,stagger95:0,wind95:0}));
+}
+function mirrorMove95(e,dt,dx,dy,d,t){
+ const knight=e.type==='knight95',jelly=e.type==='jelly95',bell=e.type==='seraph95';
+ if(!knight){
+  e.x=e.baseX+Math.sin(t*.85)*22;e.y=e.baseY+Math.sin(t*1.55)*(jelly?19:25);
+ }
+ e.stagger95=Math.max(0,e.stagger95-dt);
+ if(e.stagger95)return;
+ if(e.wind95>0){
+  e.wind95=Math.max(0,e.wind95-dt);
+  if(e.wind95)return;
+  e.cool=knight?1.45:jelly?3.8:2.8;
+  if(knight){
+   e.slice95=.21;sfx('slash');
+   if(dx*e.facing>=0&&Math.abs(dx)<106&&Math.abs(dy)<48&&player.dash<=0)hurt();
+   return;
+  }
+  const n=jelly?8:bell?3:1;
+  for(let i=0;i<n;i++){
+   const a=jelly?i*Math.PI/4:Math.atan2(dy,dx)+(i-(n-1)/2)*.28,s=jelly?82:142;
+   enemyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(bell?65:0),
+    r:7,life:3.5,col:bell?'#ffdc83':'#71ceff',echo95:true,chime95:bell});
+  }
+  if(bell)tone(1046,.17,'sine',.025);
+  return;
+ }
+ e.slice95=Math.max(0,(e.slice95||0)-dt);
+ if(d>450)return;
+ e.facing=Math.sign(dx)||1;e.cool-=dt;
+ if(knight&&Math.abs(dy)<65&&Math.abs(dx)>64)e.x=e.baseX+Math.max(-95,Math.min(95,e.x-e.baseX+e.facing*54*dt));
+ if(e.cool<=0&&(!knight||d<102))e.wind95=.45;
 }

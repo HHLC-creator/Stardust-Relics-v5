@@ -110,7 +110,12 @@ function mirrorTwin55(dt,x,y){
  }
 }
 function mirrorMelee55(ox,oy,angle,reach){
- if(!mirrorReady55()||M55.roomId93==='courtyard')return;
+ if(!mirrorReady55())return;
+ if(mirrorSample93()){
+  mirrorHitEnemies55(ox,oy,angle,reach);
+  for(const a of mirrorSites95())if(a.strike&&attackArcHits(ox,oy,angle,a.x,a.y-(a.kind==='bell95'?35:0),28,reach))mirrorUse95(a);
+  if(M55.roomId93==='courtyard')return;
+ }
  if(M55.roomId93==='sanctuary')return mirrorMeleeAtlantis89(ox,oy,angle,reach);
  const p=player,hit=(x,y,r)=>attackArcHits(ox,oy,angle,x,y,r,reach);
  for(const a of M55.prisms){
@@ -169,9 +174,9 @@ function mirrorTarget55(){
  let best=88,target=null;
  if(!m.diveAnim&&!m.depthWalk90&&!m.boss.engaged&&!m.a89.midBoss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88)){
   target=mirrorDoor93();
-  const allSites=target?[]:m.roomId93==='courtyard'?mirrorCourtSites93:
+  const allSites=target?[]:m.roomId93==='courtyard'?[...mirrorCourtSites93,...mirrorSites95()]:
    m.innerSanctum90?mirrorExtraSites89():m.roomId93==='sanctuary'?
-   [...mirrorSites55,...mirrorExtraSites89(),...M89_ORGAN_PILLARS.map((k,i)=>({...k,i,kind:'key94',repeatable88:true,name:'奏响琉璃管风琴 · '+k.note}))].filter(a=>a.x>=20000):
+   [...mirrorSites95(),...mirrorSites55,...mirrorExtraSites89(),...M89_ORGAN_PILLARS.map((k,i)=>({...k,i,kind:'key94',repeatable88:true,name:'奏响琉璃管风琴 · '+k.note}))].filter(a=>a.x>=20000):
    [...mirrorSites55,...mirrorExtraSites88(),...mirrorExtraSites89()].filter(a=>a.y<=550);
   for(const a of allSites){
    const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
@@ -217,6 +222,7 @@ function mirrorInteract55(){
  mirrorTarget55();
  const m=M55,a=m.target;
  if(!a)return;
+ if(a.site95)return mirrorUse95(a);
  if(a.kind==='key94')return mirrorPlayKey94(a.i);
  if(a.mode&&a.from)return mirrorStartRoomTransition93(a.mode);
  if(a.kind==='lamp'){
@@ -342,6 +348,7 @@ function mirrorTick55(dt){
   }
   if(m.roomId93==='sanctuary')mirrorTickHall94(dt,p,x,y);
   if(m.roomId93==='courtyard')mirrorFoot55(dt,x,y);
+  if(!m.a89.midBoss.engaged)mirrorTickEnemies55(dt);
   mirrorCamera93(false,dt);mirrorTarget55();return;
  }
  if(!m.innerSanctum90&&!p.on&&p.vy>110&&input('jump')&&p.dash<=0){
@@ -488,4 +495,43 @@ function mirrorDrawMechanics55(view,h){
   spectrum55.forEach((c,i)=>mirrorLine55(l.x,l.y+i*3,l.x2,l.y2+i*3,c,2));
  }
  g.restore();
+}
+
+const prisms95=[[21890,1255],[22205,1120]],shrine95=[22520,1175];
+const hallSites95=[
+ {kind:'listen95',x:23330,y:1520,name:'聆听星律晶柱 · 四音示范'},
+ ...prisms95.map(([x,y],i)=>({kind:'turn95',i,x,y,strike:true,name:'旋转星辉棱镜'})),
+ {kind:'chest95',x:22520,y:1179,name:'开启镜廊秘藏晶匣'}
+].map(a=>({...a,site95:true,repeatable88:true}));
+const bellSite95={kind:'bell95',site95:true,strike:true,x:5040,y:945,name:'鸣响潮汐回音钟'};
+function mirrorSites95(){
+ if(M55.roomId93==='courtyard')return mirrorFlag55('oceanBell95')?[]:[bellSite95];
+ return hallSites95.filter(a=>a.kind==='listen95'||(a.strike?!mirrorFlag55('galleryPrism95'):
+  mirrorFlag55('galleryPrism95')&&!mirrorFlag55('galleryChest95')));
+}
+function mirrorUse95(a){
+ if(a.kind==='listen95'){
+  const hall=M55.a89;
+  if(!mirrorFlag55('organSolved89')){hall.progress95=0;hall.organLit.fill(false)}
+  hall.pianoCD.fill(0);hall.demo95={index:0,wait:0};return;
+ }
+ if(a.kind==='turn95'){
+  const r=M55.angles95;
+  r[a.i]=(r[a.i]+1)%4;sfx('prism_turn');burst(a.x,a.y,'#ffedac',12);
+  if(r[0]===1&&r[1]===2){
+   mirrorSet55('galleryPrism95');mirrorBridge95();
+   burst(22520,1175,'#ffefb8',40);mirrorSay55('星光入龛 · 沿晶桥前往东侧秘藏');
+  }
+  return;
+ }
+ if(a.kind==='bell95'){
+  mirrorSet55('oceanBell95');mirrorBridge95();G30.breadShield80=1;g30Save();
+  organSound95(4);mirrorSay55('潮汐回响 · 星桥凝结，生命回满并获得金心');
+ }else{
+  mirrorSet55('galleryChest95');g30ChangeDust(50);g30EnGain(g30EnMax);sfx('collect');
+  mirrorSay55('镜廊秘藏 · +50 ✦ · 生命与星能回满');
+ }
+ player.hp=growthMaxHp30();hpEl.textContent=growthHpText30();
+ burst(a.x,a.y-32,'#fff0b2',36);
+ for(const r of [12,40,68])hitRings.push({x:a.x,y:a.y-32,r,life:.85,max:.85,color:'#8beaff'});
 }

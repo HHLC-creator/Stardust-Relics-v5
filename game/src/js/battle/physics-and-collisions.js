@@ -124,7 +124,7 @@ if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comb
  }
  for(const b of enemyShots){
   if(b.life>0&&attackArcHits(ox,oy,p.attackAngle,b.x,b.y,b.r,reach)){
-   b.life=0;slashParries++;burst(b.x,b.y,'#c3fbff',18);hitRings.push({x:b.x,y:b.y,life:.2,max:.2,r:8,color:'#c3fbff'});shake=Math.max(shake,3.5);combatHitstop=Math.max(combatHitstop,.035);sfx('parry');
+   if(b.echo95)g30EnGain(1);b.life=0;slashParries++;burst(b.x,b.y,'#c3fbff',18);hitRings.push({x:b.x,y:b.y,life:.2,max:.2,r:8,color:'#c3fbff'});shake=Math.max(shake,3.5);combatHitstop=Math.max(combatHitstop,.035);sfx('parry');
    if(boss&&boss.alive&&(level!==1||forestBattle)&&Math.abs(boss.x-p.x)<320){
     if(level===1){forestBossDamage448(.25,'parry')}else if(level===0){moonBossDamage451(.25,'parry')}else{    boss.hp=Math.max(0,boss.hp-.25);boss.flash=.15;
     if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffe6af',50)}}
@@ -312,6 +312,7 @@ if(shot.life>0&&level===2){const had=shot.life;forgeWardenShot17(shot,wallOldX05
 }shots=shots.filter(o=>o.life>0&&o.x>=leftBound&&o.x<rightBound);
  for(const b of enemyShots){
   if(b.life<=0)continue;
+  if(b.chime95)b.vy+=100*dt;
   const ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(stopEnemyShot(b,ox,oy))continue;
   if(typeof aegisBlockShot74==='function'&&aegisBlockShot74(b))continue;

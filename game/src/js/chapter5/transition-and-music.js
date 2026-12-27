@@ -208,8 +208,10 @@ if(typeof MAP37_GEO!=='undefined'&&typeof M37_REG!=='undefined'&&M37_REG[4]){
   Math.round(b.x),Math.round(b.y),Math.round(b.w),Math.round(Math.min(b.h,48)),
   b.kintsugi55?'c':b.reflectTruth55?'p':b.twinGate55?'s':b.specialShortcut08?'p':''
  ]);
- for(const [x,w,y] of [...M94_STEPS,...M94_LEDGES,[4390,180,1060],[5130,185,1080],[6160,1440,1260],[20000,6800,1520]])
+ for(const [x,w,y] of [...M94_STEPS,...M94_LEDGES,[4680,240,945],[4960,320,945],[4390,180,1060],[5130,185,1080],[6160,1440,1260],[20000,6800,1520]])
   plats.push([x,y,w,30,'']);
+ if(mirrorFlag55('oceanBell95'))plats.push([4570,1060,560,22,'p']);
+ if(mirrorFlag55('galleryPrism95'))plats.push([22370,1179,270,22,'p']);
  const zones=[...M55_ZONES,{name:'汐莲海径',x0:3980,x1:6160,y0:540,y1:1980},
   ...M94_WINGS.map((name,i)=>({name,x0:20000+i*1360,x1:21360+i*1360,y0:540,y1:1980}))];
  const labels=zones.map(z=>[z.name,Math.round((z.x0+z.x1)/2),z.y0>500?1200:z.y1<0?-820:260]);

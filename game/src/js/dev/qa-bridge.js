@@ -1065,7 +1065,7 @@
    }
    if(step==='organHall'){
     mirrorPlace55(7600,1320);
-    for(let i=0;i<5;i++)mirrorLightOrgan89(i);
+    for(const i of melody95)mirrorPlayKey94(i);
     mirrorTickAtlantis89(.05);
     mirrorTarget55();
     return {organOpen:mirrorFlag55('organGate89'),prompt:mirrorActionEl55.textContent,bubbles:M55.a89.bubbles.length};

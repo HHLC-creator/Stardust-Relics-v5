@@ -352,7 +352,11 @@ function mirrorRoom93(id){
  m.roomId93=id;
  m.zoneBanner.t=0;
  m.surfaceEnemies94??=m.enemies;
- m.enemies=id==='surface'?m.surfaceEnemies94:[];
+ m.enemies=id==='surface'?m.surfaceEnemies94:
+  id==='courtyard'?(m.courtyardEnemies95??=mirrorGroup95(true)):
+  id==='sanctuary'?(m.sanctuaryEnemies95??=mirrorGroup95(false)):[];
+ if(m.a89){m.a89.demo95=null;m.a89.foot94=-1}
+ m.angles95??=mirrorFlag55('galleryPrism95')?[1,2]:[0,0];
  m.innerSanctum90=id==='innerSanctum';
  mirrorClearEcho90();
  shots=[];enemyShots=[];
@@ -364,7 +368,7 @@ function mirrorRoom93(id){
    platforms=m.layout93.filter(b=>b.y>550&&b.x<3980);
    for(const [x,w,y] of M94_STEPS)
     platforms.push(slab(x,y,w,'step',1430-y));
-   platforms.push(slab(4390,1060,180,'balcony',22),slab(5130,1080,185,'balcony',22),
+   platforms.push(slab(4680,945,240,'balcony',22),slab(4960,945,320,'balcony',22),slab(4390,1060,180,'balcony',22),slab(5130,1080,185,'balcony',22),
     slab(3980,1430,2180,'bed'),slab(6160,1260,1440,'bridge'));
   }else{
    platforms=[slab(room.left,1520,6800,'hall')];
@@ -374,6 +378,7 @@ function mirrorRoom93(id){
    for(const x of [a.left,a.right])platforms.push({x,y:a.top,w:a.wallW,h:a.y-a.top,skin:'glass',m55:1,midBossWall89:true,gone:true});
   }
  }
+ mirrorBridge95();
  // 保持 collect 数组与 got 位次，切房时解除跨房吸附。
  collect.forEach((s,i)=>{
   const [x,y]=M55_STARS[i];
@@ -401,6 +406,7 @@ function mirrorRoomAt93(x,y){
  return 'courtyard';
 }
 function mirrorLand55(x,y,roomId){
+ if(!roomId&&((y===945&&x>=4680&&x<=5280)||(y===1060&&x>=4390&&x<=5130)||(y===1080&&x>=5130&&x<=5315)))roomId='courtyard';
  if(!roomId&&y>550&&x>=3980&&x<16800&&(x>7600||y>1260||x<6160&&y>900&&!M94_STEPS.some(([l,w,f])=>x>=l&&x<=l+w&&y===f))){
   x=3680;y=1160;
  }
@@ -579,4 +585,11 @@ function mirrorSpawnRipple55(x,y,pow=1,col='#d8fcff'){
    mirrorNoticeEl55.style.opacity='0';
   }
  };
+}
+
+function mirrorBridge95(){
+ const court=M55.roomId93==='courtyard';
+ if(!mirrorSample93()||!mirrorFlag55(court?'oceanBell95':'galleryPrism95')||platforms.some(b=>b.bridge95))return;
+ const [x,y,w]=court?[4570,1060,560]:[22370,1179,270];
+ platforms.push({x,y,w,h:22,kind93:'balcony',m55:1,specialShortcut08:true,bridge95:true});
 }
