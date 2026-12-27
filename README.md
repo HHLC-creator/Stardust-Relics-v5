@@ -29,4 +29,4 @@ python game/build.py --mode all
 
 ## 当前最新版本
 
-- **v5.21.1-preview91**（热修第五章全14处对话框[object Object]并升级三皮肤多选项系统）
+- **v5.22.0-preview92**（沉穹真殿：建筑空间学、五层真景深、前景穿行巨柱与全殿实时角色镜像重铸）

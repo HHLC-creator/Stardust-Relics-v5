@@ -274,6 +274,13 @@ function mirrorTick55(dt){
  const m=M55,p=player,view=W/scale,h=H/scale;
  m.t+=dt;m.tide=Math.sin(m.t*.48);
  m.echoCD=Math.max(0,m.echoCD-dt);m.zoneBanner.t=Math.max(0,m.zoneBanner.t-dt);
+ if(m.respawnFade92>0)m.respawnFade92=Math.max(0,m.respawnFade92-dt*2.2);
+ if(m.sanctumGlow92>0)m.sanctumGlow92=Math.max(0,m.sanctumGlow92-dt*1.1);
+ // 顶部宣纸提示条互斥避让 Boss 血条与开局章节大标题，杜绝一切叠字！
+ const bossHudActive92=!!(m.a89?.midBoss?.engaged||m.boss?.engaged);
+ const g30b92=document.getElementById('g30banner');
+ const bannerActive92=!!(g30b92&&parseFloat(getComputedStyle(g30b92).opacity||'0')>.06);
+ mirrorNoticeEl55.style.top=bannerActive92?'162px':(bossHudActive92?'114px':'84px');
  if(m.noticeUntil&&time>=m.noticeUntil){m.noticeUntil=0;mirrorNoticeEl55.style.opacity='0'}
  if(m.echo&&(m.echo.life-=dt)<=0)m.echo=null;
  if(m.trail&&(m.trail.life-=dt)<=0)m.trail=null;

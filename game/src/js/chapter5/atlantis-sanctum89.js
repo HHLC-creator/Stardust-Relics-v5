@@ -29,8 +29,8 @@ const M89_ORGAN_PILLARS=[
  {x:8080,y:1235,freq:880.00,note:'羽'}
 ];
 
-const M90_SANCTUM_BOUNDS={x0:4440,x1:8380,yTop:820,yBot:1620,portalLeft:4460,portalRight:8340};
-const M90_STAIR_ANCHOR={x:7660,y:1520,topY:1292,innerX:17160,innerY:1520};
+const M90_SANCTUM_BOUNDS={x0:4440,x1:10120,yTop:720,yBot:1680,portalLeft:4460,portalRight:10100};
+const M90_STAIR_ANCHOR={x:7660,y:1520,topY:1268,innerX:17160,innerY:1520};
 
 // 5) 玫瑰花窗天桥中段：3 面可转小折光镜（合束显形「月光桥」！）
 const M89_SKY_MIRRORS=[
@@ -70,7 +70,7 @@ function mirrorInitAtlantis89(){
 function mirrorSanctumWeight90(x,y){
  const b=M90_SANCTUM_BOUNDS;
  return Number(M55.innerSanctum90||
-  (M55.realm==='under'&&x>b.portalLeft-10&&x<b.portalRight+10&&y>b.yTop+40));
+  (M55.realm==='under'&&x>=b.portalLeft-10&&x<=b.portalRight+10&&y>b.yTop-80));
 }
 
 function mirrorInBubble89(x,y){
@@ -207,7 +207,10 @@ function mirrorInteractAtlantis89(t){
  const a=M55.a89;
  if(t.kind==='mirrorStairEnter90'){
   if(mirrorFlag55('organGate89'))mirrorStartDepthWalk90('enter');
-  else mirrorSay55(t.name);
+  else{
+   const litN=a.organLit.filter(Boolean).length;
+   mirrorSay55('✦ 五音未齐（'+litN+'/5），潜冲或折光击响两侧琉璃管风琴即可唤醒沉穹主神镜',3.4);
+  }
   return true;
  }
  if(t.kind==='mirrorStairExit90'){
@@ -575,7 +578,20 @@ function mirrorTickMidBoss89(dt,p){
 function mirrorTickAtlantis89(dt){
  if(!M55||!M55.a89)return;
  const a=M55.a89,p=player,px=p.x+p.w/2,py=p.y+p.h/2,feetY=p.y+p.h;
- M55.sanctumInside90+=(mirrorSanctumWeight90(px,py)-M55.sanctumInside90)*Math.min(1,dt*4.8);
+ const inSancNow=mirrorSanctumWeight90(px,py);
+ M55.sanctumInside90+=(inSancNow-M55.sanctumInside90)*Math.min(1,dt*4.2);
+ if(M55.sanctumChimeCD92>0)M55.sanctumChimeCD92=Math.max(0,M55.sanctumChimeCD92-dt);
+ // 跨过西正门厚石门洞进入圣殿瞬间：奏响低沉空灵的大教堂石钟五度和弦 + 柔和圣光涌入仪式感！
+ if(inSancNow&&!M55.wasInSanctum92&&M55.realm==='under'&&!M55.innerSanctum90&&px>4450&&px<4700&&M55.sanctumChimeCD92<=0){
+  M55.sanctumChimeCD92=4.5;
+  M55.sanctumGlow92=1;
+  if(typeof tone==='function'){
+   tone(146.83,.95,'sine',.055); // D3 低沉圣殿共鸣底音
+   tone(220.00,.82,'triangle',.032); // A3 五度石钟泛音
+   tone(293.66,.68,'sine',.024); // D4 清透余韵
+  }
+ }
+ M55.wasInSanctum92=!!inSancNow;
  if(M55.depthWalk90){mirrorTickDepthWalk90(dt);return}
  if(M55.innerSanctum90)return;
 
@@ -1124,93 +1140,116 @@ function mirrorDrawAtlantis89(view,h){
   g.restore();
  }
 
- // 6) 奇观③：大教堂五音琉璃管风琴巨柱 (sanctum_organ.webp) × 2.5D正面纵深宽阔白玉阶梯 (sanctum_stair.webp) × 椭圆主神镜祭坛 (sanctum_mirror.webp)！
- if(8420>cam&&7000<cam+view&&camY+h>670){
+ // 6) 奇观③：通高大教堂五音琉璃管风琴墙 (445~505px) × 宏伟巨构沉穹主神镜 (310×423px + 实时镜中之我！) × 468px 2.5D纵深白玉大阶梯！
+ if(8480>cam&&6960<cam+view&&camY+h>620){
   const floor=M90_STAIR_ANCHOR.y,sx=M90_STAIR_ANCHOR.x;
   g.save();
+  // 中央主神龛通天哥特白玉拱框（将主神镜、阶梯与管风琴统合为一整座具有绝对统治力的宏伟圣坛建筑！）
+  g.save();
+  const nicheW=366,nicheH=640,nicheTop=floor-nicheH;
+  const ng=g.createLinearGradient(sx,nicheTop,sx,floor);
+  ng.addColorStop(0,'rgba(176,232,255,.16)');ng.addColorStop(.52,'rgba(128,204,248,.12)');ng.addColorStop(1,'rgba(32,76,136,.24)');
+  g.fillStyle=ng;
+  g.beginPath();g.moveTo(sx-nicheW/2,floor);g.lineTo(sx-nicheW/2,nicheTop+160);
+  g.quadraticCurveTo(sx,nicheTop-28,sx+nicheW/2,nicheTop+160);
+  g.lineTo(sx+nicheW/2,floor);g.closePath();g.fill();
+  g.strokeStyle='rgba(232,248,255,.68)';g.lineWidth=4;g.stroke();
+  g.strokeStyle='rgba(246,220,155,.58)';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(sx-nicheW/2+10,floor);g.lineTo(sx-nicheW/2+10,nicheTop+165);
+  g.quadraticCurveTo(sx,nicheTop-14,sx+nicheW/2-10,nicheTop+165);
+  g.lineTo(sx+nicheW/2-10,floor);g.stroke();
+  g.restore();
+
+  // 通高大教堂五音琉璃管风琴巨柱（贴合圣坛双侧直冲高穹，与建筑柱廊融为一体！）
   M89_ORGAN_PILLARS.forEach((pil,i)=>{
    const on=a.organLit[i],glow=a.pianoCD[i]>0?1:0;
    if(i===2){
-    // 中央高悬「角」音管星穹共鸣冠（高雅浮于金色星芒十字上方 y=955，互不遮挡！）
-    g.save();g.translate(pil.x,955);
+    // 中央高悬「角」音管星穹共鸣冠（高雅悬于巨构主神镜与星芒十字之上 y=812，绝不遮挡主镜！）
+    g.save();g.translate(pil.x,812);
     if(on){
-     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.52+.18*Math.sin(t*3);
-     g.drawImage(MC55.gold,-54,-54,108,108);g.restore();
+     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.56+.18*Math.sin(t*3);
+     g.drawImage(MC55.gold,-58,-58,116,116);g.restore();
     }
-    for(const [ox,oh] of [[-16,36],[0,52],[16,36]]){
+    for(const [ox,oh] of [[-18,40],[0,58],[18,40]]){
      const pg=g.createLinearGradient(ox,-oh/2,ox,oh/2);
      pg.addColorStop(0,on?'#fff9de':'#d2f4ff');pg.addColorStop(.5,on?'#8ae8ff':'#68a8d8');pg.addColorStop(1,'#3a6c9e');
-     g.fillStyle=pg;g.fillRect(ox-4.5,-oh/2,9,oh);
-     g.strokeStyle=on?'#ffe7a2':'#b4e0f8';g.lineWidth=1.3;g.strokeRect(ox-4.5,-oh/2,9,oh);
+     g.fillStyle=pg;g.fillRect(ox-5,-oh/2,10,oh);
+     g.strokeStyle=on?'#ffe7a2':'#b4e0f8';g.lineWidth=1.4;g.strokeRect(ox-5,-oh/2,10,oh);
     }
-    mirrorGem55(0,0,on?11:8,on?'#fff6cc':'#9eeeff');
+    mirrorGem55(0,0,on?12:8.5,on?'#fff6cc':'#9eeeff');
     g.restore();
    }else{
-    const hOrg=(i===1||i===3)?315:278;
+    const hOrg=(i===1||i===3)?505:445;
     if(ch5Ok('organ')){
      const oi=CH5_ART.organ,wOrg=hOrg*(oi.naturalWidth/oi.naturalHeight);
      g.save();
-     g.globalAlpha=on?1:.84;
+     g.globalAlpha=on?1:.88;
      g.drawImage(oi,pil.x-wOrg/2,floor-hOrg,wOrg,hOrg);
      if(on){
       g.globalCompositeOperation='lighter';
       g.globalAlpha=.46+.16*Math.sin(t*2.8+i);
-      g.drawImage(MC55.pearl,pil.x-66,pil.y-66,132,132);
+      g.drawImage(MC55.pearl,pil.x-72,pil.y-72,144,144);
       g.globalAlpha=.34;
-      g.drawImage(MC55.gold,pil.x-54,floor-hOrg*.78,108,108);
+      g.drawImage(MC55.gold,pil.x-62,floor-hOrg*.78,124,124);
      }
      g.restore();
     }
-    mirrorGem55(pil.x,pil.y,on?12:8,on?'#fff4c2':'#9be4ff');
+    mirrorGem55(pil.x,pil.y,on?13:9,on?'#fff4c2':'#9be4ff');
    }
-   g.fillStyle=glow||on?'#e8fcff':'#7ea8cc';g.fillRect(pil.x-42,floor-4,84,4.5);
-   g.fillStyle=glow||on?'#f6dc9b':'rgba(218,244,255,.45)';g.fillRect(pil.x-40,floor-5.5,80,1.4);
-   if(glow){g.save();g.globalCompositeOperation='lighter';g.drawImage(MC55.pearl,pil.x-42,floor-48,84,60);g.restore();}
+   g.fillStyle=glow||on?'#e8fcff':'#7ea8cc';g.fillRect(pil.x-46,floor-4,92,4.5);
+   g.fillStyle=glow||on?'#f6dc9b':'rgba(218,244,255,.45)';g.fillRect(pil.x-44,floor-5.5,88,1.5);
+   if(glow){g.save();g.globalCompositeOperation='lighter';g.drawImage(MC55.pearl,pil.x-46,floor-52,92,64);g.restore();}
   });
 
-  // 中央高潮奇观：2.5D 纵深白玉阶梯 + 顶台水晶簇椭圆主神镜 + 金色八芒星芒十字！
+  // 中央高潮巨构圣物：278×379px 沉穹主神镜（占720p视口高 ~53% 且 100% 完整入框带星芒十字！）+ 实时「镜中之我」角色镜像 + 468px 2.5D 白玉大阶梯！
   const open=mirrorFlag55('organGate89');
   if(ch5Ok('mirror')){
    const mi=CH5_ART.mirror;
-   const mw=192,mh=mw*(mi.naturalHeight/mi.naturalWidth);
-   const myTop=M90_STAIR_ANCHOR.topY-mh+40;
+   const mw=278,mh=mw*(mi.naturalHeight/mi.naturalWidth);
+   const myTop=M90_STAIR_ANCHOR.topY-mh+86;
    if(open){
-    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.54+.18*Math.sin(t*2.2);
-    g.drawImage(MC55.aurora,sx-138,myTop-18,276,mh+30);g.restore();
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.56+.18*Math.sin(t*2.2);
+    g.drawImage(MC55.aurora,sx-195,myTop-24,390,mh+40);g.restore();
    }
+   // 主镜左右底座对称大冰蓝晶簇（呼应模拟图主镜两侧环绕晶簇！）
+   mirrorDrawCrystalCluster90(sx-116,M90_STAIR_ANCHOR.topY+24,1.46);
+   mirrorDrawCrystalCluster90(sx+116,M90_STAIR_ANCHOR.topY+24,1.46);
    g.drawImage(mi,sx-mw/2,myTop,mw,mh);
+   // 主神镜椭圆镜面内的实时「镜中之我」大尺度角色倒影（空灵克制，照见自己却绝不喧宾夺主！）
+   if(typeof mirrorDrawLiveReflect92==='function'){
+    mirrorDrawLiveReflect92(sx,myTop+mh*.45,mw*.25,mh*.28,0,open?.42:.36,420,1.14);
+   }
    if(open){
     g.save();
-    g.beginPath();g.ellipse(sx,myTop+mh*.45,46,68,0,0,Math.PI*2);g.clip();
+    g.beginPath();g.ellipse(sx,myTop+mh*.45,mw*.24,mh*.26,0,0,Math.PI*2);g.clip();
     g.globalCompositeOperation='lighter';
-    g.globalAlpha=.42+.16*Math.sin(t*2.8);
-    g.drawImage(MC55.pearl,sx-64,myTop+mh*.45-64,128,128);
-    for(let k=0;k<6;k++){
-     const px=sx+Math.sin(t*1.6+k*1.7)*26,py=myTop+mh*.72-((t*28+k*24)%120);
-     mirrorGem55(px,py,3.2,k%2?'#fff6cc':'#ccf8ff');
+    g.globalAlpha=.34+.14*Math.sin(t*2.8);
+    g.drawImage(MC55.pearl,sx-86,myTop+mh*.45-86,172,172);
+    for(let k=0;k<8;k++){
+     const px=sx+Math.sin(t*1.6+k*1.7)*40,py=myTop+mh*.72-((t*30+k*26)%160);
+     mirrorGem55(px,py,3.4,k%2?'#fff6cc':'#ccf8ff');
     }
     g.restore();
    }
-   mirrorDrawStarCross90(sx,myTop-44,open?1.14:.88,t);
+   mirrorDrawStarCross90(sx,myTop-22,open?1.24:1.02,t);
   }
   if(ch5Ok('stair')){
    const si=CH5_ART.stair;
-   const sw=408,sh=sw*(si.naturalHeight/si.naturalWidth);
-   const syTop=floor-sh+10;
+   const sw=468,sh=sw*(si.naturalHeight/si.naturalWidth);
+   const syTop=floor-sh+12;
    g.drawImage(si,sx-sw/2,syTop,sw,sh);
    g.save();g.globalCompositeOperation='lighter';
    const lPulse=.54+.16*Math.sin(t*2.6);
    g.globalAlpha=lPulse;
-   g.drawImage(MC55.gold,sx-sw*.44-32,syTop+sh*.52-32,64,64);
-   g.drawImage(MC55.gold,sx+sw*.44-32,syTop+sh*.52-32,64,64);
-   g.drawImage(MC55.gold,sx-sw*.21-30,syTop+sh*.14-30,60,60);
-   g.drawImage(MC55.gold,sx+sw*.21-30,syTop+sh*.14-30,60,60);
-   if(open){
-    g.globalAlpha=.34+.14*Math.sin(t*3.2);
-    for(let step=0;step<5;step++){
-     const fy=floor-18-step*38,fw=82-step*8;
-     g.fillStyle='#fff4cc';g.fillRect(sx-fw/2,fy,fw,2.2);
-    }
+   g.drawImage(MC55.gold,sx-sw*.44-34,syTop+sh*.52-34,68,68);
+   g.drawImage(MC55.gold,sx+sw*.44-34,syTop+sh*.52-34,68,68);
+   g.drawImage(MC55.gold,sx-sw*.21-32,syTop+sh*.14-32,64,64);
+   g.drawImage(MC55.gold,sx+sw*.21-32,syTop+sh*.14-32,64,64);
+   // 阶梯脚下轻盈月银交互引导光纹（无论开启前后，都让玩家直观感受到这是一组可踏上的仪典阶梯！）
+   g.globalAlpha=(open?.46:.22)+.12*Math.sin(t*3.2);
+   for(let step=0;step<5;step++){
+    const fy=floor-20-step*44,fw=106-step*11;
+    g.fillStyle=open?'#fff4cc':'#d4f4ff';g.fillRect(sx-fw/2,fy,fw,2.4);
    }
    g.restore();
   }

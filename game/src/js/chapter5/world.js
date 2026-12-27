@@ -113,7 +113,7 @@ const mirrorNoticeEl55=(()=>{
 
 const mirrorActionEl55=(()=>{
  const b=document.createElement('button');b.id='mirrorAction55';b.type='button';b.className='hide';
- b.style.cssText='position:fixed;left:50%;bottom:max(66px,calc(48px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:2px;background:linear-gradient(180deg,rgba(244,250,255,.94),rgba(224,238,248,.92));border:1px solid #9ec4dc;border-left:3px solid #d4b06a;color:#1b2f45;font:600 13px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif;letter-spacing:.7px;box-shadow:0 8px 22px rgba(6,16,34,.36),inset 0 1px 0 rgba(255,255,255,.85);cursor:pointer;touch-action:manipulation';
+ b.style.cssText='position:fixed;left:50%;bottom:max(66px,calc(48px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:10px;max-width:min(700px,92vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 18px 8px 12px;border-radius:2px;background:linear-gradient(180deg,rgba(244,250,255,.94),rgba(224,238,248,.92));border:1px solid #9ec4dc;border-left:3px solid #d4b06a;color:#1b2f45;font:600 13px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif;letter-spacing:.7px;box-shadow:0 8px 22px rgba(6,16,34,.36),inset 0 1px 0 rgba(255,255,255,.85);cursor:pointer;touch-action:manipulation';
  document.body.appendChild(b);return b;
 })();
 
@@ -193,40 +193,37 @@ function mirrorBuildLayout55(){
  add(2760,1040,200,20,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(2480,985,180,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(2060,940,340,36,'under'); // 逆流银瀑秘坛（心之碎片 m5_1！）
- // 外立面西正门的三段下行踏阶。
- add(4040,1215,155,22,'under',{specialShortcut08:true,corbel90:true});
- add(4190,1315,160,22,'under',{specialShortcut08:true,corbel90:true});
- add(4330,1415,160,22,'under',{specialShortcut08:true,corbel90:true});
- // 西殿气泡圣所与两翼挑台。
- add(4460,1520,860,76,'under',{bubbleFloor89:true,mirrorFloor90:true});
- add(4475,1340,175,22,'under',{specialShortcut08:true,corbel90:true});
- add(5115,1360,185,22,'under',{specialShortcut08:true,corbel90:true});
- add(5320,1405,155,22,'under',{specialShortcut08:true,corbel90:true});
- // 中殿上层镇海碑、日晷与下层退潮秘匣。
- add(5460,1300,520,30,'under',{corbel90:true,specialShortcut08:true});
- add(5460,1520,680,76,'under',{tideVault89:true,gone:true,mirrorFloor90:true,specialShortcut08:true});
- add(6020,1265,185,22,'under',{specialShortcut08:true,corbel90:true});
- add(6220,1300,145,24,'under',{corbel90:true});
- // 镜渊探宝回溯：从坑底可踏左侧银涡脱困。
- add(6350,1520,260,48,'under');
- add(6348,1320,18,210,'under');
- add(6594,1320,18,210,'under');
+ // 外立面西正门连贯三段下行白玉踏阶（零门口缝隙，自然跨过西石门廊直抵西殿镜面地坪！）
+ add(4020,1220,165,24,'under',{specialShortcut08:true,corbel90:true});
+ add(4165,1320,165,24,'under',{specialShortcut08:true,corbel90:true});
+ add(4305,1420,165,24,'under',{specialShortcut08:true,corbel90:true});
+ // 西殿气泡圣所主地坪（向左延伸入西门洞下 x=4420，彻底消灭门口 15px 跌落缝）+ 精准对齐 P0(4499)-P1(4871)-P2(5244) 柱间连拱挑台（0 横劈柱身！）
+ add(4420,1520,900,80,'under',{bubbleFloor89:true,mirrorFloor90:true});
+ add(4545,1345,275,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
+ add(4925,1355,270,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
+ add(5275,1410,185,22,'under',{specialShortcut08:true,corbel90:true});
+ // 中殿上层镇海碑/日晷双柱主高台（精准架于 P3(5616) 与 P4(5988) 承重柱之间，附落地石拱腿）与下层退潮秘匣
+ add(5470,1300,535,30,'under',{corbel90:true,specialShortcut08:true,pillarLegs92:1520});
+ add(5460,1520,680,80,'under',{tideVault89:true,gone:true,mirrorFloor90:true,specialShortcut08:true});
+ add(6035,1290,280,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
+ // 镜渊探宝回溯白玉雕花沉井（紧贴 P5(6361) 与 P6(6733) 柱墩，彻底告别深蓝直方盒！）
+ add(6350,1520,260,56,'under',{mirrorFloor90:true});
+ add(6348,1300,22,226,'under',{wellWall92:true});
+ add(6592,1300,22,226,'under',{wellWall92:true});
 
- // ====== Zone 4B: 逆流月渊 · 管风琴大厅与镜影圣坛 ======
- add(6620,1300,420,46,'under',{corbel90:true});
- // 两翼挑台留出中央主镜纵深阶梯的空间。
- add(7060,1520,1320,80,'under',{organHall89:true,mirrorFloor90:true});
- add(7010,1320,195,22,'under',{specialShortcut08:true,corbel90:true});
- add(7220,1390,195,22,'under',{specialShortcut08:true,corbel90:true});
- add(7880,1375,205,22,'under',{specialShortcut08:true,corbel90:true});
- add(8145,1355,185,22,'under',{specialShortcut08:true,corbel90:true});
- add(8340,1430,170,22,'under',{specialShortcut08:true,corbel90:true});
- // 银穹摆钟灵战场与通往双莲门、归井C的主殿。
+ // ====== Zone 4B: 逆流月渊 · 沉穹中央大圣殿（管风琴墙 × 巨构主神镜 × 2.5D纵深阶梯） ======
+ add(6620,1300,440,46,'under',{corbel90:true,pillarLegs92:1520});
+ // 中央主殿宽幅浅镜面大理石主地坪 + 两翼精准跨柱挑台（P7-P8 与 P9-P10 之间，为中央 P8-P9 巨构主镜与大阶梯让出完整视觉中心！）
+ add(7060,1520,1320,84,'under',{organHall89:true,mirrorFloor90:true});
+ add(7145,1345,285,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
+ add(7895,1345,285,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
+ add(8265,1425,245,24,'under',{specialShortcut08:true,corbel90:true});
+ // 银穹摆钟灵战场与通往双莲门、归井C的东钟楼露台（连贯白玉拱廊收口，0 矩形截断！）
  const arena=M89_MID_ARENA;
- add(8540,arena.y,850,96,'under',{mirrorFloor90:true});
- add(9390,arena.y,650,96,'under');
- add(8630,1195,115,18,'under',{specialShortcut08:true,corbel90:true});
- add(9190,1195,115,18,'under',{specialShortcut08:true,corbel90:true});
+ add(8510,arena.y,880,96,'under',{mirrorFloor90:true});
+ add(9390,arena.y,650,96,'under',{mirrorFloor90:true});
+ add(8625,1195,125,20,'under',{specialShortcut08:true,corbel90:true});
+ add(9185,1195,125,20,'under',{specialShortcut08:true,corbel90:true});
  for(const x of [arena.left,arena.right]){
   add(x,arena.top,arena.wallW,1380-arena.top,'glass',{midBossWall89:true,gone:true});
  }
@@ -344,12 +341,22 @@ const M55_STARS=[
 
 function mirrorCamTargetY55(groundY,h){
  const shoreTy=MIRROR_Y55-h*.565;
- // 深海沉穹圣殿 (groundY>=1150) 使用黄金构图比例 h*.705，一镜收尽哥特高穹、星芒十字、主神镜、纵深阶梯与宽幅镜面地板倒影！
- const ratio=groundY>=1150?.705:.58;
+ // 深海沉穹圣殿使用黄金构图比例；中央巨构主镜区(x=7100..8260)略微抬镜至 h*.81，一镜完整收尽八芒星芒十字、379px巨构主神镜、通高管风琴、468px纵深阶梯与宽幅镜面地板倒影！
+ const px=player?player.x+player.w/2:0;
+ const inCenterHall=M55&&M55.realm==='under'&&!M55.innerSanctum90&&groundY>=1440&&px>7080&&px<8260;
+ const ratio=inCenterHall?.81:(groundY>=1150?.735:.58);
  const freeTy=groundY-h*ratio;
  const sm=v=>{const c=Math.max(0,Math.min(1,v));return c*c*(3-2*c)};
  const freeW=Math.max(sm((220-groundY)/260),sm((groundY-470)/160));
- return Math.max(-1380,Math.min(1380,shoreTy*(1-freeW)+freeTy*freeW));
+ const raw=shoreTy*(1-freeW)+freeTy*freeW;
+ // 圣殿内限制镜头上界，确保跳至最高挑台时视口顶部仍被厚重哥特石穹顶稳稳包覆，绝不露出平直贴图截断线！
+ if(M55&&M55.realm==='under'&&!M55.innerSanctum90){
+  if(px>4400&&px<10100){
+   const minY=px>8480?665:735;
+   return Math.max(minY,Math.min(1380,raw));
+  }
+ }
+ return Math.max(-1380,Math.min(1380,raw));
 }
 
 function mirrorInnerCamX90(x,view){
@@ -399,8 +406,9 @@ function mirrorRespawn55(){
  if(typeof mirrorBossReset55==='function')mirrorBossReset55();
  // 战斗中在逆流月渊星灯复活时，落在锁墙外的西侧踏阶。
  const arenaRespawn=lp.id==='abyss'&&M55.a89?.midBoss.engaged;
- const x=arenaRespawn?8425:lp.x,y=arenaRespawn?1430:lp.y;
+ const x=arenaRespawn?8390:lp.x,y=arenaRespawn?1425:lp.y;
  mirrorPlace55(x,y);
+ M55.respawnFade92=1;
  mirrorSpawnRipple55(x,y,1.3);
  mirrorSay55('✦ 镜波重聚 · 回到星灯「'+lp.name+'」',2.6);
 }
@@ -453,6 +461,10 @@ function mirrorInit55(){
   depthBack90:false,
   innerSanctum90:false,
   sanctumInside90:0,
+  wasInSanctum92:false,
+  sanctumChimeCD92:0,
+  sanctumGlow92:0,
+  respawnFade92:0,
   zoneId:'',
   zoneBanner:{name:'',sub:'',t:0},
   noticeUntil:0,
