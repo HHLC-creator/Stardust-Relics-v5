@@ -367,7 +367,67 @@ function mirrorInnerCamX90(x,view){
 
 function mirrorInnerCamY90(h){return M90_INNER_ROOM.floorY-h*.72}
 
-function mirrorLand55(x,y){
+// 房间只属于当前运行实例。旧档仍以星灯恢复，旧廊与外庭共享坐标、隔离实体。
+const M93_ROOMS={
+ courtyard:{left:2060,right:5660,floorY:1260,door:5130,name:'圣殿外庭'},
+ vestibule:{left:20000,right:21600,floorY:1520,door:20190,east:21480,name:'观海前厅'},
+ legacyHall:{left:4020,door:4490,floorY:1520,name:'深殿旧廊'},
+ innerSanctum:M90_INNER_ROOM,
+ corridor:null,organRoom:null,altar:null
+};
+function mirrorSample93(){return M55.roomId93==='courtyard'||M55.roomId93==='vestibule'}
+function mirrorRoom93(id){
+ const m=M55;
+ if(m.roomId93===id)return;
+ m.roomId93=id;
+ m.zoneBanner.t=0;
+ m.legacyEnemies93??=m.enemies;
+ m.enemies=mirrorSample93()?[]:m.legacyEnemies93;
+ m.innerSanctum90=id==='innerSanctum';
+ mirrorClearEcho90();
+ shots=[];enemyShots=[];
+ const court=id==='courtyard',hall=id==='vestibule',room=M93_ROOMS[id];
+ platforms=m.layout93;
+ if(court||hall){
+  const slab=(x,y,w,kind,h=800)=>({x,y,w,h,kind93:kind,m55:1,specialShortcut08:kind==='balcony'});
+  if(court){
+   platforms=m.layout93.filter(b=>b.y>550&&b.x<3980);
+   for(let i=0;i<3;i++)platforms.push(slab(3980+i*60,1185+i*25,60,'step'));
+   platforms.push(slab(4160,room.floorY,room.right-4160,'bridge'));
+  }else{
+   // 原图中阳台左端与镜柱托座等高，整段石面均可站立。
+   platforms=[slab(room.left,room.floorY,room.right-room.left,'hall'),slab(20978,1203,340,'balcony',22)];
+  }
+ }
+ // 保持 collect 数组与 got 位次，切房时解除跨房吸附。
+ collect.forEach((s,i)=>{
+  const [x,y]=M55_STARS[i];
+  s.y=hall||court&&(x>=3980||y<=550)?-30000:y;
+  s.mx=s.my=null;s.mLock86=false;s.mTrail=[];
+ });
+}
+function mirrorCamera93(snap=false,dt=1/60){
+ const room=M93_ROOMS[M55.roomId93],v=W/scale,h=H/scale;
+ const x=player.x+player.w/2,feet=player.y+player.h;
+ const target=v>room.right-room.left?(room.left+room.right-v)/2:
+  Math.max(room.left,Math.min(room.right-v,x-v*.46));
+ const floor=M55.roomId93==='courtyard'?Math.min(1260,1160+Math.max(0,x-3980)*.5):room.floorY;
+ const west=Math.max(0,Math.min(1,(4480-x)/500));
+ const bottomBand=Math.min(156,Math.max(96,h*.235));
+ const ty=Math.min(floor-h+bottomBand+west*70,feet-175);
+ cam=snap||v>=room.right-room.left?target:
+  Math.max(room.left,Math.min(room.right-v,cam+(target-cam)*(1-Math.exp(-9*dt))));
+ camY=snap?ty:camY+(ty-camY)*(1-Math.exp(-6.6*dt));
+}
+function mirrorRoomAt93(x,y){
+ if(y<=550)return 'surface';
+ if(x>=M93_ROOMS.vestibule.left)return 'vestibule';
+ if(x>=16800)return 'innerSanctum';
+ const court=M93_ROOMS.courtyard;
+ return x<=3980||(x<=court.right&&y<=1320)?'courtyard':'legacyHall';
+}
+function mirrorLand55(x,y,roomId){
+ mirrorRoom93(roomId||mirrorRoomAt93(x,y));
  player.x=x-player.w/2;
  player.y=y-player.h;
  player.vx=0;player.vy=0;player.on=true;player.jumps=0;player.dashReady=true;player.dash=0;
@@ -383,18 +443,19 @@ function mirrorLand55(x,y){
  cam=M55?.innerSanctum90?mirrorInnerCamX90(x,view):Math.max(0,Math.min(Math.max(0,WORLD-view),x-view*.46));
  camY=M55?.innerSanctum90?mirrorInnerCamY90(h):mirrorCamTargetY55(y,h);
  camVelocity=0;
+ if(mirrorSample93())mirrorCamera93(true);
 }
 
-function mirrorPlace55(x,y){
+function mirrorPlace55(x,y,roomId){
  if(!player)return;
  if(M55){
   if(M55.a89?.midBoss.engaged)mirrorResetMidBoss89();
   mirrorResetDepth90();
-  const inner=x>=16800&&x<=18400;
-  if(inner!==M55.innerSanctum90)mirrorClearEcho90();
-  M55.innerSanctum90=inner;
+  mirrorClearEcho90();
+  M55.target=null;
+  mirrorActionEl55.classList.add('hide');
  }
- mirrorLand55(x,y);
+ mirrorLand55(x,y,roomId);
 }
 
 function mirrorRespawn55(){
@@ -421,7 +482,7 @@ function mirrorSyncWorldFlags55(){
  const echoGateOpen=mirrorFlag55('echoGate88');
  const tideEbbed=mirrorFlag55('sundialEbb89');
  const moonBridgeUp=mirrorFlag55('moonBridge89');
- for(const b of platforms){
+ for(const b of M55.layout93){
   if(b.bridge55)b.gone=!bridgeUp;
   if(b.twinGate55)b.gone=twinOpen;
   if(b.prismBloom55==='rainbow')b.gone=!rainbowDone;
@@ -481,7 +542,7 @@ function mirrorInit55(){
   diveDir:'down'
  };
 
- platforms=mirrorBuildLayout55();
+ platforms=M55.layout93=mirrorBuildLayout55();
  spikes=[];saws=[];lasers=[];meteorites=[];bouncePads=[];windZones=[];enemies=[];enemyShots=[];shots=[];bossMarks=[];
  boss=null; // 第五章使用专属三阶段 M55.boss（潮汐观测者），不启用旧版通用占位 boss
  collect=M55_STARS.map(([x,y],i)=>({x,y,got:s.stars.includes(i)}));
@@ -533,6 +594,7 @@ function mirrorSpawnRipple55(x,y,pow=1,col='#d8fcff'){
 {
  const origSetup55=setup;
  setup=function(){
+  if(M55?.depthWalk90?.route93)mirrorResetDepth90();
   origSetup55();
   if(level===4){
    mirrorInit55();

@@ -68,6 +68,7 @@ function mirrorInitAtlantis89(){
 }
 
 function mirrorSanctumWeight90(x,y){
+ if(mirrorSample93())return Number(M55.roomId93==='vestibule');
  const b=M90_SANCTUM_BOUNDS;
  return Number(M55.innerSanctum90||
   (M55.realm==='under'&&x>=b.portalLeft-10&&x<=b.portalRight+10&&y>b.yTop-80));
@@ -75,10 +76,14 @@ function mirrorSanctumWeight90(x,y){
 
 function mirrorInBubble89(x,y){
  const b=M89_BUBBLE_SANCTUM;
- return M55.realm==='under'&&!M55.innerSanctum90&&Math.hypot(x-b.x,y-b.y)<b.r;
+ return !mirrorSample93()&&M55.realm==='under'&&!M55.innerSanctum90&&Math.hypot(x-b.x,y-b.y)<b.r;
 }
 
 function mirrorResetDepth90(){
+ if(M55.depthWalk90?.route93){
+  if(M55.depthWalk90.t<2.4)sanctumAudio93.pause();
+  resetButtons();jumpBuffer=coyote=attackBufferTime=0;
+ }
  Object.assign(M55,{depthWalk90:null,depthFade90:0,depthScale90:1,depthBack90:false});
 }
 
@@ -87,18 +92,23 @@ function mirrorClearEcho90(){
  mirrorEcho88=mirrorSlash88=null;
 }
 
-function mirrorStartDepthWalk90(mode){
- const m=M55,p=player,stair=M90_STAIR_ANCHOR,enter=mode==='enter';
- if(!mirrorReady55()||m.innerSanctum90===enter)return;
+function mirrorLockWalk93(){
+ const p=player;
  if(devTools?.fly)devTools.setToggle('fly',false);
- m.depthWalk90={mode,t:0,dur:enter?1.35:1.18,startX:p.x+p.w/2,startY:stair.y,swapped:false,stepSoundIdx:0};
- m.depthBack90=enter;
  mirrorClearEcho90();
- resetButtons();
+ resetButtons();jumpBuffer=coyote=attackBufferTime=0;
  endMend41();
  C30.snd?.stop();
  Object.assign(C30,{snd:null,hold:0,charge:0,full:false,fireId:-1,lunged:false});
  Object.assign(p,{vx:0,vy:0,on:true,dash:0,attack:0,charged30:false,arc61:false,inv:Math.max(p.inv,1.6)});
+}
+
+function mirrorStartDepthWalk90(mode){
+ const m=M55,p=player,stair=M90_STAIR_ANCHOR,enter=mode==='enter';
+ if(!mirrorReady55()||m.innerSanctum90===enter)return;
+ mirrorLockWalk93();
+ m.depthWalk90={mode,t:0,dur:enter?1.35:1.18,startX:p.x+p.w/2,startY:stair.y,swapped:false,stepSoundIdx:0};
+ m.depthBack90=enter;
  sfx('prism_turn');
 }
 
@@ -1360,4 +1370,63 @@ function mirrorDrawAtlantis89(view,h){
  }
 
  g.restore();
+}
+
+// 共用背影步行锁与取消路径，缩放仅存在于当前演出帧。
+const M93_ROUTES=[
+ ['enter_vestibule','courtyard','door','vestibule','door','进入沉穹银殿'],
+ ['return_court','vestibule','door','courtyard','door','返回圣殿外庭'],
+ ['enter_legacy','vestibule','east','legacyHall','door','前往深殿旧廊（解谜 · 管风琴 · 银穹摆钟灵）'],
+ ['return_hall','legacyHall','door','vestibule','east','返回观海前厅']
+].map(([mode,from,key,to,dest,name])=>({
+ mode,from,to,name,light:from==='courtyard'?150:from==='legacyHall'?80:key==='east'?137:230,
+ x:M93_ROOMS[from][key],y:M93_ROOMS[from].floorY,dest:M93_ROOMS[to][dest]
+}));
+function canEnterSanctum93(){return {ok:true}}
+const sanctumAudio93=new Audio('assets/audio/sanctum_enter.mp3');
+settings69.subscribe(prefs=>{sanctumAudio93.volume=sfxOutput69(prefs)});
+function mirrorDoor93(){
+ return M93_ROUTES.find(d=>d.from===M55.roomId93&&Math.abs(player.x+player.w/2-d.x)<96&&Math.abs(player.y+player.h-d.y)<48);
+}
+function mirrorStartRoomTransition93(mode){
+ if(!mirrorReady55())return;
+ const d=mirrorDoor93();
+ if(!d||d.mode!==mode)return;
+ if(mode==='enter_vestibule'){
+  const gate=canEnterSanctum93();
+  if(!gate.ok){mirrorSay55(gate.message||'星门尚未开启');return}
+ }
+ mirrorLockWalk93();
+ M55.depthWalk90={mode,route93:d,t:0,lastMs:performance.now(),startX:player.x,startY:player.y,swapped:false};
+ M55.depthBack90=true;
+ M55.zoneBanner.t=M55.noticeUntil=0;
+ mirrorNoticeEl55.style.opacity='0';mirrorTarget55();
+}
+function mirrorTickRoute93(dt){
+ const m=M55,w=m.depthWalk90,d=w.route93,p=player;
+ if(p.hp<=0){mirrorRespawn55();return}
+ // 物理步长封顶 33ms；单帧上限 80ms 防止偶发卡顿或截图直接跳过星光绽放演出。
+ const now=performance.now(),elapsed=(now-w.lastMs)/1000;
+ w.lastMs=now;
+ w.cover93=false;
+ const t=w.t+=Math.min(.08,Math.max(dt,elapsed));
+ if(!w.swapped){
+  const u=mirrorEaseDepth90(t/.45);
+  p.x=w.startX+(d.x-p.w/2-w.startX)*u;
+  p.y=w.startY+(d.y-p.h-w.startY)*u;
+  if(t>=.35&&!w.sound){
+   w.sound=true;
+   if(w.mode==='enter_vestibule'){
+    sanctumAudio93.currentTime=0;
+    sanctumAudio93.volume=sfxOutput69(settings69.get());
+    sanctumAudio93.play().catch(()=>{});
+   }else sfx('prism_turn');
+  }
+  if(t>=1.55){
+   w.swapped=w.cover93=true;m.depthBack90=false;
+   mirrorLand55(d.dest,M93_ROOMS[d.to].floorY,d.to);
+   p.face=d.to==='courtyard'||d.dest===M93_ROOMS.vestibule.east?-1:1;
+  }
+ }
+ if(t>=2.4&&!w.cover93){mirrorResetDepth90();mirrorTarget55()}
 }

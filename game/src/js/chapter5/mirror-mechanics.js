@@ -110,7 +110,7 @@ function mirrorTwin55(dt,x,y){
  }
 }
 function mirrorMelee55(ox,oy,angle,reach){
- if(!mirrorReady55())return;
+ if(!mirrorReady55()||mirrorSample93())return;
  const p=player,hit=(x,y,r)=>attackArcHits(ox,oy,angle,x,y,r,reach);
  for(const a of M55.prisms){
   if(mirrorFlag55('rainbowSolved')||a.last===p.attackId||!(hit(a.x,a.y,30)||hit(a.x,a.handle,18)))continue;
@@ -162,12 +162,14 @@ const mirrorSites55=[
  {x:9120,y:1340,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
  {x:2180,y:940,kind:'shard1',name:'拾取心之碎片'}
 ];
+const mirrorCourtSites93=mirrorSites55.filter(s=>s.x<3980&&s.y>550);
 function mirrorTarget55(){
  const m=M55,p=player;
  let best=88,target=null;
  if(!m.diveAnim&&!m.depthWalk90&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88)){
-  const extra89=mirrorExtraSites89();
-  const allSites=m.innerSanctum90?extra89:[...mirrorSites55,...mirrorExtraSites88(),...extra89];
+  target=mirrorDoor93();
+  const extra89=mirrorSample93()?[]:mirrorExtraSites89();
+  const allSites=target?[]:mirrorSample93()?mirrorCourtSites93:m.innerSanctum90?extra89:[...mirrorSites55,...mirrorExtraSites88(),...extra89];
   for(const a of allSites){
    const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
    const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
@@ -212,6 +214,7 @@ function mirrorInteract55(){
  mirrorTarget55();
  const m=M55,a=m.target;
  if(!a)return;
+ if(a.mode&&a.from)return mirrorStartRoomTransition93(a.mode);
  if(a.kind==='lamp'){
   if(m.s.lamps.includes(a.id)&&m.s.lamps.length>1){
    const options=M55_LAMPS.filter(l=>l.id!==a.id&&m.s.lamps.includes(l.id)).map(l=>[l.name,()=>mirrorRest55(l,true)]);
@@ -287,6 +290,7 @@ function mirrorTick55(dt){
  for(const a of m.prisms)a.glow=Math.max(0,a.glow-dt*2);
  for(const a of m.bouncePrisms){a.cool=Math.max(0,a.cool-dt);a.glow=Math.max(0,a.glow-dt*2)}
  mirrorParticles55(dt);
+ if(m.depthWalk90?.route93)return mirrorTickRoute93(dt);
  if(m.depthWalk90){
   mirrorTickAtlantis89(dt);
   if(m.depthWalk90?.mode==='enter'&&!m.depthWalk90.swapped){
@@ -329,9 +333,14 @@ function mirrorTick55(dt){
   if(p.hp<=0){mirrorRespawn55();mirrorTarget55();return}
   const rx=typeof m.safeX==='number'?m.safeX:(M55_LAMPS.find(l=>l.id===m.s.lamp)||M55_LAMPS[0]).x;
   const ry=typeof m.safeY==='number'?m.safeY:(M55_LAMPS.find(l=>l.id===m.s.lamp)||M55_LAMPS[0]).y;
-  mirrorPlace55(rx,ry);p.inv=Math.max(p.inv,1.25);mirrorSpawnRipple55(rx,ry,1.3);
+  mirrorPlace55(rx,ry,m.roomId93);p.inv=Math.max(p.inv,1.25);mirrorSpawnRipple55(rx,ry,1.3);
   mirrorSay55('✦ 镜波轻托，回到最近的安全踏石',2.0);
   mirrorTarget55();return;
+ }
+ if(mirrorSample93()){
+  m.zoneId=m.roomId93;
+  if(m.roomId93==='courtyard')mirrorFoot55(dt,x,y);
+  mirrorCamera93(false,dt);mirrorTarget55();return;
  }
  if(!m.innerSanctum90&&!p.on&&p.vy>110&&input('jump')&&p.dash<=0){
   p.vy+=(155-p.vy)*Math.min(1,dt*11);

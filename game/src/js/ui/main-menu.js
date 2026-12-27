@@ -202,6 +202,7 @@ $('saveSelectBack').onclick=()=>goToCover21($('menuStart'));
 $('wakeMenu').onclick=()=>goToCover21($('menuExit'));
 
 async function enterSlot21(slot,button){
+ if(M55?.depthWalk90?.route93)mirrorResetDepth90();
  await withFrontTransition21(async()=>{
   try{
    if(slot===srSaveSlots.getActiveSlot()){
@@ -229,6 +230,10 @@ async function enterSlot21(slot,button){
 }
 
 function home21(from,saved){
+ if(from===4&&M55){
+  mirrorResetDepth90();sanctumAudio93.pause();
+  mirrorActionEl55.classList.add('hide');mirrorNoticeEl55.style.opacity='0';
+ }
  clearResult21();if(saved!==null)writeRecent21(from);
  try{srSaveSlots.syncActive()}catch{}
  showLobby21();
@@ -245,6 +250,7 @@ function primary21(){if(menu.dataset.boot!=='ready'||launching21)return;const ch
 function go21(intent){closeSheets21({sound:false,restore:false});if(portraitMq21.matches)openGate21(intent);else launch21(intent)}
 const wait21=ms=>new Promise(r=>setTimeout(r,ms));
 function artReady21(ch){
+ // CH5_ART 整表解码，包含外庭、窗景与共用海洋。
  const pool=ch===0?[art_sky,...['m_mid','m_near','f_sky','f_mid','f_near','m_grass','f_grass'].map(k=>SC23[k])]:ch===1?[SR_ART.forest_cave,...['farwall','trunkA','trunkB','trunkC','leaves0','plat_bark','plat_moss','bark_v'].map(k=>SC22[k])]:ch===2?['wall_brick','wall_panel','wall_tile','wall_rock','grate','railing','gear_big','furnace','tank'].map(k=>SC22[k]):ch===3?['w_sky','w_town','w_cliff','w_cloud_far','w_cloud_mid','w_cloud_near'].map(k=>SC23W[k]):ch===4&&typeof CH5_ART!=='undefined'?Object.values(CH5_ART):[];
  if(ch===1)return Promise.all([ch2Decoded60,...pool.filter(Boolean).map(im=>im.decode().catch(()=>{}))]);
  const imgs=pool.filter(i=>i&&!(i.complete&&i.naturalWidth));

@@ -5,6 +5,9 @@
 const CH5_ART=(()=>{
  const load=p=>{const im=new Image();im.decoding='async';im.src=p;return im};
  return {
+  clean:load('assets/img/ch5/ocean_clean.webp'),
+  facade:load('assets/img/ch5/ext_sanctuary93.webp'),
+  window93:load('assets/img/ch5/hall_ocean_window93.webp'),
   sky:    load('assets/img/ch5/sky.webp'),
   under:  load('assets/img/ch5/underwater.webp'),
   moon:   load('assets/img/ch5/moon.webp'),
@@ -98,6 +101,7 @@ function mirrorRegionWeights55(){
 // 1. 远景全景天幕：表海天空之镜 / 外海沉没遗址 / 圣殿窗外澄澈深海与游鱼
 // ==============================================================================
 function mirrorEnv55(view,h){
+ if(M55&&mirrorSample93())return mirrorOcean93(view,h);
  if(!M55)return;
  const {under,dome,black,dawn,sanctum}=mirrorRegionWeights55();
  const wy=mirrorWaterY55()-camY;
@@ -340,16 +344,14 @@ function mirrorDrawLiveReflect92(cx,cy,rx,ry,rot=0,maxA=.52,range=290,scaleMul=1
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=reflA*.42;
  g.drawImage(MC55.pearl,-rx*1.2,-ry*1.1,rx*2.4,ry*2.2);g.restore();
  // 实时水平镜像映射主角与伴飞伙伴（严格加 mirrorReflectPass88 防重复触发星技！）
- const offX=Math.max(-rx*.68,Math.min(rx*.68,(px-cx)*.42));
+ const offX=Math.max(-rx*.48,Math.min(rx*.48,(px-cx)*.24));
  const offY=Math.max(-ry*.52,Math.min(ry*.52,(py-cy)*.36));
  g.save();
  g.globalAlpha=reflA;
  g.translate(offX,offY+player.h*.34*scaleMul);
  g.scale(-scaleMul,scaleMul);
  g.translate(-(player.x+player.w/2),-(player.y+player.h));
- window.mirrorReflectPass88=true;
- try{hero28Draw(player);}catch(e){}
- window.mirrorReflectPass88=false;
+ mirrorHeroReflection93();
  g.restore();
  // 柔和斜向镜面水波玻璃高光，确保倒影清透空灵绝不喧宾夺主
  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=reflA*.34;
@@ -551,6 +553,7 @@ function mirrorDrawCrystalCluster90(x,y,sc=1){
 // 2. 中景唯美手绘建筑：表海拱廊、彩绘玫瑰花窗、沉穹海底大圣殿（外立面淡出 + 内部哥特大殿 + 柱镜斜镜！）
 // ==============================================================================
 function mirrorBackdrop55(view,h){
+ if(M55&&mirrorSample93())return mirrorArchitecture93(view,h);
  if(!M55)return;
  const wy=mirrorWaterY55();
  const {under,sanctum}=mirrorRegionWeights55();
@@ -742,6 +745,7 @@ function mirrorBackdrop55(view,h){
 // 3. 建筑一体化平台渲染（老弟图同款哥特石托架挑台 + 浅镜面大理石圣殿地板！）
 // ==============================================================================
 function mirrorDrawPlatform55(b){
+ if(b.kind93)return mirrorSlab93(b);
  if(b.gone)return;
  if(b.reflectTruth55&&!b.revealed){
   g.save();
@@ -1118,6 +1122,15 @@ function mirrorWorld55(view,h){
   g.restore();
  }
 
+ if(mirrorSample93()){
+  if(M55.roomId93==='courtyard'&&!mirrorFlag55('shard1'))g30DrawShard(2180,899+Math.sin(time*2)*4,time);
+  return;
+ }
+ if(M55.roomId93==='legacyHall'){
+  const old=M93_ROOMS.legacyHall;
+  mirrorArch93(old.door,old.floorY,54,148);
+  mirrorRail93(old.left,1220,1);
+ }
  // --- E. 潜镜倒影镇海碑 (5600,1300) & 镜影圣坛 (9120,1340) ---
  if(!M55.innerSanctum90&&5740>cam&&5460<cam+view&&camY+h>1040){
   const on=mirrorFlag55('underObelisk'),oy=1300;
@@ -1234,127 +1247,13 @@ function mirrorDrawCornerCoral90(x,y,flip,alpha){
  g.restore();
 }
 
-// L5 真正的前景穿行遮挡层（z > player！柔和冷青蓝石雕西正门/东凯旋门前景门框 + 6 根 1.16× 视差绘本风前景哥特巨柱！）
-function mirrorDrawForegroundArchitecture92(view,h,under){
- if(under<=.12||M55.innerSanctum90)return;
- const camCenter=cam+view*.5;
-
- // A) 1:1 真实物理门廊前景（西正门厚石门洞 x=4465 & 东凯旋门 x=8455）：采用冷玉青蓝石雕与暖金饰边，与圣殿绘本画风 100% 融为一体！
- for(const gate of [
-  {x:4465,floorY:1520,archTop:1165,w:128,title:'west'},
-  {x:8455,floorY:1520,archTop:1135,w:116,title:'east'}
- ]){
-  const sx=gate.x-cam;
-  if(sx<-260||sx>view+260)continue;
-  const topA=gate.archTop-camY;
-  g.save();
-  g.globalAlpha=under*.92;
-  // 门楣上方雕花冷蓝玉石厚墙直抵视口顶边
-  const lintelG=g.createLinearGradient(sx-gate.w*.62,0,sx+gate.w*.62,0);
-  lintelG.addColorStop(0,'rgba(22,50,92,.94)');
-  lintelG.addColorStop(.32,'rgba(44,82,130,.92)');
-  lintelG.addColorStop(.68,'rgba(36,70,118,.92)');
-  lintelG.addColorStop(1,'rgba(18,44,82,.94)');
-  g.fillStyle=lintelG;
-  g.fillRect(sx-gate.w*.58,-20,gate.w*1.16,Math.max(0,topA+24));
-  // 门楣冷银石雕框线与香槟金细纹
-  g.fillStyle='rgba(202,232,252,.42)';
-  g.fillRect(sx-gate.w*.58,-20,3,Math.max(0,topA+24));
-  g.fillRect(sx+gate.w*.58-3,-20,3,Math.max(0,topA+24));
-  g.fillStyle='rgba(246,220,155,.52)';
-  g.fillRect(sx-gate.w*.58,topA-8,gate.w*1.16,2.2);
-
-  // 门洞前景左右雕花蓝玉石门柱（立柱柔和不发黑，角色跨过门槛时优雅半遮穿行！）
-  const colW=28;
-  for(const side of [-1,1]){
-   const cx=sx+side*(gate.w*.48);
-   const cg=g.createLinearGradient(cx-colW/2,0,cx+colW/2,0);
-   cg.addColorStop(0,'rgba(20,46,86,.90)');
-   cg.addColorStop(.42,'rgba(62,102,150,.88)');
-   cg.addColorStop(.78,'rgba(38,72,118,.88)');
-   cg.addColorStop(1,'rgba(18,42,80,.90)');
-   g.fillStyle=cg;
-   g.fillRect(cx-colW/2,topA,colW,h-topA+60);
-   // 古典双槽暗纹 + 冷白玉高光棱线
-   g.fillStyle='rgba(14,34,66,.40)';
-   g.fillRect(cx-5,topA+6,3.5,h-topA+40);
-   g.fillRect(cx+2,topA+6,3.5,h-topA+40);
-   g.fillStyle='rgba(218,242,255,.58)';
-   g.fillRect(cx-side*(colW*.46),topA,2.4,h-topA+40);
-   // 雕花柱头饰环
-   g.fillStyle='rgba(210,236,252,.72)';
-   g.fillRect(cx-colW*.62,topA-5,colW*1.24,6);
-   g.fillStyle='rgba(246,220,155,.68)';
-   g.fillRect(cx-colW*.58,topA+1,colW*1.16,2);
-  }
-  // 哥特尖拱门楣雕花拱肩
-  g.fillStyle='rgba(28,60,104,.92)';
-  g.beginPath();
-  g.moveTo(sx-gate.w*.58,topA-6);g.lineTo(sx+gate.w*.58,topA-6);
-  g.lineTo(sx+gate.w*.58,topA+62);g.lineTo(sx+gate.w*.36,topA+62);
-  g.quadraticCurveTo(sx,topA-14,sx-gate.w*.36,topA+62);
-  g.lineTo(sx-gate.w*.58,topA+62);g.closePath();g.fill();
-  g.strokeStyle='rgba(220,244,255,.62)';g.lineWidth=2.4;
-  g.beginPath();g.moveTo(sx-gate.w*.36,topA+62);g.quadraticCurveTo(sx,topA-14,sx+gate.w*.36,topA+62);g.stroke();
-  g.strokeStyle='rgba(246,220,155,.48)';g.lineWidth=1.2;
-  g.beginPath();g.moveTo(sx-gate.w*.42,topA+58);g.quadraticCurveTo(sx,topA-22,sx+gate.w*.42,topA+58);g.stroke();
-  // 门楣中央暖金水晶小吊灯
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=under*(.48+.12*Math.sin(time*2.5));
-  g.drawImage(MC55.gold,sx-34,topA-10,68,68);g.restore();
-  g.restore();
- }
-
- // B) 1.16× 视差绘本风前景哥特巨柱（冷青蓝玉石柔焦剪影，每 1.2~1.5 屏 1 根，真实体验「从巨柱之间穿行过去」！）
- const fgPillars=[5160,5640,6280,7020,8290,9460];
- const par=1.16;
- for(let i=0;i<fgPillars.length;i++){
-  const wx=fgPillars[i];
-  const sx=view*.5+(wx-camCenter)*par;
-  if(sx<-140||sx>view+140)continue;
-  const pw=60;
-  g.save();
-  g.globalAlpha=under*.58;
-  const pg=g.createLinearGradient(sx-pw/2,0,sx+pw/2,0);
-  pg.addColorStop(0,'rgba(16,40,78,.92)');
-  pg.addColorStop(.32,'rgba(44,82,130,.86)');
-  pg.addColorStop(.68,'rgba(62,104,154,.80)');
-  pg.addColorStop(1,'rgba(18,44,82,.92)');
-  g.fillStyle=pg;
-  g.fillRect(sx-pw/2,-10,pw,h+20);
-  // 古典柱槽与冷银柔边光
-  g.fillStyle='rgba(14,34,68,.38)';
-  g.fillRect(sx-pw*.22,-10,7,h+20);
-  g.fillRect(sx+pw*.10,-10,7,h+20);
-  g.fillStyle='rgba(206,238,255,.38)';
-  g.fillRect(sx-pw/2+1,-10,2.4,h+20);
-  g.fillRect(sx+pw/2-3.4,-10,2.4,h+20);
-  // 上方前景哥特暗拱肋（框住视口顶角纵深！）
-  g.fillStyle='rgba(22,50,92,.84)';
-  g.beginPath();
-  g.moveTo(sx-pw*.5-104,-10);g.lineTo(sx+pw*.5+104,-10);
-  g.lineTo(sx+pw*.5+104,16);g.quadraticCurveTo(sx+pw*.5+22,34,sx+pw*.5,92);
-  g.lineTo(sx-pw*.5,92);g.quadraticCurveTo(sx-pw*.5-22,34,sx-pw*.5-104,16);
-  g.closePath();g.fill();
-  g.strokeStyle='rgba(202,234,252,.34)';g.lineWidth=1.8;
-  g.beginPath();
-  g.moveTo(sx-pw*.5-104,16);g.quadraticCurveTo(sx-pw*.5-22,34,sx-pw*.5,92);
-  g.moveTo(sx+pw*.5,92);g.quadraticCurveTo(sx+pw*.5+22,34,sx+pw*.5+104,16);
-  g.stroke();
-  g.restore();
- }
-}
-
 function mirrorFront55(view,h){
  if(!M55)return;
+ if(M55.depthWalk90?.route93)return mirrorCurtain93(view,h);
  const {under,sanctum}=mirrorRegionWeights55();
 
- // A0. L5 前景建筑穿行遮挡层（画在角色与怪物正前方！）
- if(under>.12){
-  mirrorDrawForegroundArchitecture92(view,h,under);
- }
-
  // A. 潜镜海渊前景：晶莹上升水泡 + 柔和荧光星尘微粒 + 圣殿底角梦幻淡蓝紫珊瑚前景框景！
- if(under>.12){
+ if(under>.12&&!mirrorSample93()){
   g.save();g.globalCompositeOperation='lighter';
   for(let i=0;i<24;i++){
    const baseX=((i*137.5-cam*.42)%(view+80)+view+80)%(view+80)-40;
@@ -1403,6 +1302,10 @@ function mirrorFront55(view,h){
  }
 
  // B. 2.5D 纵深白玉阶梯穿镜过场：清透月银星纱 + 同心镜波涟漪！
+ if(mirrorSample93()){
+  mirrorDrawCornerCoral90(-6,h+18,1,.45);
+  mirrorDrawCornerCoral90(view+6,h+18,-1,.45);
+ }
  if(M55.depthFade90>0.005){
   const a=Math.max(0,Math.min(1,M55.depthFade90));
   g.save();
@@ -1485,4 +1388,192 @@ function mirrorFront55(view,h){
   g.beginPath();g.moveTo(view/2-110,by+8);g.lineTo(view/2+110,by+8);g.stroke();
   g.restore();
  }
+}
+
+// 预览93 · 海面以下的自然光，窗洞由建筑图自身的 alpha 裁出。
+function mirrorOcean93(v,h){
+ g.save();
+ g.fillStyle='#bceafa';g.fillRect(0,0,v,h);
+ const w=h*16/9,scroll=cam*.09+time*1.6;
+ if(ch5Ok('clean'))for(let i=Math.floor(scroll/w);i*w<scroll+v;i++){
+  g.save();g.translate(i*w-scroll+(i%2?w:0),0);if(i%2)g.scale(-1,1);
+  g.drawImage(CH5_ART.clean,0,0,w+.6,h);g.restore();
+ }
+ for(let i=0;i<5;i++){
+  g.globalAlpha=.13+.06*Math.sin(time*.6+i);
+  g.drawImage(MC55.godRay,v*(i+.4)/5-140+Math.sin(time*.18+i)*36,-40,300,h);
+ }
+ g.globalAlpha=.53;
+ const hall=M55.roomId93==='vestibule';
+ for(let i=0;i<(hall?3:2);i++){
+  const x=hall?20480+(time*(17+i*3)+i*174)%525-cam:3990+(time*24+i*391)%780-cam;
+  g.save();g.translate(x,h*(.34+i*.105)+9*Math.sin(time*.78+i));
+  g.scale(1-i*.17,1-i*.17);g.fillStyle='#448cb4';
+  g.beginPath();g.moveTo(-12,0);g.quadraticCurveTo(1,-10,14,0);g.quadraticCurveTo(1,8,-12,0);
+  g.lineTo(-20,-5);g.lineTo(-19,5+2*Math.sin(time*5));g.fill();
+  mirrorOval55(8,-1,1,1,'#fff5ce');g.restore();
+ }
+ g.strokeStyle='#ffffff';g.lineWidth=1.1;
+ for(let i=0;i<17;i++){
+  const y=h-(time*(13+i%5*3)+i*63)%h;
+  mirrorOval55((i*239+v*4-cam*.12)%v+6*Math.sin(time+i),y,2+i%4,2+i%4,'#ebffff55',1);
+ }
+ g.restore();
+}
+
+function mirrorStar93(x,y,doorX=x){
+ const w=M55.depthWalk90;
+ const a=w?.route93&&!w.swapped&&w.route93.x===doorX?mirrorEaseDepth90(w.t-.35):0;
+ const size=72+9*Math.sin(time*2.5)+a*200;
+ g.save();g.translate(x,y);g.globalCompositeOperation='lighter';
+ g.globalAlpha=.44+a*.54;g.drawImage(MC55.gold,-size,-size,size*2,size*2);
+ g.fillStyle='#ffed9c';
+ for(let i=0;i<4;i++){
+  g.rotate(Math.PI/2);g.beginPath();g.moveTo(-4,0);g.lineTo(0,-size*.42);g.lineTo(4,0);g.fill();
+ }
+ g.restore();
+}
+function mirrorArch93(x,y,r,height){
+ g.save();g.translate(x,y);
+ const light=g.createLinearGradient(0,-height,0,0);
+ light.addColorStop(0,'#85c7e9');light.addColorStop(1,'#edffff');
+ g.beginPath();g.moveTo(-r,0);g.arc(0,-height+r,r,Math.PI,2*Math.PI);g.lineTo(r,0);
+ g.fillStyle=light;g.fill();
+ for(const [width,col] of [[22,'#f7fcff'],[10,'#b8d5ed'],[3,'#ffdf97']]){
+  g.lineWidth=width;g.strokeStyle=col;g.stroke();
+ }
+ for(let i=0;i<6;i++)mirrorGem55(Math.sin(i*2.4)*r*.66,-24-i*height*.12+Math.sin(time+i)*6,3,'#fff');
+ mirrorStar93(0,-height*.54,x);g.restore();
+}
+function mirrorRail93(edge,y,dir){
+ g.save();g.translate(edge,y);g.scale(dir,1);
+ g.fillStyle='#f9ffff';g.strokeStyle='#aacde2';g.lineWidth=2;
+ for(let i=0;i<5;i++){
+  const x=i*24;
+  g.fillRect(x,-46,8,46);g.strokeRect(x,-46,8,46);
+  mirrorGem55(x+4,-25,8,'#e9c481');
+ }
+ g.fillRect(0,-51,110,8);g.strokeRect(0,-51,110,8);
+ g.fillRect(-4,-86,24,86);g.strokeRect(-4,-86,24,86);
+ mirrorGem55(8,-91,13,'#edc774');g.restore();
+}
+function mirrorBuilding93(hall,y){
+ const key=hall?'window93':'facade';
+ if(!ch5Ok(key))return;
+ if(hall)g.drawImage(CH5_ART[key],20000,y-728,1360,728);
+ else g.drawImage(CH5_ART[key],4782,y-581,696,581);
+}
+function mirrorArchitecture93(v,h){
+ const hall=M55.roomId93==='vestibule',room=M93_ROOMS[M55.roomId93],y=room.floorY;
+ g.save();
+ if(hall){
+  g.fillStyle='#eef7ff';
+  g.fillRect(cam-1,camY-1,v+2,Math.max(0,y-724-camY));
+  // 左侧外延遮罩（紧贴 x=20000 零白缝）与右侧东拱门白玉廊壁（x=21358..21600，止于地坪 y 以免遮住底部拱桥底座）
+  g.fillStyle='#e8f3fc';
+  g.fillRect(room.left-v,y-h-500,v+2,h+500);
+  const eastW=g.createLinearGradient(21358,0,room.right+40,0);
+  eastW.addColorStop(0,'#e8f3fc');eastW.addColorStop(.55,'#f7fcff');eastW.addColorStop(1,'#c7dff1');
+  g.fillStyle=eastW;g.fillRect(21358,y-h-500,room.right-21358+v,h+500);
+  // 东壁拱廊雕线与金边
+  g.strokeStyle='#b4d3ea';g.lineWidth=3;
+  g.beginPath();g.moveTo(21362,y);g.lineTo(21362,y-320);g.stroke();
+  g.strokeStyle='#e9cb90';g.lineWidth=2;
+  g.beginPath();g.moveTo(room.right-14,y);g.lineTo(room.right-14,y-728);g.stroke();
+  mirrorBuilding93(hall,y);
+  mirrorDrawLiveReflect92(21050,1069,41,63,0,.88,660,.82);
+  mirrorArch93(room.east,y,64,248);
+  mirrorStar93(room.door,y-230);
+ }else{
+  if(cam<2640){
+   g.globalAlpha=.38;
+   for(let i=0;i<6;i++)g.drawImage(MC55.godRay,2020+i*43,545+Math.sin(time+i)*18,145,410);
+   g.globalAlpha=1;
+  }
+  for(const x of [4810,5450])g.drawImage(MC55.pearl,x-150,y-158,300,240);
+  mirrorBuilding93(hall,y);
+  mirrorStar93(room.door,y-150);
+  mirrorRail93(room.right,y,-1);
+  mirrorRail93(room.left,platforms.find(b=>b.x===room.left).y,1);
+  // 贴合手绘立面双金灯的柔暖光晕（不再叠画多余的矩形灯柱）
+  const pulse=.76+.14*Math.sin(time*2.2);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=pulse;
+  for(const x of [4992,5268])g.drawImage(MC55.gold,x-54,y-222,108,108);
+  g.restore();
+ }
+ g.restore();
+}
+
+// 角色绘制会更新时间戳。镜像通道不能消耗伴飞帧，否则真身不会跟随。
+function mirrorHeroReflection93(){
+ const catTime=XIAOG_CAT52.t;
+ window.mirrorReflectPass88=true;
+ try{hero28Draw(player)}finally{window.mirrorReflectPass88=false;XIAOG_CAT52.t=catTime}
+}
+function mirrorSlab93(b){
+ const {x,y,w,h,kind93:k}=b;
+ g.save();
+ if(k==='balcony'){
+  g.fillStyle='#fffceb99';g.fillRect(x,y,w,3);
+ }else if(k==='step'){
+  g.fillStyle='#d2e6f6';g.fillRect(x,y,w,h);
+  g.fillStyle='#fff';g.fillRect(x,y,w,7);
+  g.fillStyle='#e8c78d';g.fillRect(x,y+8,w,2);
+ }else{
+  const mf=96;
+  const span=w/Math.round(w/186);
+  for(let i=0;i<w-1;i+=span){
+   g.save();g.translate(x+i,y+mf);
+   g.beginPath();g.moveTo(0,h);g.lineTo(0,0);g.lineTo(span,0);g.lineTo(span,h);
+   g.lineTo(span-20,h);g.arc(span/2,92,span/2-20,0,-Math.PI,true);g.lineTo(20,h);
+   g.fillStyle='#dcecf9';g.fill();g.strokeStyle='#9ec2de';g.lineWidth=3.5;g.stroke();
+   g.fillStyle='#f8fdff';g.fillRect(0,0,span,7);
+   g.restore();
+  }
+  g.fillStyle='#b8dff6';g.fillRect(x,y,w,mf);
+  g.save();g.beginPath();g.rect(x,y,w,mf);g.clip();
+  // 复用当前帧海洋缓冲与同一份建筑落点，避免每帧复制整张主画布。
+  g.translate(0,y);g.scale(1,-1);
+  g.globalAlpha=.46;
+  g.drawImage(BG24,cam,-mf-2,W/scale,mf+2);
+  const hall=k==='hall';
+  g.save();g.scale(1,mf/(hall?728:581));g.globalAlpha=.66;
+  mirrorBuilding93(hall,0);
+  mirrorStar93(M93_ROOMS[M55.roomId93].door,hall?-230:-150);
+  g.restore();
+  if(!hall)for(const lx of [4992,5268])g.drawImage(MC55.gold,lx-36,-110,72,110);
+  g.scale(1,.82);g.translate(0,-y);g.globalAlpha=.68;
+  mirrorHeroReflection93();
+  g.restore();
+  const mist=g.createLinearGradient(0,y,0,y+mf);
+  mist.addColorStop(0,'#fbffff14');mist.addColorStop(1,'#e6f7ffa6');
+  g.fillStyle=mist;g.fillRect(x,y,w,mf);
+  g.fillStyle='#fffef6';g.fillRect(x,y,w,3);g.fillRect(x,y+mf-5,w,5);
+  g.fillStyle='#e5c481';g.fillRect(x,y+mf-8,w,2);
+  g.fillStyle='#ffffff99';
+  for(let i=0;i<29;i++)g.fillRect(x+18+i*49+13*Math.sin(time+i),y+8+i*37%(mf-18),22+i%4*11,1.3);
+ }
+ g.restore();
+}
+
+function mirrorCurtain93(v,h){
+ const w=M55.depthWalk90,t=w.t,d=w.route93;
+ g.save();
+ if(!w.swapped){
+  const z=.085*mirrorEaseDepth90((t-.35)/1.15);
+  if(z>0)g.drawImage(g.canvas,-(d.x-cam)*z,-(d.y-camY-d.light)*z,v*(1+z),h*(1+z));
+ }
+ const a=w.cover93?1:t<1.55?mirrorEaseDepth90((t-1.25)/.30):1-mirrorEaseDepth90((t-1.65)/.75);
+ if(a>0){
+  const x=w.swapped?v/2:d.x-cam,y=w.swapped?h/2:d.y-camY-d.light;
+  const veil=g.createRadialGradient(x,y,0,x,y,Math.max(v,h));
+  veil.addColorStop(0,'#fffef7');veil.addColorStop(1,'#d9f6ff');
+  if(!w.swapped){
+   g.globalAlpha=Math.sin(a*Math.PI);
+   const rad=80+a*Math.max(v,h);
+   g.drawImage(MC55.pearl,x-rad,y-rad,rad*2,rad*2);
+  }
+  g.globalAlpha=a;g.fillStyle=veil;g.fillRect(-2,-2,v+4,h+4);
+ }
+ g.restore();
 }

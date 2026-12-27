@@ -23,6 +23,7 @@
    })):[];
    return {
     title:document.title,
+    roomId:m?.roomId93,transition:m?.depthWalk90?.mode||null,transitionTime:m?.depthWalk90?.t||0,
     level:typeof level!=='undefined'?level:-1,
     selectedLevel:typeof selectedLevel!=='undefined'?selectedLevel:-1,
     playing:typeof playing!=='undefined'?!!playing:false,
@@ -1122,7 +1123,7 @@
     cleanHud();
     return {
      x:Math.round(player.x),y:Math.round(player.y),realm:M55.realm,
-     inner:!!M55.innerSanctum90,sanctumInside:M55.sanctumInside90,
+     roomId:M55.roomId93,transition:M55.depthWalk90?.mode||null,inner:!!M55.innerSanctum90,sanctumInside:M55.sanctumInside90,
      midAlive:M55.a89.midBoss.alive,midEngaged:M55.a89.midBoss.engaged,midHp:M55.a89.midBoss.hp
     };
    }

@@ -709,6 +709,14 @@ for(const k in M37_REG){const R=M37_REG[k],G=MAP37_GEO[k];if(!G)continue;const [
  R.mx0=R.ox;R.my0=R.oy;R.mx1=R.ox+(x1-x0)*R.s;R.my1=R.oy+(y1-y0)*R.s;
  const gr=G.grid;gr.arr=gr.cells.split(',').map(Number);}
 const m37X=(ch,x)=>{const R=M37_REG[ch];return R.ox+(x-R.bx0)*R.s},m37Y=(ch,y)=>{const R=M37_REG[ch];return R.oy+(y-R.by0)*R.s};
+// 独立室内在全章地图上定位到外庭门址，避免罗盘落在图幅之外。
+function m37PlayerPosition93(){
+ if(level===4&&M55?.roomId93==='vestibule'){
+  const court=M93_ROOMS.courtyard;
+  return [court.door,court.floorY];
+ }
+ return [player.x+player.w/2,player.y+player.h/2];
+}
 function m37Area(ch,x,y){const gr=MAP37_GEO[ch].grid,i=Math.floor(x/gr.S)-gr.gx0,j=Math.floor(y/gr.S)-gr.gy0;if(i<0||j<0||i>=gr.gw||j>=gr.gh)return '';return gr.names[gr.arr[j*gr.gw+i]]||''}
 // 章与章之间的小路（世界单位坐标：起点章、起点、终点章、终点）
 const M37_LINKS=[[0,[7300,610],1,[65,610]],[1,[6400,-2720],2,[40,610]],[2,[14300,-160],3,[60,610]],[3,[19060,220],4,[420,420]]];
@@ -744,7 +752,7 @@ let m37MarkT=0,m37SeededFor=-1;
 {const t=srTick21;srTick21=function(dt){t(dt);try{
  if(level>4||!player)return;
  if(m37SeededFor!==level){m37SeededFor=level;m37Seed(level)}
- m37MarkT+=dt;if(m37MarkT>.25){m37MarkT=0;m37Mark(level,player.x+player.w/2,player.y+player.h/2)}
+ m37MarkT+=dt;if(m37MarkT>.25){m37MarkT=0;m37Mark(level,...m37PlayerPosition93())}
  m37SaveT+=dt;if(m37SaveT>8){m37SaveT=0;m37Save()}
 }catch(e){}}}
 
@@ -828,7 +836,7 @@ function m37Focus(ch,x,y,z,instant){M37.tcx=m37X(ch,x);M37.tcy=m37Y(ch,y);if(z)M
 function m37SetWorld(on){
  M37.world=on;
  if(on){const b=m37WorldBox();M37.tcx=(b[0]+b[2])/2;M37.tcy=(b[1]+b[3])/2;M37.tz=m37FitZ(b)}
- else{const ch=M37.ch;if(ch===level&&player)m37Focus(ch,player.x+player.w/2,player.y+player.h/2,m37RegionZ(ch));else{const R=M37_REG[ch];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;M37.tz=m37RegionZ(ch)}}
+ else{const ch=M37.ch;if(ch===level&&player)m37Focus(ch,...m37PlayerPosition93(),m37RegionZ(ch));else{const R=M37_REG[ch];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;M37.tz=m37RegionZ(ch)}}
  m37Chrome();
 }
 // 当前看到的是哪一章（屏幕中心离哪块最近）
@@ -1058,7 +1066,11 @@ function m37Pins(q,ch,sx,sy){
    q.font='600 14px "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';q.textAlign='center';q.lineWidth=4;q.strokeStyle='rgba(236,224,196,.95)';q.strokeText(o.name,X,Y-26);q.fillStyle='#3a2410';q.fillText(o.name,X,Y-26)}
   q.restore()}}
  // 玩家：一枚小罗盘
- if(ch===level&&player){const X=wx(player.x+player.w/2),Y=wy(player.y+player.h/2),p=(performance.now()/1000)%1.6/1.6;
+ if(ch===level&&player){const [px,py]=m37PlayerPosition93(),X=wx(px),Y=wy(py),p=(performance.now()/1000)%1.6/1.6;
+  if(ch===4&&mirrorSample93()){
+   q.save();q.font='600 14px SimSun,serif';q.textAlign='center';q.fillStyle=M37_INK2;
+   q.fillText(M93_ROOMS[M55.roomId93].name,X,Y-18);q.restore();
+  }
   q.save();q.strokeStyle='rgba(176,120,24,'+(1-p)*.7+')';q.lineWidth=1.5;q.beginPath();q.arc(X,Y,8+p*16,0,7);q.stroke();
   q.translate(X,Y);q.fillStyle='#f3e2a8';q.strokeStyle=M37_INK2;q.lineWidth=1.2;q.beginPath();q.arc(0,0,6.5,0,7);q.fill();q.stroke();
   const f=player.face||1;q.fillStyle='#a8641a';q.beginPath();q.moveTo(f*11,0);q.lineTo(f*3,-4);q.lineTo(f*3,4);q.closePath();q.fill();

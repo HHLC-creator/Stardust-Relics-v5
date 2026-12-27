@@ -387,6 +387,8 @@ var devTools=(()=>{
    [
     point('m5-reflect','浅滩初镜 · 水中藏真阶梯',1230,420),
     point('m5-wellA','潮汐拱廊 · 月井镜池 A',3640,420),
+    point('m5-court93','圣殿外庭（巨型琉璃星纹门）',5130,1260),
+    point('m5-hall93','观海前厅（独立室内样板）',20190,1520),
     point('m5-obelisk','潜镜深殿 · 倒影镇海碑',5550,1300,prep('underObelisk')),
     point('m5-shard1','潜镜深殿 · 逆流银瀑心之碎片',2260,940,prep('shard1')),
     point('m5-temple-gate','沉穹圣殿 · 西侧外正门',4240,1315),
@@ -431,7 +433,8 @@ var devTools=(()=>{
   if(level===2)forgeCamera460=free?center:feet-H/scale*.70;
   if(level===0||level===3)resetShaftView(p,free?center:undefined);
   else if(level===4){
-   if(M55.innerSanctum90){
+   if(mirrorSample93())mirrorCamera93(true);
+   else if(M55.innerSanctum90){
     cam=mirrorInnerCamX90(p.x+p.w/2,view);
     camY=mirrorInnerCamY90(H/scale);
    }else camY=clamp(center,-1380,1380);
@@ -608,9 +611,10 @@ var devTools=(()=>{
   const dx=Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'));
   const dy=Number(held.has('KeyS')||held.has('ArrowDown'))-Number(held.has('KeyW')||held.has('ArrowUp'));
   const step=dt*950/(Math.hypot(dx,dy)||1);
-  if(level===4&&M55.innerSanctum90){
-   p.x=clamp(p.x+dx*step,M90_INNER_ROOM.left,M90_INNER_ROOM.right-p.w);
-   p.y=Math.min(M90_INNER_ROOM.floorY-p.h,p.y+dy*step);
+  if(level===4&&M93_ROOMS[M55.roomId93]?.right){
+   const room=M93_ROOMS[M55.roomId93];
+   p.x=clamp(p.x+dx*step,room.left,room.right-p.w);
+   p.y=Math.min(room.floorY-p.h,p.y+dy*step);
   }else{
    p.x=clamp(p.x+dx*step,0,WORLD-p.w);
    p.y+=dy*step;

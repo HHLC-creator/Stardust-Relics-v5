@@ -142,16 +142,24 @@ if((tap('attack')||touchAttackQueued||attackBufferTime>0)&&p.attackCD<=0&&(!comb
 }
 if(level===1&&tap('jump')&&input('aimDown')&&ea59AtOpening(p))ea59Drop(p);
 if(p.on||p.vy>=0||p.dash>0||jumpBuffer>0)p.arc61=false;
-const underAqua89=mirror&&mirror.realm==='under'&&!mirror.inBubble89&&!mirror.innerSanctum90;
-const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=(quick?.18:.24)*(srHas21('gale')?.85:1);p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(underAqua89){let dx=Number(input('right'))-Number(input('left')),dy=Number(input('aimDown'))-Number(input('aimUp'));if(!dx&&!dy)dx=p.face||1;const mag=Math.hypot(dx,dy)||1;p.dashVx89=dx/mag*690;p.dashVy89=dy/mag*690;hitRings.push({x:p.x+14,y:p.y+22,life:.32,max:.32,r:28,color:'#ccf8ff'});burst(p.x+14,p.y+22,'#d8fcff',18);}else{p.dashVx89=p.dashVy89=null;}if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=underAqua89?(first?-435:-405):(first?-610:-565);p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,underAqua89?'#ccf8ff':'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
+const underAqua89=mirror&&mirror.realm==='under'&&!mirror.inBubble89&&!mirror.innerSanctum90&&mirror.roomId93!=='vestibule';
+const climbing45=level===1&&forestClimbUpdate45(dt);if(!climbing45){if(tap('dash')&&p.dashReady&&!p.dashCooldown21){p.dash=.24;const quick=srHas21('dashstep');p.dashCooldown21=(quick?.18:.24)*(srHas21('gale')?.85:1);p.dashSurge21=quick?.90:0;p.dashId=(p.dashId||0)+1;p.dashReady=false;p.vy=0;if(underAqua89){let dx=Number(input('right'))-Number(input('left')),dy=Number(input('aimDown'))-Number(input('aimUp'));if(!dx&&!dy)dx=p.face||1;const mag=Math.hypot(dx,dy)||1;p.dashVx89=dx/mag*690;p.dashVy89=dy/mag*690;hitRings.push({x:p.x+14,y:p.y+22,life:.32,max:.32,r:28,color:'#ccf8ff'});burst(p.x+14,p.y+22,'#d8fcff',18);}else{p.dashVx89=p.dashVy89=null;}if(comboEnabled)p.attack=Math.min(p.attack,.06);burst(p.x+14,p.y+24,'#b0edff',15);sfx('dash')}if(jumpBuffer>0&&(coyote>0||p.jumps<2)){let first=coyote>0||p.jumps===0;p.vy=underAqua89?(first?-435:-405):(mirror?.roomId93==='vestibule'?(first?-765:-720):first?-610:-565);p.jumps=first?1:2;p.on=false;p.jumpPulse=.16;coyote=0;jumpBuffer=0;burst(p.x+12,p.y+45,underAqua89?'#ccf8ff':'#a7efff',7);sfx(first?'jump':'double_jump')}}// 平台运动与承载玩家
  for(const b of platforms){if(b.moving){let old=b.x;b.x=b.baseX+Math.sin(time*1.2+b.phase)*b.range;
  if(p.on&&Math.abs(p.y+p.h-b.y)<9&&p.x+p.w>b.x-6&&p.x<b.x+b.w+6)p.x+=b.x-old;}
  if(b.crumble){if(b.timer>0){b.timer-=dt;if(b.timer<=0){b.gone=2.65;b.timer=0;burst(b.x+b.w/2,b.y,'#b8fff9',22)}}else if(b.gone>0)b.gone=Math.max(0,b.gone-dt);}}
+ const room93=mirror&&M93_ROOMS[mirror.roomId93];
+ const leftBound=room93?.left??0,rightBound=room93?.right??WORLD;
  let oldX=p.x,oldY=p.y;const dashActive=p.dash>0;if(!climbing45){if(dashActive){p.dash=Math.max(0,p.dash-dt);if(p.dashVx89!=null){p.vx=p.dashVx89;p.vy=p.dashVy89;if(rand()<.82)burst(p.x+14,p.y+22,'#d4fcff',2)}else{p.vx=p.face*770;p.vy=0;if(rand()<.7)burst(p.x,p.y+20,forgeStarflame17?'#ffb773':'#8feaff',2)}}else{p.dashVx89=p.dashVy89=null;p.vx+=(dir*(srDashSurge21()?316.25:275)*(srHas21('gale')?1.14:1)-p.vx)*Math.min(1,dt*(dir?18:23));let gravity=p.vy<0?(input('jump')||p.arc61?1500:2650):2350;if(underAqua89){gravity*=.42;p.vy=Math.min(380,p.vy+gravity*dt)}else{p.vy=Math.min(1050,p.vy+gravity*dt)}}
  p.x+=p.vx*dt;
  if(level===1)ea61CrossLip(p,oldX);
- const leftBound=mirror?.innerSanctum90?M90_INNER_ROOM.left:0;
- const rightBound=mirror?.innerSanctum90?M90_INNER_ROOM.right:WORLD;
+ if(mirror?.roomId93==='courtyard'&&p.on&&p.vy>=0&&p.x>3900&&p.x<4200){
+  // 双向贴阶，取脚掌覆盖的最高踏面。
+  let step=null;
+  for(const b of platforms){
+   if(b.x>=3340&&p.x+p.w>b.x&&p.x<b.x+b.w&&Math.abs(b.y-p.y-p.h)<=26&&(!step||b.y<step.y))step=b;
+  }
+  if(step){oldY=p.y=step.y-p.h;p.vy=Math.max(1,p.vy)}
+ }
  p.x=Math.max(leftBound,Math.min(rightBound-p.w,p.x));for(const b of platforms)if(!b.specialShortcut08&&!b.gone&&overlap(p,b)){if(oldX+p.w<=b.x)p.x=b.x-p.w;else if(oldX>=b.x+b.w)p.x=b.x+b.w}p.y+=p.vy*dt;const wasOn=p.on,preLandVy=p.vy;p.on=false;for(const b of platforms){if(!b.gone&&overlap(p,b)){if(oldY+p.h<=b.y+7&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.on=true;p.jumps=0;p.dashReady=true;if(b.crumble&&!b.timer)b.timer=.85}else if(!b.specialShortcut08&&!(level===1&&ea59Nest&&b.ea61==='midRest'&&p.x+p.w>6920&&p.x<7085)&&oldY>=b.y+b.h-7&&p.vy<0){p.y=b.y+b.h;p.vy=0}}}if(!wasOn&&p.on){p.landPulse=.14;if(preLandVy>140)sfx('land')}}
  for(const pad of bouncePads){pad.pulse=Math.max(0,pad.pulse-dt);
   if(p.vy>=0&&oldY+p.h<=pad.y+19&&p.y+p.h>=pad.y&&p.x+p.w>pad.x&&p.x<pad.x+pad.w){
@@ -301,7 +309,7 @@ for(const shot of shots){const wallOldX05=shot.x,wallOldY05=shot.y;shot.x+=shot.
 for(const e of enemies){if(e.alive&&!(level===2&&e.arrival12>0)&&!(shot.hitSet88&&shot.hitSet88.has(e))&&Math.abs(shot.x-e.x)<(e.elite10?34:25)&&Math.abs(shot.y-(e.y+(e.elite10?6:13)))<(e.elite10?35:31)){e.hp-=growthShot30(shot);e.flash=.19;if(shot.empowered62==='prism'){prismBounce88(shot,e)}else{shot.life=0;if(shot.empowered62==='ember')detonateEmber74(e.x,e.y+12,e);else{burst(e.x,e.y,'#a6faff',13);tone(370,.12,'triangle',.04);}}if(e.hp<=0){e.alive=false;burst(e.x,e.y,'#b4dfff',26)}break}}
 if(shot.life>0&&boss&&boss.alive&&(level!==1||forestBattle)&&!(shot.hitSet88&&shot.hitSet88.has(boss))&&Math.abs(shot.x-boss.x)<55&&Math.abs(shot.y-(boss.y+45))<65){if(level===1){orbBossDamage459(shot);if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);if(shot.empowered62==='prism')prismBounce88(shot,boss);else shot.life=0}else if(level===0){orbBossDamage459(shot);if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);if(shot.empowered62==='prism')prismBounce88(shot,boss);else shot.life=0}else{boss.hp-=growthShot30(shot);boss.flash=.18;if(shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,boss);if(shot.empowered62==='prism')prismBounce88(shot,boss);else shot.life=0;burst(boss.x,boss.y+45,'#ffebbd',14);if(boss.hp<=0){boss.alive=false;burst(boss.x,boss.y+45,'#ffedc0',90)}}}
 if(shot.life>0&&level===2){const had=shot.life;forgeWardenShot17(shot,wallOldX05,wallOldY05);if(had>0&&shot.life<=0&&shot.empowered62==='ember')detonateEmber74(shot.x,shot.y,forgeWarden17);}
-}shots=shots.filter(o=>o.life>0&&o.x>=0&&o.x<WORLD);
+}shots=shots.filter(o=>o.life>0&&o.x>=leftBound&&o.x<rightBound);
  for(const b of enemyShots){
   if(b.life<=0)continue;
   const ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
@@ -357,15 +365,17 @@ if(level===1)forestTick(dt);const hasBellMag80=typeof G30!=='undefined'&&G30.ski
   const targetY=level===1?Math.max(-3450,Math.min(rootCameraLimit454(),p.y+22-H/scale*.48)):0;
   camY+=(targetY-camY)*(1-Math.exp(-5*dt));
  }
- const visible=W/scale, maxCam=Math.max(0,WORLD-visible);
- // Look ahead using continuous velocity, not the abruptly reversed facing flag.
- const lead=Math.max(-visible*.085,Math.min(visible*.085,p.vx*.18));
- const minCam=level===1?Math.min(0,65-visible*.50):level===0?Math.min(0,65-visible*.50):-0;  const target=Math.max(minCam,Math.min(maxCam,p.x-visible*(window.stardustSafeCamera===false?.4:.50)+lead));
- const omega=10.2;
- camVelocity+=((target-cam)*omega*omega-2*omega*camVelocity)*dt;
- cam+=camVelocity*dt;
- if(cam<minCam){cam=minCam;camVelocity=Math.max(0,camVelocity)}
- if(cam>maxCam){cam=maxCam;camVelocity=Math.min(0,camVelocity)}
+ if(!(level===4&&typeof mirrorSample93==='function'&&mirrorSample93())){
+  const visible=W/scale, maxCam=Math.max(0,WORLD-visible);
+  // Look ahead using continuous velocity, not the abruptly reversed facing flag.
+  const lead=Math.max(-visible*.085,Math.min(visible*.085,p.vx*.18));
+  const minCam=level===1?Math.min(0,65-visible*.50):level===0?Math.min(0,65-visible*.50):-0;  const target=Math.max(minCam,Math.min(maxCam,p.x-visible*(window.stardustSafeCamera===false?.4:.50)+lead));
+  const omega=10.2;
+  camVelocity+=((target-cam)*omega*omega-2*omega*camVelocity)*dt;
+  cam+=camVelocity*dt;
+  if(cam<minCam){cam=minCam;camVelocity=Math.max(0,camVelocity)}
+  if(cam>maxCam){cam=maxCam;camVelocity=Math.min(0,camVelocity)}
+ }
 }just={}}
 function bossBullet(b,ang,speed,col,size=7){
  enemyShots.push({x:b.x,y:b.y+42,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,

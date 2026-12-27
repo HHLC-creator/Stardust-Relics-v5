@@ -700,6 +700,10 @@ if(typeof srGuideTarget21==='function'){
  srGuideTarget21=function(){
   if(level===4&&M55){
    if(M55.depthWalk90||M55.a89.midBoss.engaged)return null;
+   if(mirrorSample93()){
+    const east=M55.roomId93==='vestibule',room=M93_ROOMS[M55.roomId93];
+    return {x:east?room.east:room.door,y:room.floorY,text:east?'从东侧星光拱门前往深殿旧廊':'在琉璃星纹门前按 R 进入沉穹银殿'};
+   }
    if(M55.innerSanctum90){
     if(!mirrorFlag55('innerSanctumChest90'))return {x:17980,y:1520,text:'开启沉穹秘藏圣匣'};
     return {x:M90_STAIR_ANCHOR.innerX,y:M90_STAIR_ANCHOR.innerY,text:'沿白玉阶梯返回镜心大殿'};
