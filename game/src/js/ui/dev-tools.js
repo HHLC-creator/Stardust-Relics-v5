@@ -387,20 +387,21 @@ var devTools=(()=>{
    [
     point('m5-reflect','浅滩初镜 · 水中藏真阶梯',1230,420),
     point('m5-wellA','潮汐拱廊 · 月井镜池 A',3640,420),
-    point('m5-court93','圣殿外庭（巨型琉璃星纹门）',5130,1260),
-    point('m5-hall93','观海前厅（独立室内样板）',20190,1520),
-    point('m5-obelisk','潜镜深殿 · 倒影镇海碑',5550,1300,prep('underObelisk')),
+    point('m5-ocean94','外海起点 · 月井 A',3680,1160),
+    point('m5-court93','圣殿外庭 · 星纹门',6960,1260),
+    point('m5-hall93','观海前厅',20190,1520),
+    point('m5-gallery94','镜之回廊',21656,1520),
+    point('m5-organ-hall','琉璃琴室',23460,1520),
+    point('m5-altar94','中央圣坛',24760,1520),
+    point('m5-belfry94','东翼星穹钟庭',25560,1520),
+    point('m5-obelisk','东翼 · 镇海古碑',25760,1520,prep('underObelisk')),
     point('m5-shard1','潜镜深殿 · 逆流银瀑心之碎片',2260,940,prep('shard1')),
-    point('m5-temple-gate','沉穹圣殿 · 西侧外正门',4240,1315),
-    point('m5-bubble-sanctum','水晶气泡圣所',4800,1520),
-    point('m5-sundial','星潮日晷殿',5840,1300),
-    point('m5-organ-hall','琉璃管风琴月门',7660,1520),
     point('m5-inner-sanctum','沉穹镜心内殿（2.5D主镜）',17180,1520,()=>{
-     M55.s.flags.organGate89=true;M55.a89.organLit.fill(true);
+     M55.s.flags.organSolved89=M55.s.flags.organGate89=true;M55.a89.organLit.fill(true);
      mirrorSyncWorldFlags55();
     }),
-    point('m5-mid-boss','银穹摆钟灵中Boss',8640,1340),
-    point('m5-echo','逆流月渊 · 镜影圣坛（领悟镜影步）',9080,1340,prep('mirrorEcho')),
+    point('m5-mid-boss','银穹摆钟灵中Boss',26080,1520),
+    point('m5-echo','中央圣坛 · 镜影回溯',25200,1520,prep('mirrorEcho')),
     point('m5-dome','琉璃钟顶 · 棱镜折光圣穹',3920,-860,()=>{prep('rainbowSolved','shard2')();mirrorSetupMechanics55()}),
     point('m5-sky','玫瑰花窗天桥 · 旋镜滑翔高廊',7020,-640),
     point('m5-twin','双面镜厅 · 通天晶镜',9580,265,()=>{

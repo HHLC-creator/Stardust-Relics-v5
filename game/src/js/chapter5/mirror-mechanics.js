@@ -110,7 +110,8 @@ function mirrorTwin55(dt,x,y){
  }
 }
 function mirrorMelee55(ox,oy,angle,reach){
- if(!mirrorReady55()||mirrorSample93())return;
+ if(!mirrorReady55()||M55.roomId93==='courtyard')return;
+ if(M55.roomId93==='sanctuary')return mirrorMeleeAtlantis89(ox,oy,angle,reach);
  const p=player,hit=(x,y,r)=>attackArcHits(ox,oy,angle,x,y,r,reach);
  for(const a of M55.prisms){
   if(mirrorFlag55('rainbowSolved')||a.last===p.attackId||!(hit(a.x,a.y,30)||hit(a.x,a.handle,18)))continue;
@@ -158,18 +159,20 @@ function mirrorEchoTrigger55(){
 }
 const mirrorSites55=[
  ...M55_LAMPS.map(l=>({...l,kind:'lamp'})),...M55_WELLS.map(w=>({...w,kind:'well'})),
- {x:5600,y:1300,kind:'underObelisk',name:'唤醒倒影镇海碑'},
- {x:9120,y:1340,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
+ {x:25760,y:1520,kind:'underObelisk',name:'唤醒倒影镇海碑'},
+ {x:25200,y:1520,kind:'mirrorEcho',name:'领悟星技 · 镜影回溯'},
  {x:2180,y:940,kind:'shard1',name:'拾取心之碎片'}
 ];
 const mirrorCourtSites93=mirrorSites55.filter(s=>s.x<3980&&s.y>550);
 function mirrorTarget55(){
  const m=M55,p=player;
  let best=88,target=null;
- if(!m.diveAnim&&!m.depthWalk90&&!m.boss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88)){
+ if(!m.diveAnim&&!m.depthWalk90&&!m.boss.engaged&&!m.a89.midBoss.engaged&&!(typeof mirrorUiOpen88!=='undefined'&&mirrorUiOpen88)){
   target=mirrorDoor93();
-  const extra89=mirrorSample93()?[]:mirrorExtraSites89();
-  const allSites=target?[]:mirrorSample93()?mirrorCourtSites93:m.innerSanctum90?extra89:[...mirrorSites55,...mirrorExtraSites88(),...extra89];
+  const allSites=target?[]:m.roomId93==='courtyard'?mirrorCourtSites93:
+   m.innerSanctum90?mirrorExtraSites89():m.roomId93==='sanctuary'?
+   [...mirrorSites55,...mirrorExtraSites89(),...M89_ORGAN_PILLARS.map((k,i)=>({...k,i,kind:'key94',repeatable88:true,name:'奏响琉璃管风琴 · '+k.note}))].filter(a=>a.x>=20000):
+   [...mirrorSites55,...mirrorExtraSites88(),...mirrorExtraSites89()].filter(a=>a.y<=550);
   for(const a of allSites){
    const d=Math.hypot(p.x+p.w/2-a.x,p.y+p.h-a.y);
    const done=a.repeatable88?false:mirrorFlag55(a.flag88||a.kind);
@@ -214,6 +217,7 @@ function mirrorInteract55(){
  mirrorTarget55();
  const m=M55,a=m.target;
  if(!a)return;
+ if(a.kind==='key94')return mirrorPlayKey94(a.i);
  if(a.mode&&a.from)return mirrorStartRoomTransition93(a.mode);
  if(a.kind==='lamp'){
   if(m.s.lamps.includes(a.id)&&m.s.lamps.length>1){
@@ -237,7 +241,7 @@ function mirrorInteract55(){
    const keyHint=slotIdx>=0&&typeof artKey72==='function'?artKey72(slotIdx):'I / ↑+I';
    if(typeof openDialogue18==='function'){
     openDialogue18({
-     speaker:'逆流月渊 · 镜影圣坛',skin:'parchment',
+     speaker:'中央圣坛 · 镜影圣坛',skin:'parchment',
      pages:[
       '沉水镜轮缓缓合拢，一道银蓝月影从你的足下轻盈升起，以一线星丝牵在掌心。',
       '✦ 已习得全章通用主动星技【镜影回溯】（'+keyHint+'）！\n第一按（0 星能）落下带实体重量的「月影分身」（↓+键无损重放）；第二按（1 星能）瞬间回溯，沿连线划出破盾清弹的「银月镜裂斩波」！',
@@ -249,7 +253,7 @@ function mirrorInteract55(){
    g30ChangeDust(30);
    if(typeof openDialogue18==='function'){
     openDialogue18({
-     speaker:'潜镜深殿 · 倒影镇海碑',skin:'parchment',
+     speaker:'东翼星穹钟庭 · 镇海古碑',skin:'parchment',
      pages:[
       '潮音自深殿回荡至表海——沉水千年的白玉断桥泛起柔和微光，重新浮出镜面。',
       '✦ 表海潮汐拱廊的「白玉长桥」已凝结通行，获赠 +30 ✦ 星屑。'
@@ -293,13 +297,7 @@ function mirrorTick55(dt){
  if(m.depthWalk90?.route93)return mirrorTickRoute93(dt);
  if(m.depthWalk90){
   mirrorTickAtlantis89(dt);
-  if(m.depthWalk90?.mode==='enter'&&!m.depthWalk90.swapped){
-   const s=M90_STAIR_ANCHOR;
-   const tx=Math.max(0,Math.min(Math.max(0,WORLD-view),s.x-view*.5));
-   const ty=mirrorCamTargetY55(s.y,h)-(1-m.depthScale90)/.44*110;
-   cam+=(tx-cam)*(1-Math.exp(-5*dt));
-   camY+=(ty-camY)*(1-Math.exp(-4*dt));
-  }
+  if(mirrorSample93())mirrorCamera93(false,dt);
   mirrorTarget55();
   return;
  }
@@ -338,7 +336,11 @@ function mirrorTick55(dt){
   mirrorTarget55();return;
  }
  if(mirrorSample93()){
-  m.zoneId=m.roomId93;
+  const zone=mirrorZoneAt55(x,y);
+  if(zone.id!==m.zoneId){
+   m.zoneId=zone.id;m.zoneBanner={name:zone.name,sub:zone.sub,t:3.2};
+  }
+  if(m.roomId93==='sanctuary')mirrorTickHall94(dt,p,x,y);
   if(m.roomId93==='courtyard')mirrorFoot55(dt,x,y);
   mirrorCamera93(false,dt);mirrorTarget55();return;
  }

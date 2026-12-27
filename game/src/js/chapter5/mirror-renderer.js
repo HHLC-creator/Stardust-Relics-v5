@@ -7,6 +7,10 @@ const CH5_ART=(()=>{
  return {
   clean:load('assets/img/ch5/ocean_clean.webp'),
   facade:load('assets/img/ch5/ext_sanctuary93.webp'),
+  gallery94:load('assets/img/ch5/hall_mirror_gallery94.webp'),
+  organ94:load('assets/img/ch5/hall_organ_chamber94.webp'),
+  altar94:load('assets/img/ch5/hall_central_altar94.webp'),
+  belfry94:load('assets/img/ch5/hall_east_belfry94.webp'),
   window93:load('assets/img/ch5/hall_ocean_window93.webp'),
   sky:    load('assets/img/ch5/sky.webp'),
   under:  load('assets/img/ch5/underwater.webp'),
@@ -897,17 +901,22 @@ function mirrorDrawPlatform55(b){
    g.fillStyle='#eef8ff';g.fillRect(b.x,b.y-5,10,18);g.fillRect(b.x+b.w-10,b.y-5,10,18);
    g.fillStyle='#f6dc9b';g.fillRect(b.x+2,b.y-3,6,3);g.fillRect(b.x+b.w-8,b.y-3,6,3);
   }else{
-   // C) 外海沉水汉白玉石阶（同套冷白玉石与香槟金雕饰，绝无粗糙绿藻！）
-   const gr=g.createLinearGradient(b.x,b.y,b.x,b.y+Math.min(b.h,90));
-   gr.addColorStop(0,'#bdd8ee');gr.addColorStop(.18,'#6a98c4');gr.addColorStop(.68,'#2c5584');gr.addColorStop(1,'#142c52');
+   // C) 外海沉水汉白玉石阶（同套高明度冷白玉石与香槟金雕饰，与外海汐莲海径无缝衔接！）
+   const bright94=M55?.roomId93==='courtyard';
+   const gr=g.createLinearGradient(b.x,b.y,b.x,b.y+Math.min(b.h,96));
+   if(bright94){
+    gr.addColorStop(0,'#f6fcff');gr.addColorStop(.26,'#d9eefc');gr.addColorStop(.72,'#9bc7e6');gr.addColorStop(1,'#6b9ec6');
+   }else{
+    gr.addColorStop(0,'#bdd8ee');gr.addColorStop(.18,'#6a98c4');gr.addColorStop(.68,'#2c5584');gr.addColorStop(1,'#142c52');
+   }
    g.fillStyle=gr;g.fillRect(b.x,b.y,b.w,b.h);
-   g.fillStyle='#eef9ff';g.fillRect(b.x,b.y,b.w,3.2);
-   g.fillStyle='rgba(247,223,157,.60)';g.fillRect(b.x+4,b.y+4.2,b.w-8,1.2);
-   g.fillStyle='rgba(218,244,255,.62)';
-   g.fillRect(b.x,b.y,5,Math.min(b.h,18));g.fillRect(b.x+b.w-5,b.y,5,Math.min(b.h,18));
-   g.strokeStyle='rgba(196,232,252,.28)';g.lineWidth=1.2;
+   g.fillStyle='#ffffff';g.fillRect(b.x,b.y,b.w,5);
+   g.fillStyle='#e8c78d';g.fillRect(b.x+4,b.y+6,b.w-8,1.8);
+   g.fillStyle='rgba(235,249,255,.78)';
+   g.fillRect(b.x,b.y,6,Math.min(b.h,22));g.fillRect(b.x+b.w-6,b.y,6,Math.min(b.h,22));
+   g.strokeStyle=bright94?'rgba(128,175,212,.38)':'rgba(196,232,252,.28)';g.lineWidth=1.2;
    for(let sx=b.x+32;sx<b.x+b.w-20;sx+=56){
-    g.beginPath();g.moveTo(sx,b.y+6);g.lineTo(sx,b.y+Math.min(26,b.h-4));g.stroke();
+    g.beginPath();g.moveTo(sx,b.y+8);g.lineTo(sx,b.y+Math.min(30,b.h-4));g.stroke();
    }
   }
  }else{
@@ -1123,52 +1132,9 @@ function mirrorWorld55(view,h){
  }
 
  if(mirrorSample93()){
+  if(M55.roomId93==='sanctuary'&&cam+view>25000)mirrorDrawBell94(view,h);
   if(M55.roomId93==='courtyard'&&!mirrorFlag55('shard1'))g30DrawShard(2180,899+Math.sin(time*2)*4,time);
   return;
- }
- if(M55.roomId93==='legacyHall'){
-  const old=M93_ROOMS.legacyHall;
-  mirrorArch93(old.door,old.floorY,54,148);
-  mirrorRail93(old.left,1220,1);
- }
- // --- E. 潜镜倒影镇海碑 (5600,1300) & 镜影圣坛 (9120,1340) ---
- if(!M55.innerSanctum90&&5740>cam&&5460<cam+view&&camY+h>1040){
-  const on=mirrorFlag55('underObelisk'),oy=1300;
-  g.save();
-  g.fillStyle='#3b618a';g.fillRect(5564,oy-10,72,10);
-  g.fillStyle='#72a2cc';g.fillRect(5572,oy-20,56,10);
-  g.fillStyle='rgba(232,250,255,.78)';g.fillRect(5572,oy-20,56,2);
-  const sg=g.createLinearGradient(5600,oy-146,5600,oy-18);
-  sg.addColorStop(0,on?'#f0fcff':'#a4cce8');sg.addColorStop(.45,on?'#7edbf5':'#5582ad');sg.addColorStop(1,on?'#346ca0':'#26486e');
-  poly([[5600,oy-146],[5624,oy-104],[5617,oy-18],[5583,oy-18],[5576,oy-104]],sg);
-  poly([[5600,oy-146],[5600,oy-18],[5583,oy-18],[5576,oy-104]],on?'rgba(255,255,255,.32)':'rgba(215,242,255,.16)');
-  g.strokeStyle=on?'#ffe9a8':'#9fd0ea';g.lineWidth=1.8;
-  g.beginPath();g.moveTo(5600,oy-146);g.lineTo(5624,oy-104);g.lineTo(5617,oy-18);g.lineTo(5583,oy-18);g.lineTo(5576,oy-104);g.closePath();g.stroke();
-  g.strokeStyle=on?'#fff2be':'rgba(195,234,252,.65)';g.lineWidth=1.5;
-  g.beginPath();g.moveTo(5600,oy-126);g.lineTo(5600,oy-36);
-  g.moveTo(5591,oy-96);g.lineTo(5600,oy-106);g.lineTo(5609,oy-96);g.lineTo(5600,oy-86);g.closePath();g.stroke();
-  if(on){
-   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.68+.22*Math.sin(time*2.6);
-   g.drawImage(MC55.pearl,5536,oy-176,128,128);
-   g.strokeStyle='rgba(255,238,176,.75)';g.lineWidth=1.4;
-   g.beginPath();g.ellipse(5600,oy-96,32,9,Math.sin(time)*.15,0,Math.PI*2);g.stroke();
-   g.restore();
-  }
-  g.restore();
- }
- if(!M55.innerSanctum90&&9260>cam&&8980<cam+view&&camY+h>1080){
-  const got=mirrorFlag55('mirrorEcho')||(typeof g30HasArt==='function'&&g30HasArt('mirror_echo')),ay=1340;
-  g.save();
-  g.fillStyle='#396088';g.fillRect(9066,ay-10,108,10);
-  g.fillStyle='#7aa8d2';g.fillRect(9078,ay-22,84,12);
-  g.fillStyle='rgba(232,250,255,.82)';g.fillRect(9078,ay-22,84,2.5);
-  g.globalCompositeOperation='lighter';g.globalAlpha=.68+.24*Math.sin(time*2.6);
-  g.drawImage(got?MC55.pearl:MC55.rose,9045,ay-160,150,150);
-  g.globalCompositeOperation='source-over';
-  g.strokeStyle='#ffe4a2';g.lineWidth=2.4;g.beginPath();g.arc(9120,ay-80,38,0,Math.PI*2);g.stroke();
-  g.save();g.translate(9120,ay-80);g.rotate(time*.9);
-  g.strokeStyle='#aef4ff';g.lineWidth=2;g.strokeRect(-23,-23,46,46);g.restore();
-  g.restore();
  }
  if(!M55.innerSanctum90&&typeof mirrorDrawSanctum88==='function')mirrorDrawSanctum88(view,h);
  if(typeof mirrorDrawAtlantis89==='function')mirrorDrawAtlantis89(view,h);
@@ -1377,11 +1343,17 @@ function mirrorFront55(view,h){
   const t=M55.zoneBanner.t,a=Math.min(1,t/.6,Math.max(0,(4.2-t)/.45));
   const by=noticeOn92?188:148;
   g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.textAlign='center';
-  g.shadowColor='rgba(4,12,28,.75)';g.shadowBlur=8;
-  g.fillStyle='#f4fdff';
+  if(mirrorSample93()){
+   const pill=g.createLinearGradient(view/2-175,0,view/2+175,0);
+   pill.addColorStop(0,'rgba(18,64,108,0)');pill.addColorStop(.22,'rgba(18,64,108,.44)');
+   pill.addColorStop(.78,'rgba(18,64,108,.44)');pill.addColorStop(1,'rgba(18,64,108,0)');
+   g.fillStyle=pill;g.fillRect(view/2-175,by-28,350,60);
+  }
+  g.shadowColor='rgba(6,24,48,.85)';g.shadowBlur=10;
+  g.fillStyle='#ffffff';
   g.font='500 25px "Songti SC","STSong","Noto Serif CJK SC","Microsoft YaHei",serif';
   g.fillText(M55.zoneBanner.name,view/2,by);
-  g.fillStyle='#bfe8ff';g.font='12px system-ui';
+  g.fillStyle='#d8f4ff';g.font='12px system-ui';
   g.fillText(M55.zoneBanner.sub,view/2,by+22);
   g.shadowBlur=0;
   g.strokeStyle='rgba(210,248,255,.55)';g.lineWidth=1;
@@ -1404,9 +1376,9 @@ function mirrorOcean93(v,h){
   g.drawImage(MC55.godRay,v*(i+.4)/5-140+Math.sin(time*.18+i)*36,-40,300,h);
  }
  g.globalAlpha=.53;
- const hall=M55.roomId93==='vestibule';
+ const hall=M55.roomId93==='sanctuary';
  for(let i=0;i<(hall?3:2);i++){
-  const x=hall?20480+(time*(17+i*3)+i*174)%525-cam:3990+(time*24+i*391)%780-cam;
+  const x=((time*(17+i*3)+i*391-cam*.18)%(v+60)+v+60)%(v+60)-30;
   g.save();g.translate(x,h*(.34+i*.105)+9*Math.sin(time*.78+i));
   g.scale(1-i*.17,1-i*.17);g.fillStyle='#448cb4';
   g.beginPath();g.moveTo(-12,0);g.quadraticCurveTo(1,-10,14,0);g.quadraticCurveTo(1,8,-12,0);
@@ -1416,7 +1388,7 @@ function mirrorOcean93(v,h){
  g.strokeStyle='#ffffff';g.lineWidth=1.1;
  for(let i=0;i<17;i++){
   const y=h-(time*(13+i%5*3)+i*63)%h;
-  mirrorOval55((i*239+v*4-cam*.12)%v+6*Math.sin(time+i),y,2+i%4,2+i%4,'#ebffff55',1);
+  mirrorOval55(((i*239-cam*.12)%v+v)%v+6*Math.sin(time+i),y,2+i%4,2+i%4,'#ebffff55',1);
  }
  g.restore();
 }
@@ -1457,32 +1429,78 @@ function mirrorRail93(edge,y,dir){
  g.fillRect(-4,-86,24,86);g.strokeRect(-4,-86,24,86);
  mirrorGem55(8,-91,13,'#edc774');g.restore();
 }
+const M94_ART=['window93','gallery94','organ94','altar94','belfry94'];
 function mirrorBuilding93(hall,y){
- const key=hall?'window93':'facade';
- if(!ch5Ok(key))return;
- if(hall)g.drawImage(CH5_ART[key],20000,y-728,1360,728);
- else g.drawImage(CH5_ART[key],4782,y-581,696,581);
+ const end=cam+W/scale;
+ if(!hall){
+  if(end>6612&&cam<7308&&ch5Ok('facade'))g.drawImage(CH5_ART.facade,6612,y-581,696,581);
+  return;
+ }
+ for(let i=mirrorWing94(cam);i<5&&20000+i*1360<end;i++){
+  const key=M94_ART[i];
+  if(ch5Ok(key))g.drawImage(CH5_ART[key],20000+i*1360,y-728,1360,728);
+ }
+ // Wing1(观海前厅)→Wing2(镜之回廊) 交界雕花白玉哥特立柱：自然衔接两翼，彻底消除竖缝
+ if(cam<21410&&end>21310){
+  const cx=21360,pw=46,py=y-728;
+  const col=g.createLinearGradient(cx-pw/2,0,cx+pw/2,0);
+  col.addColorStop(0,'#9ec2df');col.addColorStop(.28,'#f8fdff');col.addColorStop(.62,'#e5f2fc');col.addColorStop(1,'#8eb5d6');
+  g.fillStyle=col;g.fillRect(cx-pw/2,py,pw,728);
+  g.strokeStyle='#a8cae3';g.lineWidth=1.5;
+  for(const dx of [-13,-4,5,14]){g.beginPath();g.moveTo(cx+dx,py+44);g.lineTo(cx+dx,y-36);g.stroke()}
+  // 柱础与鎏金柱头
+  g.fillStyle='#f4fbff';g.strokeStyle='#93bad8';g.lineWidth=2;
+  g.fillRect(cx-pw/2-7,y-34,pw+14,34);g.strokeRect(cx-pw/2-7,y-34,pw+14,34);
+  g.fillRect(cx-pw/2-8,py+20,pw+16,26);g.strokeRect(cx-pw/2-8,py+20,pw+16,26);
+  g.fillStyle='#e8c785';g.fillRect(cx-pw/2-6,y-37,pw+12,3);g.fillRect(cx-pw/2-6,py+44,pw+12,3);
+ }
+}
+function mirrorKeys94(){
+ const a=M55.a89;
+ g.save();g.textAlign='center';g.font='bold 15px Georgia';
+ M89_ORGAN_PILLARS.forEach(({x,y,note},i)=>{
+  const on=a.organLit[i],t=a.pianoCD[i]/.78;
+  if(t>0){
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=t*.84;
+   g.drawImage(i%2?MC55.gold:MC55.pearl,x-64,y-530+150*t,128,430);
+   g.drawImage(MC55.gold,x-68,y-85,136,124);g.restore();
+  }
+  const color=on?'#edbc65':'#8bcee4';
+  mirrorOval55(x,y-4,48,6,'#fcffff');
+  mirrorOval55(x,y-4,48,6,color,2);
+  mirrorGem55(x,y-13,9,color);
+  g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(note,x,y-30);
+  g.fillStyle=on?'#925c26':'#346589';g.fillText(note,x,y-30);
+ });
+ g.restore();
+}
+function mirrorStele94(){
+ g.save();g.translate(25760,1520);
+ const on=mirrorFlag55('underObelisk');
+ const marble=g.createLinearGradient(-30,0,30,0);
+ marble.addColorStop(0,'#aad3ed');marble.addColorStop(.55,'#fffef6');marble.addColorStop(1,'#d9edf9');
+ g.fillStyle=marble;g.strokeStyle='#c79f5c';g.lineWidth=2;
+ g.beginPath();g.moveTo(-24,-12);g.lineTo(-30,-120);g.lineTo(0,-154);g.lineTo(30,-120);g.lineTo(24,-12);g.closePath();g.fill();g.stroke();
+ for(let i=0;i<3;i++){g.fillRect(-44+i*6,-6-i*6,88-i*12,6);g.strokeRect(-44+i*6,-6-i*6,88-i*12,6)}
+ mirrorLine55(0,-126,0,-32,'#d5af68',2);
+ mirrorGem55(0,-95,19,on?'#ffd275':'#78bfe4');
+ if(on)g.drawImage(MC55.gold,-70,-165,140,140);
+ g.restore();
 }
 function mirrorArchitecture93(v,h){
- const hall=M55.roomId93==='vestibule',room=M93_ROOMS[M55.roomId93],y=room.floorY;
+ const hall=M55.roomId93==='sanctuary',room=M93_ROOMS[M55.roomId93],y=room.floorY;
  g.save();
  if(hall){
   g.fillStyle='#eef7ff';
   g.fillRect(cam-1,camY-1,v+2,Math.max(0,y-724-camY));
-  // 左侧外延遮罩（紧贴 x=20000 零白缝）与右侧东拱门白玉廊壁（x=21358..21600，止于地坪 y 以免遮住底部拱桥底座）
-  g.fillStyle='#e8f3fc';
-  g.fillRect(room.left-v,y-h-500,v+2,h+500);
-  const eastW=g.createLinearGradient(21358,0,room.right+40,0);
-  eastW.addColorStop(0,'#e8f3fc');eastW.addColorStop(.55,'#f7fcff');eastW.addColorStop(1,'#c7dff1');
-  g.fillStyle=eastW;g.fillRect(21358,y-h-500,room.right-21358+v,h+500);
-  // 东壁拱廊雕线与金边
-  g.strokeStyle='#b4d3ea';g.lineWidth=3;
-  g.beginPath();g.moveTo(21362,y);g.lineTo(21362,y-320);g.stroke();
-  g.strokeStyle='#e9cb90';g.lineWidth=2;
-  g.beginPath();g.moveTo(room.right-14,y);g.lineTo(room.right-14,y-728);g.stroke();
-  mirrorBuilding93(hall,y);
+  mirrorBuilding93(true,y);
   mirrorDrawLiveReflect92(21050,1069,41,63,0,.88,660,.82);
-  mirrorArch93(room.east,y,64,248);
+  mirrorDrawLiveReflect92(21656,1422,34,58,-.18,.78,340,.76);
+  mirrorDrawLiveReflect92(24760,1170,94,136,0,.72,640,1.35);
+  if(cam<24040&&cam+v>23440)mirrorKeys94();
+  if(cam+v>25100)mirrorStar93(25200,y-85);
+  if(cam+v>25700&&cam<25820)mirrorStele94();
+  mirrorStar93(26702,y-165);
   mirrorStar93(room.door,y-230);
  }else{
   if(cam<2640){
@@ -1490,7 +1508,7 @@ function mirrorArchitecture93(v,h){
    for(let i=0;i<6;i++)g.drawImage(MC55.godRay,2020+i*43,545+Math.sin(time+i)*18,145,410);
    g.globalAlpha=1;
   }
-  for(const x of [4810,5450])g.drawImage(MC55.pearl,x-150,y-158,300,240);
+  for(const x of [6640,7280])g.drawImage(MC55.pearl,x-150,y-158,300,240);
   mirrorBuilding93(hall,y);
   mirrorStar93(room.door,y-150);
   mirrorRail93(room.right,y,-1);
@@ -1498,7 +1516,7 @@ function mirrorArchitecture93(v,h){
   // 贴合手绘立面双金灯的柔暖光晕（不再叠画多余的矩形灯柱）
   const pulse=.76+.14*Math.sin(time*2.2);
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=pulse;
-  for(const x of [4992,5268])g.drawImage(MC55.gold,x-54,y-222,108,108);
+  for(const x of [6822,7098])g.drawImage(MC55.gold,x-54,y-222,108,108);
   g.restore();
  }
  g.restore();
@@ -1514,15 +1532,51 @@ function mirrorSlab93(b){
  const {x,y,w,h,kind93:k}=b;
  g.save();
  if(k==='balcony'){
+  if(M55.roomId93==='courtyard'){
+   poly([[x,y],[x+w,y],[x+w-22,y+17],[x+w/2,y+22],[x+22,y+17]],'#9bdef1');
+   mirrorLine55(x+14,y+9,x+w-14,y+9,'#fff1bd',3);
+   mirrorGem55(x+w/2,y+14,10,'#fff');
+  }
   g.fillStyle='#fffceb99';g.fillRect(x,y,w,3);
+ }else if(k==='bed'){
+  g.fillStyle='#d5effa';g.fillRect(x,y,w,h);
+  mirrorLine55(x,y,x+w,y,'#fff',5);
+  for(const gap of [4275,4640,5040,5380,5800])for(let i=0;i<7;i++)
+   mirrorOval55(gap+Math.sin(i*4+time)*18,y-(time*40+i*31)%210,4,4,'#ffffffbc',1);
  }else if(k==='step'){
-  g.fillStyle='#d2e6f6';g.fillRect(x,y,w,h);
-  g.fillStyle='#fff';g.fillRect(x,y,w,7);
-  g.fillStyle='#e8c78d';g.fillRect(x,y+8,w,2);
+  // 哥特白玉沉海拱桥墩：宽台中央镂出优美哥特尖拱透出湛蓝海光，配鎏金挑檐与立柱浮雕
+  const jade=g.createLinearGradient(x,y,x,y+h);
+  jade.addColorStop(0,'#f8fdff');jade.addColorStop(.32,'#def0fc');jade.addColorStop(1,'#9ac6e4');
+  if(w>=160&&h>=120){
+   const pw=Math.min(54,w*.23),ax0=x+pw,ax1=x+w-pw,ay=y+78;
+   g.beginPath();
+   g.moveTo(x,y+h);g.lineTo(x,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h);
+   g.lineTo(ax1,y+h);g.lineTo(ax1,ay+24);
+   g.quadraticCurveTo(ax1,ay-14,x+w/2,ay-34);
+   g.quadraticCurveTo(ax0,ay-14,ax0,ay+24);
+   g.lineTo(ax0,y+h);g.closePath();
+   g.fillStyle=jade;g.fill();
+   g.strokeStyle='#9ec3df';g.lineWidth=2.5;g.stroke();
+   // 拱券金色细描边
+   g.strokeStyle='#e8c98a';g.lineWidth=1.6;
+   g.beginPath();g.moveTo(ax1-5,ay+26);g.quadraticCurveTo(ax1-5,ay-10,x+w/2,ay-28);g.quadraticCurveTo(ax0+5,ay-10,ax0+5,ay+26);g.stroke();
+   for(const dx of [10,w-pw+10]){
+    g.fillStyle='#ffffffa8';g.fillRect(x+dx,y+18,Math.max(12,pw-20),h-24);
+   }
+  }else{
+   g.fillStyle=jade;g.fillRect(x,y,w,h);
+   g.strokeStyle='#a5cae3';g.lineWidth=2;g.strokeRect(x,y,w,h);
+  }
+  mirrorGem55(x+w/2,y+24,11,'#ffdb90');
+  // 挑檐台面：白玉顶面 + 香槟金细线 + 柔蓝底阴影
+  g.fillStyle='#ffffff';g.fillRect(x-5,y,w+10,8);
+  g.strokeStyle='#a8cce6';g.lineWidth=1.5;g.strokeRect(x-5,y,w+10,8);
+  g.fillStyle='#e8c78d';g.fillRect(x-2,y+9,w+4,2.2);
+  g.fillStyle='rgba(86,142,188,.22)';g.fillRect(x,y+11,w,6);
  }else{
   const mf=96;
   const span=w/Math.round(w/186);
-  for(let i=0;i<w-1;i+=span){
+  for(let i=Math.max(0,Math.floor((cam-x)/span))*span;i<w-1&&x+i<cam+W/scale;i+=span){
    g.save();g.translate(x+i,y+mf);
    g.beginPath();g.moveTo(0,h);g.lineTo(0,0);g.lineTo(span,0);g.lineTo(span,h);
    g.lineTo(span-20,h);g.arc(span/2,92,span/2-20,0,-Math.PI,true);g.lineTo(20,h);
@@ -1541,7 +1595,7 @@ function mirrorSlab93(b){
   mirrorBuilding93(hall,0);
   mirrorStar93(M93_ROOMS[M55.roomId93].door,hall?-230:-150);
   g.restore();
-  if(!hall)for(const lx of [4992,5268])g.drawImage(MC55.gold,lx-36,-110,72,110);
+  if(!hall)for(const lx of [6822,7098])g.drawImage(MC55.gold,lx-36,-110,72,110);
   g.scale(1,.82);g.translate(0,-y);g.globalAlpha=.68;
   mirrorHeroReflection93();
   g.restore();
@@ -1551,7 +1605,7 @@ function mirrorSlab93(b){
   g.fillStyle='#fffef6';g.fillRect(x,y,w,3);g.fillRect(x,y+mf-5,w,5);
   g.fillStyle='#e5c481';g.fillRect(x,y+mf-8,w,2);
   g.fillStyle='#ffffff99';
-  for(let i=0;i<29;i++)g.fillRect(x+18+i*49+13*Math.sin(time+i),y+8+i*37%(mf-18),22+i%4*11,1.3);
+  for(let i=0;i<29;i++)g.fillRect(Math.max(x,cam)+18+i*49+13*Math.sin(time+i),y+8+i*37%(mf-18),22+i%4*11,1.3);
  }
  g.restore();
 }

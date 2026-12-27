@@ -22,15 +22,15 @@ const M89_SUNDIAL_CHEST={x:5920,y:1520};
 
 // 4) 水晶管风琴 5 根琉璃巨柱 + 五音回声琴阶（C5-D5-E5-G5-A5，与第五章 BGM 完美同调！）
 const M89_ORGAN_PILLARS=[
- {x:7240,y:1235,freq:523.25,note:'宫'},
- {x:7410,y:1180,freq:587.33,note:'商'},
- {x:7660,y:1055,freq:659.25,note:'角'},
- {x:7910,y:1180,freq:783.99,note:'徵'},
- {x:8080,y:1235,freq:880.00,note:'羽'}
+ {x:23516,y:1520,freq:523.25,note:'Do'},
+ {x:23628,y:1520,freq:587.33,note:'Re'},
+ {x:23740,y:1520,freq:659.25,note:'Mi'},
+ {x:23852,y:1520,freq:783.99,note:'Sol'},
+ {x:23964,y:1520,freq:880.00,note:'La'}
 ];
 
 const M90_SANCTUM_BOUNDS={x0:4440,x1:10120,yTop:720,yBot:1680,portalLeft:4460,portalRight:10100};
-const M90_STAIR_ANCHOR={x:7660,y:1520,topY:1268,innerX:17160,innerY:1520};
+const M90_STAIR_ANCHOR={x:24760,y:1520,topY:1198,innerX:17160,innerY:1520};
 
 // 5) 玫瑰花窗天桥中段：3 面可转小折光镜（合束显形「月光桥」！）
 const M89_SKY_MIRRORS=[
@@ -48,6 +48,8 @@ const M89_CAUSEWAY_LAMPS=[
 
 function mirrorInitAtlantis89(){
  if(!M55)return;
+ if(mirrorFlag55('organGate89')||mirrorFlag55('organSolved89'))
+  M55.s.flags.organSolved89=M55.s.flags.organGate89=true;
  const midCleared=mirrorFlag55('midBoss89');
  M55.inBubble89=false;
  M55.a89={
@@ -57,7 +59,7 @@ function mirrorInitAtlantis89(){
   breakX:0,
   astroAlign:mirrorFlag55('astrolabe89')?3:0, // 浑天仪已对齐环数 0..3
   tideLevel:mirrorFlag55('sundialEbb89')?0:1, // 1=暗银重潮覆盖, 0=退潮显殿！
-  organLit:M89_ORGAN_PILLARS.map(()=>mirrorFlag55('organGate89')),
+  organLit:M89_ORGAN_PILLARS.map(()=>mirrorFlag55('organSolved89')),
   pianoCD:[0,0,0,0,0],
   skyLit:M89_SKY_MIRRORS.map(()=>mirrorFlag55('moonBridge89')),
   skyTrial:{active:false,wave:0,done:mirrorFlag55('skyTrial89'),mobs:[]},
@@ -68,7 +70,7 @@ function mirrorInitAtlantis89(){
 }
 
 function mirrorSanctumWeight90(x,y){
- if(mirrorSample93())return Number(M55.roomId93==='vestibule');
+ if(mirrorSample93())return Number(M55.roomId93==='sanctuary');
  const b=M90_SANCTUM_BOUNDS;
  return Number(M55.innerSanctum90||
   (M55.realm==='under'&&x>=b.portalLeft-10&&x<=b.portalRight+10&&y>b.yTop-80));
@@ -133,8 +135,7 @@ function mirrorTickDepthWalk90(dt){
   }else{
    mirrorLand55(s.x,s.y);
    p.y=s.topY-p.h;
-   const view=W/scale;
-   cam=Math.max(0,Math.min(Math.max(0,WORLD-view),s.x-view*.5));
+   mirrorCamera93(true);
   }
  }
  m.depthFade90=enter
@@ -175,7 +176,7 @@ function mirrorExtraSites89(){
   }
   return sites;
  }
- const sites=[{x:s.x,y:s.y,kind:'mirrorStairEnter90',repeatable88:true,name:mirrorFlag55('organGate89')
+ const sites=[{x:s.x,y:s.y,kind:'mirrorStairEnter90',repeatable88:true,name:mirrorFlag55('organSolved89')
   ?'沿纵深白玉阶梯步入主神镜 · 沉穹镜心内殿'
   :'仰望沉穹主神镜（需先奏响五音管风琴 '+a.organLit.filter(Boolean).length+'/5）'}];
  // 1) 浅滩中段潮汐涨落隐匣 (x=1480, y=432)
@@ -216,10 +217,10 @@ function mirrorInteractAtlantis89(t){
  if(!M55||!M55.a89)return false;
  const a=M55.a89;
  if(t.kind==='mirrorStairEnter90'){
-  if(mirrorFlag55('organGate89'))mirrorStartDepthWalk90('enter');
+  if(mirrorFlag55('organSolved89'))mirrorStartDepthWalk90('enter');
   else{
    const litN=a.organLit.filter(Boolean).length;
-   mirrorSay55('✦ 五音未齐（'+litN+'/5），潜冲或折光击响两侧琉璃管风琴即可唤醒沉穹主神镜',3.4);
+   mirrorSay55('✦ 五音未齐（'+litN+'/5），请向西回到琉璃琴室，踏响五枚星阶唤醒主神镜',3.4);
   }
   return true;
  }
@@ -314,7 +315,7 @@ function mirrorInteractAtlantis89(t){
  if(t.kind==='midBossRematch89'){
   if(player.x<M89_MID_ARENA.left+M89_MID_ARENA.wallW)mirrorPlace55(M89_MID_FORK.x,M89_MID_FORK.y);
   a.midBoss=mirrorNewMidBoss89(false);
-  mirrorStartMidBoss89(a.midBoss,'✦ 银穹摆钟灵应声苏醒 · 失重空战再启！');
+  mirrorStartMidBoss89(a.midBoss,'✦ 银穹摆钟灵应声苏醒 · 钟庭再战！');
   return true;
  }
  return false;
@@ -371,6 +372,21 @@ function mirrorTriggerBreak89(sk,dir){
 }
 
 // 点亮水晶管风琴巨柱（潜冲/挥剑/折光星纹都可点亮！）
+function mirrorPlayKey94(i){
+ const a=M55.a89,pil=M89_ORGAN_PILLARS[i];
+ a.pianoCD[i]=.78;
+ if(!a.organLit[i])mirrorLightOrgan89(i);
+ else tone(pil.freq,.45,'sine',.05);
+ sfx('prism_turn');
+}
+function mirrorTickHall94(dt,p,x,y){
+ const a=M55.a89;
+ const key=p.on&&Math.abs(y-1520)<8?M89_ORGAN_PILLARS.findIndex(k=>Math.abs(x-k.x)<48):-1;
+ if(key>=0&&key!==a.foot94)mirrorPlayKey94(key);
+ a.foot94=key;
+ for(let i=0;i<5;i++)a.pianoCD[i]=Math.max(0,a.pianoCD[i]-dt);
+ mirrorTickMidBoss89(dt,p);
+}
 function mirrorLightOrgan89(i){
  const a=M55.a89,pil=M89_ORGAN_PILLARS[i];
  if(a.organLit[i])return;
@@ -378,13 +394,13 @@ function mirrorLightOrgan89(i){
  burst(pil.x,pil.y,'#ccf8ff',20);burst(pil.x,pil.y,'#ffeaa8',10);
  hitRings.push({x:pil.x,y:pil.y,life:.36,max:.36,r:34,color:'#ccf8ff'});
  if(typeof tone==='function'){tone(pil.freq,.48,'sine',.07);tone(pil.freq*2,.34,'triangle',.03);}
- if(a.organLit.every(Boolean)&&!mirrorFlag55('organGate89')){
-  mirrorSet55('organGate89');g30ChangeDust(60);
+ if(a.organLit.every(Boolean)&&!mirrorFlag55('organSolved89')){
+  M55.s.flags.organGate89=true;mirrorSet55('organSolved89');g30ChangeDust(60);
   if(typeof refillFlask452==='function')refillFlask452();
   if(typeof sfx==='function')sfx('harp_awaken');
   // 演奏五音空灵和声！
   M89_ORGAN_PILLARS.forEach((p,idx)=>setTimeout(()=>{if(typeof tone==='function')tone(p.freq,.55,'sine',.055)},idx*110));
-  mirrorSay55('✦ 水晶管风琴五音合鸣！亚特兰蒂斯月门缓缓旋开 · +60 ✦ 星屑！',5.2);
+  mirrorSay55('✦ 水晶管风琴五音合鸣！中央圣坛主神镜已共鸣开启 · +60 ✦ 星屑！',5.2);
  }
 }
 
@@ -425,7 +441,7 @@ function mirrorMeleeAtlantis89(ox,oy,angle,reach){
  }
 }
 
-const M89_MID_FORK={x:8620,y:1340};
+const M89_MID_FORK={x:26080,y:1520};
 const M89_MID_WINDUP=[.62,.78,.58];
 const M89_MID_RECOVERY=[1.65,1.85,1.5];
 const M89_MID_FANS=[[-.24,0,.24],[-.48,-.30,-.12,.20,.40]];
@@ -503,12 +519,12 @@ function mirrorTickMidBoss89(dt,p){
  const px=p.x+p.w/2,py=p.y+p.h/2,under=M55.realm==='under';
  if(!mb.engaged){
   // 整个碰撞箱通过锁墙后再关门。
-  if(under&&p.x>=arena.left+arena.wallW&&p.x+p.w<=arena.right&&py>920&&p.y+p.h<=arena.y+8){
-   mirrorStartMidBoss89(mb,'✦ 海底守护者「银穹摆钟灵」现身 · 借低重力八方向潜冲迎战！');
+  if(under&&Math.abs(px-arena.x)<220&&p.x>=arena.left+arena.wallW&&p.x+p.w<=arena.right&&py>920&&p.y+p.h<=arena.y+8){
+   mirrorStartMidBoss89(mb,'✦ 海底守护者「银穹摆钟灵」现身 · 二段跳登台，冲刺穿过钟波！');
   }
   return;
  }
- if(!under||px<arena.left||px>arena.right+arena.wallW||py>1400){
+ if(!under||px<arena.left||px>arena.right+arena.wallW||py>arena.y+60){
   mirrorResetMidBoss89();
   return;
  }
@@ -517,7 +533,7 @@ function mirrorTickMidBoss89(dt,p){
  mb.flash=Math.max(0,mb.flash-dt);
  mb.sway+=dt*(second?1.58:1.18);
  const tx=arena.x+Math.sin(mb.sway)*185;
- const ty=arena.y-195+(second?Math.sin(mb.sway*2):Math.cos(mb.sway*1.6))*68;
+ const ty=arena.y-154+(second?Math.sin(mb.sway*2):Math.cos(mb.sway*1.6))*68;
  mb.x+=(tx-mb.x)*Math.min(1,dt*3.5);
  mb.y+=(ty-mb.y)*Math.min(1,dt*3.5);
 
@@ -640,26 +656,6 @@ function mirrorTickAtlantis89(dt){
  }
 
  // E. 水晶管风琴巨柱（潜冲穿越 / 折光星纹远射命中皆可点亮！）+ 水底五音回声琴阶！
- for(let i=0;i<M89_ORGAN_PILLARS.length;i++){
-  const pil=M89_ORGAN_PILLARS[i];
-  a.pianoCD[i]=Math.max(0,a.pianoCD[i]-dt);
-  // 踩过银石回声琴阶自然叮咚奏响五音钢琴/竖琴泛音！
-  if(p.on&&Math.abs(feetY-M90_STAIR_ANCHOR.y)<8&&Math.abs(px-pil.x)<56&&a.pianoCD[i]<=0){
-   a.pianoCD[i]=.65;
-   if(typeof tone==='function'){tone(pil.freq,.45,'sine',.05);tone(pil.freq*2,.25,'triangle',.022);}
-   burst(pil.x,M90_STAIR_ANCHOR.y-2,'#ccf8ff',8);
-  }
-  if(!a.organLit[i]){
-   if(p.dash>0&&Math.hypot(px-pil.x,py-pil.y)<46)mirrorLightOrgan89(i);
-   for(const s of shots){
-    if(s.life>0&&Math.hypot(s.x-pil.x,s.y-pil.y)<36){
-     if(s.empowered62==='prism'&&typeof prismBounce88==='function')prismBounce88(s,pil);
-     mirrorLightOrgan89(i);break;
-    }
-   }
-  }
- }
-
  // F. 玫瑰花窗天桥试炼双波检测
  if(a.skyTrial.active){
   a.skyTrial.mobs=a.skyTrial.mobs.filter(m=>m.alive);
@@ -1212,7 +1208,7 @@ function mirrorDrawAtlantis89(view,h){
   });
 
   // 中央高潮巨构圣物：278×379px 沉穹主神镜（占720p视口高 ~53% 且 100% 完整入框带星芒十字！）+ 实时「镜中之我」角色镜像 + 468px 2.5D 白玉大阶梯！
-  const open=mirrorFlag55('organGate89');
+  const open=mirrorFlag55('organSolved89');
   if(ch5Ok('mirror')){
    const mi=CH5_ART.mirror;
    const mw=278,mh=mw*(mi.naturalHeight/mi.naturalWidth);
@@ -1330,6 +1326,11 @@ function mirrorDrawAtlantis89(view,h){
   });
  }
 
+ g.restore();
+}
+function mirrorDrawBell94(view,h){
+ const a=M55.a89;
+ g.save();
  // 9) 奇观④：160px+ 海底守护中 Boss「银穹摆钟灵」与月银无框血条！
  const mb=a.midBoss;
  for(const ring of mb.rings){
@@ -1374,12 +1375,10 @@ function mirrorDrawAtlantis89(view,h){
 
 // 共用背影步行锁与取消路径，缩放仅存在于当前演出帧。
 const M93_ROUTES=[
- ['enter_vestibule','courtyard','door','vestibule','door','进入沉穹银殿'],
- ['return_court','vestibule','door','courtyard','door','返回圣殿外庭'],
- ['enter_legacy','vestibule','east','legacyHall','door','前往深殿旧廊（解谜 · 管风琴 · 银穹摆钟灵）'],
- ['return_hall','legacyHall','door','vestibule','east','返回观海前厅']
+ ['enter_sanctuary','courtyard','door','sanctuary','door','进入沉穹银殿'],
+ ['return_court','sanctuary','door','courtyard','door','返回圣殿外庭'],
 ].map(([mode,from,key,to,dest,name])=>({
- mode,from,to,name,light:from==='courtyard'?150:from==='legacyHall'?80:key==='east'?137:230,
+ mode,from,to,name,light:from==='courtyard'?150:230,
  x:M93_ROOMS[from][key],y:M93_ROOMS[from].floorY,dest:M93_ROOMS[to][dest]
 }));
 function canEnterSanctum93(){return {ok:true}}
@@ -1392,7 +1391,7 @@ function mirrorStartRoomTransition93(mode){
  if(!mirrorReady55())return;
  const d=mirrorDoor93();
  if(!d||d.mode!==mode)return;
- if(mode==='enter_vestibule'){
+ if(mode==='enter_sanctuary'){
   const gate=canEnterSanctum93();
   if(!gate.ok){mirrorSay55(gate.message||'星门尚未开启');return}
  }
@@ -1416,7 +1415,7 @@ function mirrorTickRoute93(dt){
   p.y=w.startY+(d.y-p.h-w.startY)*u;
   if(t>=.35&&!w.sound){
    w.sound=true;
-   if(w.mode==='enter_vestibule'){
+   if(w.mode==='enter_sanctuary'){
     sanctumAudio93.currentTime=0;
     sanctumAudio93.volume=sfxOutput69(settings69.get());
     sanctumAudio93.play().catch(()=>{});
@@ -1425,7 +1424,7 @@ function mirrorTickRoute93(dt){
   if(t>=1.55){
    w.swapped=w.cover93=true;m.depthBack90=false;
    mirrorLand55(d.dest,M93_ROOMS[d.to].floorY,d.to);
-   p.face=d.to==='courtyard'||d.dest===M93_ROOMS.vestibule.east?-1:1;
+   p.face=d.to==='courtyard'?-1:1;
   }
  }
  if(t>=2.4&&!w.cover93){mirrorResetDepth90();mirrorTarget55()}

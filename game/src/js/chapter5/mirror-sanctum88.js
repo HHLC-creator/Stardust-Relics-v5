@@ -701,21 +701,21 @@ if(typeof srGuideTarget21==='function'){
   if(level===4&&M55){
    if(M55.depthWalk90||M55.a89.midBoss.engaged)return null;
    if(mirrorSample93()){
-    const east=M55.roomId93==='vestibule',room=M93_ROOMS[M55.roomId93];
-    return {x:east?room.east:room.door,y:room.floorY,text:east?'从东侧星光拱门前往深殿旧廊':'在琉璃星纹门前按 R 进入沉穹银殿'};
+    if(M55.roomId93==='courtyard')return {x:6960,y:1260,text:'沿白玉海径向东，在外庭按 R 进入沉穹银殿'};
+    const i=M55.a89.organLit.indexOf(false);
+    if(i>=0)return {...M89_ORGAN_PILLARS[i],text:'琉璃琴室 · 踏响五音或按 R 奏鸣'};
+    if(!mirrorFlag55('innerSanctumVisited90'))return {x:24760,y:1520,text:'中央圣坛 · 按 R 步入主神镜'};
+    if(!mirrorFlag55('mirrorEcho'))return {x:25200,y:1520,text:'中央圣坛 · 领悟镜影回溯'};
+    if(!mirrorFlag55('underObelisk'))return {x:25760,y:1520,text:'东翼钟庭 · 唤醒镇海古碑'};
+    if(!mirrorFlag55('midBoss89'))return {x:26080,y:1520,text:'东翼钟庭 · 迎战银穹摆钟灵'};
+    return {x:26702,y:1520,text:'星纹归海门 · 浮回沉月碎碑湾'};
    }
    if(M55.innerSanctum90){
     if(!mirrorFlag55('innerSanctumChest90'))return {x:17980,y:1520,text:'开启沉穹秘藏圣匣'};
     return {x:M90_STAIR_ANCHOR.innerX,y:M90_STAIR_ANCHOR.innerY,text:'沿白玉阶梯返回镜心大殿'};
    }
    if(!mirrorFlag55('underObelisk'))return prevGuide88();
-   if(M55.realm==='under'&&mirrorFlag55('organGate89')&&!mirrorFlag55('innerSanctumVisited90')){
-    const {x,y}=M90_STAIR_ANCHOR;
-    return {x,y,text:'沿白玉阶梯走向沉穹主神镜'};
-   }
-   if(!mirrorFlag55('midBoss89'))return {x:M89_MID_ARENA.x,y:M89_MID_ARENA.y,text:'前往逆流月渊 · 迎战「银穹摆钟灵」'};
-   if(!mirrorFlag55('mirrorEcho'))return {x:9120,y:1340,text:'前往逆流月渊「镜影圣坛」领悟主动星技《镜影回溯》'};
-   if(!mirrorFlag55('echoGate88'))return {x:9420,y:1340,text:'在圣坛东侧以《镜影回溯》分身与真身同压双莲门'};
+   if(!mirrorFlag55('midBoss89')||!mirrorFlag55('mirrorEcho'))return {x:6920,y:420,text:'由月井 B 返回东翼钟庭'};
    if(!mirrorFlag55('rainbowSolved'))return {x:4680,y:-820,text:'攀上琉璃钟顶 · 挥剑转动古铜棱镜合束虹光'};
    if(mirrorGlassCount88()>=3&&!mirrorFlag55('prismCrest88'))return {x:3260,y:-320,text:'三片碎月琉璃已齐 · 回琉璃钟顶找折光修女琉音补全花窗'};
    if(!mirrorFlag55('twinSolved'))return {x:9600,y:265,text:'在双面镜厅与星光倒影合鸣解开通天晶镜'};

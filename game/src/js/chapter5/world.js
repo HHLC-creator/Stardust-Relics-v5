@@ -3,7 +3,7 @@
 const MIRROR_SAVE55='stardust_mirror_v55';
 const MIRROR_Y55=420;
 const MIRROR_WORLD55=16200;
-const M89_MID_ARENA={x:8960,y:1340,left:8550,right:9380,top:880,wallW:20};
+const M89_MID_ARENA={x:26080,y:1520,left:25520,right:26580,top:420,wallW:20};
 const M90_INNER_ROOM={left:17000,right:18200,floorY:1520};
 levelName[4]='第五章：镜海回廊';
 bossNames[4]='潮汐观测者';
@@ -12,8 +12,8 @@ const M55_ZONES=[
  {id:'shore',    name:'浅滩初镜',   sub:'天空之镜 · 半月合圆',     x0:0,     x1:2200,  y0:-400,  y1:540},
  {id:'colonnade',name:'潮汐拱廊',   sub:'沉水白石 · 中心枢纽',     x0:2200,  x1:5200,  y0:-260,  y1:540},
  {id:'bay',      name:'沉月碎碑湾', sub:'金缮裂镜 · 碎碑岛链',     x0:5200,  x1:8400,  y0:-240,  y1:540},
- {id:'under',    name:'潜镜深殿',   sub:'表里倒悬 · 液态银海之下', x0:1800,  x1:6400,  y0:540,   y1:1980},
- {id:'abyss',    name:'逆流月渊',   sub:'星雨升空 · 镜影圣坛',     x0:6400,  x1:10400, y0:540,   y1:1980},
+ {id:'under',name:'潜镜深殿',sub:'表里倒悬 · 液态银海之下',x0:2060,x1:3980,y0:540,y1:1980},
+ {id:'courtyard',name:'圣殿外庭',sub:'汐莲海径',x0:6160,x1:7600,y0:540,y1:1980},
  {id:'dome',     name:'琉璃钟顶',   sub:'彩绘花窗 · 棱镜折光圣穹', x0:2400,  x1:6800,  y0:-1450, y1:-260},
  {id:'skybridge',name:'玫瑰花窗天桥',sub:'虹光高廊 · 旋镜滑翔',    x0:6800,  x1:11400, y0:-1450, y1:-240},
  {id:'twinhall', name:'双面镜厅',   sub:'通天晶镜 · 镜身双影',     x0:8400,  x1:11800, y0:-240,  y1:540},
@@ -26,7 +26,7 @@ const M55_LAMPS=[
  {id:'shore',    x:420,   y:420,  name:'浅滩初镜'},
  {id:'colonnade',x:3220,  y:420,  name:'潮汐拱廊'},
  {id:'under',    x:3560,  y:1160, name:'潜镜深殿'},
- {id:'abyss',    x:8780,  y:1340, name:'逆流月渊'},
+ {id:'abyss',    x:25560, y:1520, name:'东翼星穹钟庭'},
  {id:'dome',     x:4680,  y:-680, name:'琉璃钟顶'},
  {id:'bay',      x:6560,  y:420,  name:'沉月碎碑湾'},
  {id:'twinhall', x:9160,  y:420,  name:'双面镜厅'},
@@ -37,9 +37,8 @@ const M55_LAMPS=[
 const M55_WELLS=[
  {id:'wA_top', x:3680, y:420,  toX:3680, toY:1160, dir:'down', name:'月井镜池 · 潜入潜镜深殿'},
  {id:'wA_bot', x:3680, y:1160, toX:3680, toY:420,  dir:'up',   name:'银镜归井 · 浮回潮汐拱廊'},
- {id:'wB_top', x:6920, y:420,  toX:6830, toY:1300, dir:'down', name:'月井镜池 · 潜入逆流月渊'},
- {id:'wB_bot', x:6830, y:1300, toX:6920, toY:420,  dir:'up',   name:'银镜归井 · 浮回沉月碎碑湾'},
- {id:'wC_bot', x:9860, y:1340, toX:9160, toY:420,  dir:'up',   name:'圣坛镜井 · 跃入双面镜厅'}
+ {id:'wB_top', x:6920, y:420,  toX:26702,toY:1520,dir:'down',name:'星纹门 · 潜入东翼星穹钟庭'},
+ {id:'east94',x:26702,y:1520,toX:6920,toY:420,dir:'up',name:'星纹归海门 · 浮回沉月碎碑湾'}
 ];
 
 // 镜海全局实时态
@@ -98,6 +97,13 @@ function mirrorFlag55(k){return !!(M55&&M55.s.flags[k])}
 function mirrorSet55(k,v=true){if(!M55)return;M55.s.flags[k]=v;mirrorWrite55()}
 
 function mirrorZoneAt55(x,y){
+ if(M55?.roomId93==='sanctuary'){
+  const i=mirrorWing94(x);
+  return {id:'wing'+i,name:M94_WINGS[i],sub:'沉穹银殿'};
+ }
+ if(M55?.roomId93==='courtyard')return x<3980?M55_ZONES[3]:x<6160?
+  {id:'ocean94',name:'汐莲海径',sub:'白玉遗迹 · 向东望殿'}:{id:'courtyard',name:'圣殿外庭',sub:'星纹之门'};
+
  for(const z of M55_ZONES){
   if(x>=z.x0&&x<z.x1&&y>=z.y0&&y<z.y1)return z;
  }
@@ -193,42 +199,6 @@ function mirrorBuildLayout55(){
  add(2760,1040,200,20,'kintsugi',{kintsugi55:true,timer:0,gone:0,specialShortcut08:true});
  add(2480,985,180,18,'reflect',{reflectTruth55:true,revealed:false,specialShortcut08:true});
  add(2060,940,340,36,'under'); // 逆流银瀑秘坛（心之碎片 m5_1！）
- // 外立面西正门连贯三段下行白玉踏阶（零门口缝隙，自然跨过西石门廊直抵西殿镜面地坪！）
- add(4020,1220,165,24,'under',{specialShortcut08:true,corbel90:true});
- add(4165,1320,165,24,'under',{specialShortcut08:true,corbel90:true});
- add(4305,1420,165,24,'under',{specialShortcut08:true,corbel90:true});
- // 西殿气泡圣所主地坪（向左延伸入西门洞下 x=4420，彻底消灭门口 15px 跌落缝）+ 精准对齐 P0(4499)-P1(4871)-P2(5244) 柱间连拱挑台（0 横劈柱身！）
- add(4420,1520,900,80,'under',{bubbleFloor89:true,mirrorFloor90:true});
- add(4545,1345,275,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
- add(4925,1355,270,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
- add(5275,1410,185,22,'under',{specialShortcut08:true,corbel90:true});
- // 中殿上层镇海碑/日晷双柱主高台（精准架于 P3(5616) 与 P4(5988) 承重柱之间，附落地石拱腿）与下层退潮秘匣
- add(5470,1300,535,30,'under',{corbel90:true,specialShortcut08:true,pillarLegs92:1520});
- add(5460,1520,680,80,'under',{tideVault89:true,gone:true,mirrorFloor90:true,specialShortcut08:true});
- add(6035,1290,280,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
- // 镜渊探宝回溯白玉雕花沉井（紧贴 P5(6361) 与 P6(6733) 柱墩，彻底告别深蓝直方盒！）
- add(6350,1520,260,56,'under',{mirrorFloor90:true});
- add(6348,1300,22,226,'under',{wellWall92:true});
- add(6592,1300,22,226,'under',{wellWall92:true});
-
- // ====== Zone 4B: 逆流月渊 · 沉穹中央大圣殿（管风琴墙 × 巨构主神镜 × 2.5D纵深阶梯） ======
- add(6620,1300,440,46,'under',{corbel90:true,pillarLegs92:1520});
- // 中央主殿宽幅浅镜面大理石主地坪 + 两翼精准跨柱挑台（P7-P8 与 P9-P10 之间，为中央 P8-P9 巨构主镜与大阶梯让出完整视觉中心！）
- add(7060,1520,1320,84,'under',{organHall89:true,mirrorFloor90:true});
- add(7145,1345,285,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
- add(7895,1345,285,22,'under',{specialShortcut08:true,corbel90:true,spanArch92:true});
- add(8265,1425,245,24,'under',{specialShortcut08:true,corbel90:true});
- // 银穹摆钟灵战场与通往双莲门、归井C的东钟楼露台（连贯白玉拱廊收口，0 矩形截断！）
- const arena=M89_MID_ARENA;
- add(8510,arena.y,880,96,'under',{mirrorFloor90:true});
- add(9390,arena.y,650,96,'under',{mirrorFloor90:true});
- add(8625,1195,125,20,'under',{specialShortcut08:true,corbel90:true});
- add(9185,1195,125,20,'under',{specialShortcut08:true,corbel90:true});
- for(const x of [arena.left,arena.right]){
-  add(x,arena.top,arena.wallW,1380-arena.top,'glass',{midBossWall89:true,gone:true});
- }
- add(9576,1140,26,200,'glass',{echoGate88:true,gone:false}); // 双莲压重门
-
  // ====== Zone 5: 琉璃钟顶 · 折光圣穹 (高空彩绘温室 x: 2600..6800, y: -1200..-180) ======
  // 宏大对称彩绘玻璃教堂穹顶：挥剑旋转 5 面古铜棱镜，将月银光+霞金光合束于中央玫瑰水晶！
  add(3100,-320,460,24,'glass',{specialShortcut08:true});
@@ -320,9 +290,8 @@ const M55_STARS=[
  // Zone 3 沉月碎碑湾 (10)
  [5420,365],[5790,320],[6015,270],[6240,310],[5935,125],[6255,60],[6605,135],[7310,320],[7555,250],[8055,215],
  // Zone 4A 潜镜深殿 (10)
- [3140,1055],[2860,985],[2570,930],[2230,880],[4150,1160],[4450,1360],[4735,1465],[5030,1465],[5375,1350],[5750,1245],
- // Zone 4B 逆流月渊 (8)
- [6760,1245],[7395,1335],[7635,1095],[7940,1320],[8245,1300],[8470,1375],[9120,1285],[9625,1285],
+ [3140,1055],[2860,985],[2570,930],[2230,880],[4110,1130],[4480,1005],[4840,1125],[5220,1025],[5590,1145],[6005,1180],
+ [20410,1465],[21160,1148],[21500,1465],[21890,1258],[22200,1124],[22500,1465],[23170,1228],[23520,1465],
  // Zone 5 琉璃钟顶 (10)
  [3240,-375],[3820,-495],[4260,-615],[3140,-675],[3600,-815],[4080,-915],[5260,-615],[5730,-755],[6220,-895],[4680,-1005],
  // Zone 6 玫瑰花窗天桥 (8)
@@ -333,9 +302,9 @@ const M55_STARS=[
  [12570,220],[13130,170],
  // 预览89 亚特兰蒂斯海底大圣殿 & 破镜跃出高台 & 花窗月光桥新增星屑 (24 -> 共 96 枚！)
  [4580,120],[4700,120],[7550,100],[7660,100],
- [4580,1465],[4720,1445],[4880,1445],[5020,1465],
- [5560,1465],[5720,1465],[5880,1465],[6000,1465],
- [7260,1465],[7420,1465],[7580,1465],[7740,1465],[7900,1465],[8040,1465],
+ [20630,1465],[21010,1148],[22010,1258],[22310,1124],
+ [22860,1465],[23060,1228],[23960,1465],[24350,1465],
+ [24620,1465],[25150,1465],[25500,1148],[25740,1148],[26180,1465],[26500,1148],
  [8260,-700],[8390,-700],[7460,-760],[7700,-780],[9800,-660],[10160,-540]
 ];
 
@@ -367,42 +336,48 @@ function mirrorInnerCamX90(x,view){
 
 function mirrorInnerCamY90(h){return M90_INNER_ROOM.floorY-h*.72}
 
-// 房间只属于当前运行实例。旧档仍以星灯恢复，旧廊与外庭共享坐标、隔离实体。
+const M94_WINGS=['观海前厅','镜之回廊','琉璃琴室','中央圣坛','东翼星穹钟庭'];
+const M94_STEPS=[[3980,260,1185],[4310,290,1220],[4680,320,1180],[5080,260,1240],[5420,340,1200],[5840,110,1215],[5950,110,1235],[6060,100,1250]];
+const M94_LEDGES=[[20978,340,1203],[21744,307,1313],[22040,326,1179],[23014,324,1283],[25440,392,1203],[26408,223,1203]];
 const M93_ROOMS={
- courtyard:{left:2060,right:5660,floorY:1260,door:5130,name:'圣殿外庭'},
- vestibule:{left:20000,right:21600,floorY:1520,door:20190,east:21480,name:'观海前厅'},
- legacyHall:{left:4020,door:4490,floorY:1520,name:'深殿旧廊'},
- innerSanctum:M90_INNER_ROOM,
- corridor:null,organRoom:null,altar:null
+ courtyard:{left:2060,right:7600,floorY:1260,door:6960,name:'圣殿外庭'},
+ sanctuary:{left:20000,right:26800,floorY:1520,door:20190,name:'沉穹银殿'},
+ innerSanctum:M90_INNER_ROOM,surface:{left:0}
 };
-function mirrorSample93(){return M55.roomId93==='courtyard'||M55.roomId93==='vestibule'}
+function mirrorWing94(x){return Math.max(0,Math.min(4,Math.floor((x-20000)/1360)))}
+function mirrorSample93(){return M55.roomId93==='courtyard'||M55.roomId93==='sanctuary'}
 function mirrorRoom93(id){
  const m=M55;
  if(m.roomId93===id)return;
  m.roomId93=id;
  m.zoneBanner.t=0;
- m.legacyEnemies93??=m.enemies;
- m.enemies=mirrorSample93()?[]:m.legacyEnemies93;
+ m.surfaceEnemies94??=m.enemies;
+ m.enemies=id==='surface'?m.surfaceEnemies94:[];
  m.innerSanctum90=id==='innerSanctum';
  mirrorClearEcho90();
  shots=[];enemyShots=[];
- const court=id==='courtyard',hall=id==='vestibule',room=M93_ROOMS[id];
+ const court=id==='courtyard',hall=id==='sanctuary',room=M93_ROOMS[id];
  platforms=m.layout93;
  if(court||hall){
   const slab=(x,y,w,kind,h=800)=>({x,y,w,h,kind93:kind,m55:1,specialShortcut08:kind==='balcony'});
   if(court){
    platforms=m.layout93.filter(b=>b.y>550&&b.x<3980);
-   for(let i=0;i<3;i++)platforms.push(slab(3980+i*60,1185+i*25,60,'step'));
-   platforms.push(slab(4160,room.floorY,room.right-4160,'bridge'));
+   for(const [x,w,y] of M94_STEPS)
+    platforms.push(slab(x,y,w,'step',1430-y));
+   platforms.push(slab(4390,1060,180,'balcony',22),slab(5130,1080,185,'balcony',22),
+    slab(3980,1430,2180,'bed'),slab(6160,1260,1440,'bridge'));
   }else{
-   // 原图中阳台左端与镜柱托座等高，整段石面均可站立。
-   platforms=[slab(room.left,room.floorY,room.right-room.left,'hall'),slab(20978,1203,340,'balcony',22)];
+   platforms=[slab(room.left,1520,6800,'hall')];
+   for(const [x,w,y] of M94_LEDGES)
+    platforms.push(slab(x,y,w,'balcony',22));
+   const a=M89_MID_ARENA;
+   for(const x of [a.left,a.right])platforms.push({x,y:a.top,w:a.wallW,h:a.y-a.top,skin:'glass',m55:1,midBossWall89:true,gone:true});
   }
  }
  // 保持 collect 数组与 got 位次，切房时解除跨房吸附。
  collect.forEach((s,i)=>{
   const [x,y]=M55_STARS[i];
-  s.y=hall||court&&(x>=3980||y<=550)?-30000:y;
+  s.x=x;s.y=mirrorRoomAt93(x,y)===id?y:-30000;
   s.mx=s.my=null;s.mLock86=false;s.mTrail=[];
  });
 }
@@ -414,19 +389,21 @@ function mirrorCamera93(snap=false,dt=1/60){
  const floor=M55.roomId93==='courtyard'?Math.min(1260,1160+Math.max(0,x-3980)*.5):room.floorY;
  const west=Math.max(0,Math.min(1,(4480-x)/500));
  const bottomBand=Math.min(156,Math.max(96,h*.235));
- const ty=Math.min(floor-h+bottomBand+west*70,feet-175);
+ const ty=Math.max(feet-h+66,Math.min(floor-h+bottomBand+west*70,feet-175));
  cam=snap||v>=room.right-room.left?target:
   Math.max(room.left,Math.min(room.right-v,cam+(target-cam)*(1-Math.exp(-9*dt))));
  camY=snap?ty:camY+(ty-camY)*(1-Math.exp(-6.6*dt));
 }
 function mirrorRoomAt93(x,y){
- if(y<=550)return 'surface';
- if(x>=M93_ROOMS.vestibule.left)return 'vestibule';
+ if(y<=550&&x<16800)return 'surface';
+ if(x>=M93_ROOMS.sanctuary.left)return 'sanctuary';
  if(x>=16800)return 'innerSanctum';
- const court=M93_ROOMS.courtyard;
- return x<=3980||(x<=court.right&&y<=1320)?'courtyard':'legacyHall';
+ return 'courtyard';
 }
 function mirrorLand55(x,y,roomId){
+ if(!roomId&&y>550&&x>=3980&&x<16800&&(x>7600||y>1260||x<6160&&y>900&&!M94_STEPS.some(([l,w,f])=>x>=l&&x<=l+w&&y===f))){
+  x=3680;y=1160;
+ }
  mirrorRoom93(roomId||mirrorRoomAt93(x,y));
  player.x=x-player.w/2;
  player.y=y-player.h;
@@ -439,11 +416,12 @@ function mirrorLand55(x,y,roomId){
   M55.inBubble89=mirrorInBubble89(x,y-player.h/2);
   M55.sanctumInside90=mirrorSanctumWeight90(x,y-player.h/2);
  }
+ camVelocity=0;
+ if(mirrorSample93())return mirrorCamera93(true);
  const view=W/scale,h=H/scale;
  cam=M55?.innerSanctum90?mirrorInnerCamX90(x,view):Math.max(0,Math.min(Math.max(0,WORLD-view),x-view*.46));
  camY=M55?.innerSanctum90?mirrorInnerCamY90(h):mirrorCamTargetY55(y,h);
- camVelocity=0;
- if(mirrorSample93())mirrorCamera93(true);
+
 }
 
 function mirrorPlace55(x,y,roomId){
@@ -465,9 +443,7 @@ function mirrorRespawn55(){
  player.inv=1.2;
  enemyShots=[];shots=[];bossMarks=[];
  if(typeof mirrorBossReset55==='function')mirrorBossReset55();
- // 战斗中在逆流月渊星灯复活时，落在锁墙外的西侧踏阶。
- const arenaRespawn=lp.id==='abyss'&&M55.a89?.midBoss.engaged;
- const x=arenaRespawn?8390:lp.x,y=arenaRespawn?1425:lp.y;
+ const {x,y}=lp;
  mirrorPlace55(x,y);
  M55.respawnFade92=1;
  mirrorSpawnRipple55(x,y,1.3);

@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-27 17:44 · 对应目录：`development-v5.23.0-preview93/src/`（共 90 个文件，41364 行）
+> 自动生成于 2026-12-27 21:19 · 对应目录：`development-v5.24.0-preview94/src/`（共 90 个文件，41396 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -32,10 +32,10 @@
 - **`js/ui/forge-panel.js`** (13.1KB, 138L)：`g30Panel`:2, `g30Open`:8, `g30Cv`:9, `NPAL30`:10, `g30DrawNeedle`:16, `g30Stats`:45, `g30Render`:46, `growthOpen30`:69, `growthClose30`:70, `g30HoldStart`:74, `g30HoldEnd`:76, `g30Forge`:77, `g30Btn`:94
 - **`js/ui/inventory-keyboard.js`** (5.1KB, 81L)：`bagZone37`:4, `bagItems37`:5, `bagTabs37`:6, `bagCurItem37`:7, `bagFocus37`:8, `bagNeighbor37`:17, `bagTabStep37`:27, `bagTick37`:33, `bagZoneKey37`:35
 - **`js/ui/hud-and-wall-rendering.js`** (21.9KB, 262L)：`side37`:8, `count37`:11, `area37`:12, `menu37`:13, `HUD37`:15, `hudArea37`:16, `hudAreaName37`:21, `hudTick37`:27, `w37h`:98, `W37_RUNE`:101, `w37Roots`:102, `w37Label`:132, `W37_GONE`:139, `w37ForestKey`:140 …(+5)
-- **`js/ui/parchment-map.js`** (71.8KB, 1084L ⚠超长行:246,525,683)：`MAP37_GEO`:8, `M37C`:700, `M37_REG`:701, `m37X`:711, `m37PlayerPosition93`:713, `m37Area`:720, `M37_LINKS`:722, `M37V`:725, `m37Save`:727, `m37Mark`:734, `m37MarkRect`:738, `m37Seed`:740, `m37MarkT`:751, `M37`:760 …(+38)
+- **`js/ui/parchment-map.js`** (71.6KB, 1080L ⚠超长行:246,525,683)：`MAP37_GEO`:8, `M37C`:700, `M37_REG`:701, `m37X`:711, `m37PlayerPosition93`:713, `m37Area`:716, `M37_LINKS`:718, `M37V`:721, `m37Save`:723, `m37Mark`:730, `m37MarkRect`:734, `m37Seed`:736, `m37MarkT`:747, `M37`:756 …(+38)
 - **`js/ui/map-travel-and-input.js`** (19.7KB, 249L)：`m37Chrome`:2, `m37Sfx`:23, `map37Open`:29, `m37FinishClose`:45, `map37Close`:49, `m37Tick`:55, `m37TravelSetup`:78, `m37Pick`:95, `m37Go`:101, `m37Journal`:127, `mapKey37`:139, `m37Local`:188, `m37Up`:200
 - **`js/ui/inventory-star-ring.js`** (26.5KB, 605L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `renderArtActions`:310, `v42RenderNodeDetail`:341, `v42RenderCrest`:377
-- **`js/ui/dev-tools.js`** (39.9KB, 783L)：`beginPractice`:29, `discardPractice`:38, `addTestRelics`:70, `applyGifts`:77, `setFeather`:99, `unlockLampSkills`:113, `unlockAll`:118, `equip`:129, `launch`:153, `moonGate`:166, `moonSeal`:171, `moonBoss`:182, `moonTargets`:188, `forestGuardians`:212 …(+37)
+- **`js/ui/dev-tools.js`** (39.9KB, 784L)：`beginPractice`:29, `discardPractice`:38, `addTestRelics`:70, `applyGifts`:77, `setFeather`:99, `unlockLampSkills`:113, `unlockAll`:118, `equip`:129, `launch`:153, `moonGate`:166, `moonSeal`:171, `moonBoss`:182, `moonTargets`:188, `forestGuardians`:212 …(+37)
 - **`js/ui/touch-selection.js`** (15.9KB, 265L)：`stardustInitTouch`:5, `clearInput`:84, `clean`:85, `measure`:90, `defaults`:95, `topEdge`:96, `overlap`:97, `render`:98, `choose`:137, `start`:150, `finish`:163, `appearance`:207, `snapshot`:215, `restore`:216 …(+3)
 - **`js/ui/key-settings.js`** (0.3KB, 4L)
 - **`js/ui/fullscreen.js`** (3.6KB, 39L)：`hint`:8, `unlock`:9, `lockJournal`:10, `enter`:16, `toggle`:21, `sync`:24, `init`:32
@@ -106,14 +106,14 @@
 - **`js/chapter4/town-expansion.js`** (149.1KB, 1998L)：`WIND_FY31`:6, `WIND_ROOMS31`:7, `windLampStats31`:44, `windTalkLines31`:45, `windInspectLines31`:84, `WIND_KITES31`:129, `WIND_MILL31`:131, `windEastLayout31`:132, `WIND_GLASS31`:154, `windDoorSfx31`:160, `windEnterRoom31`:161, `windLeaveRoom31`:164, `windRoomAt31`:167, `windDoorOf31`:196 …(+23)
 
 ## js/chapter5 (`js/chapter5`)
-- **`js/chapter5/world.js`** (31.0KB, 606L)：`MIRROR_SAVE55`:3, `MIRROR_Y55`:4, `MIRROR_WORLD55`:5, `M89_MID_ARENA`:6, `M90_INNER_ROOM`:7, `M55_ZONES`:11, `M55_LAMPS`:25, `M55_WELLS`:37, `mirrorFresh55`:48, `mirrorSaveIssue55`:61, `mirrorLoad55`:77, `mirrorWrite55`:89, `mirrorFlag55`:97, `mirrorSet55`:98 …(+18)
-- **`js/chapter5/mirror-renderer.js`** (69.3KB, 1579L)：`CH5_ART`:5, `MC55`:29, `mirrorWaterY55`:82, `mirrorRegionWeights55`:89, `mirrorEnv55`:103, `mirrorDrawLiveReflect92`:331, `mirrorDrawColonnadeRun90`:368, `mirrorDrawCrystalCluster90`:527, `mirrorBackdrop55`:555, `mirrorDrawPlatform55`:747, `mirrorWorld55`:941, `mirrorDrawCornerCoral90`:1218, `mirrorFront55`:1250, `g30b89`:1371 …(+10)
-- **`js/chapter5/mirror-mechanics.js`** (22.9KB, 489L)：`mirrorBounce55`:3, `mirrorSetupMechanics55`:6, `mirrorTrace55`:19, `test`:28, `mirrorScatter55`:51, `mirrorParticles55`:58, `mirrorFoot55`:72, `mirrorTwin55`:97, `mirrorMelee55`:112, `mirrorReady55`:133, `mirrorEchoTrigger55`:143, `mirrorTarget55`:166, `mirrorPanel55`:190, `mirrorRest55`:203 …(+10)
+- **`js/chapter5/world.js`** (28.8KB, 582L)：`MIRROR_SAVE55`:3, `MIRROR_Y55`:4, `MIRROR_WORLD55`:5, `M89_MID_ARENA`:6, `M90_INNER_ROOM`:7, `M55_ZONES`:11, `M55_LAMPS`:25, `M55_WELLS`:37, `mirrorFresh55`:47, `mirrorSaveIssue55`:60, `mirrorLoad55`:76, `mirrorWrite55`:88, `mirrorFlag55`:96, `mirrorSet55`:97 …(+22)
+- **`js/chapter5/mirror-renderer.js`** (71.5KB, 1633L)：`CH5_ART`:5, `MC55`:33, `mirrorWaterY55`:86, `mirrorRegionWeights55`:93, `mirrorEnv55`:107, `mirrorDrawLiveReflect92`:335, `mirrorDrawColonnadeRun90`:372, `mirrorDrawCrystalCluster90`:531, `mirrorBackdrop55`:559, `mirrorDrawPlatform55`:751, `mirrorWorld55`:950, `mirrorDrawCornerCoral90`:1184, `mirrorFront55`:1216, `g30b89`:1337 …(+13)
+- **`js/chapter5/mirror-mechanics.js`** (23.2KB, 491L)：`mirrorBounce55`:3, `mirrorSetupMechanics55`:6, `mirrorTrace55`:19, `test`:28, `mirrorScatter55`:51, `mirrorParticles55`:58, `mirrorFoot55`:72, `mirrorTwin55`:97, `mirrorMelee55`:112, `mirrorReady55`:134, `mirrorEchoTrigger55`:144, `mirrorTarget55`:167, `mirrorPanel55`:193, `mirrorRest55`:206 …(+10)
 - **`js/chapter5/enemies.js`** (13.3KB, 280L)：`mirrorSpawnEnemies55`:2, `mirrorBreakShield55`:27, `mirrorDamage55`:31, `mirrorHitEnemies55`:54, `mirrorLaser55`:63, `mirrorLaserTick55`:68, `mirrorLaserDraw55`:73, `mirrorTickEnemies55`:80, `mirrorDrawEnemies55`:154
 - **`js/chapter5/boss-tide.js`** (13.4KB, 327L)：`mirrorArena55`:3, `mirrorCore55`:13, `mirrorBossInit55`:16, `mirrorBossReset55`:23, `mirrorComplete55`:28, `mirrorEndMove55`:35, `mirrorTideWin55`:39, `mirrorPhase55`:50, `mirrorTideHit55`:64, `mirrorBossMelee55`:75, `mirrorTideCast55`:89, `mirrorTideVolley55`:106, `mirrorTideMove55`:119, `mirrorBossTick55`:137 …(+2)
-- **`js/chapter5/transition-and-music.js`** (9.7KB, 233L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
+- **`js/chapter5/transition-and-music.js`** (10.1KB, 237L)：`MIRROR_MUSIC55`:4, `mirrorMusicKey55`:15, `startWindToMirrorGlide55`:25, `drawWindToMirrorGate55`:33, `drawWindToMirrorOverlay55`:77
 - **`js/chapter5/mirror-sanctum88.js`** (39.1KB, 727L)：`M88_LOTUSES`:5, `M88_STELES`:12, `M88_WHISPERS`:25, `M88_GLASS_SHARDS`:31, `M88_DISH_ITEMS`:37, `mirrorGlassCount88`:52, `openMirrorDish88`:145, `mirrorInitSanctum88`:221, `mirrorExtraSites88`:232, `mirrorInteractExtra88`:244, `mirrorEchoSlashCheck88`:340, `mirrorTickSanctum88`:353, `mirrorDrawSanctum88`:450
-- **`js/chapter5/atlantis-sanctum89.js`** (59.3KB, 1432L)：`M89_BUBBLES_DEF`:4, `M89_SKYLIGHTS`:11, `M89_BUBBLE_SANCTUM`:17, `M89_BUBBLE_BENCH`:18, `M89_ASTROLABE`:19, `M89_SUNDIAL`:20, `M89_SUNDIAL_CHEST`:21, `M89_ORGAN_PILLARS`:24, `M90_SANCTUM_BOUNDS`:32, `M90_STAIR_ANCHOR`:33, `M89_SKY_MIRRORS`:36, `M89_CAUSEWAY_LAMPS`:43, `mirrorInitAtlantis89`:49, `mirrorSanctumWeight90`:70 …(+39)
+- **`js/chapter5/atlantis-sanctum89.js`** (58.9KB, 1431L)：`M89_BUBBLES_DEF`:4, `M89_SKYLIGHTS`:11, `M89_BUBBLE_SANCTUM`:17, `M89_BUBBLE_BENCH`:18, `M89_ASTROLABE`:19, `M89_SUNDIAL`:20, `M89_SUNDIAL_CHEST`:21, `M89_ORGAN_PILLARS`:24, `M90_SANCTUM_BOUNDS`:32, `M90_STAIR_ANCHOR`:33, `M89_SKY_MIRRORS`:36, `M89_CAUSEWAY_LAMPS`:43, `mirrorInitAtlantis89`:49, `mirrorSanctumWeight90`:72 …(+42)
 
 ## js/dev (`js/dev`)
 - **`js/dev/qa-bridge.js`** (53.3KB, 1261L)：`qaTick`:1237

@@ -711,10 +711,6 @@ for(const k in M37_REG){const R=M37_REG[k],G=MAP37_GEO[k];if(!G)continue;const [
 const m37X=(ch,x)=>{const R=M37_REG[ch];return R.ox+(x-R.bx0)*R.s},m37Y=(ch,y)=>{const R=M37_REG[ch];return R.oy+(y-R.by0)*R.s};
 // 独立室内在全章地图上定位到外庭门址，避免罗盘落在图幅之外。
 function m37PlayerPosition93(){
- if(level===4&&M55?.roomId93==='vestibule'){
-  const court=M93_ROOMS.courtyard;
-  return [court.door,court.floorY];
- }
  return [player.x+player.w/2,player.y+player.h/2];
 }
 function m37Area(ch,x,y){const gr=MAP37_GEO[ch].grid,i=Math.floor(x/gr.S)-gr.gx0,j=Math.floor(y/gr.S)-gr.gy0;if(i<0||j<0||i>=gr.gw||j>=gr.gh)return '';return gr.names[gr.arr[j*gr.gw+i]]||''}
@@ -1069,7 +1065,7 @@ function m37Pins(q,ch,sx,sy){
  if(ch===level&&player){const [px,py]=m37PlayerPosition93(),X=wx(px),Y=wy(py),p=(performance.now()/1000)%1.6/1.6;
   if(ch===4&&mirrorSample93()){
    q.save();q.font='600 14px SimSun,serif';q.textAlign='center';q.fillStyle=M37_INK2;
-   q.fillText(M93_ROOMS[M55.roomId93].name,X,Y-18);q.restore();
+   q.fillText(mirrorZoneAt55(px,py).name,X,Y-18);q.restore();
   }
   q.save();q.strokeStyle='rgba(176,120,24,'+(1-p)*.7+')';q.lineWidth=1.5;q.beginPath();q.arc(X,Y,8+p*16,0,7);q.stroke();
   q.translate(X,Y);q.fillStyle='#f3e2a8';q.strokeStyle=M37_INK2;q.lineWidth=1.2;q.beginPath();q.arc(0,0,6.5,0,7);q.fill();q.stroke();
