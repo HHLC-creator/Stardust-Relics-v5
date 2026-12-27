@@ -17,6 +17,7 @@ dialogue18.innerHTML =
   '<i class="dlg81-corner c-bl" aria-hidden="true">✦</i><i class="dlg81-corner c-br" aria-hidden="true">✦</i>' +
   '<div class="dlg81-nameplate"><span class="dlg81-seal" aria-hidden="true">✦</span><h2 id="speaker18"></h2></div>' +
   '<p id="speech18" aria-live="polite"></p>' +
+  '<div class="dlg91-optlist" id="dlgOptList91" role="menu" hidden></div>' +
   '<footer class="dlg81-foot">' +
    '<div class="dlg81-dots" id="dlgDots81" aria-hidden="true"></div>' +
    '<div class="dlg81-choices">' +
@@ -32,6 +33,7 @@ dialogue18.innerHTML =
 document.body.append(dialogue18);
 const speaker18 = document.getElementById('speaker18');
 const speech18 = document.getElementById('speech18');
+const dlgOptList91 = document.getElementById('dlgOptList91');
 const nextDialogue18 = document.getElementById('nextDialogue18');
 const skipDialogue18 = document.getElementById('skipDialogue18');
 const dlgDots81 = document.getElementById('dlgDots81');
@@ -40,6 +42,7 @@ const dlgEscHint81 = document.getElementById('dlgEscHint81');
 let dialoguePages18 = [], dialogueIndex18 = 0, dialogueFocus18 = null;
 let dialogueActive81 = false, dlgCloseTimer81 = 0, dlgTypeTimer81 = 0, dlgFlipTimer81 = 0;
 let dlgTyping81 = false, dlgFullText81 = '', dlgCharPos81 = 0, dlgSpeaker81 = '', dlgSkin81 = 'npc';
+let dlgOptChoices91 = null, dlgOptIdx91 = 0;
 
 // 不锁移动的头顶浮动气泡队列（单句闲聊 / 路过招呼）
 const worldBubbles81 = [];
@@ -172,15 +175,72 @@ function dlgRenderDots81() {
  dlgDots81.innerHTML = h;
 }
 
+function dlgSetOptIdx91(idx, moveFocus = false) {
+ if (!dlgOptChoices91 || !dlgOptChoices91.length) return;
+ const n = dlgOptChoices91.length;
+ dlgOptIdx91 = ((idx % n) + n) % n;
+ const btns = dlgOptList91.querySelectorAll('.dlg91-opt');
+ btns.forEach((btn, i) => {
+  const on = i === dlgOptIdx91;
+  btn.classList.toggle('is-active', on);
+  btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  if (on && moveFocus) btn.focus({ preventScroll: true });
+ });
+}
+
+function dlgPickOpt91(idx) {
+ if (!dialogueActive81 || !dlgOptChoices91 || !dlgOptChoices91[idx]) return;
+ const choice = dlgOptChoices91[idx];
+ if (typeof g30Voice === 'function') g30Voice(659.3, 0, .11, .009, [1, 2], [1, .16]);
+ closeDialogue18();
+ if (typeof choice.onChoose === 'function') choice.onChoose();
+}
+
+function dlgSyncOptList91(show) {
+ if (!show || !dlgOptChoices91 || !dlgOptChoices91.length) {
+  dlgOptList91.hidden = true;
+  dlgOptList91.innerHTML = '';
+  dialogue18.classList.remove('has-optlist91');
+  dlgEscHint81.textContent = 'Esc 跳过';
+  return;
+ }
+ dlgOptList91.innerHTML = '';
+ dlgOptChoices91.forEach((choice, i) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'dlg91-opt' + (i === dlgOptIdx91 ? ' is-active' : '');
+  btn.setAttribute('role', 'menuitem');
+  btn.setAttribute('aria-selected', i === dlgOptIdx91 ? 'true' : 'false');
+  btn.style.animationDelay = (i * 36) + 'ms';
+  const mark = document.createElement('span');
+  mark.className = 'dlg91-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.textContent = '✦';
+  const label = document.createElement('span');
+  label.className = 'dlg91-label';
+  label.textContent = String(choice.label ?? '');
+  btn.append(mark, label);
+  btn.onmouseenter = () => dlgSetOptIdx91(i, false);
+  btn.onfocus = () => dlgSetOptIdx91(i, false);
+  btn.onclick = e => { e.stopPropagation(); dlgPickOpt91(i); };
+  dlgOptList91.appendChild(btn);
+ });
+ dlgOptList91.hidden = false;
+ dialogue18.classList.add('has-optlist91');
+ dlgEscHint81.textContent = 'W/S 选择 · R/Enter 确认 · Esc 关闭';
+}
+
 function showDialoguePage18(isFlip = false) {
  dlgStopType81();
  dlgFullText81 = String(dialoguePages18[dialogueIndex18] || '');
  dlgCharPos81 = 0;
  dlgTyping81 = true;
  const more = dialogueIndex18 + 1 < dialoguePages18.length;
+ const showOpts = !more && !!(dlgOptChoices91 && dlgOptChoices91.length);
  nextDialogue18.textContent = more ? '继续 ›' : '返回游戏';
  skipDialogue18.hidden = !more;
  dlgRenderDots81();
+ dlgSyncOptList91(showOpts);
  dialogue18.classList.remove('is-ready');
  dialogue18.classList.add('is-typing');
  speech18.innerHTML = '';
@@ -194,6 +254,11 @@ function showDialoguePage18(isFlip = false) {
     return;
    }
    const ch = dlgFullText81[dlgCharPos81++];
+   if (ch === '\n') {
+    speech18.appendChild(document.createElement('br'));
+    dlgTypeTimer81 = setTimeout(step, 95);
+    return;
+   }
    const sp = document.createElement('span');
    sp.className = 'dlg81-ch';
    sp.textContent = ch;
@@ -221,24 +286,35 @@ function showDialoguePage18(isFlip = false) {
 
 function openDialogue18(speaker, pages, opts = null) {
  if (!mobile05CanAct()) return;
- const list = Array.isArray(pages) ? pages : [String(pages || '')];
- const skin = dlgInferSkin81(speaker, opts);
+ if (speaker && typeof speaker === 'object' && !Array.isArray(speaker)) {
+  opts = speaker;
+  pages = speaker.pages ?? speaker.lines ?? speaker.text ?? '';
+  speaker = speaker.speaker ?? speaker.title ?? speaker.name ?? '';
+ }
+ const cleanSpeaker = String(speaker ?? '');
+ const rawList = Array.isArray(pages) ? pages : (pages == null ? [] : [pages]);
+ const list = rawList.length ? rawList.map(p => String(p ?? '')) : [''];
+ const skin = dlgInferSkin81(cleanSpeaker, opts);
  if (skin === 'bubble') {
   const bx = opts?.x ?? (typeof player !== 'undefined' && player ? player.x + player.w / 2 : 0);
   const by = opts?.y ?? (typeof player !== 'undefined' && player ? player.y - 12 : 0);
-  openBubble81(bx, by, speaker, list.join(' '), opts?.dur || 3.8);
+  openBubble81(bx, by, cleanSpeaker, list.join(' '), opts?.dur || 3.8);
   return;
  }
  if (dlgCloseTimer81) { clearTimeout(dlgCloseTimer81); dlgCloseTimer81 = 0; }
  dialogueFocus18 = document.activeElement;
  dialoguePages18 = list;
  dialogueIndex18 = 0;
- dlgSpeaker81 = speaker;
+ dlgSpeaker81 = cleanSpeaker;
  dlgSkin81 = skin;
- speaker18.textContent = speaker;
+ dlgOptChoices91 = Array.isArray(opts?.choices) && opts.choices.length
+  ? opts.choices.filter(c => c && typeof c === 'object')
+  : null;
+ dlgOptIdx91 = 0;
+ speaker18.textContent = cleanSpeaker;
  dialogue18.dataset.skin = skin;
  dialogue18.dataset.ch = String(typeof level === 'number' ? level : 0);
- dialogue18.classList.remove('is-leaving', 'has-choices');
+ dialogue18.classList.remove('is-leaving', 'has-choices', 'has-optlist91');
  skipDialogue18.textContent = '结束';
  dialogueActive81 = true;
  resetButtons();
@@ -251,7 +327,8 @@ function openDialogue18(speaker, pages, opts = null) {
   dialogue18.classList.add('is-open');
   dlgSyncChoices81();
  });
- nextDialogue18.focus({ preventScroll: true });
+ const firstOpt = !dlgOptList91.hidden ? dlgOptList91.querySelector('.dlg91-opt') : null;
+ (firstOpt || nextDialogue18).focus({ preventScroll: true });
 }
 
 let dlgChoiceCleanup84 = null;
@@ -260,12 +337,17 @@ function closeDialogue18() {
  dlgStopType81();
  dialogueActive81 = false;
  dlgTyping81 = false;
+ dlgOptChoices91 = null;
+ dlgOptIdx91 = 0;
+ dlgOptList91.hidden = true;
+ dlgOptList91.innerHTML = '';
+ dlgEscHint81.textContent = 'Esc 跳过';
  if (typeof dlgChoiceCleanup84 === 'function') {
   const fn = dlgChoiceCleanup84;
   dlgChoiceCleanup84 = null;
   fn();
  }
- dialogue18.classList.remove('is-open', 'is-typing', 'is-ready');
+ dialogue18.classList.remove('is-open', 'is-typing', 'is-ready', 'has-optlist91');
  dialogue18.classList.add('is-leaving');
  dlgVignette81.classList.remove('is-open');
  tutorialOpen455 = false;
@@ -277,7 +359,7 @@ function closeDialogue18() {
   dlgCloseTimer81 = 0;
   if (!dialogueActive81) {
    dialogue18.hidden = true;
-   dialogue18.classList.remove('is-leaving', 'has-choices');
+   dialogue18.classList.remove('is-leaving', 'has-choices', 'has-optlist91');
   }
  }, 210);
 }
@@ -285,6 +367,7 @@ function closeDialogue18() {
 function dlgAdvance81() {
  if (!dialogueActive81) return;
  if (dlgTyping81) { dlgFinishType81(); return; }
+ if (dialogue18.classList.contains('has-optlist91')) return;
  if (dialogueIndex18 + 1 >= dialoguePages18.length) closeDialogue18();
  else { dialogueIndex18++; showDialoguePage18(true); }
 }
@@ -294,13 +377,43 @@ nextDialogue18.onclick = dlgAdvance81;
 dlgEscHint81.onclick = e => { e.stopPropagation(); closeDialogue18(); };
 dialogue18.querySelector('.dlg81-card').addEventListener('click', e => {
  if (e.target.closest('button') || e.target.closest('#dlgEscHint81')) return;
+ if (dialogue18.classList.contains('has-optlist91')) {
+  if (dlgTyping81) dlgFinishType81();
+  return;
+ }
  dlgAdvance81();
 });
 UIManager.register('dialogue18',{
- priority:70,visible:()=>dialogueActive81,initial:()=>nextDialogue18,back:()=>closeDialogue18(),
+ priority:70,visible:()=>dialogueActive81,initial:()=>(!dlgOptList91.hidden&&dlgOptList91.querySelector('.dlg91-opt'))||nextDialogue18,back:()=>closeDialogue18(),
  onKey(e){
   if(!dialogueActive81)return false;
   if(e.code==='Escape'){if(!e.repeat)closeDialogue18();return true;}
+  const hasOpt=dialogue18.classList.contains('has-optlist91')&&dlgOptChoices91&&dlgOptChoices91.length>0;
+  if(hasOpt){
+   if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='ArrowLeft'||e.code==='KeyA'){
+    if(!e.repeat){
+     dlgSetOptIdx91(dlgOptIdx91-1,true);
+     if(typeof g30Voice==='function')g30Voice(523.3,0,.09,.008,[1,2],[1,.14]);
+    }
+    return true;
+   }
+   if(e.code==='ArrowDown'||e.code==='KeyS'||e.code==='ArrowRight'||e.code==='KeyD'){
+    if(!e.repeat){
+     dlgSetOptIdx91(dlgOptIdx91+1,true);
+     if(typeof g30Voice==='function')g30Voice(659.3,0,.09,.008,[1,2],[1,.14]);
+    }
+    return true;
+   }
+   const isPick=e.code==='KeyR'||e.code==='KeyK'||e.code==='Space'||e.code==='Enter'||km[e.code]==='interact'||km[e.code]==='jump';
+   if(isPick){
+    if(!e.repeat){
+     if(dlgTyping81)dlgFinishType81();
+     else dlgPickOpt91(dlgOptIdx91);
+    }
+    return true;
+   }
+   return false;
+  }
   const hasCh=dialogue18.classList.contains('has-choices');
   if(hasCh&&!skipDialogue18.hidden&&(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD')){
    if(!e.repeat){
@@ -745,12 +858,42 @@ readingStyle18.textContent=`
  #dialogue18[data-skin="parchment"] .dlg81-star {color:#a8362a;text-shadow:0 0 10px rgba(168,54,42,.36)}
  #dialogue18[data-skin="parchment"] .dlg81-dots i {background:rgba(104,74,40,.28)}
  #dialogue18[data-skin="parchment"] .dlg81-dots i.on {background:#9c382c}
- /* 正文：柔雾逐字浮现 + 100ms 翻页淡入 */
+ /* 正文：柔雾逐字浮现 + 100ms 翻页淡入（保留显式换行） */
  #dialogue18 p {font-size:clamp(16px,1.9vw,20px);line-height:1.8;letter-spacing:.35px;margin:2px 0 0;min-height:2.9em;
-  overflow-wrap:anywhere;transition:opacity 100ms ease}
+  white-space:pre-line;overflow-wrap:anywhere;transition:opacity 100ms ease}
  #dialogue18 p.dlg81-flip {opacity:0}
  #dialogue18 .dlg81-ch {display:inline;opacity:0;animation:dlgChMist81 170ms cubic-bezier(.22,1,.36,1) forwards}
  @keyframes dlgChMist81 {from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+ /* 多选项书笺列（v5.21.1 预览91《镜语澄明》：夜靛星轨 / 古羊皮双皮肤书笺项，零胶囊） */
+ #dialogue18 .dlg91-optlist {display:flex;flex-direction:column;gap:7px;margin:14px 0 2px}
+ #dialogue18 .dlg91-optlist[hidden] {display:none!important}
+ #dialogue18.has-optlist91 .dlg81-choices,
+ #dialogue18.has-optlist91 .dlg81-star {display:none!important}
+ #dialogue18 .dlg91-opt {display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border-radius:6px;
+  text-align:left;cursor:pointer;touch-action:manipulation;
+  font:500 clamp(14px,1.55vw,16px)/1.45 "Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;letter-spacing:.45px;
+  color:rgba(244,238,220,.88);background:rgba(16,28,52,.56);
+  border:1px solid rgba(232,202,140,.24);border-left:2.5px solid rgba(232,202,140,.36);
+  transition:background 150ms ease,border-color 150ms ease,color 150ms ease,transform 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms ease;
+  opacity:0;animation:dlgOptIn91 190ms cubic-bezier(.22,1,.36,1) forwards}
+ @keyframes dlgOptIn91 {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+ #dialogue18 .dlg91-opt:hover,#dialogue18 .dlg91-opt:focus,#dialogue18 .dlg91-opt.is-active {
+  color:#fffaf0;background:linear-gradient(90deg,var(--dlg-glow,rgba(158,232,255,.2)),rgba(28,46,78,.78) 58%,rgba(16,28,52,.58));
+  border-color:rgba(236,208,150,.64);border-left-color:var(--dlg-accent,#ffe09c);
+  box-shadow:0 4px 16px rgba(2,7,18,.34),inset 0 1px 0 rgba(255,244,212,.14);
+  transform:translateX(3px);outline:none}
+ #dialogue18 .dlg91-mark {flex:0 0 auto;font-size:11px;line-height:1;color:var(--dlg-accent,#ffe39a);opacity:.38;transition:opacity 150ms ease,transform 150ms ease}
+ #dialogue18 .dlg91-opt:hover .dlg91-mark,#dialogue18 .dlg91-opt:focus .dlg91-mark,#dialogue18 .dlg91-opt.is-active .dlg91-mark {
+  opacity:1;transform:scale(1.16);text-shadow:0 0 10px var(--dlg-glow,rgba(255,224,144,.55))}
+ #dialogue18 .dlg91-label {flex:1 1 auto;min-width:0}
+ #dialogue18[data-skin="parchment"] .dlg91-opt {
+  color:#3c2816;background:rgba(138,104,58,.08);
+  border-color:rgba(138,104,58,.32);border-left-color:rgba(156,56,44,.38)}
+ #dialogue18[data-skin="parchment"] .dlg91-opt:hover,#dialogue18[data-skin="parchment"] .dlg91-opt:focus,#dialogue18[data-skin="parchment"] .dlg91-opt.is-active {
+  color:#231308;background:linear-gradient(90deg,rgba(168,54,42,.12),rgba(255,250,236,.76));
+  border-color:rgba(156,56,44,.64);border-left-color:#a8362a;
+  box-shadow:0 4px 12px rgba(48,28,12,.16)}
+ #dialogue18[data-skin="parchment"] .dlg91-mark {color:#a8362a}
  /* 底部呼吸指示区：去灰框按钮，改为鎏金星芒 ✦ + 极淡 Esc 跳过 */
  #dialogue18 .dlg81-foot {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;min-height:22px}
  #dialogue18 .dlg81-dots {display:flex;align-items:center;gap:6px}
@@ -788,6 +931,8 @@ readingStyle18.textContent=`
   body.mobile-ui05 #dialogue18 {padding-bottom:max(12px,calc(2.5dvh + env(safe-area-inset-bottom)))}
   body.mobile-ui05 #dialogue18 .dlg81-card {width:min(680px,92vw);padding:18px 22px 12px}
   body.mobile-ui05 #dialogue18 p {font-size:15px;line-height:1.58;min-height:2.8em}
+  body.mobile-ui05 #dialogue18 .dlg91-optlist {gap:5px;margin-top:9px;max-height:36dvh;overflow-y:auto}
+  body.mobile-ui05 #dialogue18 .dlg91-opt {padding:6px 11px;font-size:13.5px}
   body.mobile-ui05 #forgeMap460 {padding:6px}
   body.mobile-ui05 #forgeMap460 article {width:min(97vw,940px);height:calc(100dvh - 12px);max-height:none;overflow:hidden;
    display:flex;flex-direction:column;padding:8px 11px;font-size:11px;gap:3px}

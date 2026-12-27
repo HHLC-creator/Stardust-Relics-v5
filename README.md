@@ -29,4 +29,4 @@ python game/build.py --mode all
 
 ## 当前最新版本
 
-- **v5.21.0-preview90**（第五章水下镜之圣殿手绘重铸与2.5D纵深阶梯）
+- **v5.21.1-preview91**（热修第五章全14处对话框[object Object]并升级三皮肤多选项系统）

@@ -1144,6 +1144,63 @@
    }
    return {err:'unknown step'};
   },
+  async qaPreview91(step,arg){
+   const snapDlg=()=>{
+    dlgFinishType81();
+    return {
+     active:dialogueActive81,
+     hidden:dialogue18.hidden,
+     skin:dialogue18.dataset.skin||'',
+     ch:dialogue18.dataset.ch||'',
+     speaker:speaker18.textContent||'',
+     speech:speech18.textContent||'',
+     pageIdx:dialogueIndex18,
+     pageCount:dialoguePages18.length,
+     hasOptList:dialogue18.classList.contains('has-optlist91'),
+     choices:[...dlgOptList91.querySelectorAll('.dlg91-label')].map(el=>el.textContent||''),
+     dishOpen:!!document.getElementById('mirrorDish88')
+    };
+   };
+   if(step==='closeAll'){
+    closeDialogue18();
+    const dish=document.getElementById('mirrorDish88');
+    if(dish){dish.querySelector('#m88DishClose')?.click();}
+    return {ok:true};
+   }
+   if(step==='interactAt'){
+    closeDialogue18();
+    const dish=document.getElementById('mirrorDish88');
+    if(dish)dish.querySelector('#m88DishClose')?.click();
+    if(arg?.inner){
+     M55.innerSanctum90=true;
+     M55.realm='under';
+     mirrorSyncWorldFlags55();
+    }else if(M55){
+     M55.innerSanctum90=false;
+    }
+    mirrorPlace55(arg.x,arg.y);
+    mirrorTickAtlantis89(.05);
+    const bEl=document.getElementById('g30banner');if(bEl)bEl.style.opacity='0';
+    M55.zoneBanner.t=0;M55.noticeUntil=0;mirrorNoticeEl55.style.opacity='0';
+    mirrorTarget55();
+    const targetKind=M55.target?M55.target.kind:'none';
+    mirrorInteract55();
+    return {targetKind,...snapDlg()};
+   }
+   if(step==='pickOpt'){
+    dlgPickOpt91(arg?.idx||0);
+    await new Promise(r=>setTimeout(r,120));
+    return snapDlg();
+   }
+   if(step==='legacyCheck'){
+    closeDialogue18();
+    const dish=document.getElementById('mirrorDish88');
+    if(dish)dish.querySelector('#m88DishClose')?.click();
+    openDialogue18('邮差',['旧式双参数对话回归测试：第一页。','第二页正常翻页。']);
+    return snapDlg();
+   }
+   return {err:'unknown step'};
+  },
   startProbe(){
    qa.frames=[];
    qa.lastTs=performance.now();

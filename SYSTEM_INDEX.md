@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-27 12:39 · 对应目录：`development-v5.21.0-preview90/src/`（共 90 个文件，40465 行）
+> 自动生成于 2026-12-27 12:53 · 对应目录：`development-v5.21.1-preview91/src/`（共 90 个文件，40667 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -47,7 +47,7 @@
 - **`js/core/world-entry.js`** (11.3KB, 136L ⚠超长行:1)：`setup`:1
 - **`js/core/attack-input.js`** (2.8KB, 57L)：`comboKeyAt`:7, `comboTravel`:16, `aimFromInput`:23, `resetAimVisual`:30, `attackArcHits`:31, `tapAssistAngle`:36, `queueTouchSlash`:37, `finishAttackPointer`:48
 - **`js/core/world-drawing.js`** (63.8KB, 875L ⚠超长行:395,561)：`drawSnowAvatar`:2, `srReady`:38, `forestStar448`:39, `forestDrawMarker448`:40, `forestDrawRouteCue448`:185, `forestDrawBoss448`:192, `forestDrawBossTelegraph448`:209, `forestFireflies453`:225, `forestDrawFireflies453`:226, `forestDrawWorld`:227, `drawShaftShade`:279, `poly`:288, `forestMoth61`:564, `drawChibiSlime62`:600 …(+7)
-- **`js/core/dialogue-audio-and-rewards.js`** (52.9KB, 1100L)：`openBubble81`:46, `tickWorldBubbles81`:55, `drawWorldBubbles81`:61, `dlgVoiceTick81`:116, `dlgInferSkin81`:139, `dlgSyncChoices81`:146, `dlgStopType81`:152, `dlgFinishType81`:157, `dlgRenderDots81`:166, `showDialoguePage18`:175, `openDialogue18`:222, `closeDialogue18`:258, `dlgAdvance81`:285, `keeperHint18`:327 …(+20)
+- **`js/core/dialogue-audio-and-rewards.js`** (60.2KB, 1245L)：`openBubble81`:49, `tickWorldBubbles81`:58, `drawWorldBubbles81`:64, `dlgVoiceTick81`:119, `dlgInferSkin81`:142, `dlgSyncChoices81`:149, `dlgStopType81`:155, `dlgFinishType81`:160, `dlgRenderDots81`:169, `dlgSetOptIdx91`:178, `dlgPickOpt91`:191, `dlgSyncOptList91`:199, `showDialoguePage18`:233, `openDialogue18`:287 …(+23)
 - **`js/core/chapter-transitions-and-rendering.js`** (23.8KB, 281L)：`FF_START23`:7, `ff23`:8, `ffInit23`:9, `moonInitMapBase23`:13, `ffTick23`:14, `ffDraw23`:37, `ffHud23`:51, `EMBER_BRAZ23`:60, `ember23`:61, `emberStart23`:62, `emberTick23`:72, `emberSky23`:87, `emberWorld23`:99, `emberHud23`:115 …(+21)
 - **`js/core/characters.js`** (48.6KB, 665L)：`HERO28`:8, `hero28Tint`:9, `hero28Chain`:10, `hero28ChainStep`:11, `hero28Pose`:20, `hero28Update`:33, `hero28Ghost`:54, `hero28Leg`:64, `hero28Arm`:70, `hero28Draw`:76, `hero28Feet`:170, `hero28FrontArm`:180, `hero28Slash`:213, `hero28SnowBack`:240 …(+10)
 - **`js/core/music-cues-and-revisits.js`** (8.9KB, 99L)：`FORGE_STING35`:1, `RV33_KEY`:12, `RV33`:13, `rv33Save`:14, `rv33Feather`:15, `RV33_EYES`:16, `rv33Eye`:22, `rv33Setup`:23, `rv33Tick`:25, `rv33Draw`:44, `RV33_NEWS`:65, `rv33News`:71, `rv33Beckon`:73, `rv33Cards`:94
@@ -116,4 +116,4 @@
 - **`js/chapter5/atlantis-sanctum89.js`** (53.9KB, 1324L)：`M89_BUBBLES_DEF`:4, `M89_SKYLIGHTS`:11, `M89_BUBBLE_SANCTUM`:17, `M89_BUBBLE_BENCH`:18, `M89_ASTROLABE`:19, `M89_SUNDIAL`:20, `M89_SUNDIAL_CHEST`:21, `M89_ORGAN_PILLARS`:24, `M90_SANCTUM_BOUNDS`:32, `M90_STAIR_ANCHOR`:33, `M89_SKY_MIRRORS`:36, `M89_CAUSEWAY_LAMPS`:43, `mirrorInitAtlantis89`:49, `mirrorSanctumWeight90`:70 …(+33)
 
 ## js/dev (`js/dev`)
-- **`js/dev/qa-bridge.js`** (51.2KB, 1203L)：`qaTick`:1179
+- **`js/dev/qa-bridge.js`** (53.2KB, 1260L)：`qaTick`:1236
