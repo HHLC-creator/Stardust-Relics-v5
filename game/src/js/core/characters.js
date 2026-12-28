@@ -5,7 +5,14 @@
 //   攻击时手臂和星针跟着挥、下劈收腿、受击后仰、攀藤、风羽滑翔
 // - 披风与围巾：真实摆动（跟随速度、重力；第四章还会被风吹）
 // - 冲刺残影、落地/起跳/奔跑扬尘、三段连斩月牙刀光（三章一致）
-const HERO28={t:-1,phase:0,blinkT:2.5,blink:0,prevOn:true,prevVy:0,prevX:null,prevY:null,dust:[],after:[],afterT:0,runDust:0,cape:null,scarf:null,hurtT:0,prevHp:3,flashT:0};
+const newHero96=()=>({t:-1,phase:0,blinkT:2.5,blink:0,prevOn:true,prevVy:0,prevX:null,prevY:null,dust:[],after:[],afterT:0,runDust:0,cape:null,scarf:null,hurtT:0,prevHp:3,flashT:0});
+let HERO28=newHero96();
+// 同步借用现有角色画笔，序章独立维护披风、步态、残影与时钟。
+function drawMorningHero96(ctx,p,pose,clock){
+ const oldContext=g,oldTime=time,oldPose=HERO28;
+ try{g=ctx;time=clock;HERO28=pose;hero28Draw(p);hero28Slash(p)}
+ finally{g=oldContext;time=oldTime;HERO28=oldPose}
+}
 function hero28Tint(){return level===2&&typeof forgeStarflame17!=='undefined'&&forgeStarflame17}
 function hero28Chain(n,len){return {n,len,pts:Array.from({length:n},()=>({x:0,y:0,px:0,py:0})),init:false}}
 function hero28ChainStep(c,ax,ay,dt,wind,grav){

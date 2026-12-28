@@ -91,7 +91,7 @@ document.body.appendChild(moonJournalButton);
 const moonJournal=document.createElement('section');
 moonJournal.id='moonJournal';moonJournal.className='hide';moonJournal.setAttribute('role','dialog');
 moonJournal.setAttribute('aria-modal','true');moonJournal.setAttribute('aria-labelledby','moonJournalTitle');
-moonJournal.innerHTML=`<button id="moonJournalClose" type="button" aria-label="关闭手记并返回游戏">✕ 返回游戏</button><div class="moon-journal-card"><small>月光下的脚印 · v4.3.3 探索试玩</small><h2 id="moonJournalTitle">月影遗迹 · 旅途手记</h2><p class="journal-intro">主路通向守望者；抬头看看，星光也会落在高处。</p><div id="moonRouteSketch"></div><div id="moonJournalNotes"></div><p class="journal-footnote">地图为路线示意，不按比例绘制。阅读时游戏暂停。<br>星灯、星屑、探索发现与机关状态会保存在当前浏览器。</p></div>`;
+moonJournal.innerHTML=`<button id="moonJournalClose" type="button" aria-label="关闭手记并返回地图">✕ 返回地图</button><div class="moon-journal-card"><small>月光下的脚印 · 旅途手记</small><h2 id="moonJournalTitle">月影遗迹 · 旅途手记</h2><p class="journal-intro">主路通向守望者；抬头看看，星光也会落在高处。</p><div id="moonRouteSketch"></div><div id="moonJournalNotes"></div><p class="journal-footnote">地图为路线示意，不按比例绘制。阅读时游戏暂停。<br>星灯、星屑、探索发现与机关状态会保存在当前浏览器。</p></div>`;
 document.body.appendChild(moonJournal);
 function moonFreshProgress(){return {visited:[],branch:false,sanctum:false,fragment:false,bridge:false,seals22:[],gate22:false}}
 function moonInstallBridge(){if(platforms.some(b=>b.moonBridge))return;
@@ -175,7 +175,7 @@ function moonSetJournal(open){
 }
 moonInteract.addEventListener('click',moonExploreInteract);
 moonJournalButton.addEventListener('click',()=>{if(level===0&&playing&&!portraitPaused&&!moonDeath)moonSetJournal(!moonJournalOpen)});
-document.getElementById('moonJournalClose').addEventListener('click',()=>{moonSetJournal(false);moonJournalButton.focus()});
+document.getElementById('moonJournalClose').addEventListener('click',()=>{moonSetJournal(false);map37Open({fromJournal:true})});
 UIManager.game(e=>{
  if(playing&&level===0&&!portraitPaused&&!window.stardustSettingsPaused&&e.code==='KeyR'){
   if(!e.repeat)moonExploreInteract();return true;

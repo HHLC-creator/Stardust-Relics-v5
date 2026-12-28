@@ -5,6 +5,13 @@
 const srToastEl21=document.createElement('div');srToastEl21.id='srToast21';srToastEl21.setAttribute('role','status');srToastEl21.setAttribute('aria-live','polite');document.body.appendChild(srToastEl21);
 let srToastTimer21=0;
 function srToast21(text,ms=2600){srToastEl21.textContent=text;srToastEl21.classList.add('on');clearTimeout(srToastTimer21);srToastTimer21=setTimeout(()=>srToastEl21.classList.remove('on'),ms)}
+const note96=document.createElement('div');note96.id='guideNote96';note96.setAttribute('role','status');
+document.body.append(note96);
+let noteTimer96;
+function guideNote96(text,duration){
+ note96.textContent=text;note96.hidden=false;clearTimeout(noteTimer96);
+ noteTimer96=setTimeout(()=>note96.hidden=true,duration);
+}
 function srHp21(){hpEl.textContent=growthHpText30()}
 
 /* ---------- 星灯配装 ---------- */

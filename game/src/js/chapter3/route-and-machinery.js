@@ -131,7 +131,7 @@ function forgeMapLocate06(){const q=forgeRoomAt460(player.x+14,player.y+player.h
 for(const b of forgeMapTools06.querySelectorAll('button'))b.onclick=()=>b.dataset.map06==='locate'?forgeMapLocate06():forgeMapSize06(forgeMapZoom06+(b.dataset.map06==='plus'?.2:-.2));
 const forgeShowMapBase06=forgeShowMap460;forgeShowMap460=function(open,travel=false){forgeShowMapBase06(open,travel);if(open&&forgeMap460){forgeMapSize06(forgeMapZoom06);forgeMapLocate06();}};
 UIManager.register('forgeMap460',{
- back:()=>forgeShowMap460(false),
+ back:()=>{const journal=!forgeTravel460;forgeShowMap460(false);if(journal)map37Open({fromJournal:true})},
  onKey(e){
   if(e.code==='KeyM'||e.code==='Tab'&&!forgeTravel460&&!e.shiftKey){forgeShowMap460(false);return true}
   const moves={ArrowLeft:[-110,0],ArrowRight:[110,0],ArrowUp:[0,-90],ArrowDown:[0,90]};

@@ -10,7 +10,7 @@ const stardustKeyDefaults=Object.fromEntries(Object.entries(stardustDefaultSlots
 const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'免费星弹',art1:'星技槽 I',art2:'星技槽 II',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustSlots={},stardustCustom={},stardustHeld=new Set();
 const stardustReserved={
- KeyB:'星针锻造',KeyE:'镜影步',KeyF:'凝息',KeyG:'星引',
+ KeyB:'星针锻造',KeyE:'预留',KeyF:'凝息',KeyG:'星引',
  KeyM:'地图',KeyQ:'行囊',KeyR:'互动',Tab:'地图',Escape:'暂停',Backspace:'返回',Enter:'确认',F1:'教程',F9:'制作人测试'
 };
 function stardustBindable(code){
@@ -114,7 +114,7 @@ function stardustLoad(){
  stardustApply();
 }
 const stardustFixedKeyTable=[
- ['凝息回血','F'],['互动 / 休息','R'],['镜影步（第五章）','E'],
+ ['凝息回血','F'],['互动 / 休息','R'],
  ['星纹行囊','Q'],['星针锻造','B'],['羊皮地图','M'],['召唤星引','G'],['暂停 / 返回','Esc']
 ];
 function stardustFeedback(msg){

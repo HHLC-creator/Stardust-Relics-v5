@@ -403,7 +403,7 @@ const KB_PANELS22={
 };
 for(const [id,back] of Object.entries(KB_PANELS22))UIManager.register(id,{priority:60,back});
 for(const id of ['moonJournal','forestJournal']){
- const back=()=>document.dispatchEvent(new Event('stardust-close-journals4410'));
+ const back=()=>{document.dispatchEvent(new Event('stardust-close-journals4410'));map37Open({fromJournal:true})};
  UIManager.register(id,{back,onKey:e=>{if(e.code==='KeyM'){back();return true}}});
 }
 UIManager.register('portraitGuard',{priority:40});

@@ -196,6 +196,7 @@ function goToCover21(focus){
  return withFrontTransition21(async()=>{await changeScreen21(el.cover);return focus});
 }
 $('menuStart').onclick=goToArchives21;
+$('replay96').onclick=()=>go21({chapter:0,morning:true});
 $('lobbyBack').onclick=goToArchives21;
 $('lobbyCover').onclick=()=>goToCover21($('menuStart'));
 $('saveSelectBack').onclick=()=>goToCover21($('menuStart'));
@@ -258,7 +259,12 @@ function artReady21(ch){
  return Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),wait21(4000)]);
 }
 async function launch21(intent,opt={}){
- if(launching21)return;launching21=true;
+ if(launching21||morning96.active)return;
+ if(intent.morning||(!opt.direct&&intent.chapter===0&&!intent.resume&&!intent.confirmedRestart&&!morning96.done&&
+    !Object.keys(saves21).length&&srSaveSlots.list().find(s=>s.active)?.empty)){
+  menuDust21.stop();morning96.start();return;
+ }
+ launching21=true;
  const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
@@ -281,6 +287,7 @@ async function launch21(intent,opt={}){
   writeRecent21(ch);
   menuDust21.stop();
   coach21.start();
+  if(intent.skipped96)guideNote96(readable455('attack')+' 挥剑 · '+readable455('ranged')+' 远射 · '+readable455('dash')+' 冲刺　F1 查看操作',4800);
  }finally{
   if(hasVeil){
    el.veil.classList.add('out');await afterMotion21(el.veil);
@@ -510,8 +517,15 @@ UIManager.register('frontEnd',{
 startBtn.addEventListener('click',primary21);
 el.restart.addEventListener('click',()=>confirm21(selectedLevel));
 const keysFor21=window.stardustKeyLabel72;
+function combatPage96(show){
+ $('allGuide96').hidden=show;$('combatGuide96').hidden=!show;
+ $('combatTab96').setAttribute('aria-expanded',String(show));
+ $('combatTab96').textContent=show?'← 全部操作':'战斗与冲刺 →';
+}
+$('combatTab96').onclick=()=>combatPage96($('combatGuide96').hidden);
 function guide21(){
- for(const dt of document.querySelectorAll('#guideKeys [data-act]')){const a=dt.dataset.act;dt.textContent=a==='move'?keysFor21('left')+' / '+keysFor21('right'):keysFor21(a)||dt.textContent}
+ combatPage96(false);
+ for(const dt of document.querySelectorAll('#guideKeys [data-act],#combatGuide96 [data-act]')){const a=dt.dataset.act;dt.textContent=a==='move'?keysFor21('left')+' / '+keysFor21('right'):keysFor21(a)||dt.textContent}
  for(const s of document.querySelectorAll('#guideKeys [data-act-inline]'))s.textContent=keysFor21(s.dataset.actInline)||s.textContent;
  $('coachAgain').checked=!tutorialRead455;
 }
@@ -540,6 +554,7 @@ const coach21=(()=>{
   if(!active)return;
   if(!playing){hide();return}
   if(!portraitPaused&&!tutorialOpen455&&!window.stardustSettingsPaused){
+   el.coach.style.opacity=!player.on||Math.abs(player.vx)>10?'.32':'1';
    if(Math.abs(player.x-x0)>70)mark('move');
    if(done.move&&!player.on&&player.vy<-120)mark('jump');
    // 第一处互动在路的前方；会移动和跳跃后，给 40 秒找它，之后安静收起。
@@ -550,7 +565,7 @@ const coach21=(()=>{
  document.addEventListener('click',e=>{if(active&&e.target.closest('#moonInteract,#forestAction,#forgeAction460'))mark('interact')},true);
  UIManager.game(e=>{if(active&&e.code==='KeyR'&&prompt())mark('interact')},5);
  $('coachSkip').onclick=()=>{guideStore455('stardust_tutorial455',true);hide()};
- return {start(){if(tutorialRead455)return;clearTimeout(doneTimer);done={};x0=player.x;since=performance.now();el.coach.classList.remove('sr-coach-done');
+ return {start(){hide();if(tutorialRead455||level===0&&morning96.done)return;clearTimeout(doneTimer);done={};x0=player.x;since=performance.now();el.coach.classList.remove('sr-coach-done');
    el.coach.querySelector('.sr-coach-steps').replaceChildren(steps.move,steps.jump,steps.interact);$('coachSkip').hidden=false;label();paint();el.coach.hidden=false;active=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)},hide};
 })();
 
@@ -581,7 +596,7 @@ function menuArt21(){
 /* 只读探针：给验收脚本读当前状态，不改任何东西。 */
 window.stardustProbe21=()=>({level,playing,portraitPaused,tutorialOpen455,won,selectedLevel,x:player?Math.round(player.x):null,y:player?Math.round(player.y):null,cam:Math.round(cam),score,menu:!menu.classList.contains('hide'),forgeMap:forgeMap460,bgm:musicCurrent451?{paused:musicCurrent451.paused,src:bgms.indexOf(musicCurrent451)}:null});
 
-menu21={launch:launch21,home:home21,result:result21,render:render21,writeRecent:writeRecent21,
+menu21={returnMorning(){menu.classList.remove('hide');showLobby21();syncTitleBgm43()},launch:launch21,home:home21,result:result21,render:render21,writeRecent:writeRecent21,
  init(){
   const ready=()=>{
    menu.dataset.boot='ready';

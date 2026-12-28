@@ -1,0 +1,46 @@
+#sheetControls .sr-guide[hidden]{display:none!important}
+#sheetControls #combatTab96{background:#f2d38b1c;color:#ffdf9d;border:1px solid #f2d38b66;border-radius:16px;padding:6px 14px;cursor:pointer}
+#sheetControls #combatGuide96 dl{row-gap:18px}
+#sheetControls #combatGuide96 dt{font-weight:700;color:#ffe5a7}
+#guideNote96{position:fixed;z-index:23;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:44vw;text-align:center;padding:7px 14px;border-radius:12px;background:#132d42e0;color:#fff4cf;font:600 clamp(12px,1.14vw,16px)/1.4 system-ui;pointer-events:none}
+#guideNote96:empty,body.learning455 #guideNote96,body:has(#pause21:not([hidden]),#dialogue18:not([hidden]),#frontEnd:not(.hide)) #guideNote96{display:none}
+#lobby #replay96{background:linear-gradient(120deg,#63462c88,#35404c99);color:#fff0be;border:1px solid #eccd8877;border-radius:24px;padding:7px 13px;font:500 clamp(12px,1.1vw,15px) var(--sr-serif);white-space:nowrap;cursor:pointer}
+#lobby #replay96:hover,#lobby #replay96:focus-visible{background:#88643d;color:white}
+body.moon-playing.hud37 .hud #hp,body.hud37 .hud #hp{font-size:23px!important;color:#ff9fae!important}
+body #g30hud .g30en i{width:11px!important;height:15px!important}
+body #side37 #count37,body #side37 #goal37,body #g30hud .g30wallet{font-size:clamp(13px,1.1vw,16px)!important;text-shadow:0 1px 3px #061429}
+body #side37 #count37{color:#ffe8a9!important}
+#dialogue18[data-skin=parchment] .dlg81-cues .advance96,#dialogue18[data-skin=parchment] .pick96{color:#70451f}
+#growth30 #g30forge[aria-disabled=true]{font-size:14px;color:#ffe8be;background:#553e32}
+#morning96{position:fixed;inset:0;margin:0;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#ffeebc;color:#584127;touch-action:none;overflow:hidden;user-select:none}
+#morning96 canvas{width:100%;height:100%;position:absolute;inset:0}
+#morning96 button,#morning96 .paper{background:linear-gradient(110deg,#fff9dfed,#fffdf0ee 60%,#ffedcbee);border:1px solid #cfac68;border-radius:16px;box-shadow:inset 0 0 0 3px #fffff880,0 5px 18px #8c662322;color:#574022;font:600 clamp(12px,1.2vw,17px)/1.45 system-ui;padding:8px 14px;touch-action:none}
+#morning96 button{cursor:pointer}
+#morning96 button:hover,#morning96 button:focus-visible,#morning96 button:active{background:#ffe6a4;outline:2px solid white}
+#morning96 aside,#morning96 nav,#morning96 header{position:absolute;top:calc(14px + env(safe-area-inset-top))}
+#morning96 aside{left:calc(12px + env(safe-area-inset-left));color:#674638}
+#morning96 aside b{color:#d34755;letter-spacing:2px}
+#morning96 aside i{color:#147aa8;font-style:normal}
+#morning96 header{text-align:center;left:50%;transform:translateX(-50%);width:max-content;max-width:44vw;white-space:pre-line;pointer-events:none}
+#morning96 header small{color:#92602a;display:block;letter-spacing:2px}
+#morning96 nav{right:calc(12px + env(safe-area-inset-right));display:flex;gap:6px}
+#morning96 section:not([hidden]){position:absolute;inset:0;background:#78512650;display:grid;place-content:center;text-align:center}
+#morning96 section article{display:grid;gap:12px;min-width:260px;padding:26px!important}
+#morning96 footer{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}
+#morning96 footer button{padding:0;width:clamp(40px,7vw,78px);height:clamp(42px,12vh,74px);border-radius:50%}
+#morning96 footer button:nth-child(2){margin-right:auto}
+#morning96:not(.touch) footer{display:none}
+#morning96 footer button.active96{background:#ffdc8f;transform:scale(.96)}
+#morning96::after{content:"";position:absolute;inset:0;background:#fff9da;opacity:0;pointer-events:none;transition:opacity .42s}
+#morning96.leaving::after{opacity:1}
+@media(max-width:1000px),(max-height:510px){
+ #morning96 nav{flex-direction:column;align-items:end}
+ #morning96 button,#morning96 .paper{font-size:12px;padding:5px 8px}
+ #morning96 header{max-width:43vw}
+ #lobby #replay96{padding:4px 8px}
+}
+@media(orientation:portrait){
+ #morning96 header{top:22%;max-width:86vw}
+ #morning96 nav{flex-direction:column}
+ #morning96 footer{flex-wrap:wrap}
+}

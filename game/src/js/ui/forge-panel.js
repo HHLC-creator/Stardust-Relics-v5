@@ -55,23 +55,23 @@ function g30Render(){
  rows+='<dt>凝息</dt><dd>点击星能旁的「凝息」站定 0.9 秒，消耗 4 格恢复 2 心。移动或受击会中断。</dd>';
  g30Panel.querySelector('#g30stats').innerHTML=rows;
  const cost=g30Panel.querySelector('#g30cost'),btn=g30Panel.querySelector('#g30forge');
- if(!next){cost.innerHTML='<span class="ok">星针已经锻到最高</span>';btn.disabled=true;btn.querySelector('span').textContent='已是最高等级'}
+ if(!next){cost.innerHTML='<span class="ok">星针已经锻到最高</span>';btn.disabled=false;btn.setAttribute('aria-disabled','true');btn.querySelector('span').textContent='已是最高等级'}
  else{const dustOk=G30.stardust>=next.cost,cdustOk=G30.cores.includes(next.core);
   cost.innerHTML='<span class="'+(dustOk?'ok':'no')+'"><i style="background:linear-gradient(135deg,#fff3cf,#e9b85c 55%,#9a6b2a)"></i>✦ 星屑 '+G30.stardust+' / '+next.cost+'</span>'
    +'<span class="'+(cdustOk?'ok':'no')+'"><i style="background:'+CORES30[next.core].color+'"></i>锻材 · '+CORES30[next.core].name+(cdustOk?'':' <small>（'+CORES30[next.core].from+'）</small>')+'</span>';
-  btn.disabled=!(dustOk&&cdustOk);btn.querySelector('span').textContent=dustOk&&cdustOk?'按住锻造 → '+next.roman+' '+next.name:'材料不足'}
+  btn.disabled=false;btn.setAttribute('aria-disabled',String(!(dustOk&&cdustOk)));btn.querySelector('span').textContent=dustOk&&cdustOk?'按住锻造 → '+next.roman+' '+next.name:'还缺 '+[!dustOk&&(next.cost-G30.stardust)+' 星屑',!cdustOk&&CORES30[next.core].name+' ×1'].filter(Boolean).join(' · ')}
  const m=growthMaxHp30(),q=G30.shards.length%4;
  g30Panel.querySelector('#g30hearts').innerHTML='<svg viewBox="0 0 24 22">'+G30_QSVG(q).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</svg><p><b>'+m+'</b> 颗心<br>心之碎片 '+q+' / 4 · 共找到 '+G30.shards.length+' / '+SHARDS30.length+'</p>';
  g30Panel.querySelector('#g30list').innerHTML=SHARDS30.map(s=>{const got=g30Has(s.id);return '<li class="'+(got?'got':'')+'"><span class="dot"></span><span>'+CH30[s.ch]+'</span><span>'+(got?'已找到':s.hint)+'</span></li>'}).join('');
  g30Panel.querySelector('#g30cores').innerHTML=CORES30.map((c,i)=>'<span class="'+(G30.cores.includes(i)?'own':'')+'" style="'+(G30.cores.includes(i)?'border-color:'+c.color+'88':'')+'">'+c.name+'</span>').join('');
  if(!g30Anim)g30DrawNeedle(lv);
 }
-function growthOpen30(){if(!playing||tutorialOpen455||portraitPaused||window.stardustSettingsPaused||g30Open)return;g30Focus=document.activeElement;g30Open=true;tutorialOpen455=true;resetButtons();g30Render();g30Panel.classList.remove('hide');G30S.open();g30Panel.querySelector('#g30forge').disabled?g30Panel.querySelector('#g30close').focus():g30Panel.querySelector('#g30forge').focus()}
+function growthOpen30(){if(!playing||tutorialOpen455||portraitPaused||window.stardustSettingsPaused||g30Open)return;g30Focus=document.activeElement;g30Open=true;tutorialOpen455=true;resetButtons();g30Render();g30Panel.classList.remove('hide');G30S.open();g30Btn.focus()}
 function growthClose30(){if(!g30Open||g30Anim)return;g30HoldEnd(false);g30Open=false;tutorialOpen455=false;g30Panel.classList.add('hide');resetButtons();g30Focus?.focus?.()}
 g30Panel.querySelector('#g30close').onclick=growthClose30;
 g30Panel.querySelector('[data-folio-go="bag"]').onclick=()=>{growthClose30();if(typeof openBag459==='function')openBag459()};
 g30Panel.querySelector('[data-folio-go="map"]').onclick=()=>{growthClose30();if(typeof map37Open==='function')map37Open()};
-function g30HoldStart(){const b=g30Panel.querySelector('#g30forge');if(g30Anim||g30Hold)return;if(b.disabled){G30S.deny();b.classList.remove('g30shake');void b.offsetWidth;b.classList.add('g30shake');return}
+function g30HoldStart(){const b=g30Panel.querySelector('#g30forge');if(g30Anim||g30Hold)return;if(b.getAttribute('aria-disabled')==='true'){G30S.deny();b.classList.remove('g30shake');void b.offsetWidth;b.classList.add('g30shake');return}
  const snd=G30S.charge(),t0=performance.now();g30Hold={snd,raf:0};const step=()=>{const k=Math.min(1,(performance.now()-t0)/650);b.style.setProperty('--p',k);if(k>=1){g30HoldEnd(true);return}g30Hold.raf=requestAnimationFrame(step)};g30Hold.raf=requestAnimationFrame(step)}
 function g30HoldEnd(done){if(!g30Hold)return;cancelAnimationFrame(g30Hold.raf);g30Hold.snd?.stop();g30Hold=null;const b=g30Panel.querySelector('#g30forge');b.style.setProperty('--p',0);if(done)g30Forge()}
 function g30Forge(){
@@ -94,6 +94,7 @@ function g30Forge(){
 const g30Btn=g30Panel.querySelector('#g30forge');
 g30Btn.addEventListener('pointerdown',e=>{e.preventDefault();g30HoldStart()});['pointerup','pointerleave','pointercancel'].forEach(k=>g30Btn.addEventListener(k,()=>g30HoldEnd(false)));
 UIManager.register('growth30',{
+ initial:()=>g30Btn,
  back:()=>growthClose30(),
  onKey(e){
   const act=document.activeElement,dir=UIManager.directions[e.code];

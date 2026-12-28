@@ -24,7 +24,7 @@ dialogue18.innerHTML =
     '<button type="button" id="skipDialogue18" class="dlg81-btn">结束</button>' +
     '<button type="button" id="nextDialogue18" class="dlg81-btn">继续</button>' +
    '</div>' +
-   '<div class="dlg81-cues">' +
+   '<div class="dlg81-cues"><span class="advance96">R / 点击 继续</span><span class="pick96">← → 选择 · R 确认</span>' +
     '<span class="dlg81-esc" id="dlgEscHint81" role="button" tabindex="-1">Esc 跳过</span>' +
     '<span class="dlg81-star" id="dlgStarCue81" aria-hidden="true">✦</span>' +
    '</div>' +
@@ -854,7 +854,7 @@ readingStyle18.textContent=`
   box-shadow:0 4px 14px rgba(32,20,8,.28)}
  #dialogue18[data-skin="parchment"] .dlg81-seal {color:#a8362a}
  #dialogue18[data-skin="parchment"] h2 {color:#52341b}
- #dialogue18[data-skin="parchment"] .dlg81-esc {color:rgba(76,52,28,.56)}
+ #dialogue18[data-skin="parchment"] .dlg81-esc {color:rgba(76,52,28,.9)}
  #dialogue18[data-skin="parchment"] .dlg81-star {color:#a8362a;text-shadow:0 0 10px rgba(168,54,42,.36)}
  #dialogue18[data-skin="parchment"] .dlg81-dots i {background:rgba(104,74,40,.28)}
  #dialogue18[data-skin="parchment"] .dlg81-dots i.on {background:#9c382c}
@@ -907,9 +907,12 @@ readingStyle18.textContent=`
   font:500 13px system-ui,"PingFang SC",sans-serif;padding:5px 15px;cursor:pointer;touch-action:manipulation;transition:background 160ms ease,border-color 160ms ease,box-shadow 160ms ease}
  #dialogue18 .dlg81-btn:hover,#dialogue18 .dlg81-btn:focus {background:rgba(52,76,112,.92);border-color:#ffe49c;color:#fff7e2;box-shadow:0 0 0 2px rgba(255,232,174,.55);outline:none}
  #dialogue18 .dlg81-btn[hidden] {display:none!important}
- #dialogue18 .dlg81-cues {display:flex;align-items:center;gap:14px;margin-left:auto}
+ #dialogue18 .pick96,#dialogue18.has-choices .advance96,#dialogue18.has-optlist91 .advance96,#dialogue18.has-optlist91 .pick96{display:none}
+ #dialogue18.has-choices:not(.has-optlist91) .pick96{display:inline}
+ #dialogue18 .dlg81-foot {flex-wrap:wrap}
+ #dialogue18 .dlg81-cues {font:600 13px system-ui;color:#ffebba;display:flex;align-items:center;gap:10px;margin-left:auto}
  #dialogue18.has-choices .dlg81-cues {margin-left:6px}
- #dialogue18 .dlg81-esc {font:500 11.5px system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;color:rgba(232,216,184,.44);
+ #dialogue18 .dlg81-esc {font:500 11.5px system-ui,"PingFang SC",sans-serif;letter-spacing:.6px;color:rgba(232,216,184,.9);
   cursor:pointer;transition:color 160ms ease}
  #dialogue18 .dlg81-esc:hover {color:rgba(255,236,192,.85)}
  #dialogue18 .dlg81-star {font-size:15px;line-height:1;color:var(--dlg-accent,#ffe39a);opacity:.38;

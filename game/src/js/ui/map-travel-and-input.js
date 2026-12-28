@@ -11,7 +11,7 @@ function m37Chrome(){
  m37.querySelector('.m37-keys').innerHTML=T?(touch?'点星门选择 · 再点一次出发':'<kbd>A</kbd><kbd>D</kbd> 选择 · <kbd>K</kbd> 出发 · <kbd>Esc</kbd> 留下'):touch?'拖动查看 · 双指缩放':
   (m37.classList.contains('is-topbar-focus')
    ?'<kbd>A</kbd><kbd>D</kbd> 切换手账 · <kbd>K</kbd> 进入 · <kbd>S</kbd> 回到地图 · <kbd>Esc</kbd> 关闭手账'
-   :'<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Esc</kbd> 返回顶栏 / 再按关闭');
+   :'<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Esc</kbd> '+(M37.fromJournal?'返回游戏':'返回顶栏 / 再按关闭'));
  m37.querySelector('[data-m37="world"]').innerHTML=(M37.world?'本章':'全图')+' <kbd>Tab</kbd>';
  m37.querySelector('[data-m37="journal"]').hidden=!!T||level>2;
  m37.classList.toggle('travel',!!T);
@@ -30,7 +30,7 @@ function map37Open(opts={}){
  if(M37.open||!playing||level>4||!player||portraitPaused||window.stardustSettingsPaused)return false;
  if(typeof bagOpen459!=='undefined'&&bagOpen459)return false;
  m37.hidden=false;document.body.classList.add('map37-open');m37Resize();
- M37.open=true;M37.going=false;M37.openedAt=performance.now();M37.keys.clear();
+ M37.fromJournal=!!opts.fromJournal;M37.open=true;M37.going=false;M37.openedAt=performance.now();M37.keys.clear();
  tutorialOpen455=true;try{resetButtons()}catch(e){}keys={};just={};
  M37.ch=level;M37.world=false;M37.travel=opts.travel?m37TravelSetup(opts.travel):null;
  m37Mark(level,player.x+player.w/2,player.y+player.h/2);m37Seed(level);
@@ -161,7 +161,7 @@ function mapKey37(e){
  if(c==='KeyM'){if(!e.repeat)map37Close();return}
  if(['Escape','Backspace'].includes(c)){
   if(e.repeat)return;
-  if(!T){
+  if(!T&&!M37.fromJournal){
    // 第一下 Esc 从地图画布退回顶栏手账切换栏，再按一次 Esc 关闭手账
    M37.keys.clear();
    m37.classList.add('is-topbar-focus');

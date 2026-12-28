@@ -11,7 +11,7 @@ function journeyNotice452(text){if(level===0)moonSay(text,4);else if(level===1)f
 function refillFlask452(){
  const s=supplyState452(journey452()),mx=supplyMax452();
  if(!s||s.bottles>=mx)return false;
- s.bottles++;journeyNotice452('✦ 星露瓶 +1 · '+s.bottles+'/'+mx);return true;
+ s.bottles++;supplyHint96();journeyNotice452('✦ 星露瓶 +1 · '+s.bottles+'/'+mx);return true;
 }
 function useFlask452(){
  if(!mobile05CanAct()||srPaused21||srFreeze22||player.hp<=0)return false;
@@ -19,15 +19,23 @@ function useFlask452(){
  if(g30En>=g30EnMax){journeyNotice452('星能已满 · 星露瓶留在行囊');return false}
  if(!s.bottles){journeyNotice452('星露瓶已用完 · 本章 8 / 16 颗地图星屑各奖一瓶');return false}
  const before=g30En;
- s.bottles--;g30EnGain(4);journeySave452();
+ supplyHint96();s.bottles--;g30EnGain(4);journeySave452();
  if(level===2&&forge460.relics.includes(28))player.inv=Math.max(player.inv,.6);
  burst(player.x+14,player.y+20,'#b2f4fb',20);sfx('heal');
  journeyNotice452('✦ 星露瓶 · 星能 +'+(g30En-before));return true;
+}
+let supplyShown96=false;
+function supplyHint96(){
+ if(supplyShown96)return;
+ supplyShown96=true;
+ try{if(localStorage.getItem('stardust_supply96'))return;localStorage.setItem('stardust_supply96','1')}catch{}
+ guideNote96(readable455('heal')+' 喝星露补星能 · F 凝息耗能回血',4600);
 }
 function rewardTick452(){
  const s=supplyState452(journey452()),mx=supplyMax452();if(!s)return;
  const tier=score>=16?2:score>=8?1:0;
  if(tier>s.tiers){
+  supplyHint96();
   s.bottles=Math.min(mx,s.bottles+tier-s.tiers);s.tiers=tier;journeySave452();
   journeyNotice452(tier===1?'8 颗地图星屑 · 星引微光解锁 · 星露瓶 +1（上限 '+mx+'）':'16 颗地图星屑 · 点亮旅人星徽 · 星露瓶 +1（上限 '+mx+'）');
  }

@@ -2,6 +2,9 @@
 (()=>{
  if(typeof location==='undefined'||!/[?&]qa=1\b/.test(location.search))return;
  const qa={
+  morning96:()=>morning96.probe(),morningAudio96:()=>morning96.audio(),
+  chapter96:()=>({hp:player.hp,total,score,en:g30En,level,playing}),
+  dialogue96:()=>openDialogue18('晨光碑文',['星庭初醒','一路顺风'],{skin:'parchment'}),
   version:'stardust-qa-v1',
   recording:false,
   frames:[],

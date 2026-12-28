@@ -651,7 +651,7 @@ var devTools=(()=>{
   '#devTools46 [role="status"]{color:#d2dfcd}#devCoords46{left:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:5px 8px;font-family:monospace;pointer-events:none}';
  const button=(id,label,game=false)=>'<button type="button" data-dev="'+id+'"'+(game?' data-game':'')+'>'+label+'</button>';
  panel.innerHTML='<header><h2 id="devToolsTitle46">制作人测试</h2>'+button('close','关闭 · F9')+'</header><div class="dev-grid">'+
-  '<section><h3>章节与传送</h3><div class="dev-row">'+levelName.map((_,i)=>button('ch'+(i+1),'第 '+(i+1)+' 章')).join('')+'</div>'+
+  '<section><h3>章节与传送</h3><div class="dev-row">'+button('morning','序章 · 星庭初醒')+levelName.map((_,i)=>button('ch'+(i+1),'第 '+(i+1)+' 章')).join('')+'</div>'+
   '<select aria-label="星灯、检查点、首领与特色房间" data-target></select>'+button('teleport','传送到所选地点',true)+'</section>'+
   '<section><h3>事件与怪物房重打</h3><small>传送和重打会进入练习模式，离开本章后恢复正式进度。</small>'+
   button('replayHere','重打本区怪物房',true)+button('replayAll','重打当前章全部怪物房与首领',true)+button('perf','性能自检')+'</section>'+
@@ -729,6 +729,7 @@ var devTools=(()=>{
  }
  const actions={
   close:()=>show(false),
+  morning(){show(false);if(srPaused21)srPause21(false);if(playing)returnToChapters();return menu21.launch({chapter:0,morning:true})},
   teleport:()=>practiceAction(teleport(select.value)),
   replayHere:()=>practiceAction(replayHere()),
   replayAll:()=>practiceAction(replayAll()),

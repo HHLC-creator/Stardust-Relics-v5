@@ -5,7 +5,7 @@
    HUD（工厂状态条、提示条、探索栏）由每帧的 supplyHud452 按 playing 同步，这里不重复隐藏。 */
 function returnToChapters(){
   if(!playing)return;
-  const from=level;
+  note96.hidden=true;const from=level;
   const saved=devTools?.practice?null:from===4?mirrorWrite55():from===3?(windWrite23()?'auto':false):from===2?forgeSave460():from===1?forestWrite():from===0?'auto':null;
   playing=false;won=false;portraitPaused=false;srPause21(false);
   window.stardustCloseOptions448?.();mobile05CloseMore();
@@ -73,6 +73,7 @@ let tutorialFocus455=null,lastMapCamera455='';
 function readable455(a){const key=Object.keys(km).find(k=>km[k]===a);return key?stardustReadable(key):a}
 function lessonCards455(){return [
  ['先走，再看，靠近再互动','方向键 / A、D 移动；'+readable455('jump')+' 跳跃，空中再按一次可二段跳。先找苔光亮边的平台。','→　♟　↗','移动'],
+ ['战斗与冲刺',readable455('attack')+' 挥剑，靠近再出手。'+readable455('ranged')+' 远射，按住可连发免费星弹。'+readable455('dash')+' 朝面向冲刺，跳起后也能用。',readable455('attack')+'　⚔　'+readable455('ranged')+'　✦　'+readable455('dash')+'　➜','战斗与冲刺'],
  ['看见按钮，再按互动','靠近星灯、树洞或机关，底部才会出现互动按钮。按 R 或直接点它；没有按钮时，不用反复按。','♟　✧　[R]','互动'],
  ['星屑是奖励，不是门票','碰到金色菱形就能收集。8 枚：吸取附近星屑更方便；16 枚：获得星徽。两档各补一瓶星露瓶，最多存两瓶。不用全收集也能通关。','✦　8　→　16','星屑'],
  ['星灯存进度，星露瓶补星能','在星灯旁按 R：回血、记录位置。星能不足时按 '+readable455('heal')+' 或点星露瓶，恢复 4 格星能。站定后按 F 凝息，消耗 4 格星能恢复 2 颗心。','✧　♥　♧','生存'],
@@ -219,7 +220,7 @@ const oldDrawPlatform456=forestDrawPlatform;forestDrawPlatform=function(b){
  if(Math.abs(player.x-b.x)<230&&Math.abs(player.y+player.h-FOREST_FLOOR)<200){const missing=[];if(!forestState.sigil)missing.push('根印');if(!forestState.crownBell)missing.push('林光钟');if(!forestState.echo)missing.push('回声石');g.font='12px system-ui';g.textAlign='center';g.fillStyle='#fff0bc';g.fillText('庭院封印 · 尚缺'+missing.join(' / '),b.x-50,FOREST_FLOOR-130)}g.restore();
 };
 // Tutorials explain controls and tools; place-specific objectives remain in the journal.
-const baseCards456=lessonCards455;lessonCards455=function(){return baseCards456().map((c,i)=>i===5?['看懂工具，再自由探索','地图上的金点是你，菱形是星灯；暗处表示尚未记录。遇到锁住的门，靠近看提示；可以先走别的路。线索放在地图里，不用背教程。','● 你　◆ 星灯　▰ 平台','工具']:c)};
+const baseCards456=lessonCards455;lessonCards455=function(){return baseCards456().map(c=>c[3]==='工具'?['看懂工具，再自由探索','地图上的金点是你，菱形是星灯；暗处表示尚未记录。遇到锁住的门，靠近看提示；可以先走别的路。线索放在地图里，不用背教程。','● 你　◆ 星灯　▰ 平台','工具']:c)};
 
 // Forest music uses original acoustic recordings (exploration, warden, root hymn).
 let fade458=null,rootCueEnd458=0;
