@@ -1,6 +1,6 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-29 15:03 · 对应目录：`development-v5.27.0-preview97/src/`（共 93 个文件，42353 行）
+> 自动生成于 2026-12-29 15:26 · 对应目录：`development-v5.27.1-preview98/src/`（共 93 个文件，42341 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
@@ -15,7 +15,7 @@
 - **`css/frontend-screens.css`** (24.7KB, 366L)
 - **`css/inventory-star-ring.css`** (20.1KB, 659L)
 - **`css/morning96.css`** (4.1KB, 46L)
-- **`css/storybook-ui97.css`** (15.6KB, 170L)
+- **`css/storybook-ui97.css`** (11.1KB, 159L)
 - **`css/stardust-ui-luxury.css`** (28.0KB, 809L)
 - **`css/ui-v69-clarity.css`** (39.4KB, 1392L)
 
@@ -33,7 +33,7 @@
 - **`js/ui/star-guide-and-pause.js`** (28.0KB, 432L)：`srForgeTarget21`:3, `srWindTarget21`:29, `srGuideTarget21`:100, `SR_GATHER21`:108, `srGuide21`:110, `srWispAnchor21`:117, `srWispLaunch21`:118, `srWispPos21`:124, `srWispTick21`:130, `srWispDraw21`:139, `srForgeExtras21`:164, `srArcTick21`:174, `srArcDraw21`:182, `srForestExtras21`:193 …(+11)
 - **`js/ui/forge-panel.js`** (13.2KB, 139L)：`g30Panel`:2, `g30Open`:8, `g30Cv`:9, `NPAL30`:10, `g30DrawNeedle`:16, `g30Stats`:45, `g30Render`:46, `growthOpen30`:69, `growthClose30`:70, `g30HoldStart`:74, `g30HoldEnd`:76, `g30Forge`:77, `g30Btn`:94
 - **`js/ui/inventory-keyboard.js`** (5.1KB, 81L)：`bagZone37`:4, `bagItems37`:5, `bagTabs37`:6, `bagCurItem37`:7, `bagFocus37`:8, `bagNeighbor37`:17, `bagTabStep37`:27, `bagTick37`:33, `bagZoneKey37`:35
-- **`js/ui/hud-and-wall-rendering.js`** (21.7KB, 263L)：`side37`:8, `count37`:12, `area37`:13, `menu37`:14, `HUD37`:16, `hudArea37`:17, `hudAreaName37`:22, `hudTick37`:28, `w37h`:99, `W37_RUNE`:102, `w37Roots`:103, `w37Label`:133, `W37_GONE`:140, `w37ForestKey`:141 …(+5)
+- **`js/ui/hud-and-wall-rendering.js`** (21.7KB, 262L)：`side37`:8, `count37`:12, `area37`:13, `menu37`:14, `HUD37`:16, `hudArea37`:17, `hudAreaName37`:22, `hudTick37`:28, `w37h`:98, `W37_RUNE`:101, `w37Roots`:102, `w37Label`:132, `W37_GONE`:139, `w37ForestKey`:140 …(+5)
 - **`js/ui/parchment-map.js`** (71.6KB, 1080L ⚠超长行:246,525,683)：`MAP37_GEO`:8, `M37C`:700, `M37_REG`:701, `m37X`:711, `m37PlayerPosition93`:713, `m37Area`:716, `M37_LINKS`:718, `M37V`:721, `m37Save`:723, `m37Mark`:730, `m37MarkRect`:734, `m37Seed`:736, `m37MarkT`:747, `M37`:756 …(+38)
 - **`js/ui/map-travel-and-input.js`** (19.2KB, 252L)：`m37Chrome`:2, `m37Sfx`:26, `map37Open`:32, `m37FinishClose`:48, `map37Close`:52, `m37Tick`:58, `m37TravelSetup`:81, `m37Pick`:98, `m37Go`:104, `m37Journal`:130, `mapKey37`:142, `m37Local`:191, `m37Up`:203
 - **`js/ui/inventory-star-ring.js`** (26.5KB, 605L)：`v42EnsureAudio`:4, `v42EnsureCanvas`:69, `v42StartFxLoop`:90, `v42SpawnBurst`:209, `v42PlaySocketAnim`:231, `renderArtActions`:310, `v42RenderNodeDetail`:341, `v42RenderCrest`:377

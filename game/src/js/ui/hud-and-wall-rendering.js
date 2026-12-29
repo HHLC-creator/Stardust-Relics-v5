@@ -28,8 +28,7 @@ heal37.onclick=useFlask452;
 function hudTick37(dt){
  HUD37.t+=dt;if(HUD37.t<.2)return;HUD37.t=0;
  document.body.classList.add('hud37');
- const theme=morning96.active||level===3?'day':'night';
- if(document.body.dataset.uiTheme!==theme)document.body.dataset.uiTheme=theme;
+ if(document.body.dataset.uiTheme!=='night')document.body.dataset.uiTheme='night';
  const st=(document.getElementById('stats')?.textContent||'').split('·')[0].replace(/\s+/g,' ').trim();
  if(count37.textContent!==st)count37.textContent=st;
  heal37.hidden=mobile05IsPhone()||level>3||!mobile05CanAct()||srPaused21;

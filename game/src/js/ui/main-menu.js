@@ -268,7 +268,7 @@ async function launch21(intent,opt={}){
  const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
-  document.body.dataset.uiTheme=ch===3?'day':'night';
+  document.body.dataset.uiTheme='night';
   selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;
   clearResult21();
   if(hasVeil){

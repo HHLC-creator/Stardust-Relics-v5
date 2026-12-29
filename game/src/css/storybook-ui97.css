@@ -1,93 +1,134 @@
-/* 星卷同归 · 旧版本在启动时动态注入样式，使用层叠层统一接管外观，保留原可见性和输入。 */
-body{
- --ink97:#f5f3ea;--gold97:#f0dcaf;--line97:rgba(226,208,165,.46);
- --paper97:linear-gradient(145deg,#96bbda1c,transparent 60%),rgba(14,26,46,.84);
- --wash97:#c4dfff12;--select97:#e0c48c33;
+/* v5.27.1 预览98《星仪复明》：
+ * 1) 完整守护预览96原本绝美的「星夜深靛鎏金」视觉（无外框悬浮四槽存档页、无大盒舒展横排左上HUD、统一星夜设置/行囊/锻造/暂停）；
+ * 2) 精准保留预览97全部硬核工程成果：退役上古手记+羊皮地图底注、手机横竖屏防叠罗汉与触控统一、序章扇形触控、少数古早弹窗星夜对齐。
+ */
+@layer book98{
+/* --- 1. 左上角 HUD：100% 回归预览96无大盒舒展布局，彻底摆脱密集方框 --- */
+.hud{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;
+ inset:12px auto auto 14px!important;width:auto!important;min-width:0!important;max-width:none!important;
+ padding:0!important;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;
+ pointer-events:none!important;
 }
-body[data-ui-theme=day]{
- --ink97:#4f3a20;--gold97:#825920;--line97:#cfa962;
- --paper97:linear-gradient(145deg,#fff9e4f7,#f6ead0ef);
- --wash97:#ad752312;--select97:#edbd6066;
+.hud:before,.hud:after{display:none!important;content:none!important}
+.hud #hp{
+ position:static!important;font-size:23px!important;line-height:1!important;letter-spacing:2px!important;
+ color:#ff9fae!important;text-shadow:0 2px 8px rgba(4,12,28,.85)!important;padding:0!important;margin:0!important;
 }
-@layer book97{
-:is(.hud,.sr-sheet-card:is(#sheetOptions *,#sheetControls *),#pause21 .pause21-card,
- #gatePanel22>.gate22-card,#forgeRetryPanel09>article,.mirrorPage97,.mirrorTravel97 .m88-scroll,#mobileMore05>article,
- #touchWorkshop,#gameOptionsOverlay448>article,#tutorial455>article,#bag459>article,#growth30>article,#g30modal,.g30modal,
- #saveSelectScreen .sr-archive-wrap,#saveSelect){
- background:var(--paper97)!important;color:var(--ink97)!important;
- border:1px solid var(--line97)!important;border-radius:17px!important;
- outline:1px solid var(--line97)!important;outline-offset:-6px!important;
- box-shadow:0 10px 35px #06142c35,inset 0 0 24px #ffedc808!important;
- text-shadow:none!important
+.hud #g30hud{
+ position:static!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;
+ width:fit-content!important;max-width:calc(100vw - 96px)!important;
+ padding:5px 14px!important;border-radius:999px!important;
+ background:linear-gradient(135deg,rgba(12,24,46,.76),rgba(16,32,58,.68))!important;
+ border:1px solid rgba(232,206,146,.28)!important;
+ box-shadow:0 6px 20px rgba(3,10,24,.38)!important;
+ pointer-events:none!important;
 }
-:is(#gameOptionsOverlay448,#tutorial455,#sheetOptions,#sheetControls,#pause21,#forgeRetryPanel09,#gatePanel22,#mobileMore05,#bag459,#growth30){
- background:rgba(8,17,35,.36)!important
+.hud #g30hud .g30wallet{white-space:nowrap!important;font-size:14px!important;color:#ffe8a9!important}
+.hud #g30hud .art-hud72,.hud #g30hud #mend41{pointer-events:auto!important;white-space:nowrap!important}
+.hud #side37{
+ position:static!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;
+ width:fit-content!important;max-width:300px!important;
+ padding:7px 13px!important;border-radius:12px!important;
+ background:linear-gradient(135deg,rgba(10,22,42,.72),rgba(14,28,50,.64))!important;
+ border:1px solid rgba(232,206,146,.22)!important;
+ box-shadow:0 6px 18px rgba(3,10,24,.32)!important;
 }
-:is(#gameOptionsOverlay448,#tutorial455,#sheetOptions,#sheetControls,#pause21,#gatePanel22,#forgeRetryPanel09,#mobileMore05,#touchWorkshop,#gameSettingsBar,.mirrorPage97,#lampPanel21,#bag459,#growth30,#saveSelectScreen) :is(button,kbd,select),
-#controls .btn,#mobileQuick05 button,#mobileHeal05,#menu37,#heal37,#g30forge{
- background:var(--wash97)!important;color:var(--ink97)!important;border:1px solid var(--line97)!important;
- box-shadow:none!important;text-shadow:none!important;border-radius:10px!important
+.hud #side37 #count37{font-size:14px!important;color:#ffe8a9!important}
+.hud #side37 #goal37{flex-basis:100%!important;margin:0!important;font-size:12px!important;line-height:1.45!important;color:#d6e6f5!important}
+.hud #heal37{
+ pointer-events:auto!important;padding:2px 9px!important;border-radius:999px!important;
+ background:rgba(16,38,62,.82)!important;border:1px solid rgba(232,206,146,.34)!important;
+ color:#f4ead0!important;font-size:12px!important;cursor:pointer!important;
 }
-:is(#gameOptionsOverlay448,#tutorial455,#sheetOptions,#sheetControls,#pause21,#gatePanel22,#forgeRetryPanel09,#mobileMore05,#touchWorkshop,#gameSettingsBar,.mirrorPage97,#lampPanel21,#bag459,#growth30,#saveSelectScreen) :is(h2,h3,h4,p,small,b,label,span,li,dt,dd,strong,div,header,footer){
- color:var(--ink97)!important;text-shadow:none!important;border-color:var(--line97)!important
-}
-:is(#gameOptionsOverlay448,#tutorial455,#sheetOptions,#sheetControls,#pause21,#gatePanel22,#forgeRetryPanel09,#mobileMore05,#touchWorkshop,.mirrorPage97,#bag459,#growth30,#saveSelectScreen) :is(h2,h3,small,button:focus-visible){color:var(--gold97)!important}
-:is(#gameOptionsOverlay448,#tutorial455,#sheetOptions,#sheetControls,#pause21,#gatePanel22,#forgeRetryPanel09,#mobileMore05,#touchWorkshop,.mirrorPage97,#bag459,#growth30,#saveSelectScreen) :is(button:hover,button:focus-visible,[aria-selected=true],.selected,.chosen){
- background:var(--select97)!important;outline-color:var(--gold97)!important
-}
-#sheetOptions :is(.sr69-srow,.sr69-stabs,.sr69-spanels,.sr69-sdesc),#sheetControls :is(section,article),#lampPanel21,.lamp21-item,.folioBody4510,#forgeHud460 nav{
- background:var(--wash97)!important;border-color:var(--line97)!important;box-shadow:none!important
-}
-#pause21 .pause21-card{width:min(380px,92vw)!important;padding:26px 32px!important;max-height:94dvh!important;overflow:auto!important}
-#pause21 .pause21-actions{display:grid!important;gap:7px!important}
-#pause21 .pause21-actions button{margin:0!important;padding:10px!important;font-size:16px!important}
-#pause21 h2{font:600 25px/1.5 serif!important;letter-spacing:6px!important;margin:4px!important}
-#pause21 header{text-align:center!important}
-#saveSelectScreen .sr-archive-wrap{padding:24px!important}
-#pause21 .pause21-card:before,#pause21 .pause21-card:after,.hud:after{
- content:'✧'!important;position:absolute!important;top:7px!important;right:10px!important;color:var(--gold97)!important;font:14px serif!important;pointer-events:none
-}
-#pause21 .pause21-card{position:relative!important}
-#pause21 .pause21-card:after{right:auto!important;left:10px!important}
-.hud{flex-direction:column!important;align-items:flex-start!important;gap:4px!important;inset:12px auto auto 12px!important;
- width:fit-content!important;min-width:208px!important;max-width:min(332px,36vw)!important;padding:12px 17px!important}
-.hud :is(#hp,#g30hud,#side37,#goal37,#count37,.g30wallet){
- position:static!important;transform:none!important;inset:auto!important;background:none!important;border:0!important;box-shadow:none!important;
- padding:0!important;margin:0!important;color:var(--ink97)!important;text-shadow:none!important;max-width:100%!important;
- white-space:normal!important;overflow:visible!important;line-height:1.4!important;opacity:1!important
-}
-.hud #hp{color:#ff9b9d!important;font-size:18px!important;line-height:1.1!important}
-[data-ui-theme=day] .hud #hp{color:#be4742!important}
-.hud #g30hud,.hud #side37{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px 9px!important;font-size:12px!important}
-.hud #goal37{flex-basis:100%!important;font-size:12px!important}
-.hud #heal37{padding:1px 7px!important}
 .hud :is(#stats,#status),#moonJournal,#moonJournalButton,#forestJournal,#forestJournalButton,#rootJournal454,#forgeMap460{display:none!important}
 body:has(#frontEnd:not(.hide)) .hud,body.map37-open .hud{visibility:hidden!important}
+
+/* --- 2. 羊皮地图底注（退役上古手记后的探索进度优雅收口） --- */
 #map37 .m37-tools{inset:20px 30px auto auto!important;transform:none!important;gap:5px!important}
-#map37 .m37-tools button{background:#f8ebcb!important;border:1px solid #a38a54!important;color:#4f3a20!important;border-radius:8px!important;box-shadow:none!important}
-#map37 .reward97{position:absolute;bottom:18px;background:#f7e9c9ea;padding:2px 14px;border-radius:12px;left:50%;transform:translateX(-50%);font:600 12px/1.6 serif;color:#604324;white-space:nowrap;opacity:var(--m37a);pointer-events:none}
-#controls .btn,#controls .touch-special72,#mobileQuick05 button,#menu37,#mobileHeal05,#mobileNotice05,#gameFullscreen,#audioRetry18{
- background:var(--paper97)!important;color:var(--ink97)!important;border:1px solid var(--line97)!important;
- box-shadow:inset 0 0 0 3px var(--wash97),0 3px 9px #06152b2e!important
+#map37 .reward97{
+ position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+ background:rgba(247,233,201,.92);border:1px solid rgba(163,138,84,.55);
+ padding:2px 14px;border-radius:12px;font:600 12px/1.6 serif;color:#5c4122;
+ white-space:nowrap;opacity:var(--m37a);pointer-events:none;
 }
-#menu37 i{background:var(--ink97)!important}
-#coach{background:var(--paper97)!important;color:var(--ink97)!important;border:1px solid var(--line97)!important;box-shadow:0 6px 20px #06142c2a,inset 0 0 0 2px var(--wash97)!important}
-#coach :is(span,kbd,button){color:var(--ink97)!important;border-color:var(--line97)!important;background:var(--wash97)!important}
-#coach .sr-coach-steps span{background:none!important}
-#coach .sr-coach-steps span.done{color:var(--gold97)!important}
-#controls .btn,#menu37{border-radius:50%!important}
-#controls .btn :is(.mobile-icon05,.key-label,svg){color:inherit!important}
-#controls .touch-special72.is-ready{outline:1px solid var(--gold97)!important}
-#controls .btn.on{outline:3px solid var(--gold97)!important}
+
+/* --- 3. 仅精修真正遗留的少数古早蓝黑小窗（绝不碰预览96已封神的存档页/设置/行囊/锻造！） --- */
+:is(#gatePanel22>.gate22-card,#forgeRetryPanel09>article,.mirrorTravel97 .m88-scroll,#mobileMore05>article,#touchWorkshop){
+ background:linear-gradient(155deg,rgba(15,27,50,.94),rgba(10,19,37,.96))!important;
+ color:#eef3fa!important;border:1px solid rgba(226,204,152,.42)!important;
+ border-radius:16px!important;box-shadow:0 16px 42px rgba(2,8,20,.62)!important;
+}
+:is(#gatePanel22,#forgeRetryPanel09,.mirrorTravel97,#mobileMore05,#touchWorkshop) button{
+ background:rgba(24,42,72,.78)!important;color:#f3ebd6!important;
+ border:1px solid rgba(226,204,152,.42)!important;border-radius:10px!important;
+}
+:is(#gatePanel22,#forgeRetryPanel09,.mirrorTravel97,#mobileMore05,#touchWorkshop) button:hover,
+:is(#gatePanel22,#forgeRetryPanel09,.mirrorTravel97,#mobileMore05,#touchWorkshop) button:focus-visible{
+ background:rgba(226,204,152,.22)!important;border-color:#f0dcaf!important;
+}
+.mirrorTravel97 :is(.m88-title,.m88-sub,.m88-foot,.m88-item,.m88-item span){color:#eef3fa!important;border-color:rgba(226,204,152,.32)!important}
+.mirrorTravel97 :is(.m88-eyebrow,.m88-item small){color:#f0dcaf!important}
+.mirrorTravel97 .m88-item{background:rgba(22,38,66,.72)!important;border-radius:10px!important}
+.mirrorTravel97 .m88-item.is-cur{background:rgba(226,204,152,.2)!important;border-color:#f0dcaf!important}
+
+/* --- 4. 手机横屏（844×390）：无大框清透左上状态 + 顶部互斥单通知 + 统一星夜触控 --- */
 .mobile-ui05 :is(#g30banner,#nectar452,#heal37,#coach,#guideNote96,#area37,#srToast21,#mirrorNotice55,#moonToast,#forestNotice,#forgeNotice460,#moonChapterTag),
 .touch37 :is(#coach,#guideNote96){display:none!important}
-.mobile-ui05 .hud{inset:max(6px,env(safe-area-inset-top)) auto auto max(7px,env(safe-area-inset-left))!important;min-width:0!important;width:28vw!important;padding:8px 12px!important;gap:1px!important}
-.mobile-ui05 .hud :is(#g30hud,#side37,#goal37){font-size:11px!important;gap:2px 5px!important}
-.mobile-ui05 .hud #count37{display:none!important}
+.mobile-ui05 .hud{
+ inset:max(6px,env(safe-area-inset-top)) auto auto max(8px,env(safe-area-inset-left))!important;
+ gap:3px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+.mobile-ui05 .hud #hp{font-size:17px!important;letter-spacing:1px!important}
+.mobile-ui05 .hud #g30hud{
+ padding:3px 9px!important;gap:5px!important;max-width:42vw!important;
+ background:rgba(10,22,42,.66)!important;border:1px solid rgba(232,206,146,.28)!important;
+}
+.mobile-ui05 .hud #g30hud .g30en i{width:7px!important;height:10px!important}
+.mobile-ui05 .hud #g30hud .g30q{display:none!important}
+.mobile-ui05 .hud #g30hud .g30wallet{font-size:11px!important}
+.mobile-ui05 .hud :is(#mend41,.art-hud72){min-height:22px!important;min-width:0!important;padding:1px 7px!important;font-size:10px!important}
+.mobile-ui05 .hud .art-hud72{display:none!important}
+.mobile-ui05 .hud #side37{
+ padding:2px 8px!important;background:rgba(10,22,42,.56)!important;border:1px solid rgba(232,206,146,.2)!important;
+ border-radius:999px!important;max-width:38vw!important;
+}
+.mobile-ui05 .hud :is(#count37,#goal37){display:none!important}
 #mobileStats05{display:none!important}
-.mobile-ui05 #mobileStats05{position:static!important;display:block!important;transform:none!important;max-width:none!important;color:var(--ink97)!important;text-shadow:none!important;font-size:11px!important}
-.mobile-ui05 #mobileNotice05:not([hidden]):not(:empty){display:block!important;position:fixed!important;left:50%!important;top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important;transform:translateX(-50%)!important;max-width:37vw!important;width:max-content!important;white-space:normal!important;text-align:center!important;padding:6px 12px!important;border-radius:12px!important;font:600 12px/1.45 system-ui!important;text-shadow:none!important;pointer-events:none!important}
-.mobile-ui05 :is(#windAction23,#mirrorAction55,#moonInteract,#forestAction,#forgeAction460){max-width:38vw!important;white-space:normal!important;font-size:12px!important}
+.mobile-ui05 #mobileStats05{
+ position:static!important;display:inline-block!important;transform:none!important;
+ max-width:34vw!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ color:#f4ead0!important;font:600 11px/1.3 system-ui!important;text-shadow:none!important;
+}
+.mobile-ui05 #mobileNotice05:not([hidden]):not(:empty){
+ display:block!important;position:fixed!important;left:50%!important;top:max(8px,env(safe-area-inset-top))!important;
+ bottom:auto!important;transform:translateX(-50%)!important;
+ max-width:min(38vw,calc(100vw - 420px))!important;width:max-content!important;white-space:normal!important;
+ text-align:center!important;padding:5px 12px!important;border-radius:999px!important;
+ background:rgba(12,25,46,.84)!important;border:1px solid rgba(232,206,146,.38)!important;
+ color:#f6eed9!important;font:600 11px/1.4 system-ui!important;text-shadow:none!important;pointer-events:none!important;
+}
+.mobile-ui05 #mobileHeal05:not([hidden]){
+ top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;left:50%!important;
+ background:rgba(12,26,48,.82)!important;border:1px solid rgba(232,206,146,.44)!important;
+ color:#f6eed9!important;border-radius:999px!important;padding:0 12px!important;
+}
+.mobile-ui05 #mobileQuick05 button,.mobile-ui05 #gameFullscreen{
+ background:rgba(12,26,48,.78)!important;border:1px solid rgba(232,206,146,.36)!important;
+ color:#f4ead0!important;border-radius:10px!important;
+}
+.mobile-ui05 :is(#windAction23,#mirrorAction55,#moonInteract,#forestAction,#forgeAction460){
+ max-width:38vw!important;white-space:normal!important;font-size:12px!important;
+}
+#controls .right-pad .btn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+#controls .right-pad .key-label{display:block!important;font:600 11px/1.2 system-ui!important}
+#controls .right-pad .mobile-icon05{height:21px!important;width:21px!important}
+.mobile-ui05 :is(#sheetControls,#sheetOptions,#growth30,#bag459) kbd{display:none!important}
+.mobile-ui05 #sheetControls .sr-guide>section:first-child,.mobile-ui05 #sheetControls .sr-note{display:none!important}
+.mobile-ui05 #sheetControls .sr-guide:not([hidden]){grid-template-columns:1fr!important}
+body:has(#bag459:not(.hide),#growth30:not(.hide),#map37:not([hidden]),#tutorial455:not(.hide),#gameOptionsOverlay448:not([hidden]),#mobileMore05:not([hidden]),#pause21:not([hidden])) :is(#coach,#area37,#moonToast,#srToast21,#mobileNotice05,#mirrorNotice55,#perf24Tip,#guideNote96,#prompts20,#mirrorAction55,#windAction23){visibility:hidden!important}
+
+/* --- 5. 序章《星庭初醒》手机扇形触控布局（保留序章独有的晨曦奶油风格） --- */
 #morning96.touch footer{display:block!important;height:0!important}
 #morning96 footer button{position:absolute!important;bottom:0;width:56px!important;height:56px!important;padding:0!important;font-weight:700!important}
 #morning96 footer button:disabled{opacity:.38}
@@ -101,63 +142,8 @@ body:has(#frontEnd:not(.hide)) .hud,body.map37-open .hud{visibility:hidden!impor
 #morning96 [data-action=heal]{left:calc(50% - 78px)}
 #morning96 [data-action=focus]{left:calc(50% - 23px)}
 #morning96 [data-action=interact]{left:calc(50% + 32px)}
-#gameSettingsBar,#optionsItems448,#gameOptionsOverlay448 :is(.sr69-spanels,.sr69-srow,.sr69-stabs,.sr69-sdesc),#tutorial455 :is(header,footer),#forgeHud460 nav button{background:var(--wash97)!important;color:var(--ink97)!important;border-color:var(--line97)!important}
-#forgeHud460 #forgeAction460,#forgeHud460 #forgeNotice460,#forgeAction460:not(:empty),#mend41{background:var(--paper97)!important;color:var(--ink97)!important;border-color:var(--line97)!important}
-#pause21 .pause21-actions button kbd{right:12px!important;position:absolute!important;top:50%!important;transform:translateY(-50%)!important}
-#pause21 .pause21-actions button{position:relative!important}
-#pause21 footer,.mobile-ui05 :is(#perf24Tip,#pause21 kbd,#map37 kbd,#gameOptionsOverlay448 kbd,#gameOptionsOverlay448 footer),body:has(#pause21:not([hidden])) :is(#prompts20,#perf24Tip,#coach,#area37,#srToast21,#mirrorNotice55,#mobileNotice05){display:none!important}
-#pause21 .pause21-card{backdrop-filter:blur(12px)!important}
-#pause21 .pause21-actions button:focus{background:var(--select97)!important}
-#controls .right-pad .btn{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
-#controls .right-pad .key-label{display:block!important;font:600 11px/1.2 system-ui!important}
-#controls .right-pad .mobile-icon05{height:21px!important;width:21px!important}
-.mobile-ui05 #mobileHeal05:not([hidden]){top:auto!important;bottom:10px!important;left:50%!important}
-[data-ui-theme=day] #g30hud .g30en i{background:#93774e55!important}
-[data-ui-theme=day] #g30hud .g30en i.on{background:linear-gradient(#4ba2c2,#256488)!important}
-.hud .g30wallet b{color:var(--gold97)!important}
-.hud #hp,.hud #g30hud{filter:none!important;backdrop-filter:none!important}
-.hud #mend41,.hud .art-hud72{pointer-events:auto!important}
-.hud #mend41{background:var(--wash97)!important;text-shadow:none!important}
-#pause21 .pause21-card:before,#pause21 .pause21-card:after{display:block!important;bottom:auto!important;width:16px!important;height:16px!important;background:none!important;border:0!important;box-shadow:none!important}
-#pause21 .pause21-card:before{left:auto!important}
-#pause21 .pause21-card:after{left:10px!important;right:auto!important}
-#pause21 .pause21-actions button kbd{padding:1px 5px!important;font-size:11px!important}
-#lobby .sr-head #lobbyCover{background:#10233dc9!important;border:1px solid #e2d0a577!important;border-radius:20px!important}
-#gameOptionsOverlay448>article,#sheetOptions .sr-sheet-card,#tutorial455>article{backdrop-filter:blur(10px)!important}
-#gameSettingsBar,#optionsItems448{background:none!important;box-shadow:none!important;border:none!important}
-#controls .btn.on{background:var(--gold97)!important;color:#24344c!important}
-[data-ui-theme=day] #controls .btn.on{color:white!important}
-.mobile-ui05 #mobileNotice05:not([hidden]):not(:empty){max-width:min(37vw,calc(100vw - 452px))!important}
-@media(max-width:660px){
- .mobile-ui05 #mobileNotice05:not([hidden]):not(:empty){top:44px!important;left:65%!important;max-width:54vw!important}
-}
-/* 翻页时收起场景字幕，保留纸页自己的说明和交互。 */
-body:has(#bag459:not(.hide),#growth30:not(.hide),#map37:not([hidden]),#tutorial455:not(.hide),#gameOptionsOverlay448:not([hidden]),#mobileMore05:not([hidden])) :is(#coach,#area37,#moonToast,#srToast21,#mobileNotice05,#mirrorNotice55,#perf24Tip,#guideNote96,#prompts20,#mirrorAction55,#windAction23){visibility:hidden!important}
-:is(#growth30,#bag459,#sheetOptions,#gameOptionsOverlay448) :is(.sr69-folio-head,.sr69-folio-foot,.sr64-folio-switch,.g30cost span,.g30life,.g30body){
- background:var(--wash97)!important;border-color:var(--line97)!important;color:var(--ink97)!important
-}
-:is(#growth30,#bag459) :is(button[aria-current=page],button[aria-pressed=true]){background:var(--select97)!important}
-[data-ui-theme=day] #growth30 :is(.g30cost .no,.g30stats .low){color:#923a28!important}
-[data-ui-theme=day] #growth30 .g30stats em{color:#24644f!important}
-#growth30 .g30body{scrollbar-color:var(--line97) transparent!important}
-#bag459 :is(.crest42-badge,.crest42-core-lv){background:var(--paper97)!important;color:var(--ink97)!important}
-#bag459 :is(.crest42-core,.crest42-node){border-radius:50%!important;background:radial-gradient(circle at 38% 30%,#59758a,#213850 84%)!important}
-#bag459 .crest42-node.lit,#bag459 .crest42-core{outline:2px solid var(--line97)!important;outline-offset:2px!important}
-#bag459 .crest42-node.active-inspect{outline:2px solid var(--gold97)!important}
-#bag459>article,#growth30>article{backdrop-filter:blur(8px)!important}
-#pause21 .pause21-card{overflow-x:hidden!important;scrollbar-color:var(--line97) transparent!important}
-.mobile-ui05 :is(#sheetControls,#sheetOptions,#growth30,#bag459) kbd{display:none!important}
-.mobile-ui05 #sheetControls .sr-guide>section:first-child,.mobile-ui05 #sheetControls .sr-note{display:none!important}
-.mobile-ui05 #sheetControls .sr-guide:not([hidden]){grid-template-columns:1fr!important}
-.mirrorTravel97 :is(.m88-title,.m88-sub,.m88-foot,.m88-item,.m88-item span){color:var(--ink97)!important;text-shadow:none!important;border-color:var(--line97)!important}
-.mirrorTravel97 :is(.m88-eyebrow,.m88-item small){color:var(--gold97)!important}
-.mirrorTravel97 .m88-item{background:var(--wash97)!important;border-radius:8px!important;box-shadow:none!important}
-.mirrorTravel97 .m88-item.is-cur{background:var(--select97)!important}
-@media(max-height:520px){
- #pause21 .pause21-card{padding:12px 22px!important;width:min(490px,92vw)!important}
- #pause21 .pause21-actions{grid-template-columns:1fr 1fr!important}
- #map37 .reward97{font-size:11px;bottom:14px}
-}
+
+/* --- 6. 手机竖屏大厅（390×844）规整两行顶栏（修复全屏按钮裁切） --- */
 @media(orientation:portrait) and (max-width:600px){
  #lobby .sr-head{display:grid!important;grid-template-columns:1fr 1fr minmax(92px,auto)!important;grid-template-rows:34px 34px!important;gap:6px!important;height:auto!important;padding:6px 0!important}
  #lobby :is(.sr-brand,.sr-lobby-back,#lobbyTools){display:contents!important}
@@ -166,5 +152,8 @@ body:has(#bag459:not(.hide),#growth30:not(.hide),#map37:not([hidden]),#tutorial4
  #lobby .sr-head #replay96{grid-area:2/1/3/2!important;font-size:0!important;display:block!important}
  #lobby .sr-head #replay96:after{content:'☀ 重温序章';font-size:12px}
  #lobby #menuSlotPill{grid-area:2/2/3/4!important}
+}
+@media(max-width:660px){
+ .mobile-ui05 #mobileNotice05:not([hidden]):not(:empty){top:42px!important;left:64%!important;max-width:52vw!important}
 }
 }
