@@ -86,28 +86,30 @@ function drawWorldBubbles81(view, h) {
   const tailX = Math.max(bx + 14, Math.min(bx + bw - 14, b.x));
   g.save();
   g.globalAlpha = a;
-  g.fillStyle = 'rgba(13,22,42,.86)';
+  const day=document.body.dataset.uiTheme==='day';
+  const paper=day?'rgba(255,249,228,.94)':'rgba(14,26,46,.84)';
+  g.fillStyle=paper;
   g.beginPath();
   if (g.roundRect) g.roundRect(bx, by, bw, bh, 11);
   else g.rect(bx, by, bw, bh);
   g.fill();
-  g.strokeStyle = 'rgba(232,202,140,.58)';
+  g.strokeStyle = day?'#cfa962':'rgba(226,208,165,.46)';
   g.lineWidth = 1.2;
   g.stroke();
   // 气泡小尖角
   g.beginPath(); g.moveTo(tailX - 6, by + bh - 1); g.lineTo(tailX, by + bh + 7); g.lineTo(tailX + 6, by + bh - 1); g.closePath();
-  g.fillStyle = 'rgba(13,22,42,.88)'; g.fill();
+  g.fillStyle = paper; g.fill();
   g.strokeStyle = 'rgba(232,202,140,.52)'; g.beginPath(); g.moveTo(tailX - 6, by + bh); g.lineTo(tailX, by + bh + 7); g.lineTo(tailX + 6, by + bh); g.stroke();
   let ty = by + 18;
   if (b.speaker) {
    g.font = '600 11px system-ui,"PingFang SC",sans-serif';
-   g.fillStyle = '#f2d394';
+   g.fillStyle = day?'#815821':'#f2d394';
    g.textAlign = 'left';
    g.fillText('✦ ' + b.speaker, bx + 12, ty - 2);
    ty += 16;
   }
   g.font = '500 13px "Noto Serif CJK SC","PingFang SC",system-ui,sans-serif';
-  g.fillStyle = '#f5eedc';
+  g.fillStyle = day?'#4f3a20':'#f5eedc';
   g.textAlign = 'left';
   for (const ln of lines) { g.fillText(ln, bx + 13, ty); ty += 19; }
   g.restore();

@@ -268,6 +268,7 @@ async function launch21(intent,opt={}){
  const hasVeil=!opt.direct;
  try{
   const ch=intent.chapter,meta=CH21[ch],save=intent.resume?saves21[ch]:null;
+  document.body.dataset.uiTheme=ch===3?'day':'night';
   selectedLevel=ch;moonSaveToResume=ch===0&&intent.resume;forestResume=ch===1&&intent.resume;forgeResume460=ch===2&&intent.resume;windResume23=ch===3&&intent.resume;
   clearResult21();
   if(hasVeil){
@@ -565,7 +566,7 @@ const coach21=(()=>{
  document.addEventListener('click',e=>{if(active&&e.target.closest('#moonInteract,#forestAction,#forgeAction460'))mark('interact')},true);
  UIManager.game(e=>{if(active&&e.code==='KeyR'&&prompt())mark('interact')},5);
  $('coachSkip').onclick=()=>{guideStore455('stardust_tutorial455',true);hide()};
- return {start(){hide();if(tutorialRead455||level===0&&morning96.done)return;clearTimeout(doneTimer);done={};x0=player.x;since=performance.now();el.coach.classList.remove('sr-coach-done');
+ return {start(){hide();if(touch97()||tutorialRead455||level===0&&morning96.done)return;clearTimeout(doneTimer);done={};x0=player.x;since=performance.now();el.coach.classList.remove('sr-coach-done');
    el.coach.querySelector('.sr-coach-steps').replaceChildren(steps.move,steps.jump,steps.interact);$('coachSkip').hidden=false;label();paint();el.coach.hidden=false;active=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)},hide};
 })();
 

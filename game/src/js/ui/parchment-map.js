@@ -753,7 +753,7 @@ let m37MarkT=0,m37SeededFor=-1;
 }catch(e){}}}
 
 /* ---------------- 界面 ---------------- */
-const M37={open:false,alpha:0,fade:0,ch:0,cx:0,cy:0,z:.1,tcx:0,tcy:0,tz:.1,world:false,travel:null,sel:-1,keys:new Set(),openedAt:0,bypass:false,areaCache:{},ptr:new Map(),pinch:null,hoverRegion:-1,going:false};
+const M37={open:false,alpha:0,fade:0,ch:0,cx:0,cy:0,z:.1,tcx:0,tcy:0,tz:.1,world:false,travel:null,sel:-1,keys:new Set(),openedAt:0,areaCache:{},ptr:new Map(),pinch:null,hoverRegion:-1,going:false};
 const m37=document.createElement('section');m37.id='map37';m37.hidden=true;m37.setAttribute('role','dialog');m37.setAttribute('aria-modal','true');m37.setAttribute('aria-label','羊皮地图');
 m37.innerHTML='<article class="m37-shell sr69-folio">'
  +'<header class="sr69-folio-head"><div><small>STARDUST · 星屑遗迹</small><h2>羊皮地图</h2></div>'
@@ -761,7 +761,7 @@ m37.innerHTML='<article class="m37-shell sr69-folio">'
  +'<button type="button" class="sr69-folio-close" data-m37="close">返回 <kbd>Esc</kbd></button></header>'
  +'<div class="m37-stage"><canvas class="m37-canvas"></canvas>'
  +'<div class="m37-cart"><small></small><h2></h2><p></p></div>'
- +'<nav class="m37-tools" aria-label="地图操作"><button type="button" data-m37="world">全图 <kbd>Tab</kbd></button><button type="button" data-m37="center">定位 <kbd>C</kbd></button><button type="button" data-m37="in" aria-label="放大">＋</button><button type="button" data-m37="out" aria-label="缩小">－</button><button type="button" data-m37="journal">手记 <kbd>N</kbd></button></nav>'
+ +'<nav class="m37-tools" aria-label="地图操作"><button type="button" data-m37="world">全图 <kbd>Tab</kbd></button><button type="button" data-m37="center">定位 <kbd>C</kbd></button><button type="button" data-m37="in" aria-label="放大">＋</button><button type="button" data-m37="out" aria-label="缩小">－</button></nav><div class="reward97"></div>'
  +'<div class="m37-travel" hidden><small></small><h3></h3><p></p><div class="m37-travel-btns"><button type="button" data-m37="go">出发 <kbd>K</kbd></button><button type="button" data-m37="stay">留在这里 <kbd>Esc</kbd></button></div></div></div>'
  +'<footer class="sr69-folio-foot"><div class="m37-keys"></div></footer></article>';
 document.body.appendChild(m37);

@@ -191,12 +191,12 @@ function mirrorTarget55(){
   const body=label+target.name;
   if(mirrorActionEl55.dataset.body88!==body){
    mirrorActionEl55.dataset.body88=body;
-   mirrorActionEl55.innerHTML='<span style="display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid #86a9c2;background:#f7fbff;color:#1e364f;font:700 11px/1 system-ui;box-shadow:inset 0 -1px 0 rgba(120,156,184,.35)">R</span><span>'+body+'</span>';
+   mirrorActionEl55.innerHTML='<span style="display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid #86a9c2;background:#f7fbff;color:#1e364f;font:700 11px/1 system-ui;box-shadow:inset 0 -1px 0 rgba(120,156,184,.35)">'+actionLabel97('interact')+'</span><span>'+body+'</span>';
   }
  }
 }
 function mirrorPanel55(id,title,items){
- const dialog=document.createElement('dialog');dialog.id=id;
+ const dialog=document.createElement('dialog');dialog.id=id;dialog.className='mirrorPage97';
  dialog.style.cssText='color:#ecfbff;background:#112440f5;border:1px solid #a9e7f2;border-radius:20px;text-align:center;padding:24px;max-width:min(80vw,400px);max-height:75vh;white-space:pre-line';
  dialog.textContent=title+'\n';
  for(const [name,action] of items){
@@ -480,7 +480,7 @@ function mirrorDrawMechanics55(view,h){
    mirrorGem55(bx,160,8,'#fff0b5');
   }
   if(t.active){
-   // 双面镜厅星光倒影分身（无 g.filter，靠极光光环 + 晶蓝叠光呈现清晰唯美的星影质感）
+   // 双面镜厅星光倒影分身（无 画布滤镜，靠极光光环 + 晶蓝叠光呈现清晰唯美的星影质感）
    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.52+.18*Math.sin(m.t*4);
    g.drawImage(MC55.aurora,t.tx-48,t.ty-28,96,96);g.restore();
    g.save();g.translate(20200,0);g.scale(-1,1);

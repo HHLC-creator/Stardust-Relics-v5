@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.26.0 开发预览96《星庭初醒》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>星屑遗迹 · v5.27.0 开发预览97《星卷同归》</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070e1d;color:#e5f6ff;font-family:system-ui;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000;font-size:14px}.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:9px;align-items:end}.btn{pointer-events:auto;border:1px solid #8be6ff77;background:#132b4b99;color:white;border-radius:16px;width:62px;height:62px;font-size:23px;font-weight:700;touch-action:none;backdrop-filter:blur(7px)}.btn:active,.btn.on{background:#65cde080}.right .btn{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);font-size:12px}.right{gap:5px}.return-btn{position:fixed;top:48px;left:14px;z-index:6;border:1px solid #9ceaff66;border-radius:18px;background:#132b4bd9;color:#c9f6ff;padding:7px 12px;font-size:12px;cursor:pointer}.hide{display:none!important}@media(min-width:900px){.controls{opacity:.3}.controls:hover{opacity:1}}
 @media(orientation:landscape){.hud{top:6px;font-size:12px;gap:9px}.hud span{white-space:nowrap}.controls{bottom:6px;left:9px;right:9px}.btn{height:49px;width:53px;border-radius:12px}.right .btn{width:54px;height:49px;font-size:11px}.return-btn{top:29px;left:9px;padding:5px 8px!important} }
 
 
@@ -919,7 +919,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
 @media (prefers-reduced-motion:reduce){#srToast21{transition:none}#bag459 .relic4510{transition:none}}
 #mobileQuick05 #srGuideM21{position:absolute;top:max(6px,env(safe-area-inset-top));right:calc(148px + env(safe-area-inset-right));width:39px;height:31px;padding:0;color:#ffe9b0}
 @media (max-height:520px){#srToast21{font-size:13px;max-width:min(520px,62vw);padding:7px 14px;bottom:max(84px,22vh)}}
-</style><style id="v42-crest-ui">/* @include css/inventory-star-ring.css */</style><style>/* @include css/morning96.css */</style></head><body><canvas id="game"></canvas><div id="moonToast" aria-live="polite"></div><div id="moonChapterTag">第一章 · 月影遗迹</div><div class="hud"><span id="hp">♥ ♥ ♥</span><span id="stats">✦ 0 / 12　·　星刃反击</span><span id="status">移动 A/D　跳跃 空格　冲刺 Shift　攻击 J</span></div><div id="controls" class="controls" aria-label="游戏触控操作区">
+</style><style id="v42-crest-ui">/* @include css/inventory-star-ring.css */</style><style>/* @include css/morning96.css */</style><style data-source="storybook-ui97.css">/* @include css/storybook-ui97.css */</style></head><body><canvas id="game"></canvas><div id="moonToast" aria-live="polite"></div><div id="moonChapterTag">第一章 · 月影遗迹</div><div class="hud"><span id="hp">♥ ♥ ♥</span><span id="stats">✦ 0 / 12　·　星刃反击</span><span id="status">移动 A/D　跳跃 空格　冲刺 Shift　攻击 J</span></div><div id="controls" class="controls" aria-label="游戏触控操作区">
   <div class="left-pad" aria-hidden="false">
     <button class="btn btn-aim-up" data-key="aimUp" aria-label="按住向上瞄准，配合攻击上劈"><span class="glyph">▲</span></button>
     <button class="btn btn-aim-down" data-key="aimDown" aria-label="按住向下瞄准，配合攻击下劈"><span class="glyph">▼</span></button>
@@ -927,10 +927,10 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
     <button class="btn btn-right" data-key="right" aria-label="向右移动"><span class="glyph">▶</span></button>
   </div>
   <div class="right-pad" aria-hidden="false">
-    <button class="btn btn-attack" data-key="attack" aria-label="近战攻击"><span class="glyph">J</span><span class="key-label">攻击</span></button>
+    <button class="btn btn-attack" data-key="attack" aria-label="挥剑"><span class="glyph">J</span><span class="key-label">挥剑</span></button>
     <button class="btn btn-dash" data-key="dash" aria-label="冲刺"><span class="glyph">L</span><span class="key-label">冲刺</span></button>
     <button class="btn btn-jump" data-key="jump" aria-label="跳跃"><span class="glyph">K</span><span class="key-label">跳跃</span></button>
-    <button class="btn btn-shoot" data-key="shoot" aria-label="免费星弹"><span class="glyph">U</span><span class="key-label">星弹</span></button>
+    <button class="btn btn-shoot" data-key="shoot" aria-label="远射"><span class="glyph">U</span><span class="key-label">远射</span></button>
   </div>
 </div><button id="visibilityBtn" class="hide" type="button">✥ 触控设置</button>
 <div id="visibilityPanel" class="hide" role="dialog" aria-modal="true" aria-label="触控设置">
@@ -968,7 +968,7 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
  <header class="sr-head">
   <div class="sr-head-tools" id="titleTools"><span id="menuFsSlot"></span></div>
  </header>
- <footer class="sr-build">v5.26.0 开发预览96《星庭初醒》</footer>
+ <footer class="sr-build">v5.27.0 开发预览97《星卷同归》</footer>
  <div id="titleAudioHint" role="status" hidden>✦ 轻触或按键开启月下星音</div>
  /* @include ui-foreground.svg */
  <main class="sr-title-stage">
@@ -1133,8 +1133,8 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
    <dt data-act="ranged">U</dt><dd>远射 · 按住连发免费星弹，先射再按上可向上射。</dd>
    <dt data-act="dash">L</dt><dd>冲刺 · 朝面向快速突进。跳到半空也能冲刺，适合跨过断桥。</dd>
    </dl></section><section><h3>手机 · 横屏操作</h3><dl>
-   <dt>近战</dt><dd>左手控制方向，右手点近战挥剑。</dd>
-   <dt>射击</dt><dd>拉开距离，按住射击连续发出星弹。</dd>
+   <dt>挥剑</dt><dd>左手控制方向，右手点挥剑。</dd>
+   <dt>远射</dt><dd>拉开距离，按住远射连续发出星弹。</dd>
    <dt>冲刺</dt><dd>点跳跃，再点冲刺，向对岸落脚。</dd>
    </dl></section></div>
  <div class="sr-guide" id="allGuide96">
@@ -1154,14 +1154,14 @@ body:has(#frontEnd:not(.hide)) #gameFullscreen{display:none!important}
   </dl></section>
   <section><h3>手机（横屏游玩）</h3><dl>
    <div class="sr-first" style="display:contents"><dt>左下 ◀ ▶</dt><dd>移动，也决定普通攻击朝向</dd><dt>右下「跳跃」</dt><dd>跳跃，支持二段跳</dd><dt>底部按钮</dt><dd>靠近机关时出现，点它互动</dd></div>
-   <dt>左下 ▲ ▼</dt><dd>按住瞄准，再点「攻击」上下劈</dd>
-   <dt>右下</dt><dd>近战、冲刺、免费星弹。点「星纹」强化远射，点星技施放</dd>
-   <dt>右上「☰ 设置」</dt><dd>音乐、按键大小、返回主菜单</dd>
+   <dt>左下 ▲ ▼</dt><dd>按住瞄准，再点「挥剑」上下劈</dd>
+   <dt>右下</dt><dd>挥剑、远射、跳跃、冲刺。点「星纹」强化远射，点星技施放</dd>
+   <dt>右上「工具」</dt><dd>音乐、按键大小、返回主菜单</dd>
    <dt>「星引」</dt><dd>迷路时点一下，一缕星光会飞向下一个目标</dd>
   </dl></section>
  </div>
  <label class="sr-check"><input type="checkbox" id="coachAgain"><span>下次进入游戏时，再显示一次新手提示（移动、跳跃、互动）。</span></label>
- <p class="sr-note">游戏里随时可以点底部「怎么玩」或按 F1 查看图文教程（第一、二章）；键位可在「设置 → 电脑键位」修改。</p>
+ <p class="sr-note">游戏中可从暂停菜单或手机「工具」查看操作说明；键位可在「设置 → 电脑键位」修改。</p>
 </div></section>
 <section id="sheetOptions" class="sr-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetOptionsTitle" hidden><div class="sr-sheet-card sr69-settings-modal">
  <header class="sr69-folio-head"><div><small>STARDUST · 星仪设置</small><h2 id="sheetOptionsTitle">游戏设置</h2></div><button type="button" class="sr-close sr69-folio-close" data-close>完成 <kbd>Esc</kbd></button></header>

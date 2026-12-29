@@ -76,7 +76,7 @@ function mobile05CloseMore(){
  if(!mobile05MoreOpen)return;mobile05MoreOpen=false;document.body.classList.remove('mobile-more05');const p=document.getElementById('mobileMore05');if(p)p.hidden=true;
  window.stardustSyncSettings?.();resetButtons();if(playing&&!portraitPaused&&!tutorialOpen455)resumeMusicAtPosition();
 }
-function mobile05Map(){mobile05CloseMore();resetButtons();if(level===2&&typeof forgeShowMap460==='function')forgeShowMap460(true);else if(level===1)forestOpenJournal();else moonSetJournal(true);}
+function mobile05Map(){mobile05CloseMore();resetButtons();map37Open()}
 function mobile05OpenMore(){
  if(!mobile05CanAct())return;mobile05MoreOpen=true;document.body.classList.add('mobile-more05');document.getElementById('mobileMore05').hidden=false;
  resetButtons();window.stardustSyncSettings?.();stopBgm();document.getElementById('mobileMoreClose05').focus();mobile05Sync();
@@ -85,28 +85,42 @@ function mobile05Sync(){
  if(!mobile05Mounted)return;const phone=mobile05IsPhone();document.body.classList.toggle('mobile-ui05',phone);
  const live=phone&&playing&&!portraitPaused&&!moonDeath&&!won&&!moonJournalOpen&&!forestJournalOpen&&!tutorialOpen455&&!window.stardustSettingsPaused;
  syncTouchSkills72(live);
- for(const id of ['mobileQuick05','mobileNotice05'])document.getElementById(id).hidden=!live;
+ document.getElementById('mobileQuick05').hidden=!live;
+ if(!live)document.getElementById('mobileNotice05').hidden=true;
  if(!phone||!playing||portraitPaused||moonJournalOpen||forestJournalOpen||tutorialOpen455){if(mobile05MoreOpen)mobile05CloseMore();}
  const heal=document.getElementById('mobileHeal05');heal.hidden=!live||level>3;
  if(phone&&playing){
-  const area=level===2&&typeof forgeRoomAt460==='function'?forgeRoomAt460(player.x+14,player.y+player.h).name:['月影遗迹','幽蓝深林'][level]||'星屑遗迹';document.getElementById('mobileStats05').textContent=`✦ ${score}/${total} · ${area}`;
-  const notice=level===2&&typeof forgeNotice460!=='undefined'?(time<forgeUntil460?forgeNotice460:''):level===1?(forestNotice.classList.contains('shown')?forestNotice.textContent:''):(moonToast.classList.contains('shown')?moonToast.textContent:'');let summary=notice;document.getElementById('mobileNotice05').textContent=summary;
+  const area=level===4&&M55?.roomId93==='sanctuary'?M94_WINGS[mirrorWing94(player.x)]:level===2&&typeof forgeRoomAt460==='function'?forgeRoomAt460(player.x+14,player.y+player.h).name:['月影遗迹','幽蓝深林','烬星熔城','风下长街','镜海回廊'][level]||'星屑遗迹'; 
+  const stats=document.getElementById('mobileStats05'),caption='✦ '+score+'/'+total+' · '+area;
+  if(stats.textContent!==caption)stats.textContent=caption;
+  const notice=level===2&&typeof forgeNotice460!=='undefined'?(time<forgeUntil460?forgeNotice460:''):level===1?(forestNotice.classList.contains('shown')?forestNotice.textContent:''):(level===0&&moonToast.classList.contains('shown')?moonToast.textContent:'');
+  // 一处播报，交互按钮单独留在下方。短时事件优先于区域名。
+  const banner=document.getElementById('mobileNotice05');
+  const toast=document.querySelector('#srToast21.on');
+  const mirrorNote=level===4&&mirrorNoticeEl55.style.opacity==='1'?mirrorNoticeEl55.textContent:'';
+  const region=document.querySelector('#area37.on b');
+  const wing=level===4&&M55?.zoneBanner?.t>0?M55.zoneBanner.name:'';
+  const reward=document.querySelector('#g30banner.on b');
+  const summary=toast?.textContent||reward?.textContent||mirrorNote||notice||wing||region?.textContent||'';
+  if(banner.textContent!==summary)banner.textContent=summary;
+  banner.hidden=!live||srPaused21||mobile05MoreOpen||!summary;
   if(!heal.hidden)flaskButton452(heal,supplyState452(journey452()));
   document.getElementById('mobileQuality05').textContent='画质：'+(mobile05Quality==='clear'?'清晰':'省电');
-  for(const id of ['forestAction','moonInteract','forgeAction460']){const b=document.getElementById(id);if(b)b.textContent=b.textContent.replace(/\s*[·•]\s*R\s*$/,'');}
+  for(const id of ['forestAction','forgeAction460']){const b=document.getElementById(id);if(b&&/·\s*R\s*$/.test(b.textContent))b.textContent=b.textContent.replace(/\s*[·•]\s*R\s*$/,' · '+actionLabel97('interact'));}
   document.getElementById('mobileDirection05').textContent='方向：'+(window.stardustDirectionMode449==='stick'?'摇杆轮盘':'十字按键');
  }
 }
 function mobile05Mount(){
  if(mobile05Mounted)return;mobile05Mounted=true;
  const icons={attack:'<path d="M6 23L22 7M16 7h6v6M5 19l5 5M4 25l4-4"/>',shoot:'<path d="M6 5q19 11 0 22M7 6v20M4 16h24M22 11l6 5-6 5"/>',jump:'<path d="M8 25V15l8-8 8 8v10M16 7v17"/>',dash:'<path d="M5 10h11M3 16h12M6 22h10M17 8l10 8-10 8M26 16H13"/>'};
- for(const b of document.querySelectorAll('#controls .right-pad .btn')){const a=b.dataset.key,label={attack:'近战',shoot:'射击',jump:'跳跃',dash:'冲刺'}[a];b.setAttribute('aria-label',label==='射击'?'免费星弹，按住连续发射':label==='近战'?'近战攻击，按住连续连击':label);b.querySelector('.key-label').textContent=label;
+ for(const b of document.querySelectorAll('#controls .right-pad .btn')){const a=b.dataset.key,label={attack:'挥剑',shoot:'远射',jump:'跳跃',dash:'冲刺'}[a];b.setAttribute('aria-label',label);b.querySelector('.key-label').textContent=label;
   const icon=document.createElement('span');icon.className='mobile-icon05';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+icons[a]+'</svg>';b.appendChild(icon);
  }
  const quick=document.createElement('nav');quick.id='mobileQuick05';quick.hidden=true;quick.setAttribute('aria-label','手机快捷工具');quick.innerHTML='<span id="mobileStats05"></span><button id="mobileMap05" aria-label="打开区域地图">地图</button><button id="mobileMoreOpen05" aria-label="打开行囊和其他工具">工具</button>';document.body.appendChild(quick);
+ document.getElementById('side37').prepend(document.getElementById('mobileStats05'));
  const notice=document.createElement('div');notice.id='mobileNotice05';notice.hidden=true;notice.setAttribute('role','status');document.body.appendChild(notice);
  const heal=document.createElement('button');heal.id='mobileHeal05';heal.hidden=true;heal.type='button';heal.onclick=useFlask452;document.body.appendChild(heal);
- const more=document.createElement('section');more.id='mobileMore05';more.hidden=true;more.setAttribute('role','dialog');more.setAttribute('aria-modal','true');more.setAttribute('aria-label','手机探索工具');more.innerHTML='<article><header><b>探索工具</b><button id="mobileMoreClose05" aria-label="返回游戏">返回 ×</button></header><div class="mobile-tools05"><button id="mobileBag05">行囊与装备</button><button id="mobileHelp05">操作说明</button><button id="mobileLayout05">调整触控布局</button><button id="mobileDirection05">方向操作</button><button id="mobileQuality05">画质</button><button id="mobileSettings05">游戏设置</button></div><small>按住射击连发免费星弹。点按星纹消耗 1 格星能，星技 I / II 随装备显示。</small></article>';document.body.appendChild(more);
+ const more=document.createElement('section');more.id='mobileMore05';more.hidden=true;more.setAttribute('role','dialog');more.setAttribute('aria-modal','true');more.setAttribute('aria-label','手机探索工具');more.innerHTML='<article><header><b>探索工具</b><button id="mobileMoreClose05" aria-label="返回游戏">返回 ×</button></header><div class="mobile-tools05"><button id="mobileBag05">行囊与装备</button><button id="mobileHelp05">操作说明</button><button id="mobileLayout05">调整触控布局</button><button id="mobileDirection05">方向操作</button><button id="mobileQuality05">画质</button><button id="mobileSettings05">游戏设置</button></div><small>按住远射连发免费星弹。点按星纹消耗 1 格星能，星技 I / II 随装备显示。</small></article>';document.body.appendChild(more);
  document.getElementById('mobileMap05').onclick=mobile05Map;document.getElementById('mobileMoreOpen05').onclick=mobile05OpenMore;document.getElementById('mobileMoreClose05').onclick=mobile05CloseMore;
  document.getElementById('mobileBag05').onclick=()=>{mobile05CloseMore();openBag459()};
  document.getElementById('mobileHelp05').onclick=()=>{mobile05CloseMore();openLesson455()};

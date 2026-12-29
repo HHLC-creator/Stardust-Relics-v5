@@ -70,7 +70,13 @@ const learn455=document.createElement('section');learn455.id='tutorial455';learn
 learn455.innerHTML='<article><header><small>随时可以重看</small><button id="learnClose455">返回游戏 ×</button></header><div id="learnPicture455" aria-hidden="true"></div><h2 id="learnTitle455"></h2><p id="learnCopy455"></p><div id="learnTabs455"></div><footer><button id="learnPrev455">上一张</button><span id="learnCount455"></span><button id="learnNext455">下一张</button></footer></article>';
 document.body.appendChild(learn455);
 let tutorialFocus455=null,lastMapCamera455='';
-function readable455(a){const key=Object.keys(km).find(k=>km[k]===a);return key?stardustReadable(key):a}
+function touch97(){return mobile05IsPhone()||document.body.classList.contains('touch37')}
+function actionLabel97(a){
+ const labels={interact:'交互',attack:'挥剑',ranged:'远射',dash:'冲刺',jump:'跳跃',heal:'星露',focus:'凝息',left:'向左',right:'向右'};
+ if(touch97())return labels[a]||readable455(a);
+ return ({interact:'R',focus:'F'})[a]||readable455(a);
+}
+function readable455(a){if(a==='interact'||a==='focus')return actionLabel97(a);const key=Object.keys(km).find(k=>km[k]===a);return key?stardustReadable(key):a}
 function lessonCards455(){return [
  ['先走，再看，靠近再互动','方向键 / A、D 移动；'+readable455('jump')+' 跳跃，空中再按一次可二段跳。先找苔光亮边的平台。','→　♟　↗','移动'],
  ['战斗与冲刺',readable455('attack')+' 挥剑，靠近再出手。'+readable455('ranged')+' 远射，按住可连发免费星弹。'+readable455('dash')+' 朝面向冲刺，跳起后也能用。',readable455('attack')+'　⚔　'+readable455('ranged')+'　✦　'+readable455('dash')+'　➜','战斗与冲刺'],
@@ -81,7 +87,21 @@ function lessonCards455(){return [
  ['工具可以随时打开','点底部按钮查看地图、使用星露瓶或重看操作。靠近物件再互动，遇到锁门先看提示；详细线索在地图中按需查看。','地图　♧　怎么玩','工具'],
  ['迷路时，先看看自己在哪','点「地图」看附近走过的平台和自己的位置。暗处表示还没探索；故事与线索收在折叠栏。需要帮助时，可手动打开落脚提示。','▰　●你　▰','地图']
  ]}
-function renderLesson455(){const cards=lessonCards455(),c=cards[tutorialPage455];document.getElementById('learnPicture455').textContent=c[2];document.getElementById('learnTitle455').textContent=c[0];document.getElementById('learnCopy455').textContent=c[1];document.getElementById('learnCount455').textContent=(tutorialPage455+1)+' / '+cards.length;document.getElementById('learnPrev455').disabled=tutorialPage455===0;document.getElementById('learnNext455').textContent=tutorialPage455===cards.length-1?'开始探索':'下一张';const tabs=document.getElementById('learnTabs455');tabs.replaceChildren();cards.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[3];b.setAttribute('aria-pressed',String(i===tutorialPage455));b.onclick=()=>{tutorialPage455=i;renderLesson455()};tabs.appendChild(b)})}
+function renderLesson455(){
+ const cards=lessonCards455(),c=cards[tutorialPage455];
+ if(touch97()){
+  c[1]=[
+   '左下控制方向，点跳跃起跳，空中再点一次可二段跳。按住跳跃能跳得更高。',
+   '靠近后点挥剑，按住远射可连发星弹。点冲刺朝面向突进，空中也能冲一次。',
+   '靠近星灯、树洞或机关，点出现的交互按钮。',
+   c[1],'在星灯旁交互可休息并记录位置。星露补充星能，站定按住凝息消耗星能回血。',
+   '靠近亮叶藤，向上抓住，再上下攀爬。点跳跃松手。',
+   '点右上角的地图查看位置，工具里可以打开行囊、设置和触控布局。',
+   '拖动地图查看走过的平台，双指缩放，点定位回到自己的位置。'
+  ][tutorialPage455]||c[1];
+  c[2]=['◀　▶　↗','挥剑　远射　冲刺','✧　交互','✦　8　→　16','星露　♥　凝息','↑　❧　↓','地图　工具','✦　定位'][tutorialPage455]||c[2];
+ }
+document.getElementById('learnPicture455').textContent=c[2];document.getElementById('learnTitle455').textContent=c[0];document.getElementById('learnCopy455').textContent=c[1];document.getElementById('learnCount455').textContent=(tutorialPage455+1)+' / '+cards.length;document.getElementById('learnPrev455').disabled=tutorialPage455===0;document.getElementById('learnNext455').textContent=tutorialPage455===cards.length-1?'开始探索':'下一张';const tabs=document.getElementById('learnTabs455');tabs.replaceChildren();cards.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[3];b.setAttribute('aria-pressed',String(i===tutorialPage455));b.onclick=()=>{tutorialPage455=i;renderLesson455()};tabs.appendChild(b)})}
 function openLesson455(){if(!playing||portraitPaused||window.stardustSettingsPaused)return;tutorialFocus455=document.activeElement;if(forestJournalOpen)forestCloseJournal();if(moonJournalOpen)moonSetJournal(false);tutorialOpen455=true;resetButtons();stopBgm();learn455.classList.remove('hide');renderLesson455();document.getElementById('learnNext455').focus();explorerLayout455()}
 function closeLesson455(){tutorialOpen455=false;learn455.classList.add('hide');resetButtons();guideStore455('stardust_tutorial455',true);if(playing&&!portraitPaused&&!window.stardustSettingsPaused)resumeMusicAtPosition();if(tutorialFocus455?.isConnected)tutorialFocus455.focus();explorerLayout455()}
 help455.onclick=openLesson455;document.getElementById('learnClose455').onclick=closeLesson455;

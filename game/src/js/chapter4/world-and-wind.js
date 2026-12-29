@@ -850,7 +850,7 @@ function windUi23(){
   const key='R|'+t.label;
   if(windAction23El.dataset.key83!==key){
    windAction23El.dataset.key83=key;
-   windAction23El.innerHTML='<kbd class="wa83-key">R</kbd><span>'+t.label+'</span>';
+   windAction23El.innerHTML='<kbd class="wa83-key">'+actionLabel97('interact')+'</kbd><span>'+t.label+'</span>';
   }
  }
 }

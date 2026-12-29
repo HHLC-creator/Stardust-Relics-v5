@@ -259,10 +259,10 @@ const G30_QSVG=(n)=>{const q=['M12 20 L12 6 C9 2 3 2 2 7 C1.3 11 5 15 12 20Z','M
  return '<svg viewBox="0 0 24 22" aria-hidden="true">'+parts.map((d,i)=>'<path d="'+d+'" fill="'+(i<n?'#ff9fb1':'#ff9fb11c')+'" stroke="#ffc4cf" stroke-width=".7" stroke-linejoin="round"/>').join('')+'</svg>'};
 const g30Hud=document.createElement('div');g30Hud.id='g30hud';g30Hud.innerHTML='<span class="g30en" title="星能"></span><span class="g30q" title="心之碎片"></span><span class="g30wallet">✦ 星屑 <b>'+G30.stardust+'</b></span>';document.body.appendChild(g30Hud);
 const g30Ban=document.createElement('div');g30Ban.id='g30banner';document.body.appendChild(g30Ban);
-let g30DustShown=G30.stardust,g30HudT=0,g30BanTimer=0;
+let g30DustShown=G30.stardust,g30BanTimer=0;
 function g30QRender(extra=0){g30Hud.querySelector('.g30q').innerHTML=G30_QSVG(Math.min(4,G30.shards.length%4+extra))}
 function g30Banner(small,big,line,ms=2800){g30Ban.innerHTML='<small>'+small+'</small><b>'+big+'</b>'+(line?'<span>'+line+'</span>':'');g30Ban.classList.add('on');clearTimeout(g30BanTimer);g30BanTimer=setTimeout(()=>g30Ban.classList.remove('on'),ms)}
-function g30HudPlace(){const r=hpEl.getBoundingClientRect();g30Hud.style.left=Math.round(r.left)+'px';g30Hud.style.top=Math.round(r.bottom+4)+'px'}
+
 g30QRender();
 
 /* ---------------- 世界里的物件：星屑、心之碎片 ---------------- */
@@ -305,7 +305,7 @@ function g30Gain(id){
 }
 function growthTick30(dt){
  if(!playing||!player)return;
- g30HudT-=dt;if(g30HudT<=0){g30HudT=.5;g30HudPlace()}
+
  g30ScanDeaths();let dust=0;
  const p=player,pcx=p.x+p.w/2,pcy=p.y+p.h*.45;
  // 星屑

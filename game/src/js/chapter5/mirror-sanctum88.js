@@ -102,7 +102,7 @@ function mirrorGlassCount88(){
 // 覆写旧 mirrorPanel55：彻底告别暗蓝原生 <dialog>，改用雕花月银镜框行旅卷！
 mirrorPanel55=function(id,title,items){
  const prev=document.getElementById(id);if(prev)prev.remove();
- const wrap=document.createElement('div');wrap.id=id;wrap.className='m88-backdrop';
+ const wrap=document.createElement('div');wrap.id=id;wrap.className='m88-backdrop mirrorTravel97';
  wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');
  const lines=String(title).split('\n'),head=lines[0].replace(/^✦\s*/,''),sub=lines.slice(1).join('\n').trim();
  wrap.innerHTML='<article class="m88-scroll">'
@@ -110,7 +110,7 @@ mirrorPanel55=function(id,title,items){
   +'<h3 class="m88-title">'+head+'</h3>'
   +(sub?'<p class="m88-sub">'+sub+'</p>':'')
   +'<div class="m88-list"></div>'
-  +'<footer class="m88-foot"><span>W / S 选择 · K 确认</span><span>Esc 合卷</span></footer>'
+  +(touch97()?'<footer class="m88-foot">点选目的地 · 点纸页外合卷</footer>':'<footer class="m88-foot"><span>W / S 选择 · K 确认</span><span>Esc 合卷</span></footer>')
   +'</article>';
  const list=wrap.querySelector('.m88-list');
  let cur=0;

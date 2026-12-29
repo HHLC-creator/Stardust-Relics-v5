@@ -7,7 +7,7 @@ const stardustDefaultSlots={
  art1:['KeyI',null],art2:[null,null]
 };
 const stardustKeyDefaults=Object.fromEntries(Object.entries(stardustDefaultSlots).map(([k,pair])=>[k,pair[0]]));
-const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'近战攻击',ranged:'免费星弹',art1:'星技槽 I',art2:'星技槽 II',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
+const stardustKeyNames={left:'向左',right:'向右',jump:'跳跃',dash:'冲刺',attack:'挥剑',ranged:'远射',art1:'星技槽 I',art2:'星技槽 II',heal:'星露瓶',aimUp:'向上瞄准',aimDown:'向下瞄准'};
 const stardustSlots={},stardustCustom={},stardustHeld=new Set();
 const stardustReserved={
  KeyB:'星针锻造',KeyE:'预留',KeyF:'凝息',KeyG:'星引',
@@ -59,7 +59,7 @@ function stardustSyncKeyLabels449(){
   const label=stardustReadable(code);
   b.querySelector('.glyph').textContent=({ShiftLeft:'⇧左',ShiftRight:'⇧右'}[code]||(code.startsWith('Digit')?code.slice(5):label));
   b.title=stardustKeyNames[action]+'：'+label;
-  if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='星弹';
+  if(b.dataset.key==='shoot'&&!matchMedia('(pointer: coarse)').matches)b.querySelector('.key-label').textContent='远射';
  }
  document.getElementById('crestKeys72').textContent=crestCombo72();
  document.dispatchEvent(new Event('stardust-key-labels'));

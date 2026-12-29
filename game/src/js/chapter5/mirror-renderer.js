@@ -1,6 +1,6 @@
 // ================= v5.21.0 预览90《沉穹银殿》 · 手绘亚特兰蒂斯镜殿 × 实时镜面地板倒影渲染引擎 =================
 // 14 张全统一绘本手绘 WebP（天空之镜、沉水海渊、澄澈深海、哥特外立面、无缝拱窗柱廊、石托架挑台、2.5D纵深白玉阶梯、主神镜、管风琴巨柱、椭圆柱镜、亚特兰蒂斯月门等）
-// + 离屏预烘焙水波光斑 + 实时镜面地板倒影 + 0 g.filter 丝滑 60fps！
+// + 离屏预烘焙水波光斑 + 实时镜面地板倒影 + 0 画布滤镜 丝滑 60fps！
 
 const CH5_ART=(()=>{
  const load=p=>{const im=new Image();im.decoding='async';im.src=p;return im};
@@ -330,7 +330,7 @@ function mirrorEnv55(view,h){
 }
 
 // ==============================================================================
-// 辅助 A：通用椭圆镜面实时角色镜像引擎（0 g.filter，60fps 丝滑，路过每一面柱镜/斜镜/主镜都能真实照见自己与小猫！）
+// 辅助 A：通用椭圆镜面实时角色镜像引擎（0 画布滤镜，60fps 丝滑，路过每一面柱镜/斜镜/主镜都能真实照见自己与小猫！）
 // ==============================================================================
 function mirrorDrawLiveReflect92(cx,cy,rx,ry,rot=0,maxA=.52,range=290,scaleMul=1.0){
  if(!player||!M55)return;
@@ -1341,7 +1341,7 @@ function mirrorFront55(view,h){
  const bossHudOn92=!!(M55.a89?.midBoss?.engaged||M55.boss?.engaged);
  const noticeOn92=!!(M55.noticeUntil&&time<M55.noticeUntil);
  // 顶部 UI 互斥避让：Boss 血条激活时不叠区域标题；有宣纸提示条时区域标题自动下移至安全槽位，0 撞字！
- if(M55.zoneBanner&&M55.zoneBanner.t>0&&!g30Vis89&&!bossHudOn92){
+ if(!mobile05IsPhone()&&M55.zoneBanner&&M55.zoneBanner.t>0&&!g30Vis89&&!bossHudOn92){
   const t=M55.zoneBanner.t,a=Math.min(1,t/.6,Math.max(0,(4.2-t)/.45));
   const by=noticeOn92?188:148;
   g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.textAlign='center';
@@ -1574,6 +1574,15 @@ function mirrorSlab93(b){
  const {x,y,w,h,kind93:k}=b;
  g.save();
  if(k==='balcony'){
+  if(M55.roomId93==='sanctuary'&&w<=180&&!b.bridge95){
+   const marble=g.createLinearGradient(x,y,x,y+34);
+   marble.addColorStop(0,'#fffbed');marble.addColorStop(.32,'#dae5f1');marble.addColorStop(1,'#819bbc');
+   poly([[x,y],[x+w,y],[x+w-7,y+13],[x+w-25,y+18],[x+w*.58,y+22],[x+w*.5,y+40],
+    [x+w*.42,y+22],[x+25,y+18],[x+7,y+13]],marble);
+   mirrorLine55(x+3,y+6,x+w-3,y+6,'#a88a51',2);
+   mirrorLine55(x+9,y+12,x+w-9,y+12,'#849db9',2);
+   mirrorGem55(x+w*.5,y+18,9,'#fff1be');
+  }
   if(b.bridge95||M55.roomId93==='courtyard'){
    poly([[x,y],[x+w,y],[x+w-22,y+17],[x+w/2,y+22],[x+22,y+17]],'#9bdef1');
    mirrorLine55(x+14,y+9,x+w-14,y+9,'#fff1bd',3);

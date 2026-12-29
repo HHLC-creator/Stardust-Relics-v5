@@ -18,10 +18,10 @@ const morning96=(()=>{
  try{prologueDone96=localStorage.getItem(doneKey)==='1'}catch{}
  let s=null,raf=0,lastFrame=0,view=1067,paused=false,leaving=false,terrain=null;
  const held=new Map(),down=a=>{for(const v of held.values())if(v===a)return true;return false};
- const names={left:'◀',right:'▶',heal:'星露',focus:'凝息',interact:'推门',ranged:'远射',attack:'挥剑',dash:'冲刺',jump:'跳跃'};
- const key=a=>root.classList.contains('touch')?names[a]:({focus:'F',interact:'R'}[a]||readable455(a));
- const ground=438,slabs=[[0,438,304],[304,398,122],[426,438,904],[1540,438,1060],[462,348,131]];
- const fresh=()=>({x:80,y:ground,v:0,face:1,t:0,on:true,jumps:0,dash:0,cool:0,slash:0,shot:0,
+ const names={left:'◀',right:'▶',heal:'星露',focus:'凝息',interact:'交互',ranged:'远射',attack:'挥剑',dash:'冲刺',jump:'跳跃'};
+ const key=a=>root.classList.contains('touch')?names[a]:actionLabel97(a);
+ const ground=438,slabs=[[0,438,304],[304,398,122],[426,438,904],[1420,438,1180],[462,348,131]];
+ const fresh=()=>({x:80,y:ground,v:0,vx:0,coyote:.115,buffer:0,airDash:true,face:1,t:0,on:true,jumps:0,dash:0,cool:0,slash:0,shot:0,
   hp:3,en:0,bottle:1,focus:0,trial:false,open:false,vine:true,doll:3,flash:0,balls:[],flecks:[],
   pearls:[[186,412],[347,371],[491,319],[560,318],[636,406]],count:0,returning:0,pose:newHero96(),cam:0});
  function fit(){
@@ -38,7 +38,7 @@ const morning96=(()=>{
  }
  function start(){
   if(s)return;
-  initAudio();s=fresh();held.clear();paused=leaving=false;fit();
+  document.body.dataset.uiTheme='day';initAudio();s=fresh();held.clear();paused=leaving=false;fit();
   root.classList.toggle('touch',matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0);
   menu.classList.add('hide');syncTitleBgm43();resetButtons();
   root.showModal();root.focus();setBgmLevel69(track,0);track.play().catch(()=>{});
@@ -87,7 +87,7 @@ const morning96=(()=>{
   }});
  addEventListener('keyup',e=>held.delete(e.code),true);
  for(const [action,label] of Object.entries(names)){
-  const b=document.createElement('button');b.textContent=label;$('footer').append(b);
+  const b=document.createElement('button');b.dataset.action=action;b.textContent=label;$('footer').append(b);
   b.onpointerdown=e=>{e.preventDefault();b.classList.add('active96');b.setPointerCapture(e.pointerId);press(e.pointerId,action)};
   b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{b.classList.remove('active96');held.delete(e.pointerId)};
  }
@@ -95,8 +95,8 @@ const morning96=(()=>{
   if(!s||paused||leaving||!a)return;
   held.set(id,a);
   if(s.returning>0)return;
-  if(a==='jump'&&s.jumps<2&&!s.dash){sfx(s.jumps?'double_jump':'jump');s.jumps++;s.v=-420;s.on=false}
-  if(a==='dash'&&s.cool<=0){sfx('dash');s.dash=.245;s.cool=.62;s.v=0;s.face=down('right')?1:down('left')?-1:s.face}
+  if(a==='jump')s.buffer=.14;
+  if(a==='dash'&&s.cool<=0&&(s.on||s.airDash)){sfx('dash');s.airDash=false;s.dash=s.cool=.24;s.v=0;s.face=down('right')?1:down('left')?-1:s.face}
   if(a==='attack'&&s.slash<=0){
    sfx('slash');s.slash=.26;
    if(s.vine&&s.x>=640&&s.face>0&&s.y>310){s.vine=false;burst96(720,371,'✦',14)}
@@ -113,28 +113,39 @@ const morning96=(()=>{
  }
  function step(dt){
   s.t+=dt;
-  for(const k of ['flash','cool','dash','shot','slash'])s[k]=Math.max(0,s[k]-dt);
+  for(const k of ['flash','cool','shot','slash'])s[k]=Math.max(0,s[k]-dt);
   if(s.returning>0){
    s.returning=Math.max(0,s.returning-dt);
    const k=s.returning/.65;
    s.x=1250+(s.fallX-1250)*k;s.y=ground+72*k-95*Math.sin(Math.PI*k);
-   if(!k){s.v=s.jumps=0;s.on=true}
+   if(!k){s.buffer=s.v=s.vx=s.jumps=0;s.on=s.airDash=true}
   }else{
    const dir=Number(down('right'))-Number(down('left'));
    if(dir&&!s.dash)s.face=dir;
-   if(s.dash&&s.y>ground&&s.y<ground+35&&s.x>=1330&&s.x<1540)s.y=ground;
-   s.vx=s.dash?s.face*1270:dir*158;
+   if(s.dash&&s.y>ground&&s.y<ground+35&&s.x>=1330&&s.x<1420)s.y=ground;
+   s.coyote=s.on?.115:Math.max(0,s.coyote-dt);
+   if(s.buffer>0&&!s.dash&&(s.coyote||s.jumps<2)){
+    const first=s.coyote>0;
+    sfx(first?'jump':'double_jump');s.jumps=first?1:2;
+    s.v=first?-610:-565;s.buffer=s.coyote=0;s.on=false;
+   }
+   s.buffer=Math.max(0,s.buffer-dt);
+   const dashTime=Math.min(s.dash,dt);
+   s.dash-=dashTime;
+   if(dashTime)s.vx=s.face*770;
+   else s.vx+=(dir*275-s.vx)*Math.min(1,dt*(dir?18:23));
+   if(!dir&&Math.abs(s.vx)<1)s.vx=0;
    const prev=s.y;
-   s.x=Math.max(28,Math.min(s.x+s.vx*dt,s.vine?698:s.doll?1134:!s.open?2080:2530));
+   s.x=Math.max(28,Math.min(s.x+s.vx*(dashTime||dt),s.vine?698:s.doll?1134:!s.open?2080:2530));
    if(s.y>398&&s.x>=304&&s.x<=426)s.x=s.x<360?303.99:426.01;
-   if(!s.dash){s.v+=1080*dt;s.y+=s.v*dt}
+   if(!dashTime){s.v=Math.min(1050,s.v+(s.v<0?(down('jump')?1500:2650):2350)*dt);s.y+=s.v*dt}
    s.on=false;
    for(const [x,y,w] of slabs){
     if(s.x>=x&&s.x<=x+w&&prev<=y&&s.y>=y&&s.v>=0){
-     s.y=y;s.v=0;s.jumps=0;s.on=true;
+     s.y=y;s.v=0;s.jumps=0;s.on=true;if(!dashTime)s.airDash=true;
     }
    }
-   if(s.x>=1540&&s.y>ground&&prev>ground)s.x=1539;
+   if(s.x>=1420&&s.y>ground&&prev>ground)s.x=1419;
    if(s.y>ground+72){sfx('bounce');s.returning=.65;s.fallX=s.x;s.dash=0;burst96(s.x,s.y-35,'白雾托住了你',8)}
    if(!s.trial&&s.x>=1680){
     s.trial=true;s.hp=2;s.en=0;s.bottle=1;s.dash=0;burst96(s.x,s.y-40,'试炼 · −1 ♥',9);
@@ -160,16 +171,20 @@ const morning96=(()=>{
  }
  function hints(){
   const k=key,x=s.x,touch=root.classList.contains('touch');
-  const code=(x<620?0:x<1180?1:x<1245?2:x<1540?3:x<2220?4:x<2360?5:6)+'/'+s.open+'/'+s.trial+'/'+s.vine+'/'+s.doll+'/'+s.hp+'/'+s.en+'/'+s.count;
+  const code=(x<620?0:x<1180?1:x<1245?2:x<1420?3:x<2220?4:x<2360?5:6)+'/'+s.open+'/'+s.trial+'/'+s.vine+'/'+s.doll+'/'+s.hp+'/'+s.en+'/'+s.count;
   if(code===s.hint)return;
   s.hint=code;
   const [act,copy]=s.open&&x>=2220?['Ⅴ　晨曦月门',x>=2360?'['+k('interact')+'] 推开古月门 · 启程前往月影遗迹':'沿着晨光，走近古月门 →']:
    s.trial?['Ⅳ　星露与凝息',s.open?'封印已开 · 向右前往古月门 →':s.bottle?
     k('heal')+' 喝星露瓶 → 星能 +4（补蓝格，不回血）':
     '站定按住 '+k('focus')+(touch?'':' 凝息聚愈')+' → 消耗 4 格星能恢复 1 颗红心']:
-   x>=1180?['Ⅲ　星闪冲刺',x>=1540?'越过浅涧了 · 走进花丛 →':x<1245?'走近岸边的金色箭头 →':touch?'在岸边点冲刺向右越涧 · 空中也可以':'岸边按 '+k('dash')+' 向右冲刺 · 空中也可以']:
+   x>=1180?['Ⅲ　星闪冲刺',x>=1420?'越过浅涧了 · 走进花丛 →':x<1245?'走近岸边的金色箭头 →':touch?'在岸边点冲刺向右越涧 · 空中也可以':'岸边按 '+k('dash')+' 向右冲刺 · 空中也可以']:
    x>=620?['Ⅱ　星藤与木偶',s.vine?(touch?'靠近星藤 · 点挥剑斩开':'靠近星藤 · '+k('attack')+' 挥剑斩开'):s.doll?(touch?'点挥剑近战，或按住远射击破木偶':k('attack')+' 近战挥剑　'+k('ranged')+' 远射星弹 · 击破木偶'):'结界消散 · 继续向右 →']:
    ['序章 · 星庭初醒',touch?'◀ ▶ 移动　点跳跃，空中再点一次二段跳':k('left')+' / '+k('right')+' 移动　'+k('jump')+' 跳跃 · 空中再按一次二段跳'];
+  for(const b of root.querySelectorAll('footer button')){
+   const a=b.dataset.action;
+   b.disabled=({attack:x<620,ranged:x<620,dash:x<1180,heal:!s.trial,focus:!s.trial,interact:!s.open||x<2360})[a]||false;
+  }
   if($('header span').textContent!==copy){$('header small').textContent=act;$('header span').textContent=copy}
   const hud='<b>'+('♥'.repeat(s.hp)+'♡'.repeat(3-s.hp))+'</b>　✦ '+s.count+'<br><i>'+('▰'.repeat(s.en)+'▱'.repeat(4-s.en))+'</i>　星露 '+s.bottle+'/2';
   if(s.hud!==hud){s.hud=hud;$('aside').innerHTML=hud}
@@ -295,7 +310,7 @@ const morning96=(()=>{
   if(!s.open&&s.cam+view>1600){gate(2105,false);glow(1680,415,65,'#fff2ad');flower(1680,437,2.6);
    for(let i=-2;i<=2;i++)disk(1680+i*14,431,4,'#e98269',13,i*.32)}
   const x=s.x,y=s.y;
-  if(x>1080&&x<1540){
+  if(x>1080&&x<1420){
    const h=397+4*Math.sin(t*4);
    ctx.beginPath();ctx.moveTo(1268,h-10);ctx.lineTo(1283,h);ctx.lineTo(1268,h+10);
    ctx.lineWidth=6;ctx.strokeStyle='#fffdf0';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#d49636';ctx.stroke()

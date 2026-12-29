@@ -9,6 +9,7 @@ const note96=document.createElement('div');note96.id='guideNote96';note96.setAtt
 document.body.append(note96);
 let noteTimer96;
 function guideNote96(text,duration){
+ if(touch97()){note96.hidden=true;return}
  note96.textContent=text;note96.hidden=false;clearTimeout(noteTimer96);
  noteTimer96=setTimeout(()=>note96.hidden=true,duration);
 }

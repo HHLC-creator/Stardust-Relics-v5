@@ -7,7 +7,8 @@
 //  · 桌面端不再显示触屏按键；一旦检测到触摸，自动出现。
 const side37=document.createElement('div');side37.id='side37';side37.setAttribute('aria-live','polite');
 side37.innerHTML='<span id="count37"></span><button id="heal37" type="button" hidden></button><p id="goal37"></p>';
-document.body.appendChild(side37);
+// 让三行按内容自然排版，不再逐帧测量、拼接悬浮坐标。
+hpEl.closest('.hud').append(g30Hud,side37);
 const count37=side37.querySelector('#count37'),heal37=side37.querySelector('#heal37'),goal37=side37.querySelector('#goal37');
 const area37=document.createElement('div');area37.id='area37';area37.setAttribute('aria-hidden','true');area37.innerHTML='<small></small><b></b>';document.body.appendChild(area37);
 const menu37=document.createElement('button');menu37.id='menu37';menu37.type='button';menu37.title='暂停菜单 · Esc';menu37.setAttribute('aria-label','暂停菜单');
@@ -27,11 +28,11 @@ heal37.onclick=useFlask452;
 function hudTick37(dt){
  HUD37.t+=dt;if(HUD37.t<.2)return;HUD37.t=0;
  document.body.classList.add('hud37');
- const g=document.getElementById('g30hud'),r=g&&g.getBoundingClientRect();
- if(r&&r.height)side37.style.top=Math.round(r.bottom+5)+'px';
+ const theme=morning96.active||level===3?'day':'night';
+ if(document.body.dataset.uiTheme!==theme)document.body.dataset.uiTheme=theme;
  const st=(document.getElementById('stats')?.textContent||'').split('·')[0].replace(/\s+/g,' ').trim();
  if(count37.textContent!==st)count37.textContent=st;
- heal37.hidden=level>3||!mobile05CanAct()||srPaused21;
+ heal37.hidden=mobile05IsPhone()||level>3||!mobile05CanAct()||srPaused21;
  if(!heal37.hidden)flaskButton452(heal37,supplyState452(journey452()),true);
  let goal='';try{goal=srGuideTarget21()?.text||''}catch{}
  if(goal!==HUD37.goal){HUD37.goal=goal;goal37.textContent=goal;goal37.hidden=!goal;if(goal&&HUD37.lvl===level){goal37.classList.add('fresh');HUD37.fresh=4}}

@@ -137,7 +137,11 @@ function moonExploreUpdate(){
  moonInteractTarget=target;
  const show=!!target&&!moonDeath&&!moonJournalOpen&&playing&&!portraitPaused;
  moonInteract.classList.toggle('hide',!show);
- if(show)moonInteract.textContent=prompt73?prompt73+' · R':target==='aqueduct18'?'查看引水台铭牌 · '+readable455('interact'):target==='sanctum'?(moonProgress.fragment?'✧ 在月纹碑休息 · R':'✧ 触碰月纹碑 · R'):(moonProgress.bridge?'✧ 查看已修复的断桥 · R':'✧ 唤醒断桥机关 · R');
+ if(show){
+  const label=prompt73||(target==='aqueduct18'?'查看引水台铭牌':target==='sanctum'?
+   (moonProgress.fragment?'✧ 在月纹碑休息':'✧ 触碰月纹碑'):(moonProgress.bridge?'✧ 查看已修复的断桥':'✧ 唤醒断桥机关'));
+  moonInteract.textContent=label+' · '+actionLabel97('interact');
+ }
 }
 function moonExploreInteract(){
  if(!playing||level!==0||moonDeath||portraitPaused||moonJournalOpen||tutorialOpen455||srPaused21||srFreeze22||window.stardustSettingsPaused)return;

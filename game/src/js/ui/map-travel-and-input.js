@@ -13,7 +13,10 @@ function m37Chrome(){
    ?'<kbd>A</kbd><kbd>D</kbd> 切换手账 · <kbd>K</kbd> 进入 · <kbd>S</kbd> 回到地图 · <kbd>Esc</kbd> 关闭手账'
    :'<kbd>W A S D</kbd> 平移 · <kbd>Z</kbd><kbd>X</kbd> / 滚轮 缩放 · <kbd>C</kbd> 定位 · <kbd>Tab</kbd> '+(M37.world?'回到本章':'全图')+' · <kbd>Esc</kbd> '+(M37.fromJournal?'返回游戏':'返回顶栏 / 再按关闭'));
  m37.querySelector('[data-m37="world"]').innerHTML=(M37.world?'本章':'全图')+' <kbd>Tab</kbd>';
- m37.querySelector('[data-m37="journal"]').hidden=!!T||level>2;
+ const note=m37.querySelector('.reward97');
+ note.hidden=!!T||M37.world;
+ note.textContent='✦ 本章星屑 '+score+' / '+total+(journey452()?'　·　8 颗扩大拾取范围　·　16 颗点亮旅人星徽　·　各补一瓶星露':'');
+ note.title=rewardDescription452();
  m37.classList.toggle('travel',!!T);
  const tv=m37.querySelector('.m37-travel');tv.hidden=!T;
  if(T){const o=T.opts[M37.sel];const otherReady=T.opts.some(x=>x.ok&&!x.here);tv.querySelector('small').textContent=T.title;tv.querySelector('h3').textContent=o?o.name:'';
@@ -122,9 +125,9 @@ m37.addEventListener('click',e=>{
  if(a==='close'||a==='stay')map37Close();else if(a==='go')m37Go();else if(a==='world')m37SetWorld(!M37.world);
  else if(a==='center'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome()}
  else if(a==='in'){M37.tz*=1.45;m37Clamp()}else if(a==='out'){M37.tz/=1.45;m37Clamp()}
- else if(a==='journal'&&level<=2)m37Journal();
+
 });
-function m37Journal(){if(level>2)return;map37Close(true);M37.bypass=true;try{if(level===0)moonSetJournal(true);else if(level===1)forestOpenJournal();else if(level===2)forgeShowMap460(true)}catch(e){}M37.bypass=false}
+function m37Journal(){return map37Open()}
 UIManager.game(e=>{
  if(M37.going)return true;
  if((e.code==='KeyM'||e.code==='Tab')&&playing&&level<=4&&!tutorialOpen455&&!window.stardustSettingsPaused&&!portraitPaused){
@@ -178,7 +181,7 @@ function mapKey37(e){
   return}
  if(c==='Tab'){if(!e.repeat)m37SetWorld(!M37.world);return}
  if(c==='KeyC'){M37.ch=level;M37.world=false;m37Focus(level,player.x+player.w/2,player.y+player.h/2,Math.max(M37.tz,m37RegionZ(level)));m37Chrome();return}
- if(c==='KeyN'&&!e.repeat&&level<=2){m37Journal();return}
+
  if(M37.world&&['KeyJ','KeyK','Enter','Space'].includes(c)){const r=M37.hoverRegion>=0?M37.hoverRegion:m37RegionAt(M37.cx,M37.cy);if(r>=0){M37.ch=r;m37SetWorld(false)}return}
  if(M37.world&&['KeyA','KeyD','ArrowLeft','ArrowRight','KeyQ','KeyE'].includes(c)&&!e.repeat){const order=[0,1,3,4,2];let i=order.indexOf(M37.hoverRegion);i=(i+(['KeyA','ArrowLeft','KeyQ'].includes(c)?-1:1)+order.length)%order.length;M37.hoverRegion=order[i];const R=M37_REG[order[i]];M37.tcx=(R.mx0+R.mx1)/2;M37.tcy=(R.my0+R.my1)/2;m37Sfx('tick');return}
  M37.keys.add(c);
@@ -209,11 +212,11 @@ addEventListener('resize',()=>{if(!m37.hidden){m37Resize();m37Clamp()}});
 /* ---------------- 接管原来的地图入口 ---------------- */
 // Esc 会先被「关闭教程」那一层接走（地图打开时借用了 tutorialOpen455），这里让它关地图
 {const o=closeLesson455;closeLesson455=function(){if(M37.open){map37Close();return}return o.apply(this,arguments)}}
-{const o=moonSetJournal;moonSetJournal=function(open){if(open&&!M37.bypass){map37Open();return}return o.apply(this,arguments)}}
-{const o=forestOpenJournal;forestOpenJournal=function(){if(!M37.bypass){map37Open();return}return o.apply(this,arguments)}}
-{const o=forgeShowMap460;forgeShowMap460=function(open,travel){if(open&&!M37.bypass){if(travel){map37Open({travel:{kind:'forge'}})}else map37Open();return}return o.apply(this,arguments)}}
+{const o=moonSetJournal;moonSetJournal=function(open){if(open){map37Open();return}return o.apply(this,arguments)}}
+forestOpenJournal=function(){return map37Open()};
+{const o=forgeShowMap460;forgeShowMap460=function(open,travel){if(open){if(travel){map37Open({travel:{kind:'forge'}})}else map37Open();return}return o.apply(this,arguments)}}
 {const o=srGateUse22;srGateUse22=function(gate){if(!srGateAwake22(gate.id))return o(gate);map37Open({travel:{kind:'forest',from:gate.id}})}}
-{const b=document.getElementById('mobileMap05');if(b)b.addEventListener('click',e=>{if(level===3||level===4){e.stopImmediatePropagation();map37Open()}},true)}
+
 
 {const st=document.createElement('style');st.id='map37css';st.textContent=`
 #map37{position:fixed;inset:0;z-index:88;--m37a:0;background:rgba(4,12,16,calc(var(--m37a)*.42));-webkit-backdrop-filter:blur(calc(var(--m37a)*3px)) saturate(.85);backdrop-filter:blur(calc(var(--m37a)*3px)) saturate(.85);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#3a2a1a;touch-action:none;user-select:none}
