@@ -1,13 +1,13 @@
 # 《星屑遗迹》源码与符号速查索引（SYSTEM_INDEX）
 
-> 自动生成于 2026-12-29 15:26 · 对应目录：`development-v5.27.1-preview98/src/`（共 93 个文件，42341 行）
+> 自动生成于 2026-12-29 21:05 · 对应目录：`development-v5.27.2-preview99/src/`（共 94 个文件，42532 行）
 > 用法：先在此表定位模块与函数行号，再用 `read_file(StartLine, EndLine)` 精确读取。标有 `⚠超长单行` 的行禁止整行直读。
 
 ## ⚠ 超长单行防误读清单（勿整块直读，会瞬间吃满 46KB 截断）
 - `js/core/world-entry.js:1` (2180 chars)、`js/battle/physics-and-collisions.js:363` (2623 chars)、`js/core/world-drawing.js:395` (2366 chars)、`js/core/world-drawing.js:561` (2027 chars)、`js/ui/inventory-legacy.js:119` (2791 chars)、`js/ui/inventory-legacy.js:125` (3622 chars)、`js/ui/inventory-legacy.js:126` (2117 chars)、`js/chapter3/world.js:142` (2044 chars)、`js/chapter3/lift-train-and-locks.js:633` (2032 chars)、`js/chapter2/scenes.js:1` (3266 chars)、`js/ui/parchment-map.js:246` (4669 chars)、`js/ui/parchment-map.js:525` (6348 chars)、`js/ui/parchment-map.js:683` (4630 chars)
 
 ## 入口与内联主脚本 (`root`)
-- **`index.html`** (122.7KB, 1326L)
+- **`index.html`** (122.8KB, 1326L)
 - **`ui-foreground.svg`** (7.0KB, 56L)
 - **`ui-archive-art.svg`** (8.3KB, 89L)
 
@@ -18,6 +18,7 @@
 - **`css/storybook-ui97.css`** (11.1KB, 159L)
 - **`css/stardust-ui-luxury.css`** (28.0KB, 809L)
 - **`css/ui-v69-clarity.css`** (39.4KB, 1392L)
+- **`css/mobile-special99.css`** (11.0KB, 190L)
 
 ## 菜单、地图、星环、星引与 HUD (`js/ui`)
 - **`js/ui/startup.js`** (0.2KB, 2L)
@@ -27,7 +28,7 @@
 - **`js/ui/controls.js`** (26.9KB, 455L)：`stardustBindable`:16, `stardustReadable`:20, `stardustUpPrefix75`:21, `artKey72`:26, `crestCombo72`:27, `crestHint72`:30, `stardustResetSlotTable`:31, `stardustMap`:34, `stardustApply`:45, `stardustSyncKeyLabels449`:55, `stardustSaveSlots`:67, `stardustLoad`:76, `stardustFeedback`:120, `stardustRenderKeys`:124 …(+19)
 - **`js/ui/pause-explore-and-tutorial.js`** (26.5KB, 255L)：`returnToChapters`:6, `touch97`:73, `actionLabel97`:74, `readable455`:79, `lessonCards455`:80, `renderLesson455`:90, `openLesson455`:105, `closeLesson455`:106, `explorerLayout455`:111, `renderMap455`:115, `stopMilestone456`:138, `milestoneNote456`:139, `triggerMilestoneFx63`:144, `drawMilestoneFx63`:160 …(+1)
 - **`js/ui/inventory-legacy.js`** (29.1KB, 201L ⚠超长行:119,125,126)：`relics459`:3, `saveRelics459`:5, `own459`:6, `volley459`:7, `equippedCrest72`:8, `detonateEmber74`:12, `fireOrb459`:58, `orbBossDamage459`:82, `collectionTick459`:83, `bagOpen459`:86, `bag459`:87, `style459`:89, `openBag459`:90, `closeBag459`:91 …(+16)
-- **`js/ui/mobile-input.js`** (22.2KB, 197L)：`mobile05IsPhone`:12, `mobile05CanAct`:13, `mobile05Clear`:14, `mobile05Pointer`:19, `touchButton72`:51, `syncTouchSkills72`:61, `mobile05CloseMore`:75, `mobile05Map`:79, `mobile05OpenMore`:80, `mobile05Sync`:84, `mobile05Mount`:113
+- **`js/ui/mobile-input.js`** (22.3KB, 198L)：`mobile05IsPhone`:12, `mobile05CanAct`:13, `mobile05Clear`:14, `mobile05Pointer`:19, `touchButton72`:52, `syncTouchSkills72`:62, `mobile05CloseMore`:76, `mobile05Map`:80, `mobile05OpenMore`:81, `mobile05Sync`:85, `mobile05Mount`:114
 - **`js/ui/main-menu.js`** (36.7KB, 640L)：`CH21`:3, `MOON_AREA21`:12, `RECENT21`:13, `ROMAN_SLOTS21`:15, `readRecent21`:27, `writeRecent21`:28, `ago21`:29, `readSaves21`:32, `saveSentence21`:47, `pickDefault21`:52, `refresh21`:57, `renderActiveSlot21`:59, `renderSlots21`:73, `render21`:112 …(+38)
 - **`js/ui/engravings.js`** (14.6KB, 173L)：`srToast21`:7, `guideNote96`:11, `srHp21`:16, `SR_LAMP_KEY21`:19, `SR_CAPACITY_COSTS21`:20, `SR_MAX_CAPACITY21`:21, `SR_ENGRAVES21`:22, `srLoadLamp21`:40, `srLampSave21`:59, `srEquip21`:60, `srEngrave21`:68, `srExpand21`:77, `srSessionReset21`:83, `srLampPickup21`:85 …(+9)
 - **`js/ui/star-guide-and-pause.js`** (28.0KB, 432L)：`srForgeTarget21`:3, `srWindTarget21`:29, `srGuideTarget21`:100, `SR_GATHER21`:108, `srGuide21`:110, `srWispAnchor21`:117, `srWispLaunch21`:118, `srWispPos21`:124, `srWispTick21`:130, `srWispDraw21`:139, `srForgeExtras21`:164, `srArcTick21`:174, `srArcDraw21`:182, `srForestExtras21`:193 …(+11)

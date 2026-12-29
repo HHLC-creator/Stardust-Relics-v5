@@ -43,7 +43,8 @@ resize=function(){
  W=innerWidth;H=innerHeight;const limit=mobile05Quality==='battery'?1.5:2.5,budget=mobile05Quality==='battery'?3300000:6500000;
  const dpr=Math.min(devicePixelRatio||1,limit,Math.sqrt(budget/Math.max(1,W*H)));
  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- scale=Math.max(.26,Math.min(W/1080,H/720));
+ // v5.27.2 手机专属视野比例：按 555p 基准放大约 30%，告别小人米粒感，0 影响 PC 桌面端。
+ scale=Math.max(.38,Math.min(W/920,H/555));
 };
 addEventListener('resize',()=>{resize();mobile05Sync()});addEventListener('orientationchange',()=>resetButtons());
 
